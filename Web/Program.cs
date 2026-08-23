@@ -3,10 +3,23 @@ using BrilliantSystem.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
+using Serilog;
+using Serilog.Events;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
+
+Log.Logger = new LoggerConfiguration()
+               .WriteTo.Console()
+               .WriteTo.File("logs/app-.log",
+                   rollingInterval: RollingInterval.Day,
+                   retainedFileCountLimit: 30,
+                   outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level}] {Message}{NewLine}{Exception}")
+               .MinimumLevel.Information()
+               .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", LogEventLevel.Error)
+               .MinimumLevel.Override("System", LogEventLevel.Warning)
+               .CreateLogger();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents(o =>
@@ -29,6 +42,7 @@ builder.Services
         o.LoginPath = "/login";
         o.AccessDeniedPath = "/login";
     });
+builder.Services.AddSerilog();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 
@@ -69,6 +83,13 @@ builder.Services.AddScoped<HiringDocService>();
 builder.Services.AddScoped<EmployeeDocService>();
 builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<BomService>();
+
+// ---- Finance services ----
+builder.Services.AddScoped<BankService>();
+builder.Services.AddScoped<BankAccountService>();
+builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<SupplierService>();
+builder.Services.AddScoped<AccountsService>();
 
 var app = builder.Build();
 
