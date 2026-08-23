@@ -1,0 +1,13 @@
+using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.LeaveRecords.Dtos;
+
+namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveRecords
+{
+    public record GetAllLeaveRecordsQuery : IQuery<List<LeaveRecordDto>>
+    {
+        public string? Search { get; set; }
+        public DateOnly? DateSearch { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 20;
+    }
+}

@@ -1,0 +1,17 @@
+<div class="pager">
+    <span class="pager__label mono">PAGE @Page</span>
+    <button type="button" class="btn btn--ghost btn--sm" disabled="@(Page <= 1)" @onclick="() => Go(Page - 1)">&larr; PREV</button>
+    <button type="button" class="btn btn--ghost btn--sm" disabled="@(!HasNext)" @onclick="() => Go(Page + 1)">NEXT &rarr;</button>
+</div>
+
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public bool HasNext { get; set; }
+    [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+
+    private async Task Go(int page)
+    {
+        if (page < 1) return;
+        await OnPageChanged.InvokeAsync(page);
+    }
+}

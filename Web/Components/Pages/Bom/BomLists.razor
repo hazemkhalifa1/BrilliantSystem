@@ -1,0 +1,137 @@
+﻿@page "/bom"
+@attribute [Authorize]
+@inject BomService Api
+
+<PageTitle>BOM Lists // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">MANUFACTURING // BILL OF MATERIALS</div>
+            <h1 class="page__title">BOM LISTS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="CreateNew">+ NEW BOM LIST</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@items.Count LISTS // PAGE @(page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO BOM LISTS FOUND.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead><tr><th>NAME</th><th>FINAL PRODUCT</th><th class="ta-r">COMPONENTS</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var b in items)
+                    {
+                        <tr class="row--clickable" @onclick="() => Toggle(b.Id)">
+                            <td><NavLink href="@($"bom/{b.Id}")" class="link" @onclick:stopPropagation="true">@b.Name</NavLink> <span class="mono muted">@(expanded == b.Id ? "[-]" : "[+]")</span></td>
+                            <td><span class="badge badge--blue mono">@b.FinalProductName.ToUpper()</span></td>
+                            <td class="ta-r mono">@b.BOMListItemDtos.Count</td>
+                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(b.Id)">OPEN</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">DEL</button>
+                            </td>
+                        </tr>
+                        @if (expanded == b.Id)
+                        {
+                            <tr class="row--details">
+                                <td colspan="4">
+                                    <table class="table table--nested">
+                                        <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th class="ta-r">QTY PER UNIT</th></tr></thead>
+                                        <tbody>
+                                            @{ int i = 1; }
+                                            @foreach (var item in b.BOMListItemDtos)
+                                            {
+                                                <tr>
+                                                    <td class="mono muted">@i++</td>
+                                                    <td>@item.ComponentProductName</td>
+                                                    <td class="ta-r mono">@item.Quantity.ToString("N2")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+
+        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<BomListDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+    private Guid? expanded;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private void Toggle(Guid id) => expanded = expanded == id ? null : id;
+
+    private void Open(Guid id) => Nav.NavigateTo($"/bom/{id}");
+
+    private void CreateNew() => Nav.NavigateTo("/bom/new");
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
+            hasNext = items.Count == PageSize;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private Task AskDelete(BomListDto b) =>
+        InvokeAsync(() => confirm.Show("DELETE BOM", $"Delete BOM '{b.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(b.Id); status.Success("BOM deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+}
+

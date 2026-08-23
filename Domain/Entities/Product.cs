@@ -1,0 +1,17 @@
+﻿using BrilliantSystem.Domain.Enums;
+
+namespace BrilliantSystem.Domain.Entities
+{
+    public class Product : BaseEntity
+    {
+        public string Name { get; set; } = string.Empty;
+        public string ExternalCode { get; set; } = string.Empty;
+        public ProductType ProductType { get; set; }
+        public string InternalCode { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public Guid BrandId { get; set; }
+        public Brand Brand { get; set; } = null!;
+        public List<ProductWarehouse> ProductWarehouses { get; set; } = new List<ProductWarehouse>();
+        public List<Transaction> Transactions { get; set; } = new List<Transaction>();
+    }
+}

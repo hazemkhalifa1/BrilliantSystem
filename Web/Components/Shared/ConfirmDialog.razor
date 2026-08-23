@@ -1,0 +1,43 @@
+@if (Open)
+{
+    <div class="modal-backdrop">
+        <div class="modal">
+            <div class="modal__head">
+                <span class="modal__title">@Title</span>
+            </div>
+            <div class="modal__body">
+                <p>@Message</p>
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--ghost" @onclick="Cancel">CANCEL</button>
+                <button type="button" class="btn btn--danger" @onclick="Confirm">CONFIRM</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public EventCallback<bool> OnClosed { get; set; }
+
+    public bool Open { get; private set; }
+    public string Title { get; private set; } = "CONFIRM";
+    public string Message { get; private set; } = string.Empty;
+
+    private Func<Task>? _onConfirm;
+
+    public void Show(string title, string message, Func<Task> onConfirm)
+    {
+        Title = title;
+        Message = message;
+        _onConfirm = onConfirm;
+        Open = true;
+    }
+
+    private async Task Confirm()
+    {
+        Open = false;
+        if (_onConfirm is not null) await _onConfirm();
+    }
+
+    private void Cancel() => Open = false;
+}

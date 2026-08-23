@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="API/BrilliantSystem.Api.csproj" />
+  <Project Path="Application/BrilliantSystem.Application.csproj" />
+  <Project Path="Domain/BrilliantSystem.Domain.csproj" />
+  <Project Path="Infrastructure/BrilliantSystem.Infrastructure.csproj" />
+  <Project Path="Web/BrilliantSystem.Web.csproj" />
+</Solution>

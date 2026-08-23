@@ -1,0 +1,118 @@
+using BrilliantSystem.Web.Components;
+using BrilliantSystem.Web.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Components.Authorization;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents(o =>
+    {
+        o.DetailedErrors = builder.Environment.IsDevelopment();
+    });
+
+// ---- Session / Auth ----
+builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<CustomAuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<CustomAuthStateProvider>());
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "brilliant.gateway";
+        o.Cookie.HttpOnly = true;
+        o.ExpireTimeSpan = TimeSpan.FromDays(7);
+        o.LoginPath = "/login";
+        o.AccessDeniedPath = "/login";
+    });
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
+
+// ---- HTTP ----
+var apiBaseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5027/api/";
+
+builder.Services.AddScoped<AuthApiService>();
+builder.Services.AddScoped<AuthHandler>();
+
+builder.Services.AddHttpClient("api-raw", c => c.BaseAddress = new Uri(apiBaseUrl));
+
+builder.Services.AddHttpClient("api", c => c.BaseAddress = new Uri(apiBaseUrl))
+    .AddHttpMessageHandler<AuthHandler>();
+
+// ApiClient + all module services share the authorized client.
+builder.Services.AddTransient(sp =>
+{
+    var factory = sp.GetRequiredService<IHttpClientFactory>();
+    return new ApiClient(
+        factory.CreateClient("api"),
+        sp.GetRequiredService<ILogger<ApiClient>>());
+});
+builder.Services.AddTransient<AuthApiService>(sp =>
+{
+    var factory = sp.GetRequiredService<IHttpClientFactory>();
+    return new AuthApiService(factory.CreateClient("api-raw"));
+});
+
+// ---- Module services ----
+builder.Services.AddScoped<BrandService>();
+builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<WarehouseService>();
+builder.Services.AddScoped<StockService>();
+builder.Services.AddScoped<DepartmentService>();
+builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<HiringDocTypeService>();
+builder.Services.AddScoped<HiringDocService>();
+builder.Services.AddScoped<EmployeeDocService>();
+builder.Services.AddScoped<LeaveService>();
+builder.Services.AddScoped<BomService>();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseStatusCodePagesWithReExecute("/Error");
+    app.UseHsts();
+}
+
+app.UseAntiforgery();
+
+app.UseStaticFiles();
+
+app.MapPost("/auth/exchange", async (HttpContext ctx, ExchangeDto dto) =>
+{
+    if (string.IsNullOrWhiteSpace(dto.AccessToken))
+        return Results.BadRequest();
+    try
+    {
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(dto.AccessToken);
+        var claims = jwt.Claims.Select(c => new Claim(c.Type, c.Value)).ToList();
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await ctx.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity),
+            new AuthenticationProperties { IsPersistent = true });
+        return Results.Ok();
+    }
+    catch
+    {
+        return Results.Unauthorized();
+    }
+});
+
+app.MapPost("/auth/logout", async (HttpContext ctx) =>
+{
+    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Ok();
+});
+
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+app.Run();
+
+public sealed record ExchangeDto(string AccessToken);

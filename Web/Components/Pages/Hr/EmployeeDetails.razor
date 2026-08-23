@@ -1,0 +1,152 @@
+@page "/hr/employees/{Id:guid}"
+@attribute [Authorize]
+@inject EmployeeService Api
+@inject LeaveService Leaves
+
+<PageTitle>@(employee?.Name ?? "Employee") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">HR // PERSONNEL FILE</div>
+            <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO REGISTRY</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING FILE...</div>
+    }
+    else if (employee is null)
+    {
+        <div class="empty mono">EMPLOYEE NOT FOUND.</div>
+    }
+    else
+    {
+        <section class="spec-grid">
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">DEPARTMENT</span>
+                <span class="spec-box__value">@employee.DepartmentName.ToUpper()</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">LEVEL / CONTRACT</span>
+                <span class="spec-box__value">@($"{employee.Level.ToUpper()} // {employee.ContractType.ToUpper()}")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">STATUS</span>
+                <span class="spec-box__value">@employee.Status.ToUpper()</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">HIRING DATE</span>
+                <span class="spec-box__value mono">@employee.HiringDate.ToString("yyyy-MM-dd")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">SERVICE TIME</span>
+                <span class="spec-box__value mono">@YearsOfService YRS</span>
+            </div>
+            <div class="spec-box spec-box--red">
+                <span class="spec-box__label mono">SALARY</span>
+                <span class="spec-box__value mono">@employee.Salary.ToString("N2")</span>
+            </div>
+        </section>
+
+        <div class="two-col">
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// EMPLOYMENT DATA</span></div>
+                <table class="table table--kv">
+                    <tbody>
+                        <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
+                        <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
+                        <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
+                        <tr><td class="mono muted">DISABILITY</td><td>@(employee.IsDisability ? "YES" : "NO")</td></tr>
+                        <tr><td class="mono muted">SOCIAL INSURANCE</td><td>@(employee.SocialInsurance ? "YES" : "NO")</td></tr>
+                        <tr><td class="mono muted">MEDICAL INSURANCE</td><td>@(employee.MedicalGovInsurance ? "YES" : "NO")</td></tr>
+                        <tr><td class="mono muted">DOC TYPE (HIRING)</td><td>@employee.HiringDocTypeName</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// LEAVE BALANCES</span></div>
+                <table class="table table--kv">
+                    <tbody>
+                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@employee.AnnualBalance.ToString("N2")</td></tr>
+                        <tr><td class="mono muted">DUE BALANCE</td><td class="mono">@employee.DueBalance.ToString("N2")</td></tr>
+                        <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
+                        <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaveCount</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">// DOCUMENTS ON FILE</span></div>
+            <div class="empty mono">
+                NO DIRECT DOCS VIEW PER EMPLOYEE.<br />
+                <span class="muted">CHECK "HIRING DOCS" PAGE // BACKEND GAP: upload endpoint binds IFormFile via JSON body and will fail.</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">// RECENT LEAVE RECORDS (@leaves.Count)</span></div>
+            @if (leaves.Count == 0)
+            {
+                <div class="empty mono">NO LEAVE RECORDS.</div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>DATE</th><th>REASON</th><th class="ta-r">DAYS</th><th>NOTES</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in leaves)
+                        {
+                            <tr>
+                                <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
+                                <td class="ta-r mono">@l.Days</td>
+                                <td>@l.Notes</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    public StatusBar status = default!;
+
+    private EmployeeDto? employee;
+    private List<LeaveRecordDto> leaves = new();
+    private bool loading = true;
+    private int YearsOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 365.25));
+    private int leaveCount => leaves.Count;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { employee = await Api.GetByIdAsync(Id); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        try
+        {
+            var all = await Leaves.GetAllAsync(pageSize: 500);
+            leaves = all?.Where(l => l.EmployeeName == employee?.Name).ToList() ?? new();
+        }
+        catch { }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private void Back() => Nav.NavigateTo("/hr/employees");
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+}

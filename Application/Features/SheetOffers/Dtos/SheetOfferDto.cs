@@ -1,0 +1,50 @@
+using BrilliantSystem.Domain.Entities;
+using System.Linq.Expressions;
+
+namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
+{
+    public class SheetOfferDto
+    {
+        public Guid Id { get; set; }
+        public string Entity { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public string AttentionTo { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
+        public decimal TotalPriceExVAT { get; set; }
+        public decimal VAT14 { get; set; }
+        public decimal TotalPriceIncVAT { get; set; }
+        public string Warranty { get; set; } = string.Empty;
+        public string Payments { get; set; } = string.Empty;
+        public DateTime InstallationDate { get; set; }
+        public DateTime SupplyDate { get; set; }
+        public DateTime OfferValidity { get; set; }
+        public string Note { get; set; } = string.Empty;
+        public string TechEngineerName { get; set; } = string.Empty;
+        public string GeneralManagerName { get; set; } = string.Empty;
+        public string CustomerName { get; set; } = string.Empty;
+        public List<SheetOfferAreaDto> SheetOfferAreaDtos { get; set; } = new List<SheetOfferAreaDto>();
+
+        public static Expression<Func<SheetOffer, SheetOfferDto>> ToDto =>
+            s => new SheetOfferDto
+            {
+                Id = s.Id,
+                Entity = s.Entity,
+                Date = s.Date,
+                AttentionTo = s.AttentionTo,
+                Code = s.Code,
+                TotalPriceExVAT = s.TotalPriceExVAT,
+                VAT14 = s.VAT14,
+                TotalPriceIncVAT = s.TotalPriceIncVAT,
+                Warranty = s.Warranty,
+                Payments = s.Payments,
+                InstallationDate = s.InstallationDate,
+                SupplyDate = s.SupplyDate,
+                OfferValidity = s.OfferValidity,
+                Note = s.Note,
+                TechEngineerName = s.TechEngineer.Name,
+                GeneralManagerName = s.GeneralManager.Name,
+                CustomerName = s.Customer.Name,
+                SheetOfferAreaDtos = s.SheetOfferAreas.Select(SheetOfferAreaDto.ToDto).ToList()
+            };
+    }
+}

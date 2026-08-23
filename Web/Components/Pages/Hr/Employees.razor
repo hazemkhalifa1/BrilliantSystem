@@ -1,0 +1,365 @@
+﻿@page "/hr/employees"
+@attribute [Authorize]
+@inject EmployeeService Api
+@inject DepartmentService Departments
+@inject HiringDocTypeService DocTypes
+
+<PageTitle>Employees // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">HR // PERSONNEL REGISTRY</div>
+            <h1 class="page__title">EMPLOYEES</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW EMPLOYEE</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                <DataAnnotationsValidator />
+                <div class="field">
+                    <label class="label">FULL NAME *</label>
+                    <InputText @bind-Value="editing.Name" class="input" />
+                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">TITLE / SPECIALIZATION</label>
+                    <InputText @bind-Value="editing.TitleSpec" class="input" />
+                </div>
+                <div class="field">
+                    <label class="label">DEPARTMENT *</label>
+                    <InputSelect @bind-Value="deptIdString" class="input mono">
+                        <option value="">-- DEPARTMENT --</option>
+                        @foreach (var d in deptOptions)
+                        {
+                            <option value="@d.Id.ToString()">@d.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">HIRING DOC TYPE *</label>
+                    <InputSelect @bind-Value="docTypeIdString" class="input mono">
+                        <option value="">-- DOC TYPE --</option>
+                        @foreach (var t in docTypeOptions)
+                        {
+                            <option value="@t.Id.ToString()">@t.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">LEVEL *</label>
+                    <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
+                        <option value="0">JUNIOR</option>
+                        <option value="1">MID</option>
+                        <option value="2">SENIOR</option>
+                        <option value="3">INTERIOR</option>
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">CONTRACT *</label>
+                    <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
+                        <option value="0">PERMANENT</option>
+                        <option value="1">TEMPORARY</option>
+                        <option value="2">FREELANCE</option>
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">STATUS *</label>
+                    <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
+                        <option value="0">ACTIVE</option>
+                        <option value="1">INACTIVE</option>
+                        <option value="2">TERMINATED</option>
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">HIRING DATE *</label>
+                    <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">AGE</label>
+                    <InputNumber @bind-Value="editing.Age" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">EXPERIENCE (YEARS)</label>
+                    <InputNumber @bind-Value="editing.YearsOfExperience" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">GRADUATION UNIVERSITY</label>
+                    <InputText @bind-Value="editing.GraduationUniversity" class="input" />
+                </div>
+
+                <div class="checks field--wide">
+                    <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> DISABILITY</label>
+                    <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> SOCIAL INSURANCE</label>
+                    <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> MEDICAL (GOV) INSURANCE</label>
+                </div>
+
+                <div class="field field--wide section-divider">
+                    <span class="mono editor__subtitle">// FINANCIAL DATA</span>
+                </div>
+                <div class="field">
+                    <label class="label">SALARY</label>
+                    <InputNumber @bind-Value="editing.Salary" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">IMPREST</label>
+                    <InputNumber @bind-Value="editing.Imprest" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">ANNUAL BALANCE</label>
+                    <InputNumber @bind-Value="editing.AnnualBalance" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">DUE BALANCE</label>
+                    <InputNumber @bind-Value="editing.DueBalance" class="input mono" />
+                </div>
+
+                <div class="form__actions field--wide">
+                    <button type="submit" class="btn btn--primary">SAVE EMPLOYEE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@items.Count RECORDS // PAGE @(page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO EMPLOYEES FOUND.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead>
+                    <tr>
+                        <th>NAME</th>
+                        <th>TITLE</th>
+                        <th>DEPT</th>
+                        <th>LEVEL</th>
+                        <th>STATUS</th>
+                        <th class="ta-r">SALARY</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in items)
+                    {
+                        <tr class="row--clickable" @onclick="() => NavTo(e)">
+                            <td><NavLink href="@($"hr/employees/{e.Id}")" class="link" @onclick:stopPropagation="true">@e.Name</NavLink></td>
+                            <td>@e.TitleSpec</td>
+                            <td>@e.DepartmentName</td>
+                            <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
+                            <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
+                            <td class="ta-r mono">@e.Salary.ToString("N2")</td>
+                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(e)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<EmployeeDto> items = new();
+    private List<DepartmentDto> deptOptions = new();
+    private List<HiringDocTypeDto> docTypeOptions = new();
+
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    private EmployeeForm? editing;
+    private bool isEdit;
+    private string deptIdString = string.Empty;
+    private string docTypeIdString = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            deptOptions = await Departments.GetAllAsync(pageSize: 200) ?? new();
+            docTypeOptions = await DocTypes.GetAllAsync(pageSize: 200) ?? new();
+        }
+        catch { }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
+            hasNext = items.Count == PageSize;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void NavTo(EmployeeDto e) => Nav.NavigateTo($"hr/employees/{e.Id}");
+
+    private void OpenCreate()
+    {
+        isEdit = false;
+        editing = new EmployeeForm();
+        deptIdString = string.Empty;
+        docTypeIdString = string.Empty;
+    }
+
+    private void OpenEdit(EmployeeDto e)
+    {
+        isEdit = true;
+        editing = new EmployeeForm
+        {
+            Id = e.Id,
+            Name = e.Name,
+            TitleSpec = e.TitleSpec,
+            GraduationUniversity = e.GraduationUniversity,
+            Level = ParseLevel(e.Level),
+            ContractType = ParseContract(e.ContractType),
+            Status = ParseStatus(e.Status),
+            Age = e.Age,
+            IsDisability = e.IsDisability,
+            YearsOfExperience = e.YearsOfExperience,
+            HiringDate = DateTime.SpecifyKind(e.HiringDate, DateTimeKind.Utc),
+            SocialInsurance = e.SocialInsurance,
+            MedicalGovInsurance = e.MedicalGovInsurance,
+            AnnualBalance = e.AnnualBalance,
+            DueBalance = e.DueBalance,
+            Salary = e.Salary,
+            Imprest = e.Imprest
+        };
+        deptIdString = string.Empty;
+        docTypeIdString = string.Empty;
+        status.Info("Editing employee: re-select department & doc type (API does not return their IDs).");
+    }
+
+    private static int ParseLevel(string s) => s switch
+    {
+        "Mid" => 1, "Senior" => 2, "Interior" => 3, _ => 0
+    };
+    private static int ParseContract(string s) => s switch
+    {
+        "Temporary" => 1, "Freelance" => 2, _ => 0
+    };
+    private static int ParseStatus(string s) => s switch
+    {
+        "Inactive" => 1, "Terminated" => 2, _ => 0
+    };
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            if (!Guid.TryParse(deptIdString, out var deptId)) throw new ApiException("Department is required.");
+            if (!Guid.TryParse(docTypeIdString, out var dtId)) throw new ApiException("Hiring doc type is required.");
+
+            var req = new EmployeeSaveRequest
+            {
+                Name = editing.Name,
+                GraduationUniversity = editing.GraduationUniversity,
+                TitleSpec = editing.TitleSpec,
+                Level = editing.Level,
+                Age = editing.Age,
+                IsDisability = editing.IsDisability,
+                YearsOfExperience = editing.YearsOfExperience,
+                HiringDate = editing.HiringDate.ToUniversalTime(),
+                ContractType = editing.ContractType,
+                SocialInsurance = editing.SocialInsurance,
+                MedicalGovInsurance = editing.MedicalGovInsurance,
+                Status = editing.Status,
+                AnnualBalance = editing.AnnualBalance,
+                DueBalance = editing.DueBalance,
+                Salary = editing.Salary,
+                Imprest = editing.Imprest,
+                DepartmentId = deptId,
+                HiringDocTypeId = dtId
+            };
+
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? "Employee updated." : "Employee created.");
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(EmployeeDto e) =>
+        InvokeAsync(() => confirm.Show("DELETE EMPLOYEE", $"Delete employee '{e.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(e.Id); status.Success("Employee deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+
+    private sealed class EmployeeForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string GraduationUniversity { get; set; } = string.Empty;
+        public string TitleSpec { get; set; } = string.Empty;
+        public int Level { get; set; }
+        public int Age { get; set; }
+        public bool IsDisability { get; set; }
+        public int YearsOfExperience { get; set; }
+        public DateTime HiringDate { get; set; } = DateTime.Today;
+        public int ContractType { get; set; }
+        public bool SocialInsurance { get; set; }
+        public bool MedicalGovInsurance { get; set; }
+        public int Status { get; set; }
+        public decimal AnnualBalance { get; set; }
+        public decimal DueBalance { get; set; }
+        public decimal Salary { get; set; }
+        public decimal Imprest { get; set; }
+    }
+}
+
+
+
+

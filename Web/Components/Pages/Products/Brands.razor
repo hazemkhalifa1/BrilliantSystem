@@ -1,0 +1,125 @@
+@page "/brands"
+@attribute [Authorize]
+@inject BrandService Api
+
+<PageTitle>Brands // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">INVENTORY // MANUFACTURERS</div>
+            <h1 class="page__title">BRANDS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW BRAND</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT BRAND" : "NEW BRAND")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field">
+                    <label class="label">NAME *</label>
+                    <InputText @bind-Value="editing.Name" class="input" />
+                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head"><span class="mono">@items.Count RECORDS</span></div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO BRANDS. CREATE THE FIRST ONE.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>NAME</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var b in items)
+                    {
+                        <tr>
+                            <td>@b.Name</td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(b)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<BrandDto> items = new();
+    private bool loading = true;
+
+    private BrandForm? editing;
+    private bool isEdit;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try { items = await Api.GetAllAsync(pageSize: 200) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate() { isEdit = false; editing = new BrandForm(); }
+    private void OpenEdit(BrandDto b) { isEdit = true; editing = new BrandForm { Id = b.Id, Name = b.Name }; }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
+            else await Api.CreateAsync(editing.Name);
+            status.Success(isEdit ? "Brand updated." : "Brand created.");
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(BrandDto b) =>
+        InvokeAsync(() => confirm.Show("DELETE BRAND", $"Delete brand '{b.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(b.Id); status.Success("Brand deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private sealed class BrandForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+    }
+}

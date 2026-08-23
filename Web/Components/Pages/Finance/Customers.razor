@@ -1,0 +1,165 @@
+@page "/finance/customers"
+@attribute [Authorize]
+@inject CustomerService Api
+
+<PageTitle>Customers // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // CLIENTS LEDGER</div>
+            <h1 class="page__title">CUSTOMERS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW CUSTOMER</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT CUSTOMER" : "NEW CUSTOMER")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field field--grow">
+                    <label class="label">NAME *</label>
+                    <InputText @bind-Value="editing.Name" class="input" />
+                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                </div>
+                <div class="field field--grow">
+                    <label class="label">EMAIL</label>
+                    <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
+                    <ValidationMessage For="() => editing.Email" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">PHONE</label>
+                    <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
+                    <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
+                </div>
+                <div class="field field--wide">
+                    <label class="label">ADDRESS</label>
+                    <InputText @bind-Value="editing.Address" class="input" />
+                    <ValidationMessage For="() => editing.Address" class="field__error" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">@items.Count RECORDS</span>
+            <div class="searchbox">
+                <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH..." />
+                <button type="button" class="btn btn--sm" @onclick="LoadAsync">GO</button>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO CUSTOMERS. CREATE THE FIRST ONE.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>ADDRESS</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var c in items)
+                    {
+                        <tr>
+                            <td><b>@c.Name</b></td>
+                            <td class="mono">@c.Email</td>
+                            <td class="mono">@c.PhoneNumber</td>
+                            <td>@c.Address</td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<CustomerDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private CustomerForm? editing;
+    private bool isEdit;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try { items = await Api.GetAllAsync(search: search, pageSize: 200) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate() { isEdit = false; editing = new CustomerForm(); }
+
+    private void OpenEdit(CustomerDto c)
+    {
+        isEdit = true;
+        editing = new CustomerForm { Id = c.Id, Name = c.Name, Email = c.Email, PhoneNumber = c.PhoneNumber, Address = c.Address };
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        var req = new CustomerSaveRequest
+        {
+            Name = editing.Name,
+            Email = editing.Email ?? string.Empty,
+            PhoneNumber = editing.PhoneNumber ?? string.Empty,
+            Address = editing.Address ?? string.Empty
+        };
+        try
+        {
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+            status.Success(isEdit ? "Customer updated." : "Customer created.");
+            editing = null;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(CustomerDto c) =>
+        InvokeAsync(() => confirm.Show("DELETE CUSTOMER", $"Delete customer '{c.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(c.Id); status.Success("Customer deleted."); await LoadAsync(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private sealed class CustomerForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
+        public string? Address { get; set; }
+    }
+}

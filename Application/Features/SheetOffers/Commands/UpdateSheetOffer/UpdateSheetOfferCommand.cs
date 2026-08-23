@@ -1,0 +1,70 @@
+using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.SheetOffers.Dtos;
+using BrilliantSystem.Domain.Entities;
+
+namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetOffer
+{
+    public record UpdateSheetOfferCommand : IQuery<SheetOfferDto>
+    {
+        public Guid Id { get; set; }
+        public string Entity { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public string AttentionTo { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
+        public decimal TotalPriceExVAT { get; set; }
+        public decimal VAT14 { get; set; }
+        public decimal TotalPriceIncVAT { get; set; }
+        public string Warranty { get; set; } = string.Empty;
+        public string Payments { get; set; } = string.Empty;
+        public DateTime InstallationDate { get; set; }
+        public DateTime SupplyDate { get; set; }
+        public DateTime OfferValidity { get; set; }
+        public string Note { get; set; } = string.Empty;
+        public Guid TechEngineerId { get; set; }
+        public Guid GeneralManagerId { get; set; }
+        public Guid CustomerId { get; set; }
+        public List<CommandSheetOfferAreas> SheetOfferAreas { get; set; } = new List<CommandSheetOfferAreas>();
+
+        public static SheetOffer ToEntity(UpdateSheetOfferCommand command, ref SheetOffer entity)
+        {
+            entity.Entity = command.Entity;
+            entity.Date = command.Date;
+            entity.AttentionTo = command.AttentionTo;
+            entity.Code = command.Code;
+            entity.TotalPriceExVAT = command.TotalPriceExVAT;
+            entity.VAT14 = command.VAT14;
+            entity.TotalPriceIncVAT = command.TotalPriceIncVAT;
+            entity.Warranty = command.Warranty;
+            entity.Payments = command.Payments;
+            entity.InstallationDate = command.InstallationDate;
+            entity.SupplyDate = command.SupplyDate;
+            entity.OfferValidity = command.OfferValidity;
+            entity.Note = command.Note;
+            entity.TechEngineerId = command.TechEngineerId;
+            entity.GeneralManagerId = command.GeneralManagerId;
+            entity.CustomerId = command.CustomerId;
+            entity.SheetOfferAreas.Clear();
+            foreach (var area in command.SheetOfferAreas)
+            {
+                var newArea = new SheetOfferArea
+                {
+                    AreaName = area.AreaName,
+                    Supply = area.Supply,
+                    WithIsolationsAndInstallations = area.WithIsolationsAndInstallations
+                };
+                foreach (var item in area.SheetOfferAreaItems)
+                {
+                    newArea.SheetOfferAreaItems.Add(new SheetOfferAreaItem
+                    {
+                        ProductId = item.ProductId,
+                        Quantity = item.Quantity,
+                        Price = item.Price,
+                        Units = item.Units
+                    });
+                }
+                entity.SheetOfferAreas.Add(newArea);
+            }
+            return entity;
+        }
+    }
+}

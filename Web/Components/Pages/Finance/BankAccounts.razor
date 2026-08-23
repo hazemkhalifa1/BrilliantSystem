@@ -1,0 +1,182 @@
+@page "/finance/bank-accounts"
+@attribute [Authorize]
+@inject BankAccountService Api
+@inject BankService Banks
+
+<PageTitle>Bank Accounts // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // TREASURY</div>
+            <h1 class="page__title">BANK ACCOUNTS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW ACCOUNT</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">@items.Count RECORDS</span>
+            <div class="searchbox">
+                <select class="input input--sm" @bind="filterBankId">
+                    <option value="">ALL BANKS</option>
+                    @foreach (var b in banks)
+                    {
+                        <option value="@b.Id">@b.Name</option>
+                    }
+                </select>
+                <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH..." />
+                <button type="button" class="btn btn--sm" @onclick="LoadAsync">GO</button>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO ACCOUNTS@(filterBankId is not null ? " FOR THIS BANK" : ""). CREATE THE FIRST ONE.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>BANK</th><th>ACCOUNT</th><th>LEDGER CODE</th><th class="ta-r">BALANCE</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var a in items)
+                    {
+                        <tr>
+                            <td>@a.BankName</td>
+                            <td><b>@a.Name</b></td>
+                            <td><span class="badge badge--blue mono">@(a.AccountCode != 0 ? a.AccountCode.ToString() : "-") @(string.IsNullOrEmpty(a.AccountName) ? "" : $"· {a.AccountName}")</span></td>
+                            <td class="ta-r"><span class="mono"><b>@a.Balance.ToString("N2")</b></span></td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT BANK ACCOUNT" : "NEW BANK ACCOUNT")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field field--grow">
+                    <label class="label">ACCOUNT NAME *</label>
+                    <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. NBE - Operating Account" />
+                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">BANK *</label>
+                    <InputSelect @bind-Value="editing.BankId" class="input">
+                        <option value="">-- SELECT BANK --</option>
+                        @foreach (var b in banks)
+                        {
+                            <option value="@b.Id">@b.Name (@b.Code)</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => editing.BankId" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">OPENING BALANCE</label>
+                    <InputNumber @bind-Value="editing.Balance" class="input mono" />
+                    <ValidationMessage For="() => editing.Balance" class="field__error" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<BankAccountDto> items = new();
+    private List<BankDto> banks = new();
+    private bool loading = true;
+
+    private Guid? filterBankId;
+    private string search = string.Empty;
+
+    private AccountForm? editing;
+    private bool isEdit;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        banks = await Banks.GetAllAsync(pageSize: 200) ?? new();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try { items = await Api.GetAllAsync(bankId: filterBankId, search: search, pageSize: 200) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate()
+    {
+        if (banks.Count == 0) { status.Error("Create a bank first."); return; }
+        isEdit = false;
+        editing = new AccountForm();
+    }
+
+    private void OpenEdit(BankAccountDto a)
+    {
+        isEdit = true;
+        editing = new AccountForm { Id = a.Id, Name = a.Name, Balance = a.Balance, BankId = a.BankId };
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        if (editing.BankId == Guid.Empty)
+        {
+            status.Error("Select a bank.");
+            return;
+        }
+        var req = new BankAccountSaveRequest { Name = editing.Name, Balance = editing.Balance, BankId = editing.BankId };
+        try
+        {
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+            status.Success(isEdit ? "Account updated." : "Account created.");
+            editing = null;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(BankAccountDto a) =>
+        InvokeAsync(() => confirm.Show("DELETE ACCOUNT", $"Delete account '{a.Name}' @ {a.BankName}?", async () =>
+        {
+            try { await Api.DeleteAsync(a.Id); status.Success("Account deleted."); await LoadAsync(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private sealed class AccountForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "9999999999", ErrorMessage = "Balance must be zero or positive.")]
+        public decimal Balance { get; set; }
+        public Guid BankId { get; set; }
+    }
+}

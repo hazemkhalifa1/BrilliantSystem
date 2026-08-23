@@ -1,0 +1,392 @@
+@page "/finance/chart-of-accounts"
+@attribute [Authorize]
+@inject AccountsService Api
+
+<PageTitle>Chart of Accounts // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // GENERAL LEDGER</div>
+            <h1 class="page__title">CHART OF ACCOUNTS</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--ghost" @onclick="ExpandAll">EXPAND ALL</button>
+            <button type="button" class="btn btn--ghost" @onclick="CollapseAll">COLLAPSE ALL</button>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editingParent is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">NEW SUB-ACCOUNT</div>
+            <div class="coa-parent mono">
+                PARENT:
+                @foreach (var step in editingPath)
+                {
+                    <span class="coa-parent__step">@step.Code · @step.Name</span>
+                }
+            </div>
+            <EditForm Model="form" OnValidSubmit="SaveAccount" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field field--grow">
+                    <label class="label">ACCOUNT NAME *</label>
+                    <InputText @bind-Value="form.Name" class="input" placeholder="e.g. Commercial International Bank" />
+                    <ValidationMessage For="() => form.Name" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">TYPE</label>
+                    <InputSelect @bind-Value="form.Type" class="input input--sm">
+                        @foreach (var t in TypeOptions)
+                        {
+                            <option value="@t.Key">@t.Value</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field coa-level-note mono">
+                    LEVEL @(editingParent.Level + 1) · CODE AUTO
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">CREATE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <input class="input input--sm mono coa-search" placeholder="SEARCH NAME OR CODE..." @bind="search"
+                   @bind:after="Rebuild" />
+            <select class="input input--sm mono" @bind="typeFilter" @bind:after="Rebuild">
+                <option value="-1">ALL TYPES</option>
+                @foreach (var t in TypeOptions)
+                {
+                    <option value="@t.Key">@t.Value.ToUpper()</option>
+                }
+            </select>
+            <span class="mono coa-count">@visibleRows.Count / @totalAccounts SHOWN</span>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING LEDGER...</div>
+        }
+        else if (tree.Count == 0)
+        {
+            <div class="empty mono">CHART IS EMPTY. SEED THE ACCOUNTS FIRST.</div>
+        }
+        else if (visibleRows.Count == 0)
+        {
+            <div class="empty mono">NO MATCHES FOR "@search".</div>
+        }
+        else
+        {
+            <table class="table table--tree">
+                <thead>
+                    <tr>
+                        <th style="width:110px">CODE</th>
+                        <th>ACCOUNT</th>
+                        <th style="width:130px">TYPE</th>
+                        <th style="width:90px">LEVEL</th>
+                        <th class="ta-r" style="width:120px">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in visibleRows)
+                    {
+                        var r = row;
+                        <tr class="@(r.Match ? "is-match" : null)">
+                            <td><span class="badge badge--black mono">@r.Node.Code</span></td>
+                            <td>
+                                <div class="coa-cell" style="padding-left:@(r.Depth * 22)px">
+                                    @for (var i = 0; i < r.Depth; i++)
+                                    {
+                                        <span class="coa-guide"></span>
+                                    }
+                                    @if (r.Node.Children.Count > 0)
+                                    {
+                                        <button type="button"
+                                                class="coa-toggle mono @(expanded.Contains(r.Node.Id) ? "is-open" : null)"
+                                                @onclick="() => Toggle(r.Node.Id)">@(expanded.Contains(r.Node.Id) ? "−" : "+")</button>
+                                    }
+                                    else
+                                    {
+                                        <span class="coa-dot"></span>
+                                    }
+                                    <span class="coa-name">@r.Node.Name</span>
+                                    @if (r.Node.Children.Count > 0)
+                                    {
+                                        <span class="chip mono">@r.Node.Children.Count</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="chip chip--outline mono">LEAF</span>
+                                    }
+                                </div>
+                            </td>
+                            <td><span class="@TypeBadgeClass(r.Node.Type) mono">@TypeLabel(r.Node.Type)</span></td>
+                            <td class="mono coa-level">L@r.Node.Level</td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenAddChild(r)">+ CHILD</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+@code {
+    public StatusBar status = default!;
+
+    private List<ChartAccountDto> tree = new();
+    private List<Row> visibleRows = new();
+    private HashSet<Guid> expanded = new();
+    private bool loading = true;
+
+    private string search = string.Empty;
+    private int typeFilter = -1;
+
+    private int totalAccounts;
+
+    private ChartAccountDto? editingParent;
+    private List<ChartAccountDto> editingPath = new();
+    private AccountForm form = new();
+
+    private static readonly Dictionary<int, string> TypeOptions = new()
+    {
+        [0] = "Assets",
+        [1] = "Expenses",
+        [2] = "Liabilities",
+        [3] = "Revenue",
+        [4] = "Equity",
+    };
+
+    private sealed class Row
+    {
+        public ChartAccountDto Node = default!;
+        public int Depth;
+        public bool Match;
+        public List<ChartAccountDto> Path = new();
+    }
+
+    private sealed class AccountForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string Type { get; set; } = "Assets";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            tree = await Api.GetChartAsync() ?? new();
+            totalAccounts = Count(tree);
+            SeedExpanded();
+            Rebuild();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private static int Count(List<ChartAccountDto> nodes)
+    {
+        var n = 0;
+        foreach (var x in nodes) n += 1 + Count(x.Children);
+        return n;
+    }
+
+    private void SeedExpanded()
+    {
+        expanded = new HashSet<Guid>();
+        foreach (var root in tree)
+        {
+            expanded.Add(root.Id);
+            foreach (var child in root.Children)
+            {
+                if (child.Children.Count > 0 && child.Level <= 2) expanded.Add(child.Id);
+            }
+        }
+    }
+
+    private void ExpandAll()
+    {
+        expanded = new HashSet<Guid>();
+        CollectParents(tree);
+        Rebuild();
+    }
+
+    private void CollectParents(List<ChartAccountDto> nodes)
+    {
+        foreach (var n in nodes)
+        {
+            if (n.Children.Count > 0)
+            {
+                expanded.Add(n.Id);
+                CollectParents(n.Children);
+            }
+        }
+    }
+
+    private void CollapseAll()
+    {
+        expanded = new HashSet<Guid>();
+        Rebuild();
+    }
+
+    private void Toggle(Guid id)
+    {
+        if (!expanded.Remove(id)) expanded.Add(id);
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        visibleRows = new List<Row>();
+        Flatten(tree, 0, new List<ChartAccountDto>(), filtering: HasFilter());
+    }
+
+    private bool HasFilter() =>
+        !string.IsNullOrWhiteSpace(search) || typeFilter >= 0;
+
+    private bool Pass(ChartAccountDto n)
+    {
+        if (typeFilter >= 0 && n.Type != typeFilter) return false;
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var q = search.Trim();
+            return n.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                || n.Code.ToString().Contains(q);
+        }
+        return true;
+    }
+
+    /// Walks the tree; when filtering, a node shows if it or any descendant passes,
+    /// and ancestors of passing nodes are force-expanded.
+    private bool Flatten(List<ChartAccountDto> nodes, int depth, List<ChartAccountDto> path, bool filtering)
+    {
+        var anyShown = false;
+
+        foreach (var n in nodes)
+        {
+            path.Add(n);
+
+            var selfPass = Pass(n);
+            var childShown = Flatten(n.Children, depth + 1, path, filtering);
+
+            bool show;
+            if (!filtering)
+            {
+                show = depth == 0 || expanded.Contains(path[path.Count - 2].Id);
+            }
+            else
+            {
+                show = selfPass || childShown;
+                if (childShown) expanded.Add(n.Id);
+            }
+
+            if (show)
+            {
+                visibleRows.Add(new Row
+                {
+                    Node = n,
+                    Depth = depth,
+                    Match = selfPass && HasFilter(),
+                    Path = new List<ChartAccountDto>(path),
+                });
+                anyShown = true;
+            }
+
+            path.RemoveAt(path.Count - 1);
+        }
+
+        return anyShown;
+    }
+
+    private void OpenAddChild(Row row)
+    {
+        editingParent = row.Node;
+        editingPath = new List<ChartAccountDto>(row.Path);
+        form = new AccountForm { Type = TypeOptions.TryGetValue(row.Node.Type, out var t) ? t : "Assets" };
+    }
+
+    private void CloseEditor()
+    {
+        editingParent = null;
+        editingPath = new();
+        form = new AccountForm();
+    }
+
+    private async Task SaveAccount()
+    {
+        if (editingParent is null) return;
+        try
+        {
+            var newId = await Api.CreateAsync(editingParent.Code, form.Name, form.Type);
+            CloseEditor();
+            status.Success("Account created under ledger.");
+            await ReloadKeeping(newId);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    /// Reloads the chart then expands the ancestry of the given account id.
+    private async Task ReloadKeeping(Guid? highlightId)
+    {
+        loading = true;
+        try
+        {
+            tree = await Api.GetChartAsync() ?? new();
+            totalAccounts = Count(tree);
+            if (highlightId is Guid id) ExpandAncestors(tree, id);
+            Rebuild();
+        }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private bool ExpandAncestors(List<ChartAccountDto> nodes, Guid target)
+    {
+        foreach (var n in nodes)
+        {
+            if (n.Id == target) return true;
+            if (ExpandAncestors(n.Children, target))
+            {
+                expanded.Add(n.Id);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static string TypeLabel(int t) => t switch
+    {
+        0 => "ASSETS",
+        1 => "EXPENSES",
+        2 => "LIABILITIES",
+        3 => "REVENUE",
+        4 => "EQUITY",
+        _ => "—"
+    };
+
+    private static string TypeBadgeClass(int t) => t switch
+    {
+        0 => "coa-type coa-type--assets",
+        1 => "coa-type coa-type--expenses",
+        2 => "coa-type coa-type--liab",
+        3 => "coa-type coa-type--revenue",
+        4 => "coa-type coa-type--equity",
+        _ => "coa-type"
+    };
+}

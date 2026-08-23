@@ -1,0 +1,240 @@
+﻿@page "/hr/leaves"
+@attribute [Authorize]
+@inject LeaveService Api
+@inject EmployeeService Employees
+
+<PageTitle>Leave Records // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">HR // TIME OFF LEDGER</div>
+            <h1 class="page__title">LEAVE RECORDS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW LEAVE RECORD</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT LEAVE RECORD" : "NEW LEAVE RECORD")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field">
+                    <label class="label">EMPLOYEE *</label>
+                    <InputSelect @bind-Value="employeeIdString" class="input mono">
+                        <option value="">-- EMPLOYEE --</option>
+                        @foreach (var e in employeeOptions)
+                        {
+                            <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">DATE *</label>
+                    <InputDate Type="InputDateType.Date" @bind-Value="editing.LeaveDate" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">REASON *</label>
+                    <InputSelect TValue="int" @bind-Value="editing.Reason" class="input mono">
+                        @foreach (var r in Reasons)
+                        {
+                            <option value="@r.Value">@r.Label</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">DAYS *</label>
+                    <InputNumber @bind-Value="editing.Days" class="input mono" />
+                </div>
+                <div class="field field--grow">
+                    <label class="label">NOTES</label>
+                    <InputText @bind-Value="editing.Notes" class="input" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@items.Count RECORDS // PAGE @(page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO LEAVE RECORDS FOUND.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>EMPLOYEE</th><th>DATE</th><th>REASON</th><th class="ta-r">DAYS</th><th>NOTES</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var l in items)
+                    {
+                        <tr>
+                            <td>@l.EmployeeName</td>
+                            <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
+                            <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
+                            <td class="ta-r mono">@l.Days</td>
+                            <td>@l.Notes</td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private static readonly (int Value, string Label)[] Reasons =
+    {
+        (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
+        (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
+        (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
+        (10, "MILITARY"), (11, "HAJ")
+    };
+
+    private List<LeaveRecordDto> items = new();
+    private List<EmployeeDto> employeeOptions = new();
+
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 50;
+
+    private LeaveForm? editing;
+    private bool isEdit;
+    private string employeeIdString = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { employeeOptions = await Employees.GetAllAsync(pageSize: 500) ?? new(); }
+        catch { }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
+            hasNext = items.Count == PageSize;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate()
+    {
+        isEdit = false;
+        editing = new LeaveForm();
+        employeeIdString = string.Empty;
+    }
+
+    private void OpenEdit(LeaveRecordDto l)
+    {
+        isEdit = true;
+        editing = new LeaveForm
+        {
+            Id = l.Id,
+            LeaveDate = l.LeaveDate,
+            Reason = ReasonIndex(l.Reason),
+            Days = l.Days,
+            Notes = l.Notes
+        };
+        employeeIdString = string.Empty;
+        status.Info("Editing record: re-select the employee (API does not return their ID).");
+    }
+
+    private static int ReasonIndex(string name)
+    {
+        var names = new[] { "A", "C", "S", "U", "HU", "HC", "HA", "MT", "MR", "MO", "MI", "J" };
+        for (int i = 0; i < names.Length; i++)
+            if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase)) return i;
+        return 0;
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            if (!Guid.TryParse(employeeIdString, out var empId)) throw new ApiException("Employee is required.");
+
+            var req = new LeaveSaveRequest
+            {
+                EmployeeId = empId,
+                LeaveDate = editing.LeaveDate,
+                Reason = editing.Reason,
+                Days = editing.Days,
+                Notes = editing.Notes
+            };
+
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? "Record updated." : "Record created.");
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(LeaveRecordDto l) =>
+        InvokeAsync(() => confirm.Show("DELETE RECORD", $"Delete leave record of '{l.EmployeeName}' on {l.LeaveDate:yyyy-MM-dd}?", async () =>
+        {
+            try { await Api.DeleteAsync(l.Id); status.Success("Record deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+
+    private sealed class LeaveForm
+    {
+        public Guid Id { get; set; }
+        public DateOnly LeaveDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+        public int Reason { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
+        public int Days { get; set; }
+        public string Notes { get; set; } = string.Empty;
+    }
+}
+
+
+
+

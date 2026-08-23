@@ -1,0 +1,211 @@
+﻿@page "/stock"
+@attribute [Authorize]
+@inject StockService Api
+@inject ProductService Products
+@inject WarehouseService Warehouses
+
+<PageTitle>Stock Levels // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">INVENTORY // PRODUCT x WAREHOUSE MATRIX</div>
+            <h1 class="page__title">STOCK LEVELS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW STOCK RECORD</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "ADJUST STOCK RECORD" : "NEW STOCK RECORD")</div>
+
+            @if (isEdit)
+            {
+                <p class="mono muted editor__hint">
+                    // NOTE: backend update requires ProductId/WarehouseId again; they are pre-filled from the row.
+                </p>
+            }
+
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field">
+                    <label class="label">PRODUCT *</label>
+                    <InputSelect @bind-Value="productIdString" class="input mono">
+                        <option value="">-- PRODUCT --</option>
+                        @foreach (var p in productOptions)
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">WAREHOUSE *</label>
+                    <InputSelect @bind-Value="warehouseIdString" class="input mono">
+                        <option value="">-- WAREHOUSE --</option>
+                        @foreach (var w in warehouseOptions)
+                        {
+                            <option value="@w.Id.ToString()">@w.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">QUANTITY *</label>
+                    <InputNumber @bind-Value="editing.Stock" class="input mono" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@items.Count RECORDS // PAGE @(page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO STOCK RECORDS FOUND.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>PRODUCT</th><th>WAREHOUSE</th><th class="ta-r">QTY</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in items)
+                    {
+                        <tr>
+                            <td>@s.ProductName</td>
+                            <td>@s.WarehouseName</td>
+                            <td class="ta-r"><span class="badge @(s.Stock > 0 ? "badge--blue" : "badge--red") mono">@s.Stock.ToString("N2")</span></td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(s)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(s)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<StockRow> items = new();
+    private List<ProductListItem> productOptions = new();
+    private List<WarehouseDto> warehouseOptions = new();
+
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 50;
+
+    private StockForm? editing;
+    private bool isEdit;
+    private string productIdString = string.Empty;
+    private string warehouseIdString = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            productOptions = await Products.GetAllAsync(pageSize: 500) ?? new();
+            warehouseOptions = await Warehouses.GetAllAsync(pageSize: 200) ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
+            hasNext = items.Count == PageSize;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate()
+    {
+        isEdit = false;
+        editing = new StockForm();
+        productIdString = string.Empty;
+        warehouseIdString = string.Empty;
+    }
+
+    private void OpenEdit(StockRow s)
+    {
+        isEdit = true;
+        editing = new StockForm { Id = s.Id, Stock = s.Stock };
+        productIdString = string.Empty; // API does not expose ids on StockRow
+        warehouseIdString = string.Empty;
+        status.Info($"Adjusting '{s.ProductName}' @ '{s.WarehouseName}': re-select product & warehouse to save.");
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            if (!Guid.TryParse(productIdString, out var pid)) throw new ApiException("Product is required.");
+            if (!Guid.TryParse(warehouseIdString, out var wid)) throw new ApiException("Warehouse is required.");
+
+            var req = new StockSaveRequest { ProductId = pid, WarehouseId = wid, Stock = editing.Stock };
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? "Stock record updated." : "Stock record created.");
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(StockRow s) =>
+        InvokeAsync(() => confirm.Show("DELETE STOCK RECORD", $"Remove '{s.ProductName}' from '{s.WarehouseName}'?", async () =>
+        {
+            try { await Api.DeleteAsync(s.Id); status.Success("Stock record deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        search = e.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+
+    private sealed class StockForm
+    {
+        public Guid Id { get; set; }
+        public decimal Stock { get; set; }
+    }
+}
+

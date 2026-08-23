@@ -1,0 +1,79 @@
+﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee;
+using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee;
+using BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee;
+using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees;
+using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
+using BrilliantSystem.Domain.Common;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BrilliantSystem.Api.Controllers
+{
+    public class EmployeeController : BaseAPIController
+    {
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetEmployeeByIdQuery(id), cancellationToken);
+            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
+        }
+
+
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<EmployeeDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<EmployeeDto>>>> GetEmployees(
+            [FromQuery] string? search = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(
+                new GetAllEmployeesQuery { Search = search, Page = page, PageSize = pageSize },
+                cancellationToken);
+
+            return Ok(ApiResponse<IReadOnlyList<EmployeeDto>>.SuccessResult(result));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
+        [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> Create(
+            [FromBody] CreateEmployeeCommand command,
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(command, cancellationToken);
+            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "Employee created."));
+        }
+
+        [HttpPut("{id:guid}")]
+        [Authorize(Roles = Roles.Admin)]
+        [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> Update(
+            Guid id,
+            [FromBody] UpdateEmployeeCommand command,
+            CancellationToken cancellationToken)
+        {
+            command.Id = id;
+            var result = await Mediator.Send(command, cancellationToken);
+            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "Employee updated."));
+        }
+
+        [HttpDelete("{id:guid}")]
+        [Authorize(Roles = Roles.Admin)]
+        [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)
+        {
+            await Mediator.Send(new DeleteEmployeeCommand(id), cancellationToken);
+            return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Employee deleted."));
+        }
+    }
+}

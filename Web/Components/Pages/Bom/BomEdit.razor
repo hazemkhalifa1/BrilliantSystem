@@ -1,0 +1,182 @@
+﻿@page "/bom/{Id:guid?}"
+@attribute [Authorize]
+@inject BomService Api
+@inject ProductService Products
+@inject NavigationManager Nav
+
+<PageTitle>@(isEdit ? "Edit BOM" : "New BOM") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">MANUFACTURING // @(isEdit ? "EDIT RECIPE" : "NEW RECIPE")</div>
+            <h1 class="page__title">@(isEdit ? $"BOM // {name.ToUpper()}" : "NEW BOM LIST")</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING...</div>
+    }
+    else
+    {
+        <section class="editor">
+            <EditForm OnValidSubmit="Save" class="form form--grid">
+                <div class="field">
+                    <label class="label">BOM NAME *</label>
+                    <InputText @bind-Value="name" class="input" />
+                </div>
+                <div class="field">
+                    <label class="label">FINAL PRODUCT *</label>
+                    <InputSelect @bind-Value="finalProductIdString" class="input mono">
+                        <option value="">-- FINAL PRODUCT --</option>
+                        @foreach (var p in productOptions)
+                        {
+                            <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="field field--wide section-divider">
+                    <span class="mono editor__subtitle">// COMPONENTS (QTY PER 1 FINAL UNIT)</span>
+                </div>
+
+                <div class="field field--wide">
+                    @foreach (var item in items)
+                    {
+                        <div class="stock-row">
+                            <InputSelect @bind-Value="item.ComponentProductId" class="input mono stock-row__wh">
+                                <option value="">-- COMPONENT --</option>
+                                @foreach (var p in productOptions)
+                                {
+                                    <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
+                                }
+                            </InputSelect>
+                            <InputNumber @bind-Value="item.Quantity" class="input mono" />
+                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => items.Remove(item)">X</button>
+                        </div>
+                    }
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddItem">+ ADD COMPONENT</button>
+                </div>
+
+                <div class="form__actions field--wide">
+                    <button type="submit" class="btn btn--primary">SAVE BOM</button>
+                    <button type="button" class="btn btn--ghost" @onclick="Back">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+
+        @if (isEdit && savedItems.Count > 0)
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// SAVED COMPONENTS (@savedItems.Count)</span></div>
+                <table class="table">
+                    <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th class="ta-r">QTY PER UNIT</th></tr></thead>
+                    <tbody>
+                        @{ int i = 1; }
+                        @foreach (var s in savedItems)
+                        {
+                            <tr>
+                                <td class="mono muted">@i++</td>
+                                <td>@s.ComponentProductName</td>
+                                <td class="ta-r mono">@s.Quantity.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    public StatusBar status = default!;
+
+    private bool loading = true;
+    private bool isEdit;
+    private string name = string.Empty;
+    private string finalProductIdString = string.Empty;
+
+    private List<ProductListItem> productOptions = new();
+    private List<BomRow> items = new();
+    private List<BomListItemDto> savedItems = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { productOptions = await Products.GetAllAsync(pageSize: 500) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        if (Id is not null && Id != Guid.Empty)
+        {
+            isEdit = true;
+            try
+            {
+                var bom = await Api.GetByIdAsync(Id.Value);
+                if (bom is not null)
+                {
+                    name = bom.Name;
+                    savedItems = bom.BOMListItemDtos;
+                    foreach (var it in savedItems) items.Add(new BomRow { Quantity = it.Quantity });
+                }
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private void AddItem() => items.Add(new BomRow());
+
+    private async Task Save()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw new ApiException("BOM name is required.");
+            if (!Guid.TryParse(finalProductIdString, out var finalId)) throw new ApiException("Final product is required.");
+
+            var components = new List<BomItemInput>();
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (!Guid.TryParse(items[i].ComponentProductId, out var comp))
+                    throw new ApiException($"Component #{i + 1}: select a product.");
+                if (items[i].Quantity <= 0)
+                    throw new ApiException($"Component #{i + 1}: quantity must be > 0.");
+                components.Add(new BomItemInput { ComponentProductId = comp, Quantity = items[i].Quantity });
+            }
+
+            var req = new BomSaveRequest { Name = name, FinalProductId = finalId, BOMListItems = components };
+
+            if (isEdit && Id is not null)
+                await Api.UpdateAsync(Id.Value, req);
+            else
+            {
+                var created = await Api.CreateAsync(req);
+                if (created is not null)
+                {
+                    Nav.NavigateTo($"/bom/{created.Id}");
+                    return;
+                }
+            }
+
+            status.Success("BOM saved.");
+            Nav.NavigateTo("/bom");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private void Back() => Nav.NavigateTo("/bom");
+
+    private sealed class BomRow
+    {
+        public string ComponentProductId { get; set; } = string.Empty;
+        public decimal Quantity { get; set; }
+    }
+}
+

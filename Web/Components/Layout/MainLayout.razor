@@ -1,0 +1,69 @@
+﻿@inherits LayoutComponentBase
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<div class="shell">
+    <aside class="sidebar">
+        <div class="sidebar__brand">
+            <img src="logo_GOey.png" alt="Brilliant System" class="sidebar__logo" />
+        </div>
+
+        <nav class="nav">
+            <div class="nav__section mono">/ OPERATIONS</div>
+            <NavLink class="nav__link" href="/" Match="NavLinkMatch.All"><span class="nav__idx mono">01</span> DASHBOARD</NavLink>
+            <div class="nav__section mono">/ INVENTORY</div>
+            <NavLink class="nav__link" href="/products"><span class="nav__idx mono">02</span> PRODUCTS</NavLink>
+            <NavLink class="nav__link" href="/brands"><span class="nav__idx mono">03</span> BRANDS</NavLink>
+            <NavLink class="nav__link" href="/warehouses"><span class="nav__idx mono">04</span> WAREHOUSES</NavLink>
+            <NavLink class="nav__link" href="/stock"><span class="nav__idx mono">05</span> STOCK LEVELS</NavLink>
+            <div class="nav__section mono">/ HR DEPARTMENT</div>
+            <NavLink class="nav__link" href="/hr/departments"><span class="nav__idx mono">06</span> DEPARTMENTS</NavLink>
+            <NavLink class="nav__link" href="/hr/employees"><span class="nav__idx mono">07</span> EMPLOYEES</NavLink>
+            <NavLink class="nav__link" href="/hr/doctypes"><span class="nav__idx mono">08</span> DOC TYPES</NavLink>
+            <NavLink class="nav__link" href="/hr/docs"><span class="nav__idx mono">09</span> HIRING DOCS</NavLink>
+            <NavLink class="nav__link" href="/hr/leaves"><span class="nav__idx mono">10</span> LEAVE RECORDS</NavLink>
+            <div class="nav__section mono">/ MANUFACTURING</div>
+            <NavLink class="nav__link" href="/bom"><span class="nav__idx mono">11</span> BOM LISTS</NavLink>
+            <div class="nav__section mono">/ FINANCE</div>
+            <NavLink class="nav__link" href="/finance/chart-of-accounts"><span class="nav__idx mono">12</span> CHART OF ACCOUNTS</NavLink>
+            <NavLink class="nav__link" href="/finance/banks"><span class="nav__idx mono">13</span> BANKS</NavLink>
+            <NavLink class="nav__link" href="/finance/bank-accounts"><span class="nav__idx mono">14</span> BANK ACCOUNTS</NavLink>
+            <NavLink class="nav__link" href="/finance/customers"><span class="nav__idx mono">15</span> CUSTOMERS</NavLink>
+            <NavLink class="nav__link" href="/finance/suppliers"><span class="nav__idx mono">16</span> SUPPLIERS</NavLink>
+        </nav>
+
+        <div class="sidebar__foot">
+            <div class="mono sidebar__user">@UserEmail</div>
+            <button type="button" class="btn btn--ghost btn--sm btn--full" @onclick="Logout">LOG OUT</button>
+        </div>
+    </aside>
+
+    <main class="content">
+        @Body
+    </main>
+</div>
+
+@code {
+    private string UserEmail { get; set; } = "OPERATOR";
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += (_, __) => LoadUser();
+        LoadUser();
+    }
+
+    private void LoadUser()
+    {
+        var email = AuthState.CurrentUser?.FindFirst("email")?.Value
+                 ?? AuthState.CurrentUser?.Identity?.Name;
+        UserEmail = string.IsNullOrEmpty(email) ? "OPERATOR" : email.ToUpperInvariant();
+    }
+
+    private async Task Logout()
+    {
+        try { await Js.InvokeVoidAsync("brilliant.logout"); } catch { }
+        await AuthState.NotifySignOutAsync();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}

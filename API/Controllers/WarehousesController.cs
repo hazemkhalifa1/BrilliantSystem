@@ -1,0 +1,73 @@
+using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Features.Warehouses.Commands;
+using BrilliantSystem.Application.Features.Warehouses.Dtos;
+using BrilliantSystem.Application.Features.Warehouses.Queries;
+using BrilliantSystem.Domain.Common;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BrilliantSystem.Api.Controllers;
+
+public class WarehousesController : BaseAPIController
+{
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetWarehouseByIdQuery { Id = id }, cancellationToken);
+        return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result));
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<WarehouseDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<WarehouseDto>>>> GetWarehouses(
+        [FromQuery] string? search = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await Mediator.Send(
+            new GetWarehousesQuery { Search = search, Page = page, PageSize = pageSize },
+            cancellationToken);
+
+        return Ok(ApiResponse<IReadOnlyList<WarehouseDto>>.SuccessResult(result));
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> Create(
+        [FromBody] CreateWarehouseCommand command,
+        CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(command, cancellationToken);
+        return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result, "Warehouse created."));
+    }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> Update(
+        Guid id,
+        [FromBody] UpdateWarehouseCommand command,
+        CancellationToken cancellationToken)
+    {
+        command.Id = id;
+        var result = await Mediator.Send(command, cancellationToken);
+        return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result, "Warehouse updated."));
+    }
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await Mediator.Send(new DeleteWarehouseCommand { Id = id }, cancellationToken);
+        return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Warehouse deleted."));
+    }
+}

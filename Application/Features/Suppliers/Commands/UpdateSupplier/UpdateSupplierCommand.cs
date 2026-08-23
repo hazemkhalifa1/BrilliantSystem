@@ -1,0 +1,25 @@
+﻿using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Suppliers.Dtos;
+using BrilliantSystem.Domain.Entities;
+
+namespace BrilliantSystem.Application.Features.Suppliers.Commands.UpdateSupplier
+{
+    public record UpdateSupplierCommand : IQuery<SupplierDto>
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+
+        public static Supplier ToEntity(UpdateSupplierCommand dto, ref Supplier entity)
+        {
+            entity.Id = dto.Id;
+            entity.Name = dto.Name;
+            entity.Email = dto.Email;
+            entity.PhoneNumber = dto.PhoneNumber;
+            entity.Amount = dto.Amount;
+            return entity;
+        }
+    }
+}

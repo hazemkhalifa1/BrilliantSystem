@@ -1,0 +1,39 @@
+using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.LeaveRecords.Dtos;
+using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveRecords
+{
+    public class GetAllLeaveRecordsQueryHandler : IQueryHandler<GetAllLeaveRecordsQuery, List<LeaveRecordDto>>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<GetAllLeaveRecordsQueryHandler> _logger;
+
+        public GetAllLeaveRecordsQueryHandler(IUnitOfWork unitOfWork, ILogger<GetAllLeaveRecordsQueryHandler> logger)
+        {
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+        }
+
+        public async Task<List<LeaveRecordDto>> Handle(GetAllLeaveRecordsQuery request, CancellationToken cancellationToken)
+        {
+            var query = _unitOfWork.Repository<LeaveRecord>().Query();
+            if (!string.IsNullOrEmpty(request.Search))
+                query.Where(lr => lr.Employee.Name.Contains(request.Search));
+
+            if (request.DateSearch is not null)
+                query.Where(lr => lr.LeaveDate == request.DateSearch);
+
+            var leaveRecords = await query.AsNoTracking()
+               .Skip((request.Page - 1) * request.PageSize)
+               .Take(request.PageSize)
+               .Select(LeaveRecordDto.ToDto)
+               .ToListAsync(cancellationToken);
+
+            return leaveRecords;
+        }
+    }
+}

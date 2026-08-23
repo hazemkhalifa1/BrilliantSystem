@@ -1,0 +1,56 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<div class="@(Visible ? "statusbar" : "statusbar statusbar--hidden") @Kind">
+    <div class="statusbar__tag">SYS</div>
+    <div class="statusbar__msg">@Message</div>
+    <button type="button" class="statusbar__close" @onclick="Hide">&times;</button>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnCleared { get; set; }
+
+    public bool Visible { get; private set; }
+    public string Kind { get; private set; } = "ok";
+    public string Message { get; private set; } = string.Empty;
+
+    public void Success(string message)
+    {
+        Kind = "ok";
+        Message = message;
+        Visible = true;
+    }
+
+    public void Error(string message)
+    {
+        Kind = "err";
+        Message = message;
+        Visible = true;
+    }
+
+    public void Info(string message)
+    {
+        Kind = "info";
+        Message = message;
+        Visible = true;
+    }
+
+    public void Hide()
+    {
+        Visible = false;
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (Visible)
+        {
+            Visible = false;
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

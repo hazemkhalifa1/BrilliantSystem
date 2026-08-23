@@ -1,0 +1,204 @@
+@page "/finance/suppliers"
+@attribute [Authorize]
+@inject SupplierService Api
+
+<PageTitle>Suppliers // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // VENDOR LEDGER</div>
+            <h1 class="page__title">SUPPLIERS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW SUPPLIER</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT SUPPLIER" : "NEW SUPPLIER")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field field--grow">
+                    <label class="label">NAME *</label>
+                    <InputText @bind-Value="editing.Name" class="input" />
+                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                </div>
+                <div class="field field--grow">
+                    <label class="label">EMAIL</label>
+                    <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
+                    <ValidationMessage For="() => editing.Email" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">PHONE</label>
+                    <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
+                    <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">AMOUNT (EGP)</label>
+                    <InputNumber @bind-Value="editing.Amount" class="input mono" />
+                    <ValidationMessage For="() => editing.Amount" class="field__error" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    @if (details is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">SUPPLIER DOSSIER — @details.Name</div>
+            <div style="padding: 16px;">
+                <div class="spec-grid" style="margin-bottom: 12px;">
+                    <div class="spec-box spec-box--black">
+                        <span class="spec-box__label mono">DUE AMOUNT</span>
+                        <span class="spec-box__value">@details.Amount.ToString("N2") EGP</span>
+                    </div>
+                    <div class="spec-box">
+                        <span class="spec-box__label mono">EMAIL</span>
+                        <span class="spec-box__value">@details.Email</span>
+                    </div>
+                    <div class="spec-box">
+                        <span class="spec-box__label mono">PHONE</span>
+                        <span class="spec-box__value">@details.PhoneNumber</span>
+                    </div>
+                    <div class="spec-box">
+                        <span class="spec-box__label mono">PURCHASE ORDERS</span>
+                        <span class="spec-box__value">@details.PurchaseOrders.Count</span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => details = null">CLOSE DOSSIER</button>
+            </div>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">@items.Count RECORDS</span>
+            <div class="searchbox">
+                <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH..." />
+                <button type="button" class="btn btn--sm" @onclick="LoadAsync">GO</button>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO SUPPLIERS. CREATE THE FIRST ONE.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th><th class="ta-r">AMOUNT (EGP)</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var s in items)
+                    {
+                        <tr class="row--clickable" @onclick="() => OpenDetails(s.Id)">
+                            <td><b>@s.Name</b></td>
+                            <td class="mono">@s.Email</td>
+                            <td class="mono">@s.PhoneNumber</td>
+                            <td class="ta-r"><span class="mono"><b>@s.Amount.ToString("N2")</b></span></td>
+                            <td class="ta-r actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="(() => OpenEdit(s))" @onclick:stopPropagation="true">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="(() => AskDelete(s))" @onclick:stopPropagation="true">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<SupplierDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private SupplierForm? editing;
+    private bool isEdit;
+    private SupplierDetails? details;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try { items = await Api.GetAllAsync(search: search, pageSize: 200) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate() { isEdit = false; editing = new SupplierForm(); }
+
+    private void OpenEdit(SupplierDto s)
+    {
+        isEdit = true;
+        editing = new SupplierForm { Id = s.Id, Name = s.Name, Email = s.Email, PhoneNumber = s.PhoneNumber, Amount = s.Amount };
+    }
+
+    private async Task OpenDetails(Guid id)
+    {
+        try
+        {
+            details = await Api.GetDetailsAsync(id);
+            if (details is null) status.Error("Supplier not found.");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        var req = new SupplierSaveRequest
+        {
+            Name = editing.Name,
+            Email = editing.Email ?? string.Empty,
+            PhoneNumber = editing.PhoneNumber ?? string.Empty,
+            Amount = editing.Amount
+        };
+        try
+        {
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+            status.Success(isEdit ? "Supplier updated." : "Supplier created.");
+            editing = null;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(SupplierDto s) =>
+        InvokeAsync(() => confirm.Show("DELETE SUPPLIER", $"Delete supplier '{s.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(s.Id); status.Success("Supplier deleted."); await LoadAsync(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private sealed class SupplierForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
+        public decimal Amount { get; set; }
+    }
+}

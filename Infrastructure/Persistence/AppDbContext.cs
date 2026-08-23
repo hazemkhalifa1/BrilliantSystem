@@ -1,0 +1,86 @@
+using BrilliantSystem.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace BrilliantSystem.Infrastructure.Persistence;
+
+/// <summary>
+/// EF Core DbContext that extends the Identity database model with our
+/// application entities. Keyed on Guid for both users and roles.
+/// </summary>
+public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<ProductWarehouse> ProductWarehouses => Set<ProductWarehouse>();
+
+    public DbSet<NotificationSubscription> NotificationSubscriptions => Set<NotificationSubscription>();
+
+    public DbSet<UserDeviceToken> UserDeviceTokens => Set<UserDeviceToken>();
+
+    public DbSet<Bank> Banks => Set<Bank>();
+
+    public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
+
+    public DbSet<Account> Accounts => Set<Account>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Applies every IEntityTypeConfiguration<TEntity> in this assembly.
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        // Rename the default Identity tables to cleaner names.
+        builder.Entity<ApplicationUser>(e => e.ToTable("Users"));
+        builder.Entity<IdentityRole<Guid>>(e => e.ToTable("Roles"));
+        builder.Entity<IdentityUserRole<Guid>>(e => e.ToTable("UserRoles"));
+        builder.Entity<IdentityUserClaim<Guid>>(e => e.ToTable("UserClaims"));
+        builder.Entity<IdentityUserLogin<Guid>>(e => e.ToTable("UserLogins"));
+        builder.Entity<IdentityRoleClaim<Guid>>(e => e.ToTable("RoleClaims"));
+        builder.Entity<IdentityUserToken<Guid>>(e => e.ToTable("UserTokens"));
+
+        // Add Configurations
+        builder.Entity<ManufacturingOrder>().Property(e => e.Quantity).HasPrecision(18, 4);
+        builder.Entity<OrderItem>().Property(e => e.Quantity).HasPrecision(18, 4);
+        builder.Entity<OrderItem>().HasOne(o => o.Warehouse).WithMany().OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<ProductWarehouse>().Property(e => e.Stock).HasPrecision(18, 4);
+        builder.Entity<Supplier>().Property(e => e.Amount).HasPrecision(18, 4);
+        builder.Entity<Transaction>().Property(e => e.Quantity).HasPrecision(18, 4);
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyAuditInfo();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Central place where the CreatedAt/UpdatedAt audit columns are
+    /// populated, so entities never have to do it themselves.
+    /// </summary>
+    private void ApplyAuditInfo()
+    {
+        var now = DateTime.UtcNow;
+
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added:
+                    entry.Entity.CreatedAt = now;
+                    entry.Entity.UpdatedAt = null;
+                    break;
+
+                case EntityState.Modified:
+                    entry.Entity.UpdatedAt = now;
+                    break;
+            }
+        }
+    }
+}

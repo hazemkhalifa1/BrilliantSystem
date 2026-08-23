@@ -1,0 +1,79 @@
+using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Features.Suppliers.Commands.CreateSupplier;
+using BrilliantSystem.Application.Features.Suppliers.Commands.DeleteSupplier;
+using BrilliantSystem.Application.Features.Suppliers.Commands.UpdateSupplier;
+using BrilliantSystem.Application.Features.Suppliers.Dtos;
+using BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers;
+using BrilliantSystem.Application.Features.Suppliers.Queries.GetSupplierById;
+using BrilliantSystem.Domain.Common;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BrilliantSystem.Api.Controllers
+{
+    public class SuppliersController : BaseAPIController
+    {
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(ApiResponse<SupplierDetalisDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<SupplierDetalisDto>>> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetSupplierByIdQuery(id), cancellationToken);
+            return Ok(ApiResponse<SupplierDetalisDto>.SuccessResult(result));
+        }
+
+
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<List<SupplierDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<SupplierDto>>>> GetSuppliers(
+            [FromQuery] string? search = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(
+                new GetAllSuppliersQuery { Search = search ?? string.Empty, Page = page, PageSize = pageSize },
+                cancellationToken);
+
+            return Ok(ApiResponse<List<SupplierDto>>.SuccessResult(result));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
+        [ProducesResponseType(typeof(ApiResponse<SupplierDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ApiResponse<SupplierDto>>> Create(
+            [FromBody] CreateSupplierCommand command,
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(command, cancellationToken);
+            return Ok(ApiResponse<SupplierDto>.SuccessResult(result, "Supplier created."));
+        }
+
+        [HttpPut("{id:guid}")]
+        [Authorize(Roles = Roles.Admin)]
+        [ProducesResponseType(typeof(ApiResponse<SupplierDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ApiResponse<SupplierDto>>> Update(
+            Guid id,
+            [FromBody] UpdateSupplierCommand command,
+            CancellationToken cancellationToken)
+        {
+            command.Id = id;
+            var result = await Mediator.Send(command, cancellationToken);
+            return Ok(ApiResponse<SupplierDto>.SuccessResult(result, "Supplier updated."));
+        }
+
+        [HttpDelete("{id:guid}")]
+        [Authorize(Roles = Roles.Admin)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<bool>>> Delete(Guid id, CancellationToken cancellationToken)
+        {
+            await Mediator.Send(new DeleteSupplierCommand(id), cancellationToken);
+            return Ok(ApiResponse<bool>.SuccessResult(true, "Supplier deleted."));
+        }
+    }
+}

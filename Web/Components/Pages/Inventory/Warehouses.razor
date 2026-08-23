@@ -1,0 +1,203 @@
+﻿@page "/warehouses"
+@attribute [Authorize]
+@inject WarehouseService Api
+
+<PageTitle>Warehouses // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">INVENTORY // STORAGE NODES</div>
+            <h1 class="page__title">WAREHOUSES</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW WAREHOUSE</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <section class="editor">
+            <div class="editor__title mono">@(isEdit ? "EDIT WAREHOUSE" : "NEW WAREHOUSE")</div>
+            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                <DataAnnotationsValidator />
+                <div class="field">
+                    <label class="label">NAME *</label>
+                    <InputText @bind-Value="editing.Name" class="input" />
+                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                </div>
+                <div class="field">
+                    <label class="label">LOCATION</label>
+                    <InputText @bind-Value="editing.Location" class="input" />
+                </div>
+                <div class="form__actions">
+                    <button type="submit" class="btn btn--primary">SAVE</button>
+                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@items.Count RECORDS // PAGE @(page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO WAREHOUSES FOUND.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead><tr><th>NAME</th><th>LOCATION</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var w in items)
+                    {
+                        <tr class="row--clickable" @onclick="() => ToggleDetails(w.Id)">
+                            <td>@w.Name <span class="mono muted">@detailsIcon(w.Id)</span></td>
+                            <td>@w.Location</td>
+                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(w)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(w)">DEL</button>
+                            </td>
+                        </tr>
+                        @if (expandedId == w.Id && details.TryGetValue(w.Id, out var det))
+                        {
+                            <tr class="row--details">
+                                <td colspan="3">
+                                    @if (det == null)
+                                    {
+                                        <span class="mono muted">LOADING...</span>
+                                    }
+                                    else if (det.ProductWarehouseDtos.Count == 0)
+                                    {
+                                        <span class="mono muted">// EMPTY WAREHOUSE - NO STOCK ROWS</span>
+                                    }
+                                    else
+                                    {
+                                        <table class="table table--nested">
+                                            <thead><tr><th>PRODUCT</th><th class="ta-r">STOCK</th></tr></thead>
+                                            <tbody>
+                                                @foreach (var s in det.ProductWarehouseDtos)
+                                                {
+                                                    <tr><td>@s.ProductName</td><td class="ta-r mono">@s.Stock.ToString("N2")</td></tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+
+        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<WarehouseDto> items = new();
+    private readonly Dictionary<Guid, WarehouseDetails?> details = new();
+    private Guid? expandedId;
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    private WarehouseForm? editing;
+    private bool isEdit;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private string detailsIcon(Guid id) => expandedId == id ? "[-]" : "[+]";
+
+    private async Task ToggleDetails(Guid id)
+    {
+        if (expandedId == id) { expandedId = null; return; }
+        expandedId = id;
+        details[id] = null;
+        try { details[id] = await Api.GetByIdAsync(id); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
+            hasNext = items.Count == PageSize;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate() { isEdit = false; editing = new WarehouseForm(); }
+    private void OpenEdit(WarehouseDto w) { isEdit = true; editing = new WarehouseForm { Id = w.Id, Name = w.Name, Location = w.Location }; }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            if (isEdit)
+                await Api.UpdateAsync(editing.Id, new WarehouseUpdateRequest { Name = editing.Name, Location = editing.Location });
+            else
+                await Api.CreateAsync(new WarehouseCreateRequest { Name = editing.Name, Location = editing.Location });
+            status.Success(isEdit ? "Warehouse updated." : "Warehouse created.");
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(WarehouseDto w) =>
+        InvokeAsync(() => confirm.Show("DELETE WAREHOUSE", $"Delete warehouse '{w.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(w.Id); status.Success("Warehouse deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        search = e.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ =>
+        {
+            page = 1;
+            await InvokeAsync(Load);
+        }, null, 400, Timeout.Infinite);
+    }
+
+    private sealed class WarehouseForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+    }
+}
+

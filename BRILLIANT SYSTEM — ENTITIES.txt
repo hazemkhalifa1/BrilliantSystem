@@ -1,0 +1,34 @@
+BRILLIANT SYSTEM — ENTITIES
+
+PRODUCT & INVENTORY
+☐ Brand (Done)
+☐ Product (Done)
+☐ Warehouse (Done)
+☐ ProductWarehouse (Done)
+☐ Transaction 
+
+CUSTOMER & OFFERS
+☐ Customer (Done)
+☐ SheetOffer (Done)
+☐ SheetOfferArea (Done)
+☐ SheetOfferAreaItem (Done)
+
+HR
+☐ Department (Done)
+☐ Employee (Done)
+☐ HiringDocType (Done)
+☐ HiringDoc
+☐ EmployeeHiringDoc
+☐ LeaveRecord
+
+BOM / MANUFACTURING
+☐ BOMList (Done)
+☐ BOMListItem (Done)
+☐ ManufacturingOrder
+
+PURCHASING / ORDERS
+☐ Supplier
+☐ PurchaseOrder
+☐ ReleaseOrder
+☐ AddOrder
+☐ OrderItem

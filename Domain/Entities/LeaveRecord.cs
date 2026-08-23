@@ -1,0 +1,19 @@
+﻿using BrilliantSystem.Domain.Enums;
+
+namespace BrilliantSystem.Domain.Entities
+{
+    public class LeaveRecord : BaseEntity
+    {
+        public DateOnly LeaveDate { get; set; }
+        public LeaveReason Reason { get; set; }
+        public int Days { get; set; }
+        public string Notes { get; set; } = string.Empty;
+
+        // Foreign Keys
+        public Guid EmployeeId { get; set; }
+
+        // Navigation Properties
+        public Employee Employee { get; set; } = new Employee();
+
+    }
+}

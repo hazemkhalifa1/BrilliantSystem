@@ -1,0 +1,126 @@
+@page "/products/{Id:guid}"
+@attribute [Authorize]
+@inject ProductService Api
+@inject NavigationManager Nav
+
+<PageTitle>@(card?.Name ?? "Product") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">INVENTORY // PRODUCT CARD</div>
+            <h1 class="page__title">@(string.IsNullOrEmpty(card?.Name) ? "..." : card!.Name.ToUpper())</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">&larr; BACK</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING CARD...</div>
+    }
+    else if (card is null)
+    {
+        <div class="empty mono">PRODUCT NOT FOUND.</div>
+    }
+    else
+    {
+        <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">INTERNAL CODE</span>
+                <span class="spec-box__value mono">@card.InternalCode</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">EXTERNAL CODE</span>
+                <span class="spec-box__value mono">@card.ExternalCode</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">BRAND</span>
+                <span class="spec-box__value">@card.BrandName.ToUpper()</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">TYPE</span>
+                <span class="spec-box__value">@card.ProductType.ToUpper()</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">UNIT PRICE</span>
+                <span class="spec-box__value mono">@card.Price.ToString("N2")</span>
+            </div>
+            <div class="spec-box spec-box--red">
+                <span class="spec-box__label mono">TOTAL STOCK</span>
+                <span class="spec-box__value mono">@card.Stock.ToString("N0")</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">// STOCK DISTRIBUTION</span></div>
+            @if (card.ProductWarehouseDtos.Count == 0)
+            {
+                <div class="empty mono">NO WAREHOUSE RECORDS.</div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>WAREHOUSE</th><th class="ta-r">STOCK</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in card.ProductWarehouseDtos)
+                        {
+                            <tr><td>@s.WarehouseName</td><td class="ta-r mono">@s.Stock.ToString("N0")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">// TRANSACTION LOG (@card.TransactionDtos.Count)</span></div>
+            @if (card.TransactionDtos.Count == 0)
+            {
+                <div class="empty mono">
+                    NO TRANSACTIONS RECORDED.<br />
+                    <span class="muted">BACKEND GAP: Transactions CQRS pipeline not implemented yet.</span>
+                </div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>DATE</th><th>WAREHOUSE</th><th>CUSTOMER</th><th>TYPE</th><th class="ta-r">QTY</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in card.TransactionDtos)
+                        {
+                            <tr>
+                                <td class="mono">@t.Date.ToString("yyyy-MM-dd")</td>
+                                <td>@t.WarehouseName</td>
+                                <td>@t.CustomerName</td>
+                                <td><span class="badge @(t.TransactionType == "In" ? "badge--blue" : "badge--red") mono">@t.TransactionType.ToUpper()</span></td>
+                                <td class="ta-r mono">@t.Quantity.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    public StatusBar status = default!;
+    private ProductCard? card;
+    private bool loading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            card = await Api.GetCardAsync(Id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/products");
+}

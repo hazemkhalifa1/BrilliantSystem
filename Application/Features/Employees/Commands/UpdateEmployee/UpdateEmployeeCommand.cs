@@ -1,0 +1,53 @@
+using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
+
+namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
+{
+    public record UpdateEmployeeCommand : IQuery<EmployeeDto>
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string GraduationUniversity { get; set; } = string.Empty;
+        public string TitleSpec { get; set; } = string.Empty;
+        public EmployeeLevels Level { get; set; }
+        public int Age { get; set; }
+        public bool IsDisability { get; set; }
+        public int YearsOfExperience { get; set; }
+        public DateTime HiringDate { get; set; }
+        public ContractType ContractType { get; set; }
+        public bool SocialInsurance { get; set; }
+        public bool MedicalGovInsurance { get; set; }
+        public EmployeeStatus Status { get; set; }
+        public decimal AnnualBalance { get; set; }
+        public decimal DueBalance { get; set; }
+        public decimal Salary { get; set; }
+        public decimal Imprest { get; set; }
+        public Guid HiringDocTypeId { get; set; }
+        public Guid DepartmentId { get; set; }
+
+        public static Employee ToEntity(UpdateEmployeeCommand command, ref Employee entity)
+        {
+            entity.Name = command.Name;
+            entity.GraduationUniversity = command.GraduationUniversity;
+            entity.TitleSpec = command.TitleSpec;
+            entity.Level = command.Level;
+            entity.Age = command.Age;
+            entity.IsDisability = command.IsDisability;
+            entity.YearsOfExperience = command.YearsOfExperience;
+            entity.HiringDate = command.HiringDate;
+            entity.ContractType = command.ContractType;
+            entity.SocialInsurance = command.SocialInsurance;
+            entity.MedicalGovInsurance = command.MedicalGovInsurance;
+            entity.Status = command.Status;
+            entity.AnnualBalance = command.AnnualBalance;
+            entity.DueBalance = command.DueBalance;
+            entity.Salary = command.Salary;
+            entity.Imprest = command.Imprest;
+            entity.HiringDocTypeId = command.HiringDocTypeId;
+            entity.DepartmentId = command.DepartmentId;
+            return entity;
+        }
+    }
+}

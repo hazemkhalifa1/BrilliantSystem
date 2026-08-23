@@ -1,0 +1,1991 @@
+﻿SubItemNo,SubItem,AccNo,Detailed,AccNo2,SubAccount,AccNo3,MainAccount
+1111,EGP,111,Cash On Hand (EGP),11,Current assets,1,Assets
+2111,USD,111,Cash On Hand (USD),11,Current assets,1,Assets
+3111,Euro,111,Cash On Hand (EURO),11,Current assets,1,Assets
+4111,Cheques On Hand,111,Cheques On Hand,11,Current assets,1,Assets
+1211,EGP,211,QNB BANK,11,Current assets,1,Assets
+2211,USD,211,QNB BANK,11,Current assets,1,Assets
+3211,EURO,211,QNB BANK,11,Current assets,1,Assets
+4211,SAR,211,QNB BANK,11,Current assets,1,Assets
+5211,CPS,211,QNB BANK,11,Current assets,1,Assets
+6211,SHOPPING VISA,211,QNB BANK,11,Current assets,1,Assets
+7211,EGP,211,SAIB Bank,11,Current assets,1,Assets
+8211,USD,211,SAIB Bank,11,Current assets,1,Assets
+9211,EURO,211,SAIB Bank,11,Current assets,1,Assets
+10211,EGP,211,ALEX BANK,11,Current assets,1,Assets
+11211,USD,211,ALEX BANK,11,Current assets,1,Assets
+12211,EURO,211,ALEX BANK,11,Current assets,1,Assets
+13211,Bank Facilities,211,ALEX BANK,11,Current assets,1,Assets
+14211,ENG.AYMAN GABER,211,SAIB Bank,11,Current assets,1,Assets
+15211,PREPAID_CARD,211,SAIB Bank,11,Current assets,1,Assets
+1311,فلافر هاوس,311,Trade Receivables,11,Current assets,1,Assets
+2311,ابو ايه للملاحه,311,Trade Receivables,11,Current assets,1,Assets
+3311,ارما للصابون,311,Trade Receivables,11,Current assets,1,Assets
+4311,اسمنت اسيوط,311,Trade Receivables,11,Current assets,1,Assets
+5311,الاسكندرية للادوية,311,Trade Receivables,11,Current assets,1,Assets
+6311,الدقهلية للدواجن,311,Trade Receivables,11,Current assets,1,Assets
+7311,باكين,311,Trade Receivables,11,Current assets,1,Assets
+8311,الو ايجيبت,311,Trade Receivables,11,Current assets,1,Assets
+9311,يونيكو,311,Trade Receivables,11,Current assets,1,Assets
+10311,شركة شركاء الحماية باكو,311,Trade Receivables,11,Current assets,1,Assets
+11311,جولدن باك,311,Trade Receivables,11,Current assets,1,Assets
+12311,"BALL BEVERAGE ",311,Trade Receivables,11,Current assets,1,Assets
+13311,شيفرون,311,Trade Receivables,11,Current assets,1,Assets
+14311,نايل تكنولوجي,311,Trade Receivables,11,Current assets,1,Assets
+15311,موندليز,311,Trade Receivables,11,Current assets,1,Assets
+16311,مارس,311,Trade Receivables,11,Current assets,1,Assets
+17311,بريللي,311,Trade Receivables,11,Current assets,1,Assets
+18311,3A GROUP,311,Trade Receivables,11,Current assets,1,Assets
+19311,زهران,311,Trade Receivables,11,Current assets,1,Assets
+20311,النسر,311,Trade Receivables,11,Current assets,1,Assets
+21311,توب الهندسية -ريفا فارما,311,Trade Receivables,11,Current assets,1,Assets
+22311,اويل تك,311,Trade Receivables,11,Current assets,1,Assets
+23311,اوريون,311,Trade Receivables,11,Current assets,1,Assets
+24311,الشركة المصرية السعودية,311,Trade Receivables,11,Current assets,1,Assets
+25311,XD EGEMAC,311,Trade Receivables,11,Current assets,1,Assets
+26311,SYMRISE,311,Trade Receivables,11,Current assets,1,Assets
+27311,السويدي للمحولات,311,Trade Receivables,11,Current assets,1,Assets
+28311,الجيزة للبلاستيك,311,Trade Receivables,11,Current assets,1,Assets
+29311,ALPLA TABA,311,Trade Receivables,11,Current assets,1,Assets
+30311,الهندسية للتصنيع(اندي),311,Trade Receivables,11,Current assets,1,Assets
+31311,ICAPP,311,Trade Receivables,11,Current assets,1,Assets
+32311,ريفا فارما,311,Trade Receivables,11,Current assets,1,Assets
+33311,ارك كونستركشن,311,Trade Receivables,11,Current assets,1,Assets
+34311,قنديل,311,Trade Receivables,11,Current assets,1,Assets
+35311,سالم الدفراوي - ايميكو,311,Trade Receivables,11,Current assets,1,Assets
+36311,الفرعونية للادوية,311,Trade Receivables,11,Current assets,1,Assets
+37311,PFN,311,Trade Receivables,11,Current assets,1,Assets
+38311,سيروبلاست,311,Trade Receivables,11,Current assets,1,Assets
+39311,ايجي مولد,311,Trade Receivables,11,Current assets,1,Assets
+40311,T&C,311,Trade Receivables,11,Current assets,1,Assets
+41311,نيو ايجيبت,311,Trade Receivables,11,Current assets,1,Assets
+42311,السويدي سيدكو,311,Trade Receivables,11,Current assets,1,Assets
+43311,HouseHold Cleaning Product Company Egypt,311,Trade Receivables,11,Current assets,1,Assets
+44311,ايفا فارما,311,Trade Receivables,11,Current assets,1,Assets
+45311,صافولا,311,Trade Receivables,11,Current assets,1,Assets
+46311,حسام موافي,311,Trade Receivables,11,Current assets,1,Assets
+47311,الصقر جروب,311,Trade Receivables,11,Current assets,1,Assets
+48311,كرنو للبلاستيك,311,Trade Receivables,11,Current assets,1,Assets
+49311,"الاسكندرية للانشاءات""طلعت مصطفى""",311,Trade Receivables,11,Current assets,1,Assets
+50311,كريم حمزاوي,311,Trade Receivables,11,Current assets,1,Assets
+51311,النساجون الشرقيون,311,Trade Receivables,11,Current assets,1,Assets
+52311,السويس للصلب,311,Trade Receivables,11,Current assets,1,Assets
+53311,"البركة""الجزيرة""",311,Trade Receivables,11,Current assets,1,Assets
+54311,انفوتك,311,Trade Receivables,11,Current assets,1,Assets
+55311,جامعة بدر,311,Trade Receivables,11,Current assets,1,Assets
+56311,EPCON,311,Trade Receivables,11,Current assets,1,Assets
+57311,الجزيرة للدهانات,311,Trade Receivables,11,Current assets,1,Assets
+58311,القاهرة للاعلاف,311,Trade Receivables,11,Current assets,1,Assets
+59311,نايل جاردن,311,Trade Receivables,11,Current assets,1,Assets
+60311,TITAN,311,Trade Receivables,11,Current assets,1,Assets
+61311,Karawia Pack,311,Trade Receivables,11,Current assets,1,Assets
+62311,TAKLA,311,Trade Receivables,11,Current assets,1,Assets
+63311,الجالي,311,Trade Receivables,11,Current assets,1,Assets
+64311,سيجما للتجارة والمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+65311,موفق مراد,311,Trade Receivables,11,Current assets,1,Assets
+66311,الشركة السعودية المصرية للاملاح والمعادن,311,Trade Receivables,11,Current assets,1,Assets
+67311,عماد صقر,311,Trade Receivables,11,Current assets,1,Assets
+68311,Cold Alex,311,Trade Receivables,11,Current assets,1,Assets
+69311,ITAL DOOR,311,Trade Receivables,11,Current assets,1,Assets
+70311,Edafco,311,Trade Receivables,11,Current assets,1,Assets
+71311,القدس للبلاستك,311,Trade Receivables,11,Current assets,1,Assets
+72311,اجرو لاند,311,Trade Receivables,11,Current assets,1,Assets
+73311,محمود رمضان,311,Trade Receivables,11,Current assets,1,Assets
+74311,محمد عبد المعطي,311,Trade Receivables,11,Current assets,1,Assets
+75311,Guardian Glass,311,Trade Receivables,11,Current assets,1,Assets
+76311,الفهد للصناعات الورقية,311,Trade Receivables,11,Current assets,1,Assets
+77311,الحياة للتصنيع والتنمية,311,Trade Receivables,11,Current assets,1,Assets
+78311,الشركة اللوجيستية لخدمات التخزين,311,Trade Receivables,11,Current assets,1,Assets
+79311,الصقر للمنتجات الزراعية,311,Trade Receivables,11,Current assets,1,Assets
+80311,جمال عبد القادر,311,Trade Receivables,11,Current assets,1,Assets
+81311,Marbella,311,Trade Receivables,11,Current assets,1,Assets
+82311,اليو مصر,311,Trade Receivables,11,Current assets,1,Assets
+83311,نايل فايبر لانتاج الياف البوليستر,311,Trade Receivables,11,Current assets,1,Assets
+84311,النساجون الشرقيون للسجاد,311,Trade Receivables,11,Current assets,1,Assets
+85311,Sphinx Glass,311,Trade Receivables,11,Current assets,1,Assets
+86311,IPI,311,Trade Receivables,11,Current assets,1,Assets
+87311,م.محمد قارا - حمادة الصعيدي,311,Trade Receivables,11,Current assets,1,Assets
+88311,المنصور للتجارة والتوزيع,311,Trade Receivables,11,Current assets,1,Assets
+89311,دريم مشرق للاغذية,311,Trade Receivables,11,Current assets,1,Assets
+90311,شعبان احمد,311,Trade Receivables,11,Current assets,1,Assets
+91311,محمود حسنين,311,Trade Receivables,11,Current assets,1,Assets
+92311,"شركة التجارة العالمية مجمع الخدمات""داندي مول""",311,Trade Receivables,11,Current assets,1,Assets
+93311,NAT PACK,311,Trade Receivables,11,Current assets,1,Assets
+94311,Korra Energi,311,Trade Receivables,11,Current assets,1,Assets
+95311,ميبكو للبلاستيك,311,Trade Receivables,11,Current assets,1,Assets
+96311,الشركة الهندسية للتصنيع والمشروعات,311,Trade Receivables,11,Current assets,1,Assets
+97311,IFF,311,Trade Receivables,11,Current assets,1,Assets
+98311,المتحدون,311,Trade Receivables,11,Current assets,1,Assets
+99311,ARMA,311,Trade Receivables,11,Current assets,1,Assets
+100311,الفا تكستايل,311,Trade Receivables,11,Current assets,1,Assets
+101311,JTI,311,Trade Receivables,11,Current assets,1,Assets
+102311,Cargil,311,Trade Receivables,11,Current assets,1,Assets
+103311,الكتروتك,311,Trade Receivables,11,Current assets,1,Assets
+104311,محمد عبدالله,311,Trade Receivables,11,Current assets,1,Assets
+105311,فاركو,311,Trade Receivables,11,Current assets,1,Assets
+106311,الزهراء للبلاستيك,311,Trade Receivables,11,Current assets,1,Assets
+107311,Quality Construction,311,Trade Receivables,11,Current assets,1,Assets
+108311,هاندي,311,Trade Receivables,11,Current assets,1,Assets
+109311,مكتب المشروعات الهندسيه,311,Trade Receivables,11,Current assets,1,Assets
+110311,Elfarasha,311,Trade Receivables,11,Current assets,1,Assets
+111311,Proactive,311,Trade Receivables,11,Current assets,1,Assets
+112311,جيد تكستايل,311,Trade Receivables,11,Current assets,1,Assets
+113311,مينا لطيف,311,Trade Receivables,11,Current assets,1,Assets
+114311,احمد عيد,311,Trade Receivables,11,Current assets,1,Assets
+115311,GPS,311,Trade Receivables,11,Current assets,1,Assets
+116311,البنا الهندسي,311,Trade Receivables,11,Current assets,1,Assets
+117311,الجيوشي للصلب,311,Trade Receivables,11,Current assets,1,Assets
+118311,ميلتيا للمنسوجات,311,Trade Receivables,11,Current assets,1,Assets
+119311,مصر اسبانيا,311,Trade Receivables,11,Current assets,1,Assets
+120311,المروة,311,Trade Receivables,11,Current assets,1,Assets
+121311,امريكانا,311,Trade Receivables,11,Current assets,1,Assets
+122311,مكتب جولدن الهندسي,311,Trade Receivables,11,Current assets,1,Assets
+123311,دومتي,311,Trade Receivables,11,Current assets,1,Assets
+124311,مطعم الصباحي,311,Trade Receivables,11,Current assets,1,Assets
+125311,مصر للطباعه,311,Trade Receivables,11,Current assets,1,Assets
+126311,Bait Food,311,Trade Receivables,11,Current assets,1,Assets
+127311,TEC,311,Trade Receivables,11,Current assets,1,Assets
+128311,لورد انترناشيونال,311,Trade Receivables,11,Current assets,1,Assets
+129311,PROTECTION,311,Trade Receivables,11,Current assets,1,Assets
+130311,مترو ماركت,311,Trade Receivables,11,Current assets,1,Assets
+131311,الاحمدي,311,Trade Receivables,11,Current assets,1,Assets
+132311,ميباكو,311,Trade Receivables,11,Current assets,1,Assets
+133311,هاني جاوا,311,Trade Receivables,11,Current assets,1,Assets
+134311,اصول للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+135311,سانيتا,311,Trade Receivables,11,Current assets,1,Assets
+136311,جرين هوب,311,Trade Receivables,11,Current assets,1,Assets
+137311,اسكندرية للحراريات,311,Trade Receivables,11,Current assets,1,Assets
+138311,"حلى مصر""عزة فهمي""",311,Trade Receivables,11,Current assets,1,Assets
+139311,بالم تكس,311,Trade Receivables,11,Current assets,1,Assets
+140311,مرافق للاعمال الكهروميكانيكية,311,Trade Receivables,11,Current assets,1,Assets
+141311,Agility Logistics,311,Trade Receivables,11,Current assets,1,Assets
+142311,جرين فارم,311,Trade Receivables,11,Current assets,1,Assets
+143311,الصعيد العامه للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+144311,ICAT,311,Trade Receivables,11,Current assets,1,Assets
+145311,الشوربجي,311,Trade Receivables,11,Current assets,1,Assets
+146311,المصرية الالمانية للبورسلين,311,Trade Receivables,11,Current assets,1,Assets
+147311,HVAC,311,Trade Receivables,11,Current assets,1,Assets
+148311,"الخضير مصر انترناشيونال ",311,Trade Receivables,11,Current assets,1,Assets
+149311,اشرف رزق,311,Trade Receivables,11,Current assets,1,Assets
+150311,نيو مارينا,311,Trade Receivables,11,Current assets,1,Assets
+151311,عبد الرحمن محمد,311,Trade Receivables,11,Current assets,1,Assets
+152311,زاهر لمنتجات الالبان,311,Trade Receivables,11,Current assets,1,Assets
+153311,احمد مصطفى سالم,311,Trade Receivables,11,Current assets,1,Assets
+154311,افكو مصر,311,Trade Receivables,11,Current assets,1,Assets
+155311,Target,311,Trade Receivables,11,Current assets,1,Assets
+156311,اوشن فودز,311,Trade Receivables,11,Current assets,1,Assets
+157311,تعمير للتنمية العمرانية,311,Trade Receivables,11,Current assets,1,Assets
+158311,لاكتو مصر,311,Trade Receivables,11,Current assets,1,Assets
+159311,ايتاس للمقاولات والتوريدات,311,Trade Receivables,11,Current assets,1,Assets
+160311,بيدو,311,Trade Receivables,11,Current assets,1,Assets
+161311,جديلة للصناعات المعدنيه,311,Trade Receivables,11,Current assets,1,Assets
+162311,الفطيم للبلاستيك,311,Trade Receivables,11,Current assets,1,Assets
+163311,VENTIC,311,Trade Receivables,11,Current assets,1,Assets
+164311,ارابياكس للتوريدات,311,Trade Receivables,11,Current assets,1,Assets
+165311,Blue Nile,311,Trade Receivables,11,Current assets,1,Assets
+166311,Seven Sky,311,Trade Receivables,11,Current assets,1,Assets
+167311,النساجون الشرقيون انترناشيونال,311,Trade Receivables,11,Current assets,1,Assets
+168311,بيراميدز للتجميل,311,Trade Receivables,11,Current assets,1,Assets
+169311,بابو ميديكا للمستلزمات الطبية,311,Trade Receivables,11,Current assets,1,Assets
+170311,محمد ابو الوفا,311,Trade Receivables,11,Current assets,1,Assets
+171311,Air Line,311,Trade Receivables,11,Current assets,1,Assets
+172311,الاهرام للدواجن,311,Trade Receivables,11,Current assets,1,Assets
+173311,الكتريك تكنولوجي,311,Trade Receivables,11,Current assets,1,Assets
+174311,الشركة العالمية للمواد الاستهلاكية,311,Trade Receivables,11,Current assets,1,Assets
+175311,مياه الشرب والصرف الصحي بالجبزة,311,Trade Receivables,11,Current assets,1,Assets
+176311,Tamron,311,Trade Receivables,11,Current assets,1,Assets
+177311,مودرن ستيل,311,Trade Receivables,11,Current assets,1,Assets
+178311,"افانتي ""خالد خشالة""",311,Trade Receivables,11,Current assets,1,Assets
+179311,النيل للمواد العازلة - بينتونيل,311,Trade Receivables,11,Current assets,1,Assets
+180311,شركة الصباح للصناعات الغذائية,311,Trade Receivables,11,Current assets,1,Assets
+181311,النساجون الشرقيون للمنسوجات,311,Trade Receivables,11,Current assets,1,Assets
+182311,ليدرز للمقاولات العامة والتوريدات,311,Trade Receivables,11,Current assets,1,Assets
+183311,فيروزينا,311,Trade Receivables,11,Current assets,1,Assets
+184311,جونسون,311,Trade Receivables,11,Current assets,1,Assets
+185311,الوليـــــــــــــــد بلاســـــــــــــــــت,311,Trade Receivables,11,Current assets,1,Assets
+186311,يارد للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+187311,DSV,311,Trade Receivables,11,Current assets,1,Assets
+188311,شركة ال سي جي للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+189311,الفجر للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+190311,الشركه العربيه الميكانكيه - ايميك,311,Trade Receivables,11,Current assets,1,Assets
+191311,العامر للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+192311,الصفا للاستيراد والتوريدات,311,Trade Receivables,11,Current assets,1,Assets
+193311,زينة لصناعة الورق,311,Trade Receivables,11,Current assets,1,Assets
+194311,ايمن الطيب,311,Trade Receivables,11,Current assets,1,Assets
+195311,ميكاترونيكس,311,Trade Receivables,11,Current assets,1,Assets
+196311,الاندلس للصناعات الدوائية,311,Trade Receivables,11,Current assets,1,Assets
+197311,روبيرد لصناعة الملابس,311,Trade Receivables,11,Current assets,1,Assets
+198311,THINK SOLUTION ENGINEERING,311,Trade Receivables,11,Current assets,1,Assets
+199311,ريدكون,311,Trade Receivables,11,Current assets,1,Assets
+200311,ريتش لاند,311,Trade Receivables,11,Current assets,1,Assets
+201311,تكنو عرب,311,Trade Receivables,11,Current assets,1,Assets
+202311,محمد صبري,311,Trade Receivables,11,Current assets,1,Assets
+203311,ايه اند ام انترناشيونال,311,Trade Receivables,11,Current assets,1,Assets
+204311,البروج للصناعات الغذائية,311,Trade Receivables,11,Current assets,1,Assets
+205311,العامرية للادوية,311,Trade Receivables,11,Current assets,1,Assets
+206311,بوتمان مصر,311,Trade Receivables,11,Current assets,1,Assets
+207311,بيرلا كربون,311,Trade Receivables,11,Current assets,1,Assets
+208311,ASA CONTRACTING,311,Trade Receivables,11,Current assets,1,Assets
+209311,ايمن فؤاد,311,Trade Receivables,11,Current assets,1,Assets
+210311,فود باسكت,311,Trade Receivables,11,Current assets,1,Assets
+211311,مصنع الوان,311,Trade Receivables,11,Current assets,1,Assets
+212311,الافق للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+213311,ايروديناميك - احمد عبد الحق,311,Trade Receivables,11,Current assets,1,Assets
+214311,شادي احمد عبد الغني,311,Trade Receivables,11,Current assets,1,Assets
+215311,الابلاطابا,311,Trade Receivables,11,Current assets,1,Assets
+216311,ALEX APPARELS,311,Trade Receivables,11,Current assets,1,Assets
+217311,مستقبل مصر للبورسلين,311,Trade Receivables,11,Current assets,1,Assets
+218311,شركة سكويا للاستثمار الصناعي,311,Trade Receivables,11,Current assets,1,Assets
+219311,موندي جروب,311,Trade Receivables,11,Current assets,1,Assets
+220311,البركه للتغليف - فراس نور,311,Trade Receivables,11,Current assets,1,Assets
+221311,امون ستيل,311,Trade Receivables,11,Current assets,1,Assets
+222311,طيبة للمقاولات العامة والتوريدات - احمد مرسي,311,Trade Receivables,11,Current assets,1,Assets
+223311,جلوبي انترناشيونال,311,Trade Receivables,11,Current assets,1,Assets
+224311,المنيري,311,Trade Receivables,11,Current assets,1,Assets
+225311,بلازا,311,Trade Receivables,11,Current assets,1,Assets
+226311,فيتابيوتيكس,311,Trade Receivables,11,Current assets,1,Assets
+227311,ديتيلز للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+228311,عمرو حسن - المكتب الفني,311,Trade Receivables,11,Current assets,1,Assets
+229311,غندور مصر,311,Trade Receivables,11,Current assets,1,Assets
+230311,جريت فروت,311,Trade Receivables,11,Current assets,1,Assets
+231311,العربي جروب,311,Trade Receivables,11,Current assets,1,Assets
+232311,خلفاء وجدي مؤمن,311,Trade Receivables,11,Current assets,1,Assets
+233311,هيمتس,311,Trade Receivables,11,Current assets,1,Assets
+234311,البركة لتحويل الورق,311,Trade Receivables,11,Current assets,1,Assets
+235311,المجموعة الدولية للدهانات الحديثة ميدو,311,Trade Receivables,11,Current assets,1,Assets
+236311,كيلوجز نولارام نودلز مصر,311,Trade Receivables,11,Current assets,1,Assets
+237311,م.علاء,311,Trade Receivables,11,Current assets,1,Assets
+238311,مينا فارما للادوية,311,Trade Receivables,11,Current assets,1,Assets
+239311,"جمال عبد الناصر "" جيو مترك للمقاولات""",311,Trade Receivables,11,Current assets,1,Assets
+240311,العوجان - كوكاكولا,311,Trade Receivables,11,Current assets,1,Assets
+241311,امداد للتجارة والمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+242311,بيراميدز للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+243311,الدقهلية للاعلاف,311,Trade Receivables,11,Current assets,1,Assets
+244311,رويال للاعشاب,311,Trade Receivables,11,Current assets,1,Assets
+245311,EMPEC,311,Trade Receivables,11,Current assets,1,Assets
+246311,"الخرافي ناشيونال ",311,Trade Receivables,11,Current assets,1,Assets
+247311,محمد عبد الخالق,311,Trade Receivables,11,Current assets,1,Assets
+248311,"احمد رمضان ""ثري ايه جروب""",311,Trade Receivables,11,Current assets,1,Assets
+249311,اركروما ايجيبت للكيماويات,311,Trade Receivables,11,Current assets,1,Assets
+250311,م ابو النور,311,Trade Receivables,11,Current assets,1,Assets
+251311,برواكتيف سوليوشن,311,Trade Receivables,11,Current assets,1,Assets
+252311,محمد كمال عبد الونيس,311,Trade Receivables,11,Current assets,1,Assets
+253311,محمود عبد السلام,311,Trade Receivables,11,Current assets,1,Assets
+254311,ماج للتكييف,311,Trade Receivables,11,Current assets,1,Assets
+255311,"فالكون لابراج التبريد ""مؤمن السيسي""",311,Trade Receivables,11,Current assets,1,Assets
+256311,عبدالله الجابري - SAND SHIPPING-AS AGENTY ONLY,311,Trade Receivables,11,Current assets,1,Assets
+257311,الشركة العربية للاستثمار العقاري والسياحي (اوميجا)-الدرديري,311,Trade Receivables,11,Current assets,1,Assets
+258311,"المؤسسه الهندسيه ",311,Trade Receivables,11,Current assets,1,Assets
+259311,مستشفى سموحه,311,Trade Receivables,11,Current assets,1,Assets
+260311,شاهينلر,311,Trade Receivables,11,Current assets,1,Assets
+261311,إبراهيم علي,311,Trade Receivables,11,Current assets,1,Assets
+262311,الشركة العربية للهندسة الميكانيكية,311,Trade Receivables,11,Current assets,1,Assets
+263311,السيد جمال,311,Trade Receivables,11,Current assets,1,Assets
+264311,محمود الزيات,311,Trade Receivables,11,Current assets,1,Assets
+265311,هيئة قناة السويس,311,Trade Receivables,11,Current assets,1,Assets
+266311,عبدالله الجندي,311,Trade Receivables,11,Current assets,1,Assets
+267311,ALEX FAN,311,Trade Receivables,11,Current assets,1,Assets
+268311,مدينون متنوعون,311,Trade Receivables,11,Current assets,1,Assets
+269311,"دار العالمية للتشييد والبناء ",311,Trade Receivables,11,Current assets,1,Assets
+270311,يوني فود,311,Trade Receivables,11,Current assets,1,Assets
+271311,طارق اسماعيل,311,Trade Receivables,11,Current assets,1,Assets
+272311,"AR ECOLOGY AND CONSTRUCTION ",311,Trade Receivables,11,Current assets,1,Assets
+273311,م.جمال السيد,311,Trade Receivables,11,Current assets,1,Assets
+274311,الاندلسية - م.جمال اسماعيل,311,Trade Receivables,11,Current assets,1,Assets
+275311,الرواد للمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+276311,تيم وورك للمقاولات والصيانه,311,Trade Receivables,11,Current assets,1,Assets
+277311,"شركة ليدز "" وليد مصطفى""",311,Trade Receivables,11,Current assets,1,Assets
+278311,سما ايجيبت,311,Trade Receivables,11,Current assets,1,Assets
+279311,هارون تريند,311,Trade Receivables,11,Current assets,1,Assets
+280311,السويس للاكياس,311,Trade Receivables,11,Current assets,1,Assets
+281311,القاهرة الجديدة للدواجن,311,Trade Receivables,11,Current assets,1,Assets
+282311,بيست تريد,311,Trade Receivables,11,Current assets,1,Assets
+283311,احمد الكيلاني,311,Trade Receivables,11,Current assets,1,Assets
+284311,محمد الطيب,311,Trade Receivables,11,Current assets,1,Assets
+285311,احمد سلام,311,Trade Receivables,11,Current assets,1,Assets
+286311,نصر فودة,311,Trade Receivables,11,Current assets,1,Assets
+287311,محمد هشام - الرواد,311,Trade Receivables,11,Current assets,1,Assets
+288311,محمد فاروق عبد الخالق,311,Trade Receivables,11,Current assets,1,Assets
+289311,Yes Pack,311,Trade Receivables,11,Current assets,1,Assets
+290311,اونسبك توكل للهندسه والمقاولات,311,Trade Receivables,11,Current assets,1,Assets
+291311,الشيخ محمد,311,Trade Receivables,11,Current assets,1,Assets
+292311,دار السلام للثلاجات,311,Trade Receivables,11,Current assets,1,Assets
+293311,لاميراتكس,311,Trade Receivables,11,Current assets,1,Assets
+294311,محمد هاشم,311,Trade Receivables,11,Current assets,1,Assets
+295311,اتش بي للصناعات الغائية,311,Trade Receivables,11,Current assets,1,Assets
+296311,محمد العربي,311,Trade Receivables,11,Current assets,1,Assets
+297311,"حلي مصر ""عزة فهمي""",311,Trade Receivables,11,Current assets,1,Assets
+298311,هشام ابو سريع,311,Trade Receivables,11,Current assets,1,Assets
+299311,اسست لوجيستيك للتخزين - الورداني,311,Trade Receivables,11,Current assets,1,Assets
+300311,شادي الكردي,311,Trade Receivables,11,Current assets,1,Assets
+301311,محمد عبد الوهاب,311,Trade Receivables,11,Current assets,1,Assets
+302311,وسام كامل - شركة بوينت بيرج,311,Trade Receivables,11,Current assets,1,Assets
+303311,محمد جمعه,311,Trade Receivables,11,Current assets,1,Assets
+304311,شركة تاج,311,Trade Receivables,11,Current assets,1,Assets
+305311,البحر المتوسط للغزل,311,Trade Receivables,11,Current assets,1,Assets
+306311,محمد محسن - مزارع الاسماك,311,Trade Receivables,11,Current assets,1,Assets
+307311,شركة ديسال تكنولوجي,311,Trade Receivables,11,Current assets,1,Assets
+308311,فندق صن رايز,311,Trade Receivables,11,Current assets,1,Assets
+309311,هاني صالح,311,Trade Receivables,11,Current assets,1,Assets
+310311,شركة المقر,311,Trade Receivables,11,Current assets,1,Assets
+311311,شركة اوركيديا للصناعات الدوائية,311,Trade Receivables,11,Current assets,1,Assets
+312311,مزرعة المرمر,311,Trade Receivables,11,Current assets,1,Assets
+313311,منصور علي محمد,311,Trade Receivables,11,Current assets,1,Assets
+314311,Golden Cheese,311,Trade Receivables,11,Current assets,1,Assets
+315311,"عبدالله الجابري  ",311,Trade Receivables,11,Current assets,1,Assets
+316311,الشركة الرباعيه فورتكس للنسجيات,311,Trade Receivables,11,Current assets,1,Assets
+317311,الابتكار الهندسية للانشاءات,311,Trade Receivables,11,Current assets,1,Assets
+318311,المجموعه الدولية لتجارة المواد الغذائية اوسكار جراند استورز,311,Trade Receivables,11,Current assets,1,Assets
+319311,الفرسان,311,Trade Receivables,11,Current assets,1,Assets
+320311,"محمود حسن ",311,Trade Receivables,11,Current assets,1,Assets
+321311,موج للهندسه والصناعه,311,Trade Receivables,11,Current assets,1,Assets
+322311,جمال عادل,311,Trade Receivables,11,Current assets,1,Assets
+323311,الشركة المصرية للاستثمار الغذائي,311,Trade Receivables,11,Current assets,1,Assets
+324311,محمود شحاتة مجموعة السلام,311,Trade Receivables,11,Current assets,1,Assets
+325311,الهندسية للتكييف واعمال الالكتروميكانيك,311,Trade Receivables,11,Current assets,1,Assets
+326311,الشركه المصريه للاستثمار الغذائي,311,Trade Receivables,11,Current assets,1,Assets
+327311,القاهرة للدواجن,311,Trade Receivables,11,Current assets,1,Assets
+328311,سفنكس لصناعة الادوات الصحية,311,Trade Receivables,11,Current assets,1,Assets
+329311,جونسون كنترولز,311,Trade Receivables,11,Current assets,1,Assets
+330311,اولاد سيد حنفي وشركاه - احمد عفيفي,311,Trade Receivables,11,Current assets,1,Assets
+1411,دكت ماستر,411,Advances to Suppliers,11,Current assets,1,Assets
+2411,الرضوان,411,Advances to Suppliers,11,Current assets,1,Assets
+3411,روزنبرج,411,Advances to Suppliers,11,Current assets,1,Assets
+4411,كالمونيوم,411,Advances to Suppliers,11,Current assets,1,Assets
+5411,الشركة المصرية للاسطمبات,411,Advances to Suppliers,11,Current assets,1,Assets
+6411,BVN,411,Advances to Suppliers,11,Current assets,1,Assets
+7411,KINGSPAN,411,Advances to Suppliers,11,Current assets,1,Assets
+8411,موتور هاوس,411,Advances to Suppliers,11,Current assets,1,Assets
+9411,"العالمية جروب ",411,Advances to Suppliers,11,Current assets,1,Assets
+10411,Leader Spray Technologe co,411,Advances to Suppliers,11,Current assets,1,Assets
+11411,"CHANGSHA EAWAYFILTER EQUIPMENT CO ",411,Advances to Suppliers,11,Current assets,1,Assets
+12411,الاندلس تردينغ,411,Advances to Suppliers,11,Current assets,1,Assets
+13411,Fujian jinghui Environment lapplication,411,Advances to Suppliers,11,Current assets,1,Assets
+14411,Alexandria trading co.,411,Advances to Suppliers,11,Current assets,1,Assets
+15411,محمود حسنين,411,Advances to Suppliers,11,Current assets,1,Assets
+16411,"عبد اللطيف "" كورنرات PID""",411,Advances to Suppliers,11,Current assets,1,Assets
+17411,المهندس,411,Advances to Suppliers,11,Current assets,1,Assets
+18411,الاندلسيه,411,Advances to Suppliers,11,Current assets,1,Assets
+19411,"بهنساوي""شركة الكوثر""",411,Advances to Suppliers,11,Current assets,1,Assets
+20411,اسماعيل فضل,411,Advances to Suppliers,11,Current assets,1,Assets
+21411,كنترول سيتي للتوريدات الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+22411,المصرية للادوات والكابلات الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+23411,سبارك للتجارة,411,Advances to Suppliers,11,Current assets,1,Assets
+24411,الطارق للسيارات,411,Advances to Suppliers,11,Current assets,1,Assets
+25411,"النيل للكابلات""مورد""",411,Advances to Suppliers,11,Current assets,1,Assets
+26411,ستايل تيم للبلاستيك,411,Advances to Suppliers,11,Current assets,1,Assets
+27411,ثري ام انترناشيونال للمقاولات,411,Advances to Suppliers,11,Current assets,1,Assets
+28411,دوكا ايجيبت,411,Advances to Suppliers,11,Current assets,1,Assets
+29411,الصقر للسقالات والشدات,411,Advances to Suppliers,11,Current assets,1,Assets
+30411,GREEN FOAM INSULATION MATERIAL,411,Advances to Suppliers,11,Current assets,1,Assets
+31411,Bright Star,411,Advances to Suppliers,11,Current assets,1,Assets
+32411,"Sonniger polska ",411,Advances to Suppliers,11,Current assets,1,Assets
+33411,HW,411,Advances to Suppliers,11,Current assets,1,Assets
+34411,م.باسم ( انسيدر ),411,Advances to Suppliers,11,Current assets,1,Assets
+35411,WAM Egypt,411,Advances to Suppliers,11,Current assets,1,Assets
+36411,Donaldson,411,Advances to Suppliers,11,Current assets,1,Assets
+37411,ايجي بلاست,411,Advances to Suppliers,11,Current assets,1,Assets
+38411,انترادا للمعارض,411,Advances to Suppliers,11,Current assets,1,Assets
+39411,مكتب اسكندريه التجاري الهندسي,411,Advances to Suppliers,11,Current assets,1,Assets
+40411,محمد عمر محمود,411,Advances to Suppliers,11,Current assets,1,Assets
+41411,عادل عبدالرحمن عبدالفتاح,411,Advances to Suppliers,11,Current assets,1,Assets
+42411,UNIGULF,411,Advances to Suppliers,11,Current assets,1,Assets
+43411,"احمد علي "" التوكيل""",411,Advances to Suppliers,11,Current assets,1,Assets
+44411,شركة سويتكو,411,Advances to Suppliers,11,Current assets,1,Assets
+45411,APEX,411,Advances to Suppliers,11,Current assets,1,Assets
+46411,اوميجا,411,Advances to Suppliers,11,Current assets,1,Assets
+47411,كيرماري,411,Advances to Suppliers,11,Current assets,1,Assets
+48411,Pro Tec,411,Advances to Suppliers,11,Current assets,1,Assets
+49411,جي اف للتوريدات,411,Advances to Suppliers,11,Current assets,1,Assets
+50411,شركة توب فيبر جلاس,411,Advances to Suppliers,11,Current assets,1,Assets
+51411,كنترول ورلد للتوريدات الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+52411,UNIVERN,411,Advances to Suppliers,11,Current assets,1,Assets
+53411,VTS,411,Advances to Suppliers,11,Current assets,1,Assets
+54411,السويدي باور للكابلات,411,Advances to Suppliers,11,Current assets,1,Assets
+55411,الصعيد للصناعات الغذائية,411,Advances to Suppliers,11,Current assets,1,Assets
+56411,جازيل تريد,411,Advances to Suppliers,11,Current assets,1,Assets
+57411,كونكس للتجارة والهندسه - كايرو ستيل,411,Advances to Suppliers,11,Current assets,1,Assets
+58411,الجالي,411,Advances to Suppliers,11,Current assets,1,Assets
+59411,ايلاف,411,Advances to Suppliers,11,Current assets,1,Assets
+60411,كايرو اكسبو للتسويق الالكتروني,411,Advances to Suppliers,11,Current assets,1,Assets
+61411,مبروك عطية,411,Advances to Suppliers,11,Current assets,1,Assets
+62411,اكتوبر للمواسير البلاستيكية,411,Advances to Suppliers,11,Current assets,1,Assets
+63411,المصرية الخليجيه للصناعات الهندسية - ايجي جولف,411,Advances to Suppliers,11,Current assets,1,Assets
+64411,الجمهورية لتجارة المواسير والاستانلس,411,Advances to Suppliers,11,Current assets,1,Assets
+65411,محمد عادل ديبو,411,Advances to Suppliers,11,Current assets,1,Assets
+66411,GAUZER,411,Advances to Suppliers,11,Current assets,1,Assets
+67411,الامين للمقاولات,411,Advances to Suppliers,11,Current assets,1,Assets
+68411,حبيش للاعمال الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+69411,"المؤسسة الفنية للتركيبات الكهربائية""خالد عارف شوقي""",411,Advances to Suppliers,11,Current assets,1,Assets
+70411,الشركة الافريقية للتجارة والهندسة,411,Advances to Suppliers,11,Current assets,1,Assets
+71411,ايجات,411,Advances to Suppliers,11,Current assets,1,Assets
+72411,دار الخبرة,411,Advances to Suppliers,11,Current assets,1,Assets
+73411,طيبة المنزلاوي,411,Advances to Suppliers,11,Current assets,1,Assets
+74411,نافكو,411,Advances to Suppliers,11,Current assets,1,Assets
+75411,"الطاهر "" عصام محمدين""",411,Advances to Suppliers,11,Current assets,1,Assets
+76411,NOVOTEL,411,Advances to Suppliers,11,Current assets,1,Assets
+77411,عزت اللاهي,411,Advances to Suppliers,11,Current assets,1,Assets
+78411,"المصرية الالمانية للمواسير ""ايجيك""",411,Advances to Suppliers,11,Current assets,1,Assets
+79411,ليدرز,411,Advances to Suppliers,11,Current assets,1,Assets
+80411,تكنو ماستر,411,Advances to Suppliers,11,Current assets,1,Assets
+81411,اسكيمو,411,Advances to Suppliers,11,Current assets,1,Assets
+82411,محمد يماني محمد,411,Advances to Suppliers,11,Current assets,1,Assets
+83411,شركة ام كي للتجارة المتكاملة,411,Advances to Suppliers,11,Current assets,1,Assets
+84411,محمد علام,411,Advances to Suppliers,11,Current assets,1,Assets
+85411,زمزم للصناعات الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+86411,احمد عبد الجليل,411,Advances to Suppliers,11,Current assets,1,Assets
+87411,كيان للاستيراد والتصدير,411,Advances to Suppliers,11,Current assets,1,Assets
+88411,العنان للتوريدات العمومية,411,Advances to Suppliers,11,Current assets,1,Assets
+89411,عبد العزيز التحيتي,411,Advances to Suppliers,11,Current assets,1,Assets
+90411,نور ميكس للخرسانه,411,Advances to Suppliers,11,Current assets,1,Assets
+91411,القادسية للحديد,411,Advances to Suppliers,11,Current assets,1,Assets
+92411,مكتبة التبارك,411,Advances to Suppliers,11,Current assets,1,Assets
+93411,هاي ميكس للخرسانه,411,Advances to Suppliers,11,Current assets,1,Assets
+94411,ايهاب عبد العزيز,411,Advances to Suppliers,11,Current assets,1,Assets
+95411,حجاج سيد رياض,411,Advances to Suppliers,11,Current assets,1,Assets
+96411,الشركة الحديثة للمنتجات الخرسانية,411,Advances to Suppliers,11,Current assets,1,Assets
+97411,محمود محمد السيد شحاتة,411,Advances to Suppliers,11,Current assets,1,Assets
+98411,ناصر خليفة,411,Advances to Suppliers,11,Current assets,1,Assets
+99411,الشركة العربية للهندسة الميكانيكية,411,Advances to Suppliers,11,Current assets,1,Assets
+100411,كليماستر للحلول الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+101411,طوبلاط للانتاج المعماري,411,Advances to Suppliers,11,Current assets,1,Assets
+102411,مطعم ابو شقرة,411,Advances to Suppliers,11,Current assets,1,Assets
+103411,حسيني حسن الشربيني,411,Advances to Suppliers,11,Current assets,1,Assets
+104411,العصرية للهندسة والتجارة,411,Advances to Suppliers,11,Current assets,1,Assets
+105411,فرحان محمد طه,411,Advances to Suppliers,11,Current assets,1,Assets
+106411,حلواني العبد,411,Advances to Suppliers,11,Current assets,1,Assets
+107411,احمد كامل - مقاول السباكة,411,Advances to Suppliers,11,Current assets,1,Assets
+108411,محمد عويس شعبان محمود,411,Advances to Suppliers,11,Current assets,1,Assets
+109411,محمد حفظي,411,Advances to Suppliers,11,Current assets,1,Assets
+110411,مركز البناء والديكور - داري,411,Advances to Suppliers,11,Current assets,1,Assets
+111411,ماجد عبد المسيح رزق,411,Advances to Suppliers,11,Current assets,1,Assets
+112411,يورو مصر,411,Advances to Suppliers,11,Current assets,1,Assets
+113411,انفينتي,411,Advances to Suppliers,11,Current assets,1,Assets
+114411,علاء عيد عبد الفتاح,411,Advances to Suppliers,11,Current assets,1,Assets
+115411,الشاذلي للمواتير,411,Advances to Suppliers,11,Current assets,1,Assets
+116411,النور للاعمال الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+117411,"المصرية لاعمال الحريق ""ايجي فاير""",411,Advances to Suppliers,11,Current assets,1,Assets
+118411,"مصر النور ",411,Advances to Suppliers,11,Current assets,1,Assets
+119411,طيبة العبور استيل,411,Advances to Suppliers,11,Current assets,1,Assets
+120411,الشركة العالمية للصوف الصخري - روكال,411,Advances to Suppliers,11,Current assets,1,Assets
+121411,GENCO,411,Advances to Suppliers,11,Current assets,1,Assets
+122411,Masry Group,411,Advances to Suppliers,11,Current assets,1,Assets
+123411,سباركس للتجارة والتوريدات,411,Advances to Suppliers,11,Current assets,1,Assets
+124411,سينا ستار,411,Advances to Suppliers,11,Current assets,1,Assets
+125411,كابيتال وان,411,Advances to Suppliers,11,Current assets,1,Assets
+126411,البحر الاحمر للمواسير ولوازمها,411,Advances to Suppliers,11,Current assets,1,Assets
+127411,شركة الشيخ للتجارة والتوريدات,411,Advances to Suppliers,11,Current assets,1,Assets
+128411,تكنوسيل,411,Advances to Suppliers,11,Current assets,1,Assets
+129411,توكل للصتاعات المعدنية,411,Advances to Suppliers,11,Current assets,1,Assets
+130411,"علي طرفاية ""مقاول خرسانة الارض""",411,Advances to Suppliers,11,Current assets,1,Assets
+131411,صبحي صديق,411,Advances to Suppliers,11,Current assets,1,Assets
+132411,وليد شعبان,411,Advances to Suppliers,11,Current assets,1,Assets
+133411,مسار للصناعات الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+134411,ريجينسي جيت,411,Advances to Suppliers,11,Current assets,1,Assets
+135411,يونيست للدهانات,411,Advances to Suppliers,11,Current assets,1,Assets
+136411,ايكون,411,Advances to Suppliers,11,Current assets,1,Assets
+137411,اكوا اكتوبر,411,Advances to Suppliers,11,Current assets,1,Assets
+138411,احمد فراج,411,Advances to Suppliers,11,Current assets,1,Assets
+139411,سيد محمود,411,Advances to Suppliers,11,Current assets,1,Assets
+140411,الرحمة لتشغيل وتشكيل المعادن,411,Advances to Suppliers,11,Current assets,1,Assets
+141411,عمرو عبد المنصف,411,Advances to Suppliers,11,Current assets,1,Assets
+142411,منتصر علي عبد الصادق,411,Advances to Suppliers,11,Current assets,1,Assets
+143411,البارون,411,Advances to Suppliers,11,Current assets,1,Assets
+144411,رويال للتسويق والتوكيلات,411,Advances to Suppliers,11,Current assets,1,Assets
+145411,السويدي للصناعات الهندسيه - ساي,411,Advances to Suppliers,11,Current assets,1,Assets
+146411,الكرنك ستيل,411,Advances to Suppliers,11,Current assets,1,Assets
+147411,اسلام محمد - مقاول الايروسول,411,Advances to Suppliers,11,Current assets,1,Assets
+148411,شركة الاتحاد الاستثماري للتصنيع يونيفست,411,Advances to Suppliers,11,Current assets,1,Assets
+149411,ميجاليكتريك,411,Advances to Suppliers,11,Current assets,1,Assets
+150411,احمد سعيد فكري,411,Advances to Suppliers,11,Current assets,1,Assets
+151411,هاني سعد,411,Advances to Suppliers,11,Current assets,1,Assets
+152411,راية للالكترونيات,411,Advances to Suppliers,11,Current assets,1,Assets
+153411,النبراوي للتوريدات,411,Advances to Suppliers,11,Current assets,1,Assets
+154411,المصرية للهندسة - خالد مرعي محمد محمد عامر,411,Advances to Suppliers,11,Current assets,1,Assets
+155411,سيباي,411,Advances to Suppliers,11,Current assets,1,Assets
+156411,كول فالي جروب الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+157411,التقوى لتجارة العدد,411,Advances to Suppliers,11,Current assets,1,Assets
+158411,ايتك للتكنولوجيا الذكية,411,Advances to Suppliers,11,Current assets,1,Assets
+159411,باور سنتر,411,Advances to Suppliers,11,Current assets,1,Assets
+160411,الجمهورية للمواد العازلة,411,Advances to Suppliers,11,Current assets,1,Assets
+161411,"قباء ",411,Advances to Suppliers,11,Current assets,1,Assets
+162411,الكومـــــــــــــــــــــــــي,411,Advances to Suppliers,11,Current assets,1,Assets
+163411,شركة تاب الشركه الهندسيه لخدمات الظبط والموازنه,411,Advances to Suppliers,11,Current assets,1,Assets
+164411,دبي فون,411,Advances to Suppliers,11,Current assets,1,Assets
+165411,بيت الكهرباء,411,Advances to Suppliers,11,Current assets,1,Assets
+166411,ايجيبت استيل,411,Advances to Suppliers,11,Current assets,1,Assets
+167411,الهدى للاستيراد,411,Advances to Suppliers,11,Current assets,1,Assets
+168411,المناهري لتجارة الخراطيم ومستلزماتها,411,Advances to Suppliers,11,Current assets,1,Assets
+169411,فيوتشر تكنولوجي,411,Advances to Suppliers,11,Current assets,1,Assets
+170411,احمد محمد صبري,411,Advances to Suppliers,11,Current assets,1,Assets
+171411,مارموكس مصر,411,Advances to Suppliers,11,Current assets,1,Assets
+172411,تكنولوجيا الهواء المضغوط الحجاز مصر,411,Advances to Suppliers,11,Current assets,1,Assets
+173411,اولاد يس,411,Advances to Suppliers,11,Current assets,1,Assets
+174411,الكيان للاستيراد والتصدير,411,Advances to Suppliers,11,Current assets,1,Assets
+175411,هشام حنفي وشركاه - المكتب التجاري,411,Advances to Suppliers,11,Current assets,1,Assets
+176411,المؤسسة المصرية للتجارة والتوريدات - اولاد غنيم,411,Advances to Suppliers,11,Current assets,1,Assets
+177411,انتر كايرو لصناعة الالمونيوم,411,Advances to Suppliers,11,Current assets,1,Assets
+178411,VENTILATION EGYPT,411,Advances to Suppliers,11,Current assets,1,Assets
+179411,السلاب,411,Advances to Suppliers,11,Current assets,1,Assets
+180411,الروماني للابواب,411,Advances to Suppliers,11,Current assets,1,Assets
+181411,كايرو فوم,411,Advances to Suppliers,11,Current assets,1,Assets
+182411,احمد صادق السويدي,411,Advances to Suppliers,11,Current assets,1,Assets
+183411,اتيكو جروب,411,Advances to Suppliers,11,Current assets,1,Assets
+184411,محمد المعتز بالله بسيوني,411,Advances to Suppliers,11,Current assets,1,Assets
+185411,سيراميكا كليوباترا,411,Advances to Suppliers,11,Current assets,1,Assets
+186411,عادل محمد - الحداد,411,Advances to Suppliers,11,Current assets,1,Assets
+187411,السيف للالوميتال,411,Advances to Suppliers,11,Current assets,1,Assets
+188411,ايجي تريد للتجارة ومواد البناء,411,Advances to Suppliers,11,Current assets,1,Assets
+189411,المنار للصناعه,411,Advances to Suppliers,11,Current assets,1,Assets
+190411,لوس اميجوس للتجارة والاستشارات,411,Advances to Suppliers,11,Current assets,1,Assets
+191411,GO HUGGY,411,Advances to Suppliers,11,Current assets,1,Assets
+192411,جلوبال كيميكالز,411,Advances to Suppliers,11,Current assets,1,Assets
+193411,شركة ارو زان للابواب الخشبيه,411,Advances to Suppliers,11,Current assets,1,Assets
+194411,مركز ماكينات ومستلزمات الالمونيوم- شريف علي سيد,411,Advances to Suppliers,11,Current assets,1,Assets
+195411,شركة نبراس للادوات الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+196411,شركة الامل للتجارة الخارجية,411,Advances to Suppliers,11,Current assets,1,Assets
+197411,مكتب مصر لتنمية التجارة والهندسة - مجدي ابو زيد,411,Advances to Suppliers,11,Current assets,1,Assets
+198411,الدكتور - مصطفى عثمان,411,Advances to Suppliers,11,Current assets,1,Assets
+199411,شركة الاتحاد للاستيراد والتصدير,411,Advances to Suppliers,11,Current assets,1,Assets
+200411,شركة عمران للادوات الصحية,411,Advances to Suppliers,11,Current assets,1,Assets
+201411,احمد رجب,411,Advances to Suppliers,11,Current assets,1,Assets
+202411,العالمية للهندسة الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+203411,مسعد,411,Advances to Suppliers,11,Current assets,1,Assets
+204411,الشركة المصرية للامن الصناعي,411,Advances to Suppliers,11,Current assets,1,Assets
+205411,الشركة المتحده للكيماويات والمواد اللاصقة,411,Advances to Suppliers,11,Current assets,1,Assets
+206411,كيماويات البناء الحديث الدولية,411,Advances to Suppliers,11,Current assets,1,Assets
+207411,مصنع بلاستيكا,411,Advances to Suppliers,11,Current assets,1,Assets
+208411,"شركة الفاطميه للاستيراد وتوريد المواد العازله ",411,Advances to Suppliers,11,Current assets,1,Assets
+209411,العربي للمعادن الحديثة,411,Advances to Suppliers,11,Current assets,1,Assets
+210411,العمران للاداوت الصحية,411,Advances to Suppliers,11,Current assets,1,Assets
+211411,مودرن موتوز,411,Advances to Suppliers,11,Current assets,1,Assets
+212411,السويدي للادوات والكابلات الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+213411," طه فرحات أبو سنه  ",411,Advances to Suppliers,11,Current assets,1,Assets
+214411,احمد عبد الرؤوف عامر,411,Advances to Suppliers,11,Current assets,1,Assets
+215411,المتحدة للتجارة يونايتد تريدينج كومباني - فولتا,411,Advances to Suppliers,11,Current assets,1,Assets
+216411,شبانة ستور,411,Advances to Suppliers,11,Current assets,1,Assets
+217411,محمود ابو هاجر,411,Advances to Suppliers,11,Current assets,1,Assets
+218411,شركة اسكندرية الهندسية للسيارات,411,Advances to Suppliers,11,Current assets,1,Assets
+219411,جوتن,411,Advances to Suppliers,11,Current assets,1,Assets
+220411,شركة شيفال للحلول الصناعيه والاستشارات الهندسيه,411,Advances to Suppliers,11,Current assets,1,Assets
+221411,الريتاج لتشكيل المعادن,411,Advances to Suppliers,11,Current assets,1,Assets
+222411,حواديت,411,Advances to Suppliers,11,Current assets,1,Assets
+223411,ايمن الطيب,411,Advances to Suppliers,11,Current assets,1,Assets
+224411,احمد بهجات,411,Advances to Suppliers,11,Current assets,1,Assets
+225411,التمساح الدولية للتصنيع والتجارة - تمسكو,411,Advances to Suppliers,11,Current assets,1,Assets
+226411,حمدي عبد الشافي محمد,411,Advances to Suppliers,11,Current assets,1,Assets
+227411,اكسبرت ميدل ايست,411,Advances to Suppliers,11,Current assets,1,Assets
+228411,كريتيف لنظم الاطفاء,411,Advances to Suppliers,11,Current assets,1,Assets
+229411,فلور ان - اسامة ذكي محمد ابو زيد,411,Advances to Suppliers,11,Current assets,1,Assets
+230411,تكنو ميتال,411,Advances to Suppliers,11,Current assets,1,Assets
+231411,فريجو ماستر,411,Advances to Suppliers,11,Current assets,1,Assets
+232411,احمد جبس,411,Advances to Suppliers,11,Current assets,1,Assets
+233411,مونيوريتا للمقاولات,411,Advances to Suppliers,11,Current assets,1,Assets
+234411,محمد رشاد استشاري كلية الهندسة جامعة القاهرة,411,Advances to Suppliers,11,Current assets,1,Assets
+235411,شركة بيكون للمقاولات,411,Advances to Suppliers,11,Current assets,1,Assets
+236411,محمد بدوي,411,Advances to Suppliers,11,Current assets,1,Assets
+237411,شركة النادي للاستثمار التجاري,411,Advances to Suppliers,11,Current assets,1,Assets
+238411,امازون,411,Advances to Suppliers,11,Current assets,1,Assets
+239411,شركة الرؤية احمد عبد الفتاح سليمان,411,Advances to Suppliers,11,Current assets,1,Assets
+240411,ريان اوتوموتيف ايجيبت,411,Advances to Suppliers,11,Current assets,1,Assets
+241411,شركة طيبة م.ابراهيم اسماعيل,411,Advances to Suppliers,11,Current assets,1,Assets
+242411,ميلاد صلاح عياد جرجس وشريكه,411,Advances to Suppliers,11,Current assets,1,Assets
+243411,مكة للتبريد,411,Advances to Suppliers,11,Current assets,1,Assets
+244411,بي كي اتش للصناعات المعدنية,411,Advances to Suppliers,11,Current assets,1,Assets
+245411,اكسجين اكتوبر اسلام جابر فخري حسين,411,Advances to Suppliers,11,Current assets,1,Assets
+246411,الدولية للاستثمار التجاري والصناعي تردينج مصر,411,Advances to Suppliers,11,Current assets,1,Assets
+247411,شركة ماج,411,Advances to Suppliers,11,Current assets,1,Assets
+248411,شركة المروة للتوريدات الكهربائية,411,Advances to Suppliers,11,Current assets,1,Assets
+249411,Middle East For Electrical,411,Advances to Suppliers,11,Current assets,1,Assets
+250411,الكتروهاوس,411,Advances to Suppliers,11,Current assets,1,Assets
+251411,عماد صقر,411,Advances to Suppliers,11,Current assets,1,Assets
+252411,KALVENT,411,Advances to Suppliers,11,Current assets,1,Assets
+253411,"صلاح السيد محمد سليم ""مقاول الاسانسير""",411,Advances to Suppliers,11,Current assets,1,Assets
+254411,اورينتال للدهانات,411,Advances to Suppliers,11,Current assets,1,Assets
+255411,جولدن ميتال للصناعات الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+256411,ALEXANDRIA ENGINEERING CAR COMPANY,411,Advances to Suppliers,11,Current assets,1,Assets
+257411,"السجان ",411,Advances to Suppliers,11,Current assets,1,Assets
+258411,مظلوم للتجاره والتوكيلات,411,Advances to Suppliers,11,Current assets,1,Assets
+259411,"مطبعة الحداد ",411,Advances to Suppliers,11,Current assets,1,Assets
+260411,COMEFRI,411,Advances to Suppliers,11,Current assets,1,Assets
+261411,SAIWEI,411,Advances to Suppliers,11,Current assets,1,Assets
+262411,الرواد للتجارة والتوريدات اسرتء عزيز علي علي وشريكتها,411,Advances to Suppliers,11,Current assets,1,Assets
+263411,مقاول زجاج عمارة الشركة,411,Advances to Suppliers,11,Current assets,1,Assets
+264411,وايت كوول لتجارة التكييفات,411,Advances to Suppliers,11,Current assets,1,Assets
+265411,بي كيه ميديا ايجيبت,411,Advances to Suppliers,11,Current assets,1,Assets
+266411,"Ningbo Hseng Electrical CO.,LTD",411,Advances to Suppliers,11,Current assets,1,Assets
+267411,فينيسيا للستائر,411,Advances to Suppliers,11,Current assets,1,Assets
+268411,المحمدية للاثاث,411,Advances to Suppliers,11,Current assets,1,Assets
+269411,اسلام حمدي,411,Advances to Suppliers,11,Current assets,1,Assets
+270411,SHANDONG LANGRUI INDUSTRIAL CO,411,Advances to Suppliers,11,Current assets,1,Assets
+271411,الرواد للتجارة والتوريدات احمد محمد صوقي عبد العظيم,411,Advances to Suppliers,11,Current assets,1,Assets
+272411,محمد علي محمد احمد,411,Advances to Suppliers,11,Current assets,1,Assets
+273411,شركة م احمد داود وشركاه هندسة وتوكيلات تجاريه,411,Advances to Suppliers,11,Current assets,1,Assets
+274411,تي بي اي ار كي برنت,411,Advances to Suppliers,11,Current assets,1,Assets
+275411,"ZHEJIANG XINGYI VENTILATOR ELECRICAL APPLIANCE CO.,LTD",411,Advances to Suppliers,11,Current assets,1,Assets
+276411,القاسم ستيل فيوتشر,411,Advances to Suppliers,11,Current assets,1,Assets
+277411,عمر الذوق احمد عوض,411,Advances to Suppliers,11,Current assets,1,Assets
+278411,شركة اركان للتجارة,411,Advances to Suppliers,11,Current assets,1,Assets
+279411,عمرو حسن - المكتب الفني,411,Advances to Suppliers,11,Current assets,1,Assets
+280411,شركة اوتبيركس للتصميمات الهندسية,411,Advances to Suppliers,11,Current assets,1,Assets
+281411,شركة كاي ام اي للهندسة والمقاولات,411,Advances to Suppliers,11,Current assets,1,Assets
+282411,ميجا باور,411,Advances to Suppliers,11,Current assets,1,Assets
+283411,القاهرة للعوازل الحرارية,411,Advances to Suppliers,11,Current assets,1,Assets
+284411,شركة الزهور,411,Advances to Suppliers,11,Current assets,1,Assets
+285411,ابراهيم جاد,411,Advances to Suppliers,11,Current assets,1,Assets
+1511,زهران,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+2511,XD EGEMAC,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+3511,ارك كونستركشن,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+4511,اوريون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+5511,سيروبلاست,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+6511,سيمريز,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+7511,ايجي مولد,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+8511,Guardian Glass,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+9511,السويدي للمحولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+10511,الجيزة للبلاستيك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+11511,T&C,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+12511,باكين (2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+13511,ريكسام,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+14511,الهندسية للتصنيع(اندي),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+15511,الابلاطابا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+16511,الشركة المصرية السعودية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+17511,الو ايجيبت,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+18511,PFN,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+19511,صافولا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+20511,موندليز,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+21511,صافولا - صبيح,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+22511,"اسكندرية للانشاءات ""طلعت مصطفى""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+23511,قنديل,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+24511,السويدي سيدكو,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+25511,نيو ايجيبت,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+26511,الصقر جروب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+27511,الفرعونية للادوية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+28511,كرنو للبلاستيك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+29511,HouseHold Cleaning Product Company Egypt,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+30511,"البركة""الجزيرة""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+31511,القدس للبلاستك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+32511,السويدي للمحولات (2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+33511,السويس للصلب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+34511,صافولا (2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+35511,اوريون (2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+36511,نايل جاردن,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+37511,الجزيرة (2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+38511,Marbella,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+39511,القاهرة للاعلاف,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+40511,كايرو باك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+41511,Karawia Pack,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+42511,Epcon,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+43511,TAKLA,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+44511,T&C (2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+45511,ITAL DOOR,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+46511,كرنو للبلاستيك(2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+47511,TITAN,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+48511,سيجما للتجارة والمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+49511,سالم الدفراوي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+50511,Epcon(2),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+51511,Cold Alex,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+52511,الصقر جروب (3),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+53511,Edafco,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+54511,Epcon(3),511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+55511,"TEC ""P&G""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+56511,"TEC ""P&G"" 2",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+57511,منصور الحياة,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+58511,ايمن الطيب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+59511,الصقر للمنتجات الزراعية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+60511,الفراشة,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+61511,نايل فايبر لانتاج الياف البوليستر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+62511,الشركة السعودية المصرية للاملاح والمعادن,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+63511,Sphinx Glass,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+64511,IPI,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+65511,اليو مصــــــر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+66511,النساجون الشرقيون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+67511,السويس للصلب 2021,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+68511,المنصور للتجارة والتوزيع,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+69511,NAT PACK,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+70511,دريم مشرق للاغذية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+71511,T&C2021,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+72511,م.محمد قارا - حمادة الصعيدي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+73511,Elfarasha,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+74511,ARMA,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+75511,Target,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+76511,اوشن فودز,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+77511,JTI,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+78511,IFF,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+79511,Korra Energi,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+80511,Cargil,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+81511,ميبكو للبلاستيك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+82511,Proactive,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+83511,الفجر للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+84511,الفا تكستايل,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+85511,المتحدون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+86511,جيد تكستايل,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+87511,فاركو,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+88511,الزهراء للبلاستيك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+89511,Bait Food,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+90511,Seven Sky,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+91511,Quality Construction,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+92511,الاحمدي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+93511,"الكتروتك "" ريدسون بلو""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+94511,GPS,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+95511,السويدي للكابلات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+96511,مصر للطباعه,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+97511,"الكتروتك "" كينت الدولية""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+98511,مصر اسبانيا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+99511,افيكو مصر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+100511,ميباكو,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+101511,امريكانا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+102511,البنا الهندسي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+103511,مكتب جولدن الهندسي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+104511,مطعم الصباحي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+105511,الدولية للمشروعات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+106511,دومتي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+107511,الجيوشي للصلب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+108511,VENTILATION EGYPT,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+109511,PROTECTION,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+110511,بيراميدز للتجميل,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+111511,سانيتا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+112511,لورد انترناشيونال,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+113511,مترو ماركت,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+114511,الصعيد للصناعات الغذائية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+115511,هاندي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+116511,اصول للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+117511,جرين هوب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+118511,بالم تكس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+119511,"حلي مصر""عزة فهمي""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+120511,الشوربجي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+121511,تعمير للتنمية العمرانية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+122511,Agility Logistics,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+123511,جولدن باك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+124511,ميلتيا للمنسوجات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+125511,اسكندرية للحراريات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+126511,اشرف رزق,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+127511,جرين فارم,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+128511,مياه الشرب والصرف الصحي بالجيزة,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+129511,المصرية الالمانية للبورسلين,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+130511,نيو مارينا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+131511,ICAT,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+132511,مرافق للاعمال الكهروميكانيكية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+133514,بيدو,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+134511,لاكتو مصر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+135511,الفطيم للبلاستيك,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+136511,ايتاس للمقاولات والتوريدات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+137511,جديلة للصناعات المعدنيه,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+138511,"TAMRON ""VIVO""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+139511,فيروزينا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+140511,الكتريك تكنولوجي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+141511,جلوبي انترناشيونال,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+142511,ارابياكس للتوريدات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+143511,Blue Nile,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+144511,"افانتي ""خالد خشالة""",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+145511,الهندسية للصناعات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+146511,بابو ميديكا للمستلزمات الطبية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+147511,الاهرام للدواجن,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+148511,Air Line,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+149511,جونسون كنترولز,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+150511,ناسكوم,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+151511,ريتش لاند,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+152511,الوليد بلاست,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+153511,ليدرز للمقاولات العامة والتوريدات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+154511,اسمنت اسيوط,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+155511,DSV,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+156511,العالمية للمواد الاستهلاكية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+157511,روبيرد لصناعة الملابس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+158511,ميكاترونيكس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+159511,ستار ايجيبت,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+160511,شركة ال سي جي للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+161511,زاهر لمنتجات الالبان,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+162511,THINK SOLUTION ENGINEERING,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+163511,شركة الصباح للصناعات الغذائية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+164511,تكنو عرب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+165511,زينة لصناعة الورق,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+166511,بيرلا كربون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+167511,الاندلس للصناعات الدوائية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+168511,يـــــــــــــــــــــارد للمقــــــــــــــــــــــــــاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+169511,العامرية للادوية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+170511,ايه اند ام انترناشيونال,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+171511,ريدكون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+172511,المهندسون العسكريون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+173511,ستارة هواء,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+174511,البروج للصناعات الغذائية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+175511,مصنع خوفو للصناعات الدوائية,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+176511,بوتمان مصر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+177511,فيتابيوتيكس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+178511,بريللي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+179511,ريشة PPG,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+180511,المجموعه الدوليه للدهانات الحديثة ميدو,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+181511,مصنع الوان,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+182511,اسود الكربون,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+183511,مستقبل مصر للبورسلين,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+184511,التوحيد للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+185511,ALEX APPARELS,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+186511,يوني برو للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+187511,امون ستيل,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+188511,موندي جروب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+189511,البركه للتغليف - فراس نور,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+190511,بلازا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+191511,P&G,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+192511,المنيري,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+193511,الدقهلية للاعلاف,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+194511,ديتيلز للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+195511,غندور مصر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+196511,امداد للتجارة والمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+197511,نور انبيكس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+198511,جريت فروت,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+199511,خلفاء وجدي مؤمن,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+200511,البركة لتحويل الورق,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+201511,كيلوجز نولارام نودلز مصر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+202511,هيمتس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+203511,م. علاء,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+204511,العربي جروب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+205511,"دار العالمية للتشييد والبناء ",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+206511,العوجان - كوكاكولا,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+207511,بيراميدز للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+208511,رويال للاعشاب,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+209511,الخرافي,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+210511,فيلا كمال الوكيل,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+211511,"Ball Beverage ",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+212511,ICAPP,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+213511,المؤسسه الهندسيه,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+214511,ماج للتكييف,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+215511,شاهينلر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+216511,عبدالله الجابري - SAND SHIPPING-AS AGENTY ONLY,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+217511,مستشفى سموحه,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+218511,هيئة قناة السويس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+219511,"AR ECOLOGY AND CONSTRUCTION ",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+220511,الرواد للمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+221511,هارون تريند,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+222511,الفرسان,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+223511,القاهرة الجديدة للدواجن,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+224511,اركروما ايجيبت للكيماويات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+225511,بيست تريد,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+226511,الجزيرة للدهانات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+227511,اونسبك توكل للهندسه والمقاولات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+228511,نصر فودة,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+229511,مصنع البركة,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+230511,لاميراتكس,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+231511,اوميجا للتوريدات,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+232511,عبدالله الجابري,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+233511,Air Curtains,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+234511,شركة المقر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+235511,مزرعة المرمر,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+236511,Golden Cheese,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+237511,ابتكار - فيفو,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+238511,فريش اليكتريك للاجهزة المنزليه,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+239511,الزهور,511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+240511,"موج ",511,Work in Progress Cost (WIP Cost),11,Current assets,1,Assets
+1611,NTM,611,Imprest,11,Current assets,1,Assets
+2611,محمد حسن,611,Imprest,11,Current assets,1,Assets
+3611,مبروك عبد الغفار,611,Imprest,11,Current assets,1,Assets
+4611,علي ابو الخير,611,Imprest,11,Current assets,1,Assets
+5611,محمد عبدالله,611,Imprest,11,Current assets,1,Assets
+6611,احمد محمد السيد,611,Imprest,11,Current assets,1,Assets
+7611,م.ايمن جابر,611,Imprest,11,Current assets,1,Assets
+8611,"NTM ""EURO""",611,Imprest,11,Current assets,1,Assets
+9611,"NTM ""Dollar""",611,Imprest,11,Current assets,1,Assets
+10611,"EGL""L.E""",611,Imprest,11,Current assets,1,Assets
+11611,VERTEX EXPRESS,611,Imprest,11,Current assets,1,Assets
+12611,أ.محمد سيد - مكتب المحاسبة والضرائب,611,Imprest,11,Current assets,1,Assets
+13611,"م.عمر كمال ""المجمعه العشريه""",611,Imprest,11,Current assets,1,Assets
+14611,عادل عبدالرحمن عبدالفتاح,611,Imprest,11,Current assets,1,Assets
+15611,محمد عنتر,611,Imprest,11,Current assets,1,Assets
+16611,LOGISTICS SOLUTION,611,Imprest,11,Current assets,1,Assets
+17611,CONTACT,611,Imprest,11,Current assets,1,Assets
+18611,اكرم عوف,611,Imprest,11,Current assets,1,Assets
+19611,منشأة محمد عثمان,611,Imprest,11,Current assets,1,Assets
+20611,عبدالله سعد,611,Imprest,11,Current assets,1,Assets
+21611," DHL",611,Imprest,11,Current assets,1,Assets
+22611,محمد عبد الرحيم,611,Imprest,11,Current assets,1,Assets
+23611,محمود محمد مصطفى,611,Imprest,11,Current assets,1,Assets
+24611,CGL,611,Imprest,11,Current assets,1,Assets
+25611,جلوب لينك - جنيه مصري,611,Imprest,11,Current assets,1,Assets
+26611,جلوب لينك - يورو,611,Imprest,11,Current assets,1,Assets
+27611,توب فيبر جلاس,611,Imprest,11,Current assets,1,Assets
+28611,جلوب لينك - دولار امريكي,611,Imprest,11,Current assets,1,Assets
+29611,محل سما للالعاب,611,Imprest,11,Current assets,1,Assets
+30611,عمرو شاهين,611,Imprest,11,Current assets,1,Assets
+31611,احمد عادل محمد,611,Imprest,11,Current assets,1,Assets
+32611,EGYPTIAN FREIGHT,611,Imprest,11,Current assets,1,Assets
+33611,أ.محمد دراج,611,Imprest,11,Current assets,1,Assets
+34611,"JIT ",611,Imprest,11,Current assets,1,Assets
+35611,محمد ابو سليمان,611,Imprest,11,Current assets,1,Assets
+36611,شركة خدمات الشحن المصرية,611,Imprest,11,Current assets,1,Assets
+37611,الخليج العربي للاعمال البحرية والتجارة,611,Imprest,11,Current assets,1,Assets
+38611,احمد السيد,611,Imprest,11,Current assets,1,Assets
+39611,بان مارين للملاحه,611,Imprest,11,Current assets,1,Assets
+40611,سامح سمير,611,Imprest,11,Current assets,1,Assets
+41611,اشرف رجب,611,Imprest,11,Current assets,1,Assets
+42611,الحساب الاعلاني - META,611,Imprest,11,Current assets,1,Assets
+43611,عمرو سعيد,611,Imprest,11,Current assets,1,Assets
+1711,طنطاوي,711,Employees’ Advances,11,Current assets,1,Assets
+2711,احمد السيد,711,Employees’ Advances,11,Current assets,1,Assets
+3711,شادي احمد,711,Employees’ Advances,11,Current assets,1,Assets
+4711,علي ابو الخير,711,Employees’ Advances,11,Current assets,1,Assets
+5711,احمد عبد الغفور,711,Employees’ Advances,11,Current assets,1,Assets
+6711,محمد ابو السعود,711,Employees’ Advances,11,Current assets,1,Assets
+7711,مصطفى سامح,711,Employees’ Advances,11,Current assets,1,Assets
+8711,شروق احمد فوده,711,Employees’ Advances,11,Current assets,1,Assets
+9711,حمدي رشاد,711,Employees’ Advances,11,Current assets,1,Assets
+10711,احمد غنيم,711,Employees’ Advances,11,Current assets,1,Assets
+11711,روفيدة زهران,711,Employees’ Advances,11,Current assets,1,Assets
+12711,محمد صلاح,711,Employees’ Advances,11,Current assets,1,Assets
+13711,السيد حلمي ابو الخير,711,Employees’ Advances,11,Current assets,1,Assets
+14711,احمد محمد السيد,711,Employees’ Advances,11,Current assets,1,Assets
+15711,فخري فرج احمد,711,Employees’ Advances,11,Current assets,1,Assets
+16711,الشيخ جمال,711,Employees’ Advances,11,Current assets,1,Assets
+17711,محمد حسن,711,Employees’ Advances,11,Current assets,1,Assets
+18711,محمد عبدالله,711,Employees’ Advances,11,Current assets,1,Assets
+19711,اكرم عوف,711,Employees’ Advances,11,Current assets,1,Assets
+20711,محمد عبد الخالق,711,Employees’ Advances,11,Current assets,1,Assets
+21711,ايمن جابر,711,Employees’ Advances,11,Current assets,1,Assets
+22711,احمد رضا,711,Employees’ Advances,11,Current assets,1,Assets
+23711,مبروك عبد الغفار,711,Employees’ Advances,11,Current assets,1,Assets
+24711,لؤي محمد احمد,711,Employees’ Advances,11,Current assets,1,Assets
+25711,امين توفيق امين,711,Employees’ Advances,11,Current assets,1,Assets
+26711,ابراهيم سعداوي,711,Employees’ Advances,11,Current assets,1,Assets
+27711,محمد خالد,711,Employees’ Advances,11,Current assets,1,Assets
+28711,هشام ابو الخير,711,Employees’ Advances,11,Current assets,1,Assets
+29711,محمد المنير,711,Employees’ Advances,11,Current assets,1,Assets
+30711,محسن رزق,711,Employees’ Advances,11,Current assets,1,Assets
+31711,عبد الرحمن سمير,711,Employees’ Advances,11,Current assets,1,Assets
+32711,شادي عصام,711,Employees’ Advances,11,Current assets,1,Assets
+33711,احمد الشيمي,711,Employees’ Advances,11,Current assets,1,Assets
+34711,اسلام موسى,711,Employees’ Advances,11,Current assets,1,Assets
+35711,محمد صفوت,711,Employees’ Advances,11,Current assets,1,Assets
+36711,ايمان عبد العليم,711,Employees’ Advances,11,Current assets,1,Assets
+38711,"عبد الفتاح ",711,Employees’ Advances,11,Current assets,1,Assets
+39711,عبير صلاح الدين,711,Employees’ Advances,11,Current assets,1,Assets
+40711,عبد الوهاب علام,711,Employees’ Advances,11,Current assets,1,Assets
+41711,محمد كمال,711,Employees’ Advances,11,Current assets,1,Assets
+42711,الكاظم مصطفى عثمان,711,Employees’ Advances,11,Current assets,1,Assets
+43711,عمرو مصطفى,711,Employees’ Advances,11,Current assets,1,Assets
+44711,محمود مجدي,711,Employees’ Advances,11,Current assets,1,Assets
+45711,عبد الهادي شحات,711,Employees’ Advances,11,Current assets,1,Assets
+46711,خالد عبد الغفار,711,Employees’ Advances,11,Current assets,1,Assets
+47711,عادل عبدالرحمن عبدالفتاح,711,Employees’ Advances,11,Current assets,1,Assets
+48711,مصطفى حمادة,711,Employees’ Advances,11,Current assets,1,Assets
+49711,محمود عياده,711,Employees’ Advances,11,Current assets,1,Assets
+50711,محمود إبراهيم,711,Employees’ Advances,11,Current assets,1,Assets
+51711,احمد بهجات,711,Employees’ Advances,11,Current assets,1,Assets
+52711,وليد شعبان,711,Employees’ Advances,11,Current assets,1,Assets
+53711,احمد محمد,711,Employees’ Advances,11,Current assets,1,Assets
+54711,تقى عمر,711,Employees’ Advances,11,Current assets,1,Assets
+55711,سامح سمير,711,Employees’ Advances,11,Current assets,1,Assets
+56711,ندى مدحت,711,Employees’ Advances,11,Current assets,1,Assets
+57711,يوسف ايمن,711,Employees’ Advances,11,Current assets,1,Assets
+58711,ندى عاطف,711,Employees’ Advances,11,Current assets,1,Assets
+59711,احمد رمضان,711,Employees’ Advances,11,Current assets,1,Assets
+60711,محمد فاروق,711,Employees’ Advances,11,Current assets,1,Assets
+61711,"سالمه محمود ",711,Employees’ Advances,11,Current assets,1,Assets
+62711,احمد عبد المنعم,711,Employees’ Advances,11,Current assets,1,Assets
+63711,عبد الرحمن ابراهيم,711,Employees’ Advances,11,Current assets,1,Assets
+64711,احمد صدقي,711,Employees’ Advances,11,Current assets,1,Assets
+65711,ياسمين سعودي,711,Employees’ Advances,11,Current assets,1,Assets
+66711,محمد مصطفى ذكي,711,Employees’ Advances,11,Current assets,1,Assets
+67711,وليد ايمن ابو سيف,711,Employees’ Advances,11,Current assets,1,Assets
+68711,احمد حمدي,711,Employees’ Advances,11,Current assets,1,Assets
+69711,عبد الرحمن سعد,711,Employees’ Advances,11,Current assets,1,Assets
+70711,اسراء خالد,711,Employees’ Advances,11,Current assets,1,Assets
+71711,احمد محمد شحاته,711,Employees’ Advances,11,Current assets,1,Assets
+72711,عادل عبدالله,711,Employees’ Advances,11,Current assets,1,Assets
+73711,هبة الله رمضان,711,Employees’ Advances,11,Current assets,1,Assets
+74711,ضياء عبد التواب,711,Employees’ Advances,11,Current assets,1,Assets
+75711,محمد حمدي,711,Employees’ Advances,11,Current assets,1,Assets
+76711,عادل عبد الله,711,Employees’ Advances,11,Current assets,1,Assets
+77711,طبلاوي عبد الواحد,711,Employees’ Advances,11,Current assets,1,Assets
+1811,BVN (1),811,Goods in Transit,11,Current assets,1,Assets
+2811,KINGSPAN (1),811,Goods in Transit,11,Current assets,1,Assets
+3811,Leader Spray Technologe co (1),811,Goods in Transit,11,Current assets,1,Assets
+4811,CHANGSHA EAWAYFILTER EQUIPMENT CO (1),811,Goods in Transit,11,Current assets,1,Assets
+5811,fujian jinghui Environment lapplication(1),811,Goods in Transit,11,Current assets,1,Assets
+6811,Leader Spray Technologe co (2),811,Goods in Transit,11,Current assets,1,Assets
+7811,Leader Spray Technologe co (3),811,Goods in Transit,11,Current assets,1,Assets
+8811,Sonniger polska(1),811,Goods in Transit,11,Current assets,1,Assets
+9811,KINGSPAN (2),811,Goods in Transit,11,Current assets,1,Assets
+10811,Bright Star (1),811,Goods in Transit,11,Current assets,1,Assets
+11811,GREEN FOAM INSULATION MATERIAL,811,Goods in Transit,11,Current assets,1,Assets
+12811,Sonniger polska(2),811,Goods in Transit,11,Current assets,1,Assets
+13811,HW1,811,Goods in Transit,11,Current assets,1,Assets
+14811,Donaldson (1),811,Goods in Transit,11,Current assets,1,Assets
+15811,Donaldson (2),811,Goods in Transit,11,Current assets,1,Assets
+16811,BVN(2),811,Goods in Transit,11,Current assets,1,Assets
+17811,JHCOOL 2021,811,Goods in Transit,11,Current assets,1,Assets
+18811,UNIGULF(1),811,Goods in Transit,11,Current assets,1,Assets
+19811,UNIVERN(1),811,Goods in Transit,11,Current assets,1,Assets
+20811,VTS (1),811,Goods in Transit,11,Current assets,1,Assets
+21811,Sonniger polska(3),811,Goods in Transit,11,Current assets,1,Assets
+22811,VTS (2),811,Goods in Transit,11,Current assets,1,Assets
+23811,GAUZER,811,Goods in Transit,11,Current assets,1,Assets
+24811,UNIGULF (2),811,Goods in Transit,11,Current assets,1,Assets
+25811,HW(1)2022,811,Goods in Transit,11,Current assets,1,Assets
+26811,JHCOOL 2023,811,Goods in Transit,11,Current assets,1,Assets
+27811,HW2,811,Goods in Transit,11,Current assets,1,Assets
+28811,HW3,811,Goods in Transit,11,Current assets,1,Assets
+29811,UNIGULF 2-2023,811,Goods in Transit,11,Current assets,1,Assets
+30811,JHCOOL 2- 2023,811,Goods in Transit,11,Current assets,1,Assets
+31811,KALVENT(1),811,Goods in Transit,11,Current assets,1,Assets
+32811,UNIGULF 2-2024,811,Goods in Transit,11,Current assets,1,Assets
+33811,HW4,811,Goods in Transit,11,Current assets,1,Assets
+34811,COMEFRI(1),811,Goods in Transit,11,Current assets,1,Assets
+35811,SAIWEI(1),811,Goods in Transit,11,Current assets,1,Assets
+36811,Donaldson (3),811,Goods in Transit,11,Current assets,1,Assets
+37811,UNIGULF 3-2024,811,Goods in Transit,11,Current assets,1,Assets
+38811,UNIGULF 4-2024,811,Goods in Transit,11,Current assets,1,Assets
+39811,JHCOOL 1- 2025,811,Goods in Transit,11,Current assets,1,Assets
+40811,"Ningbo Hseng Electrical CO.,LTD (1)",811,Goods in Transit,11,Current assets,1,Assets
+41811,SHANDONG LANGRUI INDUSTRIAL CO (1),811,Goods in Transit,11,Current assets,1,Assets
+42811,JHCOOL 02-2025,811,Goods in Transit,11,Current assets,1,Assets
+43811,"Ningbo Hseng Electrical CO.,LTD (2)",811,Goods in Transit,11,Current assets,1,Assets
+44811,ZHEJIANG(1),811,Goods in Transit,11,Current assets,1,Assets
+45811,HW 02-2025,811,Goods in Transit,11,Current assets,1,Assets
+46811,JHCOOL 01-2026,811,Goods in Transit,11,Current assets,1,Assets
+47811,ZHEJIANG(2),811,Goods in Transit,11,Current assets,1,Assets
+48811,Donaldson 01-2026,811,Goods in Transit,11,Current assets,1,Assets
+1911,اراضي,911,Construction in Progress (CIP),11,Current assets,1,Assets
+2911,مسجد,911,Construction in Progress (CIP),11,Current assets,1,Assets
+3911,شقة الشروق,911,Construction in Progress (CIP),11,Current assets,1,Assets
+4911,شقة المهندسيين,911,Construction in Progress (CIP),11,Current assets,1,Assets
+5911,كشك الامن,911,Construction in Progress (CIP),11,Current assets,1,Assets
+11011,Withholding tax (WHT),1011,Other Debit Balances,11,Current assets,1,Assets
+21011,Deposits with third parties,1011,Other Debit Balances,11,Current assets,1,Assets
+31011,Pre-paid expense,1011,Other Debit Balances,11,Current assets,1,Assets
+41011,Notes receivable,1011,Other Debit Balances,11,Current assets,1,Assets
+51011,تأمين سيارة,1011,Other Debit Balances,11,Current assets,1,Assets
+61011,Cheques under collection,1011,Other Debit Balances,11,Current assets,1,Assets
+71011,Inventory,1011,Other Debit Balances,11,Current assets,1,Assets
+81011,مخزون تحت التشغيل,1011,Other Debit Balances,11,Current assets,1,Assets
+91011,المخزن الرئيسي,1011,Other Debit Balances,11,Current assets,1,Assets
+101011,مخزن جي اتش كول,1011,Other Debit Balances,11,Current assets,1,Assets
+111011,مخزون الانتاج التام,1011,Other Debit Balances,11,Current assets,1,Assets
+121011,شهادات بنكية,1011,Other Debit Balances,11,Current assets,1,Assets
+131011,مخزن سونيجر,1011,Other Debit Balances,11,Current assets,1,Assets
+141011,اعتماد مستندي,1011,Other Debit Balances,11,Current assets,1,Assets
+151011,عينات,1011,Other Debit Balances,11,Current assets,1,Assets
+11111,"عبد الرحمن صالحين""مقاول السباكه""",1111,Advances to Subcontractors,11,Current assets,1,Assets
+21111,"طاهر توفيق ""مقاول الجبس""",1111,Advances to Subcontractors,11,Current assets,1,Assets
+31111,"محمود محمود مصطفى ""مقاول رخام العماره""",1111,Advances to Subcontractors,11,Current assets,1,Assets
+41111,"حسن عبدالله حسن ""مقاول النقاشة""",1111,Advances to Subcontractors,11,Current assets,1,Assets
+51111,"محمد الجزار ""مقاول السيراميك""",1111,Advances to Subcontractors,11,Current assets,1,Assets
+61111,المجد للتصنيع,1111,Advances to Subcontractors,11,Current assets,1,Assets
+1121,Cars,121,P.P.E,21,Non-current assets,1,Assets
+2121,Accumulated depreciation Cars,121,P.P.E,21,Non-current assets,1,Assets
+3121,Buildings- stock,121,P.P.E,21,Non-current assets,1,Assets
+4121,Accumulated depreciation buildings - stock,121,P.P.E,21,Non-current assets,1,Assets
+5121,Tools & Equipment,121,P.P.E,21,Non-current assets,1,Assets
+6121,Accumulated depreciation Tools & Equipment,121,P.P.E,21,Non-current assets,1,Assets
+7121,Electrical Devices,121,P.P.E,21,Non-current assets,1,Assets
+8121,Accumulated depreciation Electrical Devices,121,P.P.E,21,Non-current assets,1,Assets
+9121,Furniture and Fixtures,121,P.P.E,21,Non-current assets,1,Assets
+10121,Accumulated depreciation Furniture and Fixtures,121,P.P.E,21,Non-current assets,1,Assets
+11121,Computers & mobiles,121,P.P.E,21,Non-current assets,1,Assets
+12121,Accumulated depreciation Computers & mobiles,121,P.P.E,21,Non-current assets,1,Assets
+13121,Website,121,P.P.E,21,Non-current assets,1,Assets
+14121,Accumulated depreciation Website,121,P.P.E,21,Non-current assets,1,Assets
+15121,Cameras,121,P.P.E,21,Non-current assets,1,Assets
+16121,Accumulated depreciation Cameras,121,P.P.E,21,Non-current assets,1,Assets
+17121,Land,121,P.P.E,21,Non-current assets,1,Assets
+18121,Head Office,121,P.P.E,21,Non-current assets,1,Assets
+19121,Accumulated head office depreciation,121,P.P.E,21,Non-current assets,1,Assets
+1131,مشروع الحمام,131,Investments in Subsidiaries,31,Non-current assets,1,Assets
+2131,مشروع الفيوم,131,Investments in Subsidiaries,31,Non-current assets,1,Assets
+1141,Buildings,141,Innvestment Property,31,Non-current assets,1,Assets
+1112,ايجات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+2112,ابوسريع,112,Trade Payables,12,Current Liabilities,2,Liabilities
+3112,اسماعيل فضل,112,Trade Payables,12,Current Liabilities,2,Liabilities
+4112,محمد يحيى سالم,112,Trade Payables,12,Current Liabilities,2,Liabilities
+5112,محمود حسنين,112,Trade Payables,12,Current Liabilities,2,Liabilities
+6112,علام المصري,112,Trade Payables,12,Current Liabilities,2,Liabilities
+7112,م.سيد,112,Trade Payables,12,Current Liabilities,2,Liabilities
+8112,م.زكريا,112,Trade Payables,12,Current Liabilities,2,Liabilities
+9112,موتور هاوس,112,Trade Payables,12,Current Liabilities,2,Liabilities
+10112,"عاطف عطية عبد الوهاب ",112,Trade Payables,12,Current Liabilities,2,Liabilities
+11112,الرضوان,112,Trade Payables,12,Current Liabilities,2,Liabilities
+12112,كالمونيوم,112,Trade Payables,12,Current Liabilities,2,Liabilities
+13112,دكت ماستر,112,Trade Payables,12,Current Liabilities,2,Liabilities
+14112,مسعد,112,Trade Payables,12,Current Liabilities,2,Liabilities
+15112,الاندلس تريدنغ,112,Trade Payables,12,Current Liabilities,2,Liabilities
+16112,ابراهيم اسماعيل,112,Trade Payables,12,Current Liabilities,2,Liabilities
+17112,شركة كولنت للاستيراد والتصدير,112,Trade Payables,12,Current Liabilities,2,Liabilities
+18112,روزنبرج,112,Trade Payables,12,Current Liabilities,2,Liabilities
+19112,المهندس,112,Trade Payables,12,Current Liabilities,2,Liabilities
+20112,"بهنساوي""شركة الكوثر""",112,Trade Payables,12,Current Liabilities,2,Liabilities
+21112,كنترول سيتي للتوريدات الكهربائية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+22112,المصرية للادوات والكابلات الكهربائية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+23112,جرين لاين للتوريدات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+24112,الدولية للتوريدات الكهروميكانيكية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+25112,تالنت للاستيراد والتصدير,112,Trade Payables,12,Current Liabilities,2,Liabilities
+26112,سبارك للتجارة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+27112,ثري ام انترناشيونال للمقاولات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+28112,دوكا ايجيبت,112,Trade Payables,12,Current Liabilities,2,Liabilities
+29112,الاندلسيه,112,Trade Payables,12,Current Liabilities,2,Liabilities
+30112,عجز و زيادة مخزون,112,Trade Payables,12,Current Liabilities,2,Liabilities
+31112,الاندلس تردينغ,112,Trade Payables,12,Current Liabilities,2,Liabilities
+32112,"العالمية جروب ",112,Trade Payables,12,Current Liabilities,2,Liabilities
+33112,ALFA,112,Trade Payables,12,Current Liabilities,2,Liabilities
+34112,جولدي,112,Trade Payables,12,Current Liabilities,2,Liabilities
+35112,الامانة لتجارة الحديد,112,Trade Payables,12,Current Liabilities,2,Liabilities
+36112,قباء,112,Trade Payables,12,Current Liabilities,2,Liabilities
+37112,شركة بيشوي للتجارة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+38112,"احمد علي "" التوكيل""",112,Trade Payables,12,Current Liabilities,2,Liabilities
+39112,سويتكو,112,Trade Payables,12,Current Liabilities,2,Liabilities
+40112,كونكس للتجارة والهندسه,112,Trade Payables,12,Current Liabilities,2,Liabilities
+41112,عادل عبدالرحمن عبدالفتاح,112,Trade Payables,12,Current Liabilities,2,Liabilities
+42112,شركة الاتحاد للتجارة والهندسة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+43112,الجالي,112,Trade Payables,12,Current Liabilities,2,Liabilities
+44112,كنترول ورلد للتوريدات الكهربائية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+45112,محمد عمر محمود,112,Trade Payables,12,Current Liabilities,2,Liabilities
+46112,محمد علام,112,Trade Payables,12,Current Liabilities,2,Liabilities
+47112,الشركة الهندسية للهندسة الميكانيكية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+48112,الامين للمقاولات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+49112,علاء عيد عبد الفتاح,112,Trade Payables,12,Current Liabilities,2,Liabilities
+50112,مبروك عطية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+51112,كليماستر للحلول الهندسية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+52112,كول فالي جروب الهندسية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+53112,الجمهورية لتجارة المواسير والاستانلس,112,Trade Payables,12,Current Liabilities,2,Liabilities
+54112,ماجد عبد المسيح رزق,112,Trade Payables,12,Current Liabilities,2,Liabilities
+55112,محمود محمد السيد شحاتة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+56112,مركز البناء والديكور - داري,112,Trade Payables,12,Current Liabilities,2,Liabilities
+57112,مكتبة التبارك,112,Trade Payables,12,Current Liabilities,2,Liabilities
+58112,نافكو,112,Trade Payables,12,Current Liabilities,2,Liabilities
+59112,راية للالكترونيات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+60112,الدهيبي للاستيراد والتصدير,112,Trade Payables,12,Current Liabilities,2,Liabilities
+61112,GENCO,112,Trade Payables,12,Current Liabilities,2,Liabilities
+62112,احمد عبد الجليل,112,Trade Payables,12,Current Liabilities,2,Liabilities
+63112,المصرية الخليجيه للصناعات الهندسية - ايجي جولف,112,Trade Payables,12,Current Liabilities,2,Liabilities
+64112,شركة ام كي للتجارة المتكاملة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+65112,منتصر علي عبد الصادق,112,Trade Payables,12,Current Liabilities,2,Liabilities
+66112,هاي ميكس للخرسانه,112,Trade Payables,12,Current Liabilities,2,Liabilities
+67112,اولاد يس,112,Trade Payables,12,Current Liabilities,2,Liabilities
+68112,HW,112,Trade Payables,12,Current Liabilities,2,Liabilities
+69112,العرموشة للتجارة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+70112,الموسى للكابلات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+71112,الصعيدي سيد محمود سليمان وشركاه,112,Trade Payables,12,Current Liabilities,2,Liabilities
+72112,شركة العناني لتجارة الحديد,112,Trade Payables,12,Current Liabilities,2,Liabilities
+73112,شركة بيكون للمقاولات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+74112,شركة تاب الشركه الهندسيه لخدمات الظبط والموازنه,112,Trade Payables,12,Current Liabilities,2,Liabilities
+75112,احمد عبد الرؤوف عامر,112,Trade Payables,12,Current Liabilities,2,Liabilities
+76112,كريتيف لنظم الاطفاء,112,Trade Payables,12,Current Liabilities,2,Liabilities
+77112,مظلوم للتجاره والتوكيلات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+78112,سيراميكا كليوباترا,112,Trade Payables,12,Current Liabilities,2,Liabilities
+79112,السيف للالوميتال,112,Trade Payables,12,Current Liabilities,2,Liabilities
+80112,ايديال ستاندرد انترناشيونال ايجيبت لانتاج الادوات الصحية,112,Trade Payables,12,Current Liabilities,2,Liabilities
+81112,المهندسون المتحدون كريمة اسماعيل عبد رب النبي وشريكتها,112,Trade Payables,12,Current Liabilities,2,Liabilities
+82112,السلاب للتجارة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+83112,سايبر للتجارة والتوريدات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+84112,معرض لامور للدهانات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+85112,الرواد للتجارة والتوريدات احمد محمد صوقي عبد العظيم,112,Trade Payables,12,Current Liabilities,2,Liabilities
+86112,بي كيه ميديا ايجيبت,112,Trade Payables,12,Current Liabilities,2,Liabilities
+87112,النخبة للاضاءة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+88112,اركان للتجارة,112,Trade Payables,12,Current Liabilities,2,Liabilities
+89112,السويدي باور للكابلات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+90112,شبانة ستورز,112,Trade Payables,12,Current Liabilities,2,Liabilities
+91112,WAM Egypt,112,Trade Payables,12,Current Liabilities,2,Liabilities
+92112,شركة كاي ام اي للهندسة والمقاولات,112,Trade Payables,12,Current Liabilities,2,Liabilities
+93112,ميجا باور,112,Trade Payables,12,Current Liabilities,2,Liabilities
+1212,اكتف,212,Other Payables,12,Current Liabilities,2,Liabilities
+2212,ECU,212,Other Payables,12,Current Liabilities,2,Liabilities
+3212,شركة كايرو اكسبو للتسويق,212,Other Payables,12,Current Liabilities,2,Liabilities
+4212,جفكو للتوريدات,212,Other Payables,12,Current Liabilities,2,Liabilities
+5212,الحاج بهاء,212,Other Payables,12,Current Liabilities,2,Liabilities
+6212,"عمر محمد عبد الغني""عبد اللطيف""",212,Other Payables,12,Current Liabilities,2,Liabilities
+7212,نجم عبد الناصر,212,Other Payables,12,Current Liabilities,2,Liabilities
+8212,"اسامة ""مقاول لحمام""",212,Other Payables,12,Current Liabilities,2,Liabilities
+9212,"عمرو حسن ",212,Other Payables,12,Current Liabilities,2,Liabilities
+10212,"سيد سعيد""مخزن الكلور""",212,Other Payables,12,Current Liabilities,2,Liabilities
+11212,صبحي صديق,212,Other Payables,12,Current Liabilities,2,Liabilities
+12212,ممدوح الكهربائي,212,Other Payables,12,Current Liabilities,2,Liabilities
+13212,علاء الدين عادل,212,Other Payables,12,Current Liabilities,2,Liabilities
+14212,محمد شاهين,212,Other Payables,12,Current Liabilities,2,Liabilities
+15212,حسن عاشور,212,Other Payables,12,Current Liabilities,2,Liabilities
+16212,مكتب الضرائب,212,Other Payables,12,Current Liabilities,2,Liabilities
+17212,ECU 'EURO',212,Other Payables,12,Current Liabilities,2,Liabilities
+18212,حسن جمال,212,Other Payables,12,Current Liabilities,2,Liabilities
+19212,وليد شعبان,212,Other Payables,12,Current Liabilities,2,Liabilities
+20212,ECU '$',212,Other Payables,12,Current Liabilities,2,Liabilities
+21212,بروسيرفيس,212,Other Payables,12,Current Liabilities,2,Liabilities
+22212,البشر سوفت,212,Other Payables,12,Current Liabilities,2,Liabilities
+23212,سيد محمود,212,Other Payables,12,Current Liabilities,2,Liabilities
+24212,عبدالله سعد,212,Other Payables,12,Current Liabilities,2,Liabilities
+25212,محمود سعد,212,Other Payables,12,Current Liabilities,2,Liabilities
+26212,د.مصطفى فؤاد موسى احمد,212,Other Payables,12,Current Liabilities,2,Liabilities
+27212,أ.عمرو عبد الفتاح,212,Other Payables,12,Current Liabilities,2,Liabilities
+28212,ابراهيم جاد,212,Other Payables,12,Current Liabilities,2,Liabilities
+29212,دائنون متنوعون,212,Other Payables,12,Current Liabilities,2,Liabilities
+30212,VERTEX EXPRESS,212,Other Payables,12,Current Liabilities,2,Liabilities
+31212,FAVILLA,212,Other Payables,12,Current Liabilities,2,Liabilities
+32212,الحسيني جروب ايجيبت ميديا,212,Other Payables,12,Current Liabilities,2,Liabilities
+33212,شركة اوتو ايجيبت,212,Other Payables,12,Current Liabilities,2,Liabilities
+34212,احمد بهجات,212,Other Payables,12,Current Liabilities,2,Liabilities
+35212,"Etisalat ",212,Other Payables,12,Current Liabilities,2,Liabilities
+36212,ايمن الطيب,212,Other Payables,12,Current Liabilities,2,Liabilities
+37212,عصام محمدين همام,212,Other Payables,12,Current Liabilities,2,Liabilities
+38212,الاقصى للتبريد والتكييف,212,Other Payables,12,Current Liabilities,2,Liabilities
+39212,ديجيتال دريمز اسامه محمد مبروك ابو حجازي وشركاه,212,Other Payables,12,Current Liabilities,2,Liabilities
+40212,"محمود محمود مصطفى ""مقاول رخام العماره""",212,Other Payables,12,Current Liabilities,2,Liabilities
+41212,عمرو شاهين,212,Other Payables,12,Current Liabilities,2,Liabilities
+42212,احمد عادل محمد,212,Other Payables,12,Current Liabilities,2,Liabilities
+43212,دار القران,212,Other Payables,12,Current Liabilities,2,Liabilities
+44212,دريم تليكوم لتجارة الاجهزة الالكترونية,212,Other Payables,12,Current Liabilities,2,Liabilities
+45212,تاي هاوس,212,Other Payables,12,Current Liabilities,2,Liabilities
+46212,شركة اوتبيركس للتصميمات الهندسية,212,Other Payables,12,Current Liabilities,2,Liabilities
+47212,توب فيبر جلاس,212,Other Payables,12,Current Liabilities,2,Liabilities
+1312,زهران,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+2312,توب الهندسية -ريفا فارما,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+3312,سالم الدفراوي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+4312,ارك كونستركشن,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+5312,ريفا فارما,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+6312,سيروبلاست,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+7312,اوريون,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+8312,XD EGEMAC,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+9312,الشركة المصرية السعودية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+10312,ايجي مولد,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+11312,الجيزة للبلاستيك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+12312,الهندسية للتصنيع(اندي),312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+13312,ريكسام,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+14312,صافولا - صبيح,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+15312,نيو ايجيبت,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+16312,كرنو للبلاستيك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+17312,القدس للبلاستك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+18312,T&C,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+19312,"البركة""الجزيرة""",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+20312,الجزيرة للدهانات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+21312,نايل جاردن,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+22312,Marbella,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+23312,كايرو باك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+24312,Karawia Pack,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+25312,EPCON,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+26312,ITAL DOOR,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+27312,سيجما للتجارة والمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+28312,الشركة السعودية المصرية للاملاح والمعادن,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+29312,موفق مراد,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+30312,Cold Alex,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+31312,Edafco,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+32312,Guardian Glass,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+33312,TEC,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+34312,الصقر للمنتجات الزراعية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+35312,Korra Energi,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+36312,Elfarasha,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+37312,Target,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+38312,موندليز,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+39312,الفجر للمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+40312,اوشن فودز,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+41312,Proactive,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+42312,الفا تكستايل,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+43312,الكتروتك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+44312,مينا لطيف,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+45312,Quality Construction,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+46312,الزهراء للبلاستيك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+47312,محمد عبد المعطي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+48312,"حلي مصر""عزة فهمي""",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+49312,الاحمدي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+50312,مصر للطباعه,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+51312,بيراميدز للتجميل,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+52312,VENTILATION EGYPT,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+53312,سانيتا,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+54312,الصعيد للصناعات الغذائية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+55312,خالد البنهاوي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+56312,تعمير للتنمية العمرانية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+57312,خالد عبدالله,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+58312,المصرية الالمانيه للبورسلين,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+59312,هاندي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+60312,فيروزينا,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+61312,جلوبي انترناشيونال,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+62312,مياه الشرب والصرف الصحي بالجبزة,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+63312,"دار العالمية للتشييد والبناء ",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+64312,"Tamron ",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+65312,ميكاترونيكس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+66312,ريتش لاند,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+67312,THINK SOLUTION ENGINEERING,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+68312,روبيرد لصناعة الملابس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+69312,ستار ايجيبت,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+70312,ناسكوم,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+71312,تكنو عرب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+72312,الوليد بلاست,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+73312,الاندلس للصناعات الدوائية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+74312,احمد ابو طالب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+75312,مصري شعيب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+76312,هاني سعد,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+77312,البروج للصناعات الغذائية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+78312,بوتمان مصر,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+79312,Seven Sky,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+80312,فيتابيوتيكس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+81312,مصنع الوان,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+82312,مرامكو للتجارة الدولية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+83312,التوحيد للمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+84312,يوني برو للمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+85312,الفرعونية للادوية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+86312,مستقبل مصر للبورسلين,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+87312,امون ستيل,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+88312,الصقر جروب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+89312,طيبة للمقاولات العامة والتوريدات - احمد مرسي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+90312,ميديك,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+91312,اتش بي للصناعات الغذائية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+92312,ميبكو,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+93312,ABEC,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+94312,غندور مصر,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+95312,الدقهلية للاعلاف,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+96312,امداد للتجارة والمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+97312,نور انبيكس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+98312,جريت فروت,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+99312,موندي جروب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+100312,البركة لتحويل الورق,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+101312,خلفاء وجدي مؤمن,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+102312,هيمتس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+103312,كيلوجز,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+104312,PROTECTION,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+105312,محمد فاروق,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+106312,عبد الحميد الدفراوي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+107312,بيراميدز للمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+108312,رويال للاعشاب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+109312,الخرافي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+110312,الغرابلي للاعمال الهندسية,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+111312,Blue Nile,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+112312,محمد كمال عبد الونيس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+113312,المؤسسه الهندسيه,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+114312,هيئة قناة السويس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+115312,محمود الزيات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+116312,"محمد كمال ""هنزة ميديكال""",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+117312,"AR ECOLOGY AND CONSTRUCTION ",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+118312,بالم تكس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+119312,يوني فود,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+120312,الرواد للمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+121312,الاندلسية - م.جمال اسماعيل,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+122312,م.جمال السيد,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+123312,شادي احمد عبد الغني,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+124312,هارون تريند,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+125312,"شركة ليدز "" وليد مصطفى""",312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+126312,بيست تريد,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+127312,جمال عبد القادر,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+128312,سما ايجيبت,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+129312,يارد للمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+130312,مترو ماركت,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+131312,محمود رمضان,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+132312,Yes Pack,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+133312,اونسبك توكل للهندسه والمقاولات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+134312,لاميراتكس,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+135312,مصنع البركة,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+136312,طيبه جروب,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+137312,اوميجا للتوريدات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+138312,شركة المقر,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+139312,اليكس فيش,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+140312,البنا الهندسي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+141312,الاندلسية لمخارج الهواء,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+142312,Agility,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+143312,عبدالله الجابري,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+144312,محمد العربي,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+145312,فريش اير,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+146312,EMEC,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+147312,محمود حسن,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+148312,شركة بيبلو جلوباس ايجيبت للسياحة,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+149412,فندق صن رايز,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+150412,مزرعة المرمر,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+151412,ايروديناميك - احمد عبد الحق,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+152412,الفرسان,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+153412,VENTIC,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+154412,الابتكار الهندسية للانشاءات,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+155412,فريش اليكتريك للاجهزة المنزليه,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+156412,شركة الزهور,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+157412,عمر محمد الغزالي شركة الغزالي للمقاولات العموميه,312,Advance Payments from Customers,12,Current Liabilities,2,Liabilities
+1412,Accrued Salaries,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+2412,Internet,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+3412,Cooperative Contribution,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+4412,Accrued Commissions,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+5412,Landline Telephone,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+6412,Mobile,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+7412,Rent,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+8412,Financial Consulting,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+9412,Income Tax,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+10412,قرض كيو ان بي - ارض الشركة,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+11412,الزكاة,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+12412,تأمينات مقاولات,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+13412,Advertising and Promotion,412,Accrued Expenses,12,Current Liabilities,2,Liabilities
+1512," Notes Payable",512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+2512,Taxes Payable,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+3512,VAT,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+4512,Table tax,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+5512,Social Insurance Authority,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+6512,Fellowship Fund,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+7512,Suspense Accounts,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+8512,Payroll Tax,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+9512,Contractor’s Retention,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+10512,ايرادات مؤجلة,512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+11512,صندوق العاملين (الجزاءات),512,Other Credit Balances,12,Current Liabilities,2,Liabilities
+1612,بنك الاسكندرية,612,Short-term Borrowings,12,Current Liabilities,2,Liabilities
+2612,قرض كيو ان بي _ م.ايمن جابر,612,Short-term Borrowings,12,Current Liabilities,2,Liabilities
+1712,"عبد الرحمن صالحين""مقاول السباكه""",712,Sub-Contractors,12,Current Liabilities,2,Liabilities
+1812,Eng.Ayman Gaber,812,Shareholders,12,Current Liabilities,2,Liabilities
+2812,Dr.Ahmed Gaber,812,Shareholders,12,Current Liabilities,2,Liabilities
+1122,قرض كيو ان بي - ارض الشركة,122,Long-term Borrowings,22,Non-current liabilities,2,Liabilities
+2122,قرض كيو ان بي _ م.ايمن جابر,122,Long-term Borrowings,22,Non-current liabilities,2,Liabilities
+1222,tax provision,222," Long-term Provisions",22,Non-current liabilities,2,Liabilities
+1322," Deferred Tax",322,Deferred Tax Liabilities (DTL),22,Non-current liabilities,2,Liabilities
+1113,Share Capital,113,Share Capital,13,Share Capital,3,Equity
+1123,Retained earnings,123,Retained earnings,23,Retained earnings,3,Equity
+1133,Capital Gains,133,Capital Gains,33,Capital Gains,3,Equity
+1143,Profit Or Loss,143,Profit Or Loss,43,Profit Or Loss,3,Equity
+1153,Capital Losses,153,Capital Losses,53,Capital Losses,3,Equity
+1114,Exempt Goods Revenue – Export,114,Sales Revenue,14,Operating Revenue,4,Revenue
+2114,Allowed Discount,114,Sales Revenue,14,Operating Revenue,4,Revenue
+3114,Mechanical Revenue – Supply & Installation,114,Sales Revenue,14,Operating Revenue,4,Revenue
+4114,Direct Sales Revenue,114,Sales Revenue,14,Operating Revenue,4,Revenue
+5114,Civil Works Revenue,114,Sales Revenue,14,Operating Revenue,4,Revenue
+6114,Subcontracting Revenue – MEP,114,Sales Revenue,14,Operating Revenue,4,Revenue
+7114,Subcontracting Revenue – Civil Works,114,Sales Revenue,14,Operating Revenue,4,Revenue
+8114,MEP,114,Sales Revenue,14,Operating Revenue,4,Revenue
+1124,Interest Income,124,Other Income,24,Other Income,4,Revenue
+2124,Discount Received,124,Other Income,24,Other Income,4,Revenue
+3124,commission,124,Other Income,24,Other Income,4,Revenue
+4124,Foreign Exchange Gain / Loss,124,Other Income,24,Other Income,4,Revenue
+5124,Scrap Sales Revenue,124,Other Income,24,Other Income,4,Revenue
+6124,Penalties & Discounts (or Deductions),124,Other Income,24,Other Income,4,Revenue
+7124,External Manufacturing Revenue,124,Other Income,24,Other Income,4,Revenue
+8124,Cash Increase,124,Other Income,24,Other Income,4,Revenue
+1115,Freight,115,Operating Expenses,15,Operating Expenses,5,Expenses
+2115,Fuel,115,Operating Expenses,15,Operating Expenses,5,Expenses
+3115,Machining and Balancing,115,Operating Expenses,15,Operating Expenses,5,Expenses
+4115,Cards/Vouchers,115,Operating Expenses,15,Operating Expenses,5,Expenses
+5115,Car Maintenance,115,Operating Expenses,15,Operating Expenses,5,Expenses
+6115,Raw Materials and Consumables,115,Operating Expenses,15,Operating Expenses,5,Expenses
+7115,Warranty Expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+8115,Transportation Expenses,115,Operating Expenses,15,Operating Expenses,5,Expenses
+9115,Salaries and Wages,115,Operating Expenses,15,Operating Expenses,5,Expenses
+10115,Social Insurance,115,Operating Expenses,15,Operating Expenses,5,Expenses
+11115,Connisions,115,Operating Expenses,15,Operating Expenses,5,Expenses
+12115,Transportation Allowence,115,Operating Expenses,15,Operating Expenses,5,Expenses
+13115,Housing Allowence,115,Operating Expenses,15,Operating Expenses,5,Expenses
+14115,Raw Materials,115,Operating Expenses,15,Operating Expenses,5,Expenses
+15115,Vechicle Depreciation,115,Operating Expenses,15,Operating Expenses,5,Expenses
+16115,Fines & Penalties,115,Operating Expenses,15,Operating Expenses,5,Expenses
+17115,Installation,115,Operating Expenses,15,Operating Expenses,5,Expenses
+18115,Electricity Expenses,115,Operating Expenses,15,Operating Expenses,5,Expenses
+19115,Tools Maintenance,115,Operating Expenses,15,Operating Expenses,5,Expenses
+20115,Small tools & equipment,115,Operating Expenses,15,Operating Expenses,5,Expenses
+21115,Tips & Gratuities,115,Operating Expenses,15,Operating Expenses,5,Expenses
+22115,Cosumables,115,Operating Expenses,15,Operating Expenses,5,Expenses
+23115,Staff Uniforms,115,Operating Expenses,15,Operating Expenses,5,Expenses
+24115,Bonus,115,Operating Expenses,15,Operating Expenses,5,Expenses
+25115,Buffet,115,Operating Expenses,15,Operating Expenses,5,Expenses
+26115,Rent Expenses,115,Operating Expenses,15,Operating Expenses,5,Expenses
+27115,P.P.E Maintenance,115,Operating Expenses,15,Operating Expenses,5,Expenses
+28115,Other Operating expenses,115,Operating Expenses,15,Operating Expenses,5,Expenses
+29115,Car Allowance,115,Operating Expenses,15,Operating Expenses,5,Expenses
+30115,Medical Expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+31115,Meals Expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+32115,Unloading Expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+33115,Subsistance Allowence,115,Operating Expenses,15,Operating Expenses,5,Expenses
+34115,Garage expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+35115,Crane rental,115,Operating Expenses,15,Operating Expenses,5,Expenses
+36115,Operating Expenses,115,Operating Expenses,15,Operating Expenses,5,Expenses
+37115,Weight Charges,115,Operating Expenses,15,Operating Expenses,5,Expenses
+38115,Dies & Moulds,115,Operating Expenses,15,Operating Expenses,5,Expenses
+39115,Other Operating expenses,115,Operating Expenses,15,Operating Expenses,5,Expenses
+40115,Outsourced Labour,115,Operating Expenses,15,Operating Expenses,5,Expenses
+41115,Bokearge Fees,115,Operating Expenses,15,Operating Expenses,5,Expenses
+42115,Site allowance,115,Operating Expenses,15,Operating Expenses,5,Expenses
+43115,Samples Expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+44115,Cleaning Expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+45115,Wasted Material,115,Operating Expenses,15,Operating Expenses,5,Expenses
+46115,Weighing Scales,115,Operating Expenses,15,Operating Expenses,5,Expenses
+47115,Inventory shortage expense,115,Operating Expenses,15,Operating Expenses,5,Expenses
+1125,Transportation,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+2125,Fuel,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+3125,Machining and Balancing,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+4125,Cards/Vouchers,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+5125,Car Maintenance,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+6125,Raw Materials and Consumables,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+7125,Guarantee,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+8125,Transportation Expenses,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+9125,Salaries and Wages,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+10125,Social Insurance,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+11125,commission,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+12125,Transportation Allowence,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+13125,Housing Allowence,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+14125,Publications,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+15125,Samples Expense,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+16125,ostage Expense,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+17125,Rent,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+18125,Exhibition - ِ ASHRAE,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+19125,Garage expense,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+20125,"Fees, Subscriptions, and Stamps",125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+21125,Others,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+22125,Terms of Reference (TOR),125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+23125,Cataloges,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+24125,Vehicle Insurance,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+25125,Vehicle Licenses / Vehicle Registration Fees,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+26125,Fines,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+27125,Employee Uniforms,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+28125,Vehicle Insurance,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+29125,Electricity,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+30125,Selling & Marketing Expenses,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+31125,Advertising & Promotion,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+32125,Low-Value Assets,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+33125,Gifts,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+34125,Clean Africa Exhibition,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+35125,Grants & Rewards,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+36125,Tips & Gratuities,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+37125,Brokerage,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+38125,Entertainment,125,Selling & Marketing Expenses,25,Selling & Marketing Expenses,5,Expenses
+1135,Printing Paper,135,G&A Expenses,35,G&A Expenses,5,Expenses
+2135,Salaries ang Wages,135,G&A Expenses,35,G&A Expenses,5,Expenses
+3135,Social Insurance,135,G&A Expenses,35,G&A Expenses,5,Expenses
+4135,Transportation,135,G&A Expenses,35,G&A Expenses,5,Expenses
+5135,Housing Allowence,135,G&A Expenses,35,G&A Expenses,5,Expenses
+6135,Transportation Allowence,135,G&A Expenses,35,G&A Expenses,5,Expenses
+7135,Printer Ink,135,G&A Expenses,35,G&A Expenses,5,Expenses
+8135,Mobile,135,G&A Expenses,35,G&A Expenses,5,Expenses
+9135,Landline Telephone,135,G&A Expenses,35,G&A Expenses,5,Expenses
+10135,Internet,135,G&A Expenses,35,G&A Expenses,5,Expenses
+11135,Electricity,135,G&A Expenses,35,G&A Expenses,5,Expenses
+12135,Maintenance of Assets,135,G&A Expenses,35,G&A Expenses,5,Expenses
+13135,IT Supplies,135,G&A Expenses,35,G&A Expenses,5,Expenses
+14135,Rent,135,G&A Expenses,35,G&A Expenses,5,Expenses
+15135,"Fees, Subscriptions, and Stamps",135,G&A Expenses,35,G&A Expenses,5,Expenses
+16135,Professional Fees,135,G&A Expenses,35,G&A Expenses,5,Expenses
+17135,Entertainment,135,G&A Expenses,35,G&A Expenses,5,Expenses
+18135,Buffet,135,G&A Expenses,35,G&A Expenses,5,Expenses
+19135,Planting,135,G&A Expenses,35,G&A Expenses,5,Expenses
+20135,Office Supplies,135,G&A Expenses,35,G&A Expenses,5,Expenses
+21135,Garage,135,G&A Expenses,35,G&A Expenses,5,Expenses
+22135,Donations,135,G&A Expenses,35,G&A Expenses,5,Expenses
+23135,Printer,135,G&A Expenses,35,G&A Expenses,5,Expenses
+24135," Transfer Fees",135,G&A Expenses,35,G&A Expenses,5,Expenses
+25135,Postage,135,G&A Expenses,35,G&A Expenses,5,Expenses
+26135,Tips & Gratuities,135,G&A Expenses,35,G&A Expenses,5,Expenses
+27135,Cleaning,135,G&A Expenses,35,G&A Expenses,5,Expenses
+28135,Freight,135,G&A Expenses,35,G&A Expenses,5,Expenses
+29135,Document Copying,135,G&A Expenses,35,G&A Expenses,5,Expenses
+30135,Low-Value Assets,135,G&A Expenses,35,G&A Expenses,5,Expenses
+31135,Fuel,135,G&A Expenses,35,G&A Expenses,5,Expenses
+32135,Car Maintenance,135,G&A Expenses,35,G&A Expenses,5,Expenses
+33135,Medical Protective Equipment,135,G&A Expenses,35,G&A Expenses,5,Expenses
+34135,Others,135,G&A Expenses,35,G&A Expenses,5,Expenses
+35135,Commissions,135,G&A Expenses,35,G&A Expenses,5,Expenses
+36135,Car Allowance,135,G&A Expenses,35,G&A Expenses,5,Expenses
+37135,Publications,135,G&A Expenses,35,G&A Expenses,5,Expenses
+38135,Fines,135,G&A Expenses,35,G&A Expenses,5,Expenses
+39135,Vehicle Registration Fees,135,G&A Expenses,35,G&A Expenses,5,Expenses
+40135,Grants & Rewards,135,G&A Expenses,35,G&A Expenses,5,Expenses
+41135,Financial Consulting,135,G&A Expenses,35,G&A Expenses,5,Expenses
+42135,Cooperative Contribution,135,G&A Expenses,35,G&A Expenses,5,Expenses
+43135,G&A Expenses,135,G&A Expenses,35,G&A Expenses,5,Expenses
+44135,Camera Supplies,135,G&A Expenses,35,G&A Expenses,5,Expenses
+45135,Training Courses,135,G&A Expenses,35,G&A Expenses,5,Expenses
+46135,Paper Towels,135,G&A Expenses,35,G&A Expenses,5,Expenses
+47135,Cards/Vouchers,135,G&A Expenses,35,G&A Expenses,5,Expenses
+48135,Income tax,135,G&A Expenses,35,G&A Expenses,5,Expenses
+49135,Payroll Tax,135,G&A Expenses,35,G&A Expenses,5,Expenses
+50135,زكاة,135,G&A Expenses,35,G&A Expenses,5,Expenses
+51135,Fire & Theft Insurance,135,G&A Expenses,35,G&A Expenses,5,Expenses
+52135,Life Insurance,135,G&A Expenses,35,G&A Expenses,5,Expenses
+53135,Meals,135,G&A Expenses,35,G&A Expenses,5,Expenses
+54135,Advertising Expenses,135,G&A Expenses,35,G&A Expenses,5,Expenses
+55135,GPS Expenses,135,G&A Expenses,35,G&A Expenses,5,Expenses
+56135,Grants and Donations,135,G&A Expenses,35,G&A Expenses,5,Expenses
+57135,Contractor Insurance,135,G&A Expenses,35,G&A Expenses,5,Expenses
+58135,Employee Uniforms,135,G&A Expenses,35,G&A Expenses,5,Expenses
+59135,Employee Medical Expenses,135,G&A Expenses,35,G&A Expenses,5,Expenses
+60135,Bonus,135,G&A Expenses,35,G&A Expenses,5,Expenses
+61135,Engineering Consulting,135,G&A Expenses,35,G&A Expenses,5,Expenses
+1145,Cash net,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+2145,Mail fees Expenses,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+3145,Bank Guarantee Fees,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+4145,Bank Transfer Fees,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+5145,Bank Collection Charges,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+6145,Bank charges,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+7145,Interest Expenses,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+8145,Bank Charges & Expenses,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+9145,Interest on Bank Facilities,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+10145,Stamp Duties,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+11145,Statement fees,145,Bank Charges & Expenses,45,G & A Expenses,5,Expenses
+1155,Cars,155,Depreciation expense,55,G & A Expenses,5,Expenses
+2155,Buildings,155,Depreciation expense,55,G & A Expenses,5,Expenses
+3155,Furniture and Fixtures,155,Depreciation expense,55,G & A Expenses,5,Expenses
+4155,Tools and Equipment,155,Depreciation expense,55,G & A Expenses,5,Expenses
+5155,Computers and Mobiles,155,Depreciation expense,55,G & A Expenses,5,Expenses
+6155,Electrical Devices,155,Depreciation expense,55,G & A Expenses,5,Expenses
+7155,Website,155,Depreciation expense,55,G & A Expenses,5,Expenses
+8155,Depreciation expense,155,Depreciation expense,55,G & A Expenses,5,Expenses
+9155,Cameras,155,Depreciation expense,55,G & A Expenses,5,Expenses
+10155,Head Office,155,Depreciation expense,55,G & A Expenses,5,Expenses
+1165,بوتمان مصر,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+2165,بيرلا كربون,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+3165,مستقبل مصر للبورسلين,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+4165,ALEX APPARELS,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+5165,الفا تكستايل,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+6165,JTI,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+7165,روبيرد لصناعة الملابس,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+8165,بلازا,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+9165,المصرية الالمانية للبورسلين,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+10165,Cold Alex,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+11165,IPI,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+12165,جلوبي انترناشيونال,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+13165,النساجون الشرقيون انترناشيونال,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+14165,"عبد الله الجابري ""SAND SHIPPING""",165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+15165,تكلفة مبيعات سلع معفاه - تصدير,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+16165,شاهينلر,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+17165,"عبد الله الجابري ""SAND SHIPPING""",165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+18165,تكلفة مبيعات سلع معفاه - تصدير,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+19165,جونسون,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+20165,البحر المتوسط للغزل,165,Cost of Sales – Exempt Goods (Export),65,Operating Costs,5,Expenses
+1265,XD EGEMAC,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+2265,زهران,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+3265,الاسكندرية للادوية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+4265,شيفرون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+5265,ارك كونستركشن,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+6265,شركة شركاء الحماية باكو,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+7265,ريفر فود,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+8265,اويل تك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+9265,فلافر هاوس,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+10265,اوريون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+11265,سيمريز,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+12265,3A GROUP,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+13265,السويدي للمحولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+14265,باكين,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+15265,الشركة المصرية السعودية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+16265,الجيزة للبلاستيك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+17265,ريفا فارما للادوية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+18265,البلاطابا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+19265,الهندسية للتصنيع (اندي),265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+20265,السويس للصلب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+21265,موندليز,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+22265,PFN,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+23265,"Ball Beverage ",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+24265,سيروبلاست,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+25265,ايجي مولد,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+26265,T&C Garments,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+27265,قنديل للزجاج,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+28265,نيو ايجيبت,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+29265,السويدي سيدكو,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+30265,HouseHold Cleaning Product Company Egypt,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+31265,الفرعونية للادوية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+32265,صافولا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+33265,الصقر جروب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+34265,كرنو للبلاستيك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+35265,الجندي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+36265,"البركة""الجزيرة""",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+37265,نايل جاردن,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+38265,TITAN,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+39265,Karawia Pack,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+40265,EPCON,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+41265,القاهرة للاعلاف,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+42265,"اسكندرية للانشاءات ""طلعت مصطفى""",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+43265,اجرو لاند,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+44265,استدي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+45265,القدس للبلاستك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+46265,ITAL DOOR,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+47265,سيجما للتجارة والمقاولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+48265,Edafco,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+49265,Guardian Glass,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+50265,Marbella,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+51265,النساجون الشرقيون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+52265,الشركة السعودية المصرية للاملاح والمعادن,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+53265,المنصور للتجارة والتوزيع,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+54265,Sphinx Glass,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+55265,الصقر للمنتجات الزراعية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+56265,منصور الحياه,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+57265,نايل فايبر لانتاج الياف البوليستر,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+58265,HVAC,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+59265,"شركة التجارة العالمية مجمع الخدمات""داندي مول""",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+60265,ARMA,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+61265,IFF,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+62265,ميبكو للبلاستيك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+63265,NAT PACK,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+64265,Proactive,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+65265,Bait Food,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+66265,Cargil,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+67265,Elfarasha,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+68265,Korra Energi,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+69265,Target,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+70265,المتحدون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+71265,اوشن فودز,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+72265,جيد تكستايل,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+73265,دريم مشرق للاغذية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+74265,فاركو,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+75265,جامعة بدر,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+76265,Agility Logistics,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+77265,ARMA,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+78265,Bait Food,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+79265,GPS,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+80265,ICAT,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+81265,Protection,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+82265,Quality Construction,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+83265,اسكندرية للحراريات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+84265,امريكانا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+85265,بالم تكس,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+86265,جرين فارم,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+87265,جرين هوب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+88265,جولدن باك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+89265,مكتب جولدن الهندسي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+90265,دومتي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+91265,سانيتا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+92265,كايرو باك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+93265,مترو ماركت,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+94265,مرافق للاعمال الكهروميكانيكية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+95265,مصر اسبانيا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+96265,مصر للطباعه,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+97265,مطعم الصباحي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+98265,ميباكو,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+99265,ميلتيا للمنسوجات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+100265,نيو مارينا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+101265,واتر تانك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+102265,Air Line,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+103265,Blue Nile,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+104265,Seven Sky,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+105265,"TAMRON ""VIVO""",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+106265,ارابياكس للتوريدات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+107265,افيكو مصر,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+108265,الاهرام للدواجن,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+109265,العالمية للمواد الاستهلاكية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+110265,الفطيم للبلاستيك,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+111265,الكتريك تكنولوجي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+112265,ايتاس للمقاولات والتوريدات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+113265,بابو ميديكا للمستلزمات الطبية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+114265,بيدو,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+115265,جديلة للصناعات المعدنيه,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+116265,"حلي مصر""عزة فهمي""",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+117265,شركة الصباح للصناعات الغذائية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+118265,لاكتو مصر,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+119265,هاندي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+120265,DSV,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+121265,THINK SOLUTION ENGINEERING,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+122265,اسمنت اسيوط,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+123265,"افانتي ""خالد خشالة""",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+124265,الاندلس للصناعات الدوائية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+125265,الهندسية للصناعات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+126265,الوليد بلاست,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+127265,جونسون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+128265,ريتش لاند,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+129265,زينة لصناعة الورق,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+130265,ستار ايجيبت,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+131265,شركة ال سي جي للمقاولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+132265,فيروزينا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+133265,ليدرز للمقاولات العامة والتوريدات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+134265,مياه الشرب والصرف الصحي بالجبزة,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+135265,ميكاترونيكس,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+136265,ناسكوم,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+137265,يـــــــــــــــــــــارد للمقــــــــــــــــــــــــــاولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+138265,العامرية للادوية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+139265,ايه اند ام انترناشيونال,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+140265,ريدكون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+141265,ASA CONTRACTING,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+142265,فود باسكت,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+143265,مصنع الوان,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+144265,شركة سكويا للاستثمار الصناعي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+145265,الافق للمقاولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+146265,مرامكو للتجارة الدولية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+147265,البروج للصناعات الغذائية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+148265,بريللي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+149265,امون ستيل,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+150265,موندي جروب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+151265,البركة لتحويل الورق,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+152265,البركه للتغليف - فراس نور,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+153265,العربي جروب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+154265,المجموعه الدوليه للدهانات الحديثة ميدو,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+155265,المنيري,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+156265,امداد للتجارة والمقاولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+157265,جريت فروت,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+158265,ديتيلز للمقاولات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+159265,غندور مصر,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+160265,فيتابيوتيكس,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+161265,كيلوجز نولارام نودلز مصر,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+162265,العوجان - كوكاكولا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+163265,اركروما ايجيبت للكيماويات,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+164265,TITAN,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+165265,الدقهلية للاعلاف,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+166265,النساجون الشرقيون للسجاد,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+167265,رويال للاعشاب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+168265,الخرافي,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+169265,الغرابلي للاعمال الهندسية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+170265,الجيوشي للصلب,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+171265,ICAPP,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+172265,بيرلا كربون,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+173265,تكلفة مبيعات مقاولات ميكانيكا,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+174265,"دار العالمية للتشييد والبناء ",265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+175265,المؤسسة الهندسية,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+176265,ماج للتكييف,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+177265,هيئة قناة السويس,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+178265,مستشفى سموحة,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+179265,JTI,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+180265,لاميراتكس,265,Cost of Mechanical Contracting – Supply and Installation,65,Operating Costs,5,Expenses
+1365,بيراميدز للتجميل,365,Cost of Civil Contracting,65,Operating Costs,5,Expenses
+2365,مصنع الوان,365,Cost of Civil Contracting,65,Operating Costs,5,Expenses
+3365,Cost of Civil Contracting,365,Cost of Civil Contracting,65,Operating Costs,5,Expenses
+4365,اركروما ايجيبت للكيماويات,365,Cost of Civil Contracting,65,Operating Costs,5,Expenses
+5365,Protection,365,Cost of Civil Contracting,65,Operating Costs,5,Expenses
+1465,توب الهندسية,465,Cost of Subcontracting – MEP,65,Operating Costs,5,Expenses
+2465,الو ايجيبت للمقاولات,465,Cost of Subcontracting – MEP,65,Operating Costs,5,Expenses
+3465,"الكتروتك "" ريدسون بلو""",465,Cost of Subcontracting – MEP,65,Operating Costs,5,Expenses
+4465,"الكتروتك "" كينت الدولية""",465,Cost of Subcontracting – MEP,65,Operating Costs,5,Expenses
+5465,Cost of Subcontracting – MEP,465,Cost of Subcontracting – MEP,65,Operating Costs,5,Expenses
+6465,لاميراتكس,465,Cost of Subcontracting – MEP,65,Operating Costs,5,Expenses
+1565,ابو ايه للملاحه,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+2565,الجالي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+3565,سيد مكاوي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+4565,ايفا فارما,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+5565,Takla,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+6565,سالم الدفراوي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+7565,انفوتك,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+8565,MEPCO,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+9565,جمال عبد القادر,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+10565,كريم حمزاوي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+11565,محمود رمضان,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+12565,اليو مصر,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+13565,عبدالله سلطان,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+14565,"هيكسا "" داندي مول""",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+15565,محمد عبد المعطي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+16565,م.زكريا,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+17565,عصام عبد السميع,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+18565,محمود حسنين,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+19565,هاني جاوا,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+20565,شعبان احمد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+21565,عمرو محمد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+22565,خالد عمار,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+23565,استيدي لابراج التبريد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+24565,خالد الجندي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+25565,مينا لطيف,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+26565,محمد عبدالله,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+27565,م.مازن,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+28565,ايمن فؤاد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+29565,محمد قارا,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+30565,احمد عيد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+31565,عماد صقر,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+32565,احمد عبد الحميد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+33565,وائل ابراهيم,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+34565,المماس,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+35565,خالد البنهاوي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+36565,المروة,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+37565,فارميد للادوية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+38565,محمد عمران,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+39565,عمرو زاهر,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+40565,VENTIC,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+41565,الزهراء للبلاستيك,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+42565,الفجر للمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+43565,VENTILATION EGYPT,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+44565,تعمير للتنمية العمرانية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+45565,اشرف رزق,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+46565,اصول للمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+47565,الاحمدي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+48565,البنا الهندسي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+49565,الجيوشي للصلب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+50565,الشوربجي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+51565,الصعيد للصناعات الغذائية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+52565,احمد مصطفى سالم,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+53565,المكتب الفني,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+54565,محمود الزيات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+55565,ايمن شعبان,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+56565,الشيخ جمال,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+57565,محمد ابو الوفا,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+58565,الشركة الهندسية للهندسة الميكانيكية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+59565,هاني سعد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+60565,شادي احمد عبد الغني,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+61565,احمد ابو طالب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+62565,محمد عبد العزيز,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+63565,فالكون لابراج التبريد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+64565,حسام موافي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+65565,عمرو حسن-المكتب الفني,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+66565,هشام حسنين,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+67565,الصفا للتوريدات والمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+68565,زيدني فودز,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+69565,Class A Plus,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+70565,مصري شعيب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+71565,اوميجا - الدرديري,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+72565,محمد صبري,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+73565,ميديك للاستشارات الهندسية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+74565,احمد محمود,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+75565,تكنو عرب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+76565,ايروديناميك - احمد عبد الحق,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+77565,طيبة للمقاولات العامة والتوريدات - احمد مرسي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+78565,التوحيد للمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+79565,يوني برو للمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+80565,سكواير,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+81565,اتش بي للصناعات الغذائية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+82565,جمال عبد الناصر,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+83565,ميديك للاستشارات الهندسية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+84565,ABEC,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+85565,عبدالله الجندي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+86565,محمد فاروق,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+87565,عبدالحميد الدفراوي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+88565,هاني مهنا,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+89565,مينا فارما للادوية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+90565,السيد جمال,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+91565,EMPEC,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+92565,م.علاء,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+93565,نور انبيكس,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+94565,هيمتس,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+95565,خلفاء وجدي مؤمن,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+96565,محمد فاروق عبد الخالق,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+97565,الغرابلي للاعمال الهندسية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+98565,انفينتي - م.احمد فريد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+99565,محمد عبد الخالق,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+100565,بيست تريد للتجارة والتوريدات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+101565,ايمن الطيب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+102565,ابو النور,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+103565,موفق مراد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+104565,برواكتيف سوليوشن,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+105565,"شركة التجارة العالمية مجمع الخدمات""داندي مول""",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+106565,Blue Nile,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+107565,الجيزة للبلاستيك,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+108565,محمد كمال عبد الونيس,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+109565,محمود عبد السلام,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+110565,بيراميدز للمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+111565,"إبراهيم علي ",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+112565,الشركة الهندسية للهندسة الميكانيكية ايميك,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+113565,"محمد كمال ""هنزة ميديكال""",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+114565,"احمد رمضان ""ثري ايه جروب""",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+115565,ALEX FAN,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+116565,يوني فود,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+117565,طارق اسماعيل,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+118565,تكلفة مبيعات البيع المباشر,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+119565,الصقر جروب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+120565,"AR ECOLOGY AND CONSTRUCTION ",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+121565,الاندلسية - م.جمال اسماعيل,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+122565,م.جمال السيد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+123565,"شركة ليدز "" وليد مصطفى""",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+124565,سما ايجيبت,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+125565,عبدالله عادل,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+126565,تيم وورك للمقاولات والصيانه,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+127565,Protection,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+128565,القاهرة الجديدة للدواجن,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+129565,الرواد للمقاولات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+130565,هارون تريند,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+131565,جونسون كنترولز,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+132565,بريللي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+133565,فاركو للادوية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+134565,NAT PACK,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+135565,"Ball Beverage ",565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+136565,احمد الكيلاني,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+137565,احمد سلام,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+138565,الجزيرة للدهانات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+139565,محمد الطيب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+140565,محمد هشام - الرواد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+141565,نصر فودة,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+142565,دار السلام للثلاجات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+143565,الشيخ محمد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+144565,محمد هاشم,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+145565,محمد العربي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+146565,اسسست لوجيستيك - الورداني,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+147565,شادي الكردي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+148565,موندي جروب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+149565,ICAPP,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+150565,مترو ماركت,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+151565,T&C,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+152565,المنيري,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+153565,اونسبك توكل للهندسة والتجارة,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+154565,وسام كامل - شركة بوينت بيرج,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+155565,محمد عبد الوهاب,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+156565,محمد جمعه,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+157565,البحر المتوسط للغزل,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+158565,اوميجا للتوريدات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+159565,محمد محسن - مزارع الاسماك,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+160565,البركة لتحويل الورق,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+161565,اليكس فيش,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+162565,هاني صالح,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+163565,شركة ديسال تكنولوجي,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+164565,هشام ابو سريع,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+165565,شركة تاج,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+166565,شركة اوركيديا للصناعات الدوائية,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+167565,EMEC,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+168565,محمود حسن,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+169565,منصور علي محمد,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+170565,الشركة الرباعيه فورتكس للنسجيات,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+171565,الشركة اللوجيستية لخدمات التخزين,565,Cost of Direct Sales,65,Operating Costs,5,Expenses
+1175,Bad Debts,175,Other Losses,75,Other Losses,5,Expenses

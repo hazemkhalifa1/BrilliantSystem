@@ -1,0 +1,16 @@
+﻿using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Products.Dtos;
+
+namespace BrilliantSystem.Application.Features.Products.Commands
+{
+    public record CreateProductCommand : ICommand<ProductDto>
+    {
+        public string Name { get; set; } = string.Empty;
+        public string ExternalCode { get; set; } = string.Empty;
+        public string InternalCode { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public Guid BrandId { get; set; }
+        public string ProductType { get; set; } = string.Empty;
+        public List<ProductWarehouseCommandForProductDto> ProductWarehouseDtos { get; set; } = new List<ProductWarehouseCommandForProductDto>();
+    }
+}
