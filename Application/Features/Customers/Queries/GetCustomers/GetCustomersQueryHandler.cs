@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Customers.Queries;
 
-public sealed class GetCustomersQueryHandler : IQueryHandler<GetCustomersQuery, IReadOnlyList<CustomerResponse>>
+public sealed class GetCustomersQueryHandler : IQueryHandler<GetCustomersQuery, PagedResult<CustomerResponse>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
     public GetCustomersQueryHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-    public async Task<IReadOnlyList<CustomerResponse>> Handle(GetCustomersQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResult<CustomerResponse>> Handle(GetCustomersQuery request, CancellationToken cancellationToken)
     {
         var query = _unitOfWork.Repository<Customer>().Query();
 
@@ -25,14 +25,22 @@ public sealed class GetCustomersQueryHandler : IQueryHandler<GetCustomersQuery, 
                 || c.PhoneNumber.Contains(search));
         }
 
+        var totalCount = await query.CountAsync(cancellationToken);
+
         var customers = await query
             .AsNoTracking()
             .OrderBy(c => c.Name)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(CustomerResponse.MapToResponse)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
-        return customers;
+        return new PagedResult<CustomerResponse>
+        {
+            Items = customers,
+            Page = request.Page,
+            PageSize = request.PageSize,
+            TotalCount = totalCount
+        };
     }
 }

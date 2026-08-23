@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers
 {
-    public class GetAllSuppliersQueryHandler : IQueryHandler<GetAllSuppliersQuery, List<SupplierDto>>
+    public class GetAllSuppliersQueryHandler : IQueryHandler<GetAllSuppliersQuery, PagedResult<SupplierDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<GetAllSuppliersQueryHandler> _logger;
@@ -18,19 +18,29 @@ namespace BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers
             _logger = logger;
         }
 
-        public async Task<List<SupplierDto>> Handle(GetAllSuppliersQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<SupplierDto>> Handle(GetAllSuppliersQuery request, CancellationToken cancellationToken)
         {
-            var supplierDtos = await _unitOfWork.Repository<Supplier>().Query(s =>
-            s.Name.Contains(request.Search ?? string.Empty) ||
-            s.PhoneNumber.Contains(request.Search ?? string.Empty) ||
-            s.Email.Contains(request.Search ?? string.Empty))
+            var query = _unitOfWork.Repository<Supplier>().Query(s =>
+                s.Name.Contains(request.Search ?? string.Empty) ||
+                s.PhoneNumber.Contains(request.Search ?? string.Empty) ||
+                s.Email.Contains(request.Search ?? string.Empty));
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var supplierDtos = await query
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Include(s => s.PurchaseOrders)
                 .Select(SupplierDto.ToDto)
                 .ToListAsync(cancellationToken);
 
-            return supplierDtos;
+            return new PagedResult<SupplierDto>
+            {
+                Items = supplierDtos,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

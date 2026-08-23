@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Banks.Dtos;
 
 namespace BrilliantSystem.Application.Features.Banks.Queries.GetAllBanks
 {
-    public record GetAllBanksQuery : IQuery<IReadOnlyList<BankDto>>
+    public record GetAllBanksQuery : IQuery<PagedResult<BankDto>>
     {
         public string? Search { get; set; }
 

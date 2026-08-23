@@ -10,13 +10,20 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public bool WithIsolationsAndInstallations { get; set; }
         public List<SheetOfferAreaItemDto> SheetOfferAreaItemDtos { get; set; } = new List<SheetOfferAreaItemDto>();
 
-        public static Func<SheetOfferArea, SheetOfferAreaDto> ToDto =>
+        public static Expression<Func<SheetOfferArea, SheetOfferAreaDto>> ToDto =>
             a => new SheetOfferAreaDto
             {
                 AreaName = a.AreaName,
                 Supply = a.Supply,
                 WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
-                SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(SheetOfferAreaItemDto.ToDto).ToList()
+                SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItemDto
+                {
+                    ProductName = i.Product.Name,
+                    Quantity = i.Quantity,
+                    Price = i.Price,
+                    Units = i.Units,
+                    TotalPrice = i.TotalPrice
+                }).ToList()
             };
     }
 }

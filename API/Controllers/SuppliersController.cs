@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Suppliers.Commands.CreateSupplier;
 using BrilliantSystem.Application.Features.Suppliers.Commands.DeleteSupplier;
 using BrilliantSystem.Application.Features.Suppliers.Commands.UpdateSupplier;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<List<SupplierDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<List<SupplierDto>>>> GetSuppliers(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<SupplierDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<SupplierDto>>>> GetSuppliers(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllSuppliersQuery { Search = search ?? string.Empty, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<List<SupplierDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<SupplierDto>>.SuccessResult(result));
         }
 
         [HttpPost]

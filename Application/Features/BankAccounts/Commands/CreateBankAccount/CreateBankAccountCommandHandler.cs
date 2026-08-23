@@ -45,7 +45,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankA
 
             try
             {
-                var accountId = await _accountService.CreateAccountAsync(bank.Code, bankAccount.Name, 4, true, AccountType.Assets, cancellationToken);
+                var accountId = await _accountService.CreateAccountAsync(0, bankAccount.Name, 0, true, AccountType.Assets, cancellationToken, parentId: bank.AccountId);
 
                 bankAccount.AccountId = accountId;
 

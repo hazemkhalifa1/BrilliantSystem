@@ -1,5 +1,9 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common.Exceptions;
+using FluentValidation;
+using System.Net;
+using System.Text.Json;
+
 
 namespace BrilliantSystem.Api.Middleware;
 
@@ -26,21 +30,42 @@ public sealed class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (ApiValidationExceptionResponse ex)
+        {
+            var errors = ex.Errors?
+                .Select(e => string.IsNullOrWhiteSpace(e.PropertyName)
+                    ? e.ErrorMessage
+                    : $"{e.PropertyName}: {e.ErrorMessage}")
+                .ToList();
+
+            await WriteErrorAsync(context, (int)ex.StatusCode, ex.Message, errors);
+        }
         catch (ValidationException ex)
         {
-            await WriteErrorAsync(context, StatusCodes.Status400BadRequest, "Validation failed.", ex.Errors);
+            var errors = ex.Errors
+                .GroupBy(e => (e.PropertyName, e.ErrorMessage))
+                .Select(g => g.First())
+                .Select(e => string.IsNullOrWhiteSpace(e.PropertyName)
+                    ? e.ErrorMessage
+                    : $"{e.PropertyName}: {e.ErrorMessage}")
+                .ToList();
+
+            await WriteErrorAsync(context, StatusCodes.Status400BadRequest, ex.Message, errors);
         }
         catch (UnauthorizedException ex)
         {
             await WriteErrorAsync(context, StatusCodes.Status401Unauthorized, ex.Message);
+            _logger.LogError(ex.Message, ex);
         }
         catch (NotFoundException ex)
         {
             await WriteErrorAsync(context, StatusCodes.Status404NotFound, ex.Message);
+            _logger.LogError(ex.Message, ex);
         }
         catch (ConflictException ex)
         {
             await WriteErrorAsync(context, StatusCodes.Status409Conflict, ex.Message);
+            _logger.LogError(ex.Message, ex);
         }
         catch (Exception ex)
         {

@@ -44,7 +44,20 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                 TechEngineerName = s.TechEngineer.Name,
                 GeneralManagerName = s.GeneralManager.Name,
                 CustomerName = s.Customer.Name,
-                SheetOfferAreaDtos = s.SheetOfferAreas.Select(SheetOfferAreaDto.ToDto).ToList()
+                SheetOfferAreaDtos = s.SheetOfferAreas.Select(a => new SheetOfferAreaDto
+                {
+                    AreaName = a.AreaName,
+                    Supply = a.Supply,
+                    WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
+                    SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItemDto
+                    {
+                        ProductName = i.Product.Name,
+                        Quantity = i.Quantity,
+                        Price = i.Price,
+                        Units = i.Units,
+                        TotalPrice = i.TotalPrice
+                    }).ToList()
+                }).ToList()
             };
     }
 }

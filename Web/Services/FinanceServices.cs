@@ -4,8 +4,11 @@ namespace BrilliantSystem.Web.Services;
 
 public class BankService(ApiClient api)
 {
-    public Task<List<BankDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
+    public Task<List<BankDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 50, CancellationToken ct = default)
         => api.GetAsync<List<BankDto>>($"Banks?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+
+    public Task<PagedDto<BankDto>?> GetPagedAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
+        => api.GetAsync<PagedDto<BankDto>>($"Banks?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
     public Task<BankDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<BankDto>($"Banks/{id}", ct);
@@ -30,6 +33,14 @@ public class BankAccountService(ApiClient api)
         return api.GetAsync<List<BankAccountDto>>($"BankAccounts?{string.Join("&", qs)}", ct);
     }
 
+    public Task<PagedDto<BankAccountDto>?> GetPagedAsync(Guid? bankId = null, string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (bankId is not null) qs.Add($"bankId={bankId}");
+        qs.Add(new PagedQuery(search, page, pageSize).ToQueryString());
+        return api.GetAsync<PagedDto<BankAccountDto>>($"BankAccounts?{string.Join("&", qs)}", ct);
+    }
+
     public Task<BankAccountDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<BankAccountDto>($"BankAccounts/{id}", ct);
 
@@ -48,6 +59,9 @@ public class CustomerService(ApiClient api)
     public Task<List<CustomerDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
         => api.GetAsync<List<CustomerDto>>($"Customers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
+    public Task<PagedDto<CustomerDto>?> GetPagedAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
+        => api.GetAsync<PagedDto<CustomerDto>>($"Customers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+
     public Task<CustomerDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<CustomerDto>($"Customers/{id}", ct);
 
@@ -65,6 +79,9 @@ public class SupplierService(ApiClient api)
 {
     public Task<List<SupplierDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
         => api.GetAsync<List<SupplierDto>>($"Suppliers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+
+    public Task<PagedDto<SupplierDto>?> GetPagedAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
+        => api.GetAsync<PagedDto<SupplierDto>>($"Suppliers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
     public Task<SupplierDetails?> GetDetailsAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<SupplierDetails>($"Suppliers/{id}", ct);

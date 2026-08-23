@@ -16,11 +16,23 @@ public sealed class ApiException : Exception
 public class ApiClient
 {
     private readonly HttpClient _http;
+    private readonly SessionState _session;
+    private readonly AuthApiService _authApi;
+    private readonly CustomAuthStateProvider _authState;
     private readonly ILogger<ApiClient> _logger;
+    private bool _hydrated;
 
-    public ApiClient(HttpClient http, ILogger<ApiClient> logger)
+    public ApiClient(
+        HttpClient http,
+        SessionState session,
+        AuthApiService authApi,
+        CustomAuthStateProvider authState,
+        ILogger<ApiClient> logger)
     {
         _http = http;
+        _session = session;
+        _authApi = authApi;
+        _authState = authState;
         _logger = logger;
     }
 
@@ -38,45 +50,138 @@ public class ApiClient
 
     public async Task<T?> PostMultipartAsync<T>(string url, MultipartFormDataContent content, CancellationToken ct = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = content };
-        using var response = await _http.SendAsync(request, ct);
-        var raw = await response.Content.ReadAsStringAsync(ct);
-        var status = (int)response.StatusCode;
+        var response = await SendWithAuthAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, url) { Content = content }, ct);
+        using (response)
+        {
+            var raw = await response.Content.ReadAsStringAsync(ct);
+            var status = (int)response.StatusCode;
 
-        if (!response.IsSuccessStatusCode)
-            throw UnwrapError(raw, status);
+            if (!response.IsSuccessStatusCode)
+                throw UnwrapError(raw, status);
 
-        var envelope = System.Text.Json.JsonSerializer.Deserialize<ApiEnvelope<T>>(raw, JsonOpts);
-        if (envelope is null || !envelope.Success)
-            throw new ApiException(envelope?.Message ?? "Request failed.", status, envelope?.Errors);
-        return envelope.Data;
+            var envelope = System.Text.Json.JsonSerializer.Deserialize<ApiEnvelope<T>>(raw, JsonOpts);
+            if (envelope is null || !envelope.Success)
+                throw new ApiException(envelope?.Message ?? "Request failed.", status, envelope?.Errors);
+            return envelope.Data;
+        }
     }
 
     private async Task<T?> SendAsync<T>(HttpMethod method, string url, object? body, CancellationToken ct)
     {
-        using var request = new HttpRequestMessage(method, url);
-        if (body is not null)
-            request.Content = JsonContent.Create(body);
+        var response = await SendWithAuthAsync(() =>
+        {
+            var request = new HttpRequestMessage(method, url);
+            if (body is not null)
+                request.Content = JsonContent.Create(body);
+            return request;
+        }, ct);
 
-        using var response = await _http.SendAsync(request, ct);
-        var raw = await response.Content.ReadAsStringAsync(ct);
-        var status = (int)response.StatusCode;
+        using (response)
+        {
+            var raw = await response.Content.ReadAsStringAsync(ct);
+            var status = (int)response.StatusCode;
 
-        if (!response.IsSuccessStatusCode)
-            throw UnwrapError(raw, status);
+            if (!response.IsSuccessStatusCode)
+                throw UnwrapError(raw, status);
+
+            try
+            {
+                var envelope = System.Text.Json.JsonSerializer.Deserialize<ApiEnvelope<T>>(raw, JsonOpts);
+                if (envelope is null || !envelope.Success)
+                    throw new ApiException(envelope?.Message ?? "Request failed.", status, envelope?.Errors);
+
+                return envelope.Data;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                _logger.LogError("Non-JSON response from {Url}: {Raw}", url, raw);
+                throw new ApiException("Unexpected response format from API.", status);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sends an HTTP request with the circuit's bearer token attached.
+    /// Runs inside the Blazor circuit scope, so it reads the SAME SessionState
+    /// that login populated - unlike the old factory-created AuthHandler whose
+    /// scoped dependencies never saw the user's tokens.
+    /// On 401 it transparently refreshes the token once and retries.
+    /// </summary>
+    private async Task<HttpResponseMessage> SendWithAuthAsync(
+        Func<HttpRequestMessage> requestFactory, CancellationToken ct)
+    {
+        if (!_hydrated)
+        {
+            // Pull the persisted session from ProtectedLocalStorage once.
+            // This is what makes hard page refreshes work again.
+            await _session.LoadAsync();
+            _hydrated = true;
+        }
+
+        await EnsureFreshTokenAsync(ct);
+
+        var request = requestFactory();
+        AttachToken(request);
+        var response = await _http.SendAsync(request, ct);
+
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && _session.Current is not null)
+        {
+            response.Dispose();
+            if (await TryRefreshAsync(ct))
+            {
+                request = requestFactory();
+                AttachToken(request);
+                response = await _http.SendAsync(request, ct);
+            }
+            else
+            {
+                throw new ApiException("Session expired. Please sign in again.", 401);
+            }
+        }
+
+        return response;
+    }
+
+    private void AttachToken(HttpRequestMessage request)
+    {
+        var token = _session.Current?.AccessToken;
+        if (!string.IsNullOrWhiteSpace(token))
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+    }
+
+    private async Task EnsureFreshTokenAsync(CancellationToken ct)
+    {
+        if (_session.Current is null) return;
+        if (_session.HasValidToken) return;
+        await TryRefreshAsync(ct);
+    }
+
+    private async Task<bool> TryRefreshAsync(CancellationToken ct)
+    {
+        var refresh = _session.Current?.RefreshToken;
+        if (string.IsNullOrWhiteSpace(refresh)) return false;
 
         try
         {
-            var envelope = System.Text.Json.JsonSerializer.Deserialize<ApiEnvelope<T>>(raw, JsonOpts);
-            if (envelope is null || !envelope.Success)
-                throw new ApiException(envelope?.Message ?? "Request failed.", status, envelope?.Errors);
-
-            return envelope.Data;
+            var auth = await _authApi.RefreshAsync(refresh!, ct);
+            if (auth is null || string.IsNullOrWhiteSpace(auth.AccessToken)) return false;
+            _session.Set(auth);
+            await _session.PersistAsync();
+            return true;
         }
-        catch (System.Text.Json.JsonException)
+        catch (ApiException ex) when (ex.StatusCode is 400 or 401)
         {
-            _logger.LogError("Non-JSON response from {Url}: {Raw}", url, raw);
-            throw new ApiException("Unexpected response format from API.", status);
+            // Refresh token rejected - the session is dead. Sign out so the
+            // Router sends the user to /login instead of showing a zombie page.
+            _logger.LogWarning("Refresh token rejected ({Status}). Signing out.", ex.StatusCode);
+            await _authState.NotifySignOutAsync();
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Token refresh failed.");
+            return false;
         }
     }
 
@@ -94,8 +199,13 @@ public class ApiClient
         {
             message = $"HTTP {status} - {raw}";
         }
-        return new ApiException(message, status, errors);
+        return new ApiException(ComposeMessage(message, errors), status, errors);
     }
+
+    private static string ComposeMessage(string message, List<string> errors)
+        => errors is { Count: > 0 }
+            ? $"{message} [{string.Join(" | ", errors)}]"
+            : message;
 
     private static class JsonHolder { }
     internal static readonly System.Text.Json.JsonSerializerOptions JsonOpts = new()

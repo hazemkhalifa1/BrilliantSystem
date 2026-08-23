@@ -1,6 +1,7 @@
+using BrilliantSystem.Application.Common.Exceptions;
 using FluentValidation;
 using MediatR;
-using ValidationException = BrilliantSystem.Application.Common.Exceptions.ValidationException;
+using System.Net;
 
 namespace BrilliantSystem.Application.Common;
 
@@ -31,12 +32,15 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
                     _validators.Select(v => v.ValidateAsync(context, cancellationToken))))
                 .SelectMany(result => result.Errors)
                 .Where(failure => failure is not null)
-                .Select(failure => failure.ErrorMessage)
-                .ToList();
+                .Select(failure => new ValidationError
+                {
+                    PropertyName = failure.PropertyName,
+                    ErrorMessage = failure.ErrorMessage
+                }).ToList();
 
             if (failures.Count > 0)
             {
-                throw new ValidationException(failures);
+                throw new ApiValidationExceptionResponse(HttpStatusCode.BadRequest, failures);
             }
         }
 

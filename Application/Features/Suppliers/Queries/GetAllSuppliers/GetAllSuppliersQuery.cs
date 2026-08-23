@@ -3,10 +3,10 @@ using BrilliantSystem.Application.Features.Suppliers.Dtos;
 
 namespace BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers
 {
-    public record GetAllSuppliersQuery : IQuery<List<SupplierDto>>
+    public record GetAllSuppliersQuery : IQuery<PagedResult<SupplierDto>>
     {
         public string Search { get; set; } = string.Empty;
-        public int Page { get; set; }
-        public int PageSize { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 20;
     }
 }

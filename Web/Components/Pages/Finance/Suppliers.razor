@@ -15,6 +15,30 @@
 
     <StatusBar @ref="status" />
 
+    <section class="kpis">
+        <div class="kpi kpi--ink">
+            <span class="kpi__label mono">TOTAL SUPPLIERS</span>
+            <span class="kpi__value">@(loading && total == 0 ? "…" : total.ToString("N0"))</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__value">@(total == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(totalPages == 0 ? 1 : totalPages)</span></span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PER PAGE</span>
+            <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+    </section>
+
     @if (editing is not null)
     {
         <section class="editor">
@@ -79,31 +103,85 @@
 
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <span class="mono">@items.Count RECORDS</span>
-            <div class="searchbox">
-                <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH..." />
-                <button type="button" class="btn btn--sm" @onclick="LoadAsync">GO</button>
+            <span class="mono">@SearchCaption</span>
+            <div class="toolbar">
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                }
+                <div class="searchbox">
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH NAME / EMAIL / PHONE..."
+                               @onkeydown="OnSearchKey" />
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                </div>
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <table class="table table--skeleton" aria-hidden="true">
+                <thead><tr><th style="width:52px"></th><th>NAME</th><th>EMAIL</th><th>PHONE</th><th class="ta-r">AMOUNT</th><th style="width:130px"></th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Math.Min(pageSize, 12); i++)
+                    {
+                        <tr class="skel-row">
+                            <td><span class="skel skel--avatar"></span></td>
+                            <td><span class="skel skel--text" style="width:@(60 + (i * 17) % 35)%"></span></td>
+                            <td><span class="skel skel--text" style="width:@(50 + (i * 23) % 40)%"></span></td>
+                            <td><span class="skel skel--text" style="width:@(40 + (i * 31) % 30)%"></span></td>
+                            <td><span class="skel skel--text" style="width:60%"></span></td>
+                            <td><span class="skel skel--text" style="width:80%"></span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO SUPPLIERS. CREATE THE FIRST ONE.</div>
+            <div class="empty empty--rich">
+                <div class="empty__icon mono">[]</div>
+                <div class="empty__title">NO SUPPLIERS FOUND</div>
+                <div class="empty__hint">
+                    @(string.IsNullOrWhiteSpace(search)
+                        ? "The vendor ledger is empty. Create the first supplier record."
+                        : $"Nothing matches \"{search}\". Try a different term or clear the filter.")
+                </div>
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW SUPPLIER</button>
+                }
+            </div>
         }
         else
         {
-            <table class="table">
-                <thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th><th class="ta-r">AMOUNT (EGP)</th><th class="ta-r">ACTIONS</th></tr></thead>
+            <table class="table table--suppliers">
+                <thead>
+                    <tr>
+                        <th style="width:52px">#</th>
+                        <th>VENDOR</th>
+                        <th>EMAIL</th>
+                        <th>PHONE</th>
+                        <th class="ta-r">AMOUNT (EGP)</th>
+                        <th class="ta-r" style="width:130px">ACTIONS</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    @foreach (var s in items)
+                    @foreach (var (s, idx) in items.Select((x, i) => (x, i)))
                     {
+                        var rowNumber = (pageNumber - 1) * pageSize + idx + 1;
                         <tr class="row--clickable" @onclick="() => OpenDetails(s.Id)">
-                            <td><b>@s.Name</b></td>
-                            <td class="mono">@s.Email</td>
+                            <td class="mono rownum">@rowNumber</td>
+                            <td>
+                                <div class="cust-cell">
+                                    <span class="cust-avatar cust-avatar--@AvatarHue(s.Name)">@Initials(s.Name)</span>
+                                    <b>@s.Name</b>
+                                </div>
+                            </td>
+                            <td class="mono cell-trunc">@s.Email</td>
                             <td class="mono">@s.PhoneNumber</td>
                             <td class="ta-r"><span class="mono"><b>@s.Amount.ToString("N2")</b></span></td>
                             <td class="ta-r actions">
@@ -114,6 +192,9 @@
                     }
                 </tbody>
             </table>
+
+            <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@total" TotalPages="@totalPages"
+                   OnPageChanged="GoToAsync" />
         }
     </section>
 </div>
@@ -128,9 +209,20 @@
     private bool loading = true;
     private string search = string.Empty;
 
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private int total;
+    private int totalPages;
+
     private SupplierForm? editing;
     private bool isEdit;
     private SupplierDetails? details;
+
+    private int firstRow => total == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
+    private int lastRow => Math.Min(pageNumber * pageSize, total);
+    private string SearchCaption => string.IsNullOrWhiteSpace(search)
+        ? $"{total:N0} RECORDS"
+        : $"FILTER: \"{search.Trim()}\"";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -141,9 +233,47 @@
     private async Task LoadAsync()
     {
         loading = true;
-        try { items = await Api.GetAllAsync(search: search, pageSize: 200) ?? new(); }
+        try
+        {
+            var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize);
+            items = result?.Items ?? new();
+            total = result?.TotalCount ?? 0;
+            totalPages = result?.TotalPages ?? 0;
+
+            if (items.Count == 0 && pageNumber > 1)
+            {
+                pageNumber = 1;
+                await LoadAsync();
+            }
+        }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task GoToAsync(int target)
+    {
+        if (target == pageNumber && !loading && items.Count > 0) { return; }
+        pageNumber = target;
+        await LoadAsync();
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size)) pageSize = size;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await GoToAsync(1);
+    }
+
+    private async Task ClearSearch()
+    {
+        search = string.Empty;
+        pageNumber = 1;
+        await LoadAsync();
     }
 
     private void OpenCreate() { isEdit = false; editing = new SupplierForm(); }
@@ -188,9 +318,37 @@
     private Task AskDelete(SupplierDto s) =>
         InvokeAsync(() => confirm.Show("DELETE SUPPLIER", $"Delete supplier '{s.Name}'?", async () =>
         {
-            try { await Api.DeleteAsync(s.Id); status.Success("Supplier deleted."); await LoadAsync(); }
+            try
+            {
+                await Api.DeleteAsync(s.Id);
+                status.Success("Supplier deleted.");
+
+                if (items.Count == 1 && pageNumber > 1) pageNumber--;
+                await LoadAsync();
+            }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+
+    private static string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length switch
+        {
+            0 => "?",
+            1 => parts[0][..1].ToUpperInvariant(),
+            _ => $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant()
+        };
+    }
+
+    private static int AvatarHue(string name)
+    {
+        unchecked
+        {
+            var hash = 17;
+            foreach (var ch in name) hash = hash * 31 + ch;
+            return Math.Abs(hash) % 5 + 1;
+        }
+    }
 
     private sealed class SupplierForm
     {

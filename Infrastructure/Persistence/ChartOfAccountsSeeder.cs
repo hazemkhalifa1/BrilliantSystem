@@ -22,7 +22,7 @@ public static class ChartOfAccountsSeeder
 {
     private const string ResourceName = "BrilliantSystem.Infrastructure.SeedData.Chart.csv";
 
-    private sealed record ChartRow(
+    internal sealed record ChartRow(
         string SubItemNo, string SubItem, string AccNo, string Detailed,
         string AccNo2, string SubAccount, string AccNo3, string MainAccount);
 
@@ -56,6 +56,31 @@ public static class ChartOfAccountsSeeder
                 {
                     var detailRows = detail.ToList();
                     var baseName = DetailGroupName(detailRows);
+
+                    // Bank groups (Acc. NO 211) hold several distinct banks that
+                    // share the same printed code. Each bank becomes its own
+                    // level-3 account so Bank / BankAccount records can hang off it.
+                    if (detail.Key.Trim() == "211")
+                    {
+                        foreach (var bankGroup in detailRows.GroupBy(r => r.Detailed.Trim()))
+                        {
+                            var bankNode = NewAccount(bankGroup.Key, int.Parse(detail.Key), 3, type, subAccount.Id);
+                            accounts.Add(bankNode);
+
+                            foreach (var row in bankGroup)
+                            {
+                                accounts.Add(NewAccount(
+                                    string.IsNullOrEmpty(row.SubItem) ? row.Detailed.Trim() : row.SubItem.Trim(),
+                                    int.Parse(row.SubItemNo),
+                                    4,
+                                    type,
+                                    bankNode.Id,
+                                    isLeaf: true));
+                            }
+                        }
+
+                        continue;
+                    }
 
                     if (detailRows.Count == 1)
                     {
@@ -160,7 +185,7 @@ public static class ChartOfAccountsSeeder
             : $"{detailed} ({subItem})";
     }
 
-    private static List<ChartRow> ReadChart()
+    internal static List<ChartRow> ReadChart()
     {
         var assembly = typeof(ChartOfAccountsSeeder).Assembly;
         using var stream = assembly.GetManifestResourceStream(ResourceName);

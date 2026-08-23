@@ -17,6 +17,10 @@ public class WarehouseDetailsDto
             Id = w.Id.ToString(),
             Name = w.Name,
             Location = w.Location,
-            ProductWarehouseDtos = w.ProductWarehouses.Select(ProductWarehouseQueryForWarehouseDto.MapToResponse).ToList()
+            ProductWarehouseDtos = w.ProductWarehouses.Select(pw => new ProductWarehouseQueryForWarehouseDto
+            {
+                ProductName = pw.Product.Name,
+                Stock = pw.Stock
+            }).ToList()
         };
 }

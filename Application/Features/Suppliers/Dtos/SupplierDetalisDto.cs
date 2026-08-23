@@ -20,7 +20,11 @@ namespace BrilliantSystem.Application.Features.Suppliers.Dtos
                 Email = s.Email,
                 PhoneNumber = s.PhoneNumber,
                 Amount = s.Amount,
-                PurchaseOrders = s.PurchaseOrders.Select(PurchaseOrderForSupplierDto.ToDto).ToList()
+                PurchaseOrders = s.PurchaseOrders.Select(p => new PurchaseOrderForSupplierDto
+                {
+                    Id = p.Id,
+                    ArrivedDate = p.ArrivedDate,
+                }).ToList()
             };
 
     }

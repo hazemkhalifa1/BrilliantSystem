@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Customers.Responses;
 
 namespace BrilliantSystem.Application.Features.Customers.Queries;
 
-public sealed class GetCustomersQuery : IQuery<IReadOnlyList<CustomerResponse>>
+public sealed class GetCustomersQuery : IQuery<PagedResult<CustomerResponse>>
 {
     public string? Search { get; set; }
 

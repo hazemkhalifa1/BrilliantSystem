@@ -1,4 +1,4 @@
-using BrilliantSystem.Domain.Common;
+﻿using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -67,5 +67,8 @@ public static class DbInitializer
 
         // Seed the Chart of Accounts hierarchy from the embedded CHART data.
         await ChartOfAccountsSeeder.SeedAsync(dbContext);
+
+        // Seed finance master data (banks, bank accounts, customers, suppliers).
+        await FinanceSeeder.SeedAsync(dbContext);
     }
 }

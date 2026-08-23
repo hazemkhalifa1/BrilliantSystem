@@ -50,12 +50,10 @@ builder.Services.AddCascadingAuthenticationState();
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5027/api/";
 
 builder.Services.AddScoped<AuthApiService>();
-builder.Services.AddScoped<AuthHandler>();
 
 builder.Services.AddHttpClient("api-raw", c => c.BaseAddress = new Uri(apiBaseUrl));
 
-builder.Services.AddHttpClient("api", c => c.BaseAddress = new Uri(apiBaseUrl))
-    .AddHttpMessageHandler<AuthHandler>();
+builder.Services.AddHttpClient("api", c => c.BaseAddress = new Uri(apiBaseUrl));
 
 // ApiClient + all module services share the authorized client.
 builder.Services.AddTransient(sp =>
@@ -63,6 +61,9 @@ builder.Services.AddTransient(sp =>
     var factory = sp.GetRequiredService<IHttpClientFactory>();
     return new ApiClient(
         factory.CreateClient("api"),
+        sp.GetRequiredService<SessionState>(),
+        sp.GetRequiredService<AuthApiService>(),
+        sp.GetRequiredService<CustomAuthStateProvider>(),
         sp.GetRequiredService<ILogger<ApiClient>>());
 });
 builder.Services.AddTransient<AuthApiService>(sp =>

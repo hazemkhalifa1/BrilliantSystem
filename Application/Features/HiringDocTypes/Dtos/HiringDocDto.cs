@@ -1,4 +1,5 @@
-﻿using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Entities;
+using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.HiringDocTypes.Dtos
 {
@@ -7,7 +8,7 @@ namespace BrilliantSystem.Application.Features.HiringDocTypes.Dtos
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
 
-        public static Func<HiringDoc, HiringDocDto> ToDto =>
+        public static Expression<Func<HiringDoc, HiringDocDto>> ToDto =>
             h => new HiringDocDto
             {
                 Name = h.Name

@@ -17,7 +17,8 @@ public class WarehousesController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var result = await Mediator.Send(new GetWarehouseByIdQuery { Id = id }, cancellationToken);
+        var request = new GetWarehouseByIdQuery { Id = id };
+        var result = await Mediator.Send(request, cancellationToken);
         return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result));
     }
 

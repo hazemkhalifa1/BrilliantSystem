@@ -275,6 +275,9 @@
 
     /// Walks the tree; when filtering, a node shows if it or any descendant passes,
     /// and ancestors of passing nodes are force-expanded.
+    /// Pre-order walk: a parent row is always emitted BEFORE its children.
+    /// When filtering, a node shows if it or any descendant passes, and
+    /// ancestors of passing nodes are force-expanded.
     private bool Flatten(List<ChartAccountDto> nodes, int depth, List<ChartAccountDto> path, bool filtering)
     {
         var anyShown = false;
@@ -283,8 +286,7 @@
         {
             path.Add(n);
 
-            var selfPass = Pass(n);
-            var childShown = Flatten(n.Children, depth + 1, path, filtering);
+            var selfPass = filtering && Pass(n);
 
             bool show;
             if (!filtering)
@@ -293,8 +295,9 @@
             }
             else
             {
-                show = selfPass || childShown;
-                if (childShown) expanded.Add(n.Id);
+                var subMatch = AnyDescendantPasses(n);
+                show = selfPass || subMatch;
+                if (subMatch) expanded.Add(n.Id);
             }
 
             if (show)
@@ -303,16 +306,31 @@
                 {
                     Node = n,
                     Depth = depth,
-                    Match = selfPass && HasFilter(),
+                    Match = selfPass,
                     Path = new List<ChartAccountDto>(path),
                 });
                 anyShown = true;
+            }
+
+            // Descend only into branches that can actually render rows.
+            if (!filtering ? show : show)
+            {
+                anyShown |= Flatten(n.Children, depth + 1, path, filtering);
             }
 
             path.RemoveAt(path.Count - 1);
         }
 
         return anyShown;
+    }
+
+    private bool AnyDescendantPasses(ChartAccountDto node)
+    {
+        foreach (var c in node.Children)
+        {
+            if (Pass(c) || AnyDescendantPasses(c)) return true;
+        }
+        return false;
     }
 
     private void OpenAddChild(Row row)

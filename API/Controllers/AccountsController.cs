@@ -18,7 +18,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         /// <summary>
-        /// Returns the full chart of accounts as a tree (or a single subtree when rootId is provided).
+        /// Returns the full chart of account   s as a tree (or a single subtree when rootId is provided).
         /// </summary>
         [HttpGet("chart")]
         [ProducesResponseType(typeof(ApiResponse<List<AccountDto>>), StatusCodes.Status200OK)]

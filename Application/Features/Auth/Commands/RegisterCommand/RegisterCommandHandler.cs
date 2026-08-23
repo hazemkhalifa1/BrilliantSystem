@@ -5,6 +5,7 @@ using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
+using System.Net;
 
 namespace BrilliantSystem.Application.Features.Auth.Commands;
 
@@ -47,7 +48,11 @@ public sealed class RegisterCommandHandler : ICommandHandler<RegisterCommand, Au
         var createResult = await _userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
-            throw new ValidationException(createResult.Errors.Select(e => e.Description));
+            throw new ApiValidationExceptionResponse(HttpStatusCode.BadRequest, createResult.Errors.Select(e => new ValidationError
+            {
+                ErrorMessage = e.Description,
+                PropertyName = e.Code
+            }));
         }
 
         await _userManager.AddToRoleAsync(user, Roles.User);

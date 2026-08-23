@@ -1,4 +1,5 @@
-﻿using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Entities;
+using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.Suppliers.Dtos
 {
@@ -7,7 +8,7 @@ namespace BrilliantSystem.Application.Features.Suppliers.Dtos
         public Guid Id { get; set; }
         public DateOnly ArrivedDate { get; set; }
 
-        public static Func<PurchaseOrder, PurchaseOrderForSupplierDto> ToDto =>
+        public static Expression<Func<PurchaseOrder, PurchaseOrderForSupplierDto>> ToDto =>
             p => new PurchaseOrderForSupplierDto
             {
                 Id = p.Id,

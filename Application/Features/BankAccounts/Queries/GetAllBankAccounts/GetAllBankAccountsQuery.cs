@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.BankAccounts.Dtos;
 
 namespace BrilliantSystem.Application.Features.BankAccounts.Queries.GetAllBankAccounts
 {
-    public record GetAllBankAccountsQuery : IQuery<IReadOnlyList<BankAccountDto>>
+    public record GetAllBankAccountsQuery : IQuery<PagedResult<BankAccountDto>>
     {
         public Guid? BankId { get; set; }
 

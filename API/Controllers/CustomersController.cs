@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Customers.Commands;
 using BrilliantSystem.Application.Features.Customers.Queries;
 using BrilliantSystem.Application.Features.Customers.Responses;
@@ -23,8 +24,8 @@ public class CustomersController : BaseAPIController
 
 
     [HttpGet]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<CustomerResponse>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<CustomerResponse>>>> GetCustomers(
+    [ProducesResponseType(typeof(ApiResponse<PagedResult<CustomerResponse>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<CustomerResponse>>>> GetCustomers(
         [FromQuery] string? search = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
@@ -34,7 +35,7 @@ public class CustomersController : BaseAPIController
             new GetCustomersQuery { Search = search, Page = page, PageSize = pageSize },
             cancellationToken);
 
-        return Ok(ApiResponse<IReadOnlyList<CustomerResponse>>.SuccessResult(result));
+        return Ok(ApiResponse<PagedResult<CustomerResponse>>.SuccessResult(result));
     }
 
     [HttpPost]

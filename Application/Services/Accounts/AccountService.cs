@@ -19,9 +19,11 @@ namespace BrilliantSystem.Application.Services.Accounts
             _logger = logger;
         }
 
-        public async Task<Guid> CreateAccountAsync(int pearntCode, string accountName, int level, bool isLeaf, AccountType type, CancellationToken cancellationToken)
+        public async Task<Guid> CreateAccountAsync(int pearntCode, string accountName, int level, bool isLeaf, AccountType type, CancellationToken cancellationToken, Guid? parentId = null)
         {
-            var pearnt = await _unitOfWork.Repository<Account>().Query(a => a.Code == pearntCode).FirstOrDefaultAsync();
+            var pearnt = parentId is Guid pid
+                ? await _unitOfWork.Repository<Account>().Query(a => a.Id == pid).FirstOrDefaultAsync(cancellationToken)
+                : await _unitOfWork.Repository<Account>().Query(a => a.Code == pearntCode).FirstOrDefaultAsync(cancellationToken);
 
             if (pearnt is null)
             {

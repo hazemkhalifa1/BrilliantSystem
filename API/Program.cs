@@ -1,7 +1,9 @@
 using BrilliantSystem.Api.Middleware;
 using BrilliantSystem.Application.Extensions;
+using BrilliantSystem.Application.pipline;
 using BrilliantSystem.Infrastructure.Extensions;
 using BrilliantSystem.Infrastructure.Persistence;
+using MediatR;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -25,6 +27,8 @@ Log.Logger = new LoggerConfiguration()
 // ---------------------------------------------------------------------------
 builder.Services.AddControllers();
 builder.Services.AddSerilog();
+// Validation is handled by the async ValidationBehavior registered in
+// AddApplication(); the legacy synchronous RequestPipline duplicate was removed.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {

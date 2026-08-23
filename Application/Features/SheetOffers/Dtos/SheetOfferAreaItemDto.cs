@@ -11,7 +11,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public string Units { get; set; } = string.Empty;
         public decimal TotalPrice { get; set; }
 
-        public static Func<SheetOfferAreaItem, SheetOfferAreaItemDto> ToDto =>
+        public static Expression<Func<SheetOfferAreaItem, SheetOfferAreaItemDto>> ToDto =>
             i => new SheetOfferAreaItemDto
             {
                 ProductName = i.Product.Name,

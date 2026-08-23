@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.BankAccounts.Queries.GetAllBankAccounts
 {
-    public class GetAllBankAccountsQueryHandler : IQueryHandler<GetAllBankAccountsQuery, IReadOnlyList<BankAccountDto>>
+    public class GetAllBankAccountsQueryHandler : IQueryHandler<GetAllBankAccountsQuery, PagedResult<BankAccountDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -15,13 +15,15 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Queries.GetAllBankAc
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IReadOnlyList<BankAccountDto>> Handle(GetAllBankAccountsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<BankAccountDto>> Handle(GetAllBankAccountsQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<BankAccount>()
                 .Query(ba => ba.Name.Contains(request.Search ?? string.Empty));
 
             if (request.BankId.HasValue)
                 query = query.Where(ba => ba.BankId == request.BankId);
+
+            var totalCount = await query.CountAsync(cancellationToken);
 
             var bankAccountDtos = await query
                 .Skip((request.Page - 1) * request.PageSize)
@@ -30,7 +32,13 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Queries.GetAllBankAc
                 .Select(BankAccountDto.FromEntity)
                 .ToListAsync(cancellationToken);
 
-            return bankAccountDtos;
+            return new PagedResult<BankAccountDto>
+            {
+                Items = bankAccountDtos,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

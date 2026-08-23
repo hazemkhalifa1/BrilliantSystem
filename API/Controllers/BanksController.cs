@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Banks.Commands.CreateBank;
 using BrilliantSystem.Application.Features.Banks.Commands.DeleteBank;
 using BrilliantSystem.Application.Features.Banks.Commands.UpdateBank;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<BankDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<BankDto>>>> GetBanks(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<BankDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<BankDto>>>> GetBanks(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllBanksQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<BankDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<BankDto>>.SuccessResult(result));
         }
 
         [HttpPost]

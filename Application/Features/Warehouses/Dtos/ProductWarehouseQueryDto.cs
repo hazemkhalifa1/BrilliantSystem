@@ -1,4 +1,5 @@
-﻿using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Entities;
+using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.Warehouses.Dtos
 {
@@ -6,11 +7,12 @@ namespace BrilliantSystem.Application.Features.Warehouses.Dtos
     {
         public string ProductName { get; set; } = string.Empty;
         public decimal Stock { get; set; }
-        public static ProductWarehouseQueryForWarehouseDto MapToResponse(ProductWarehouse productWarehouse) => new()
-        {
-            ProductName = productWarehouse.Product.Name,
-            Stock = productWarehouse.Stock
-        };
+        public static Expression<Func<ProductWarehouse, ProductWarehouseQueryForWarehouseDto>> MapToResponse =>
+            pw => new ProductWarehouseQueryForWarehouseDto()
+            {
+                ProductName = pw.Product.Name,
+                Stock = pw.Stock
+            };
     }
 
 }

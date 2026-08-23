@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Banks.Queries.GetAllBanks
 {
-    public class GetAllBanksQueryHandler : IQueryHandler<GetAllBanksQuery, IReadOnlyList<BankDto>>
+    public class GetAllBanksQueryHandler : IQueryHandler<GetAllBanksQuery, PagedResult<BankDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -15,16 +15,26 @@ namespace BrilliantSystem.Application.Features.Banks.Queries.GetAllBanks
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IReadOnlyList<BankDto>> Handle(GetAllBanksQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<BankDto>> Handle(GetAllBanksQuery request, CancellationToken cancellationToken)
         {
-            var bankDtos = await _unitOfWork.Repository<Bank>()
-                .Query(b => b.Name.Contains(request.Search ?? string.Empty))
+            var query = _unitOfWork.Repository<Bank>()
+                .Query(b => b.Name.Contains(request.Search ?? string.Empty));
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var bankDtos = await query
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(BankDto.FromEntity)
                 .ToListAsync(cancellationToken);
 
-            return bankDtos;
+            return new PagedResult<BankDto>
+            {
+                Items = bankDtos,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }
