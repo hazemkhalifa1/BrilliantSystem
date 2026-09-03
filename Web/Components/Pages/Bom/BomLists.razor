@@ -34,15 +34,15 @@
         else
         {
             <table class="table table--expand">
-                <thead><tr><th>NAME</th><th>FINAL PRODUCT</th><th class="ta-r">COMPONENTS</th><th></th></tr></thead>
+                <thead><tr><th>NAME</th><th>FINAL PRODUCT</th><th>COMPONENTS</th><th>ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var b in items)
                     {
                         <tr class="row--clickable" @onclick="() => Toggle(b.Id)">
                             <td><NavLink href="@($"bom/{b.Id}")" class="link" @onclick:stopPropagation="true">@b.Name</NavLink> <span class="mono muted">@(expanded == b.Id ? "[-]" : "[+]")</span></td>
                             <td><span class="badge badge--blue mono">@b.FinalProductName.ToUpper()</span></td>
-                            <td class="ta-r mono">@b.BOMListItemDtos.Count</td>
-                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                            <td class=" mono">@b.BOMListItemDtos.Count</td>
+                            <td class=" actions" @onclick:stopPropagation="true">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(b.Id)">OPEN</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">DEL</button>
                             </td>
@@ -52,7 +52,7 @@
                             <tr class="row--details">
                                 <td colspan="4">
                                     <table class="table table--nested">
-                                        <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th class="ta-r">QTY PER UNIT</th></tr></thead>
+                                        <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th >QTY PER UNIT</th></tr></thead>
                                         <tbody>
                                             @{ int i = 1; }
                                             @foreach (var item in b.BOMListItemDtos)
@@ -60,7 +60,7 @@
                                                 <tr>
                                                     <td class="mono muted">@i++</td>
                                                     <td>@item.ComponentProductName</td>
-                                                    <td class="ta-r mono">@item.Quantity.ToString("N2")</td>
+                                                    <td class=" mono">@item.Quantity.ToString("N2")</td>
                                                 </tr>
                                             }
                                         </tbody>
@@ -110,8 +110,9 @@
         loading = true;
         try
         {
-            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
-            hasNext = items.Count == PageSize;
+            var paged = await Api.GetAllAsync(search, page, PageSize);
+            items = paged?.Items ?? new();
+            hasNext = paged?.HasNext ?? false;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }

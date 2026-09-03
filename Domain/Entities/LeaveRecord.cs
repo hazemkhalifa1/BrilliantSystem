@@ -13,7 +13,7 @@ namespace BrilliantSystem.Domain.Entities
         public Guid EmployeeId { get; set; }
 
         // Navigation Properties
-        public Employee Employee { get; set; } = new Employee();
+        public Employee Employee { get; set; } = null!;
 
     }
 }

@@ -16,6 +16,7 @@ namespace BrilliantSystem.Application.Features.HiringDocTypes.Dtos
                 Name = hdt.Name,
                 HiringDocDtos = hdt.HiringDocs.Select(h => new HiringDocDto
                 {
+                    Id = h.Id,
                     Name = h.Name
                 }).ToList()
             };

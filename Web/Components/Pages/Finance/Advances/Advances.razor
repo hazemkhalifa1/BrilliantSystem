@@ -1,0 +1,434 @@
+@page "/finance/advances"
+@attribute [Authorize]
+@inject AdvanceService Api
+@inject NavigationManager Navigation
+
+<PageTitle>Advances // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // ADVANCES</div>
+            <h1 class="page__title">ADVANCE INDEX</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW ADVANCE</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="kpis">
+        <div class="kpi kpi--ink">
+            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__value">@items.Count</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(hasMore ? "…" : pageNumber)</span></span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PER PAGE</span>
+            <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+    </section>
+
+    @if (editing is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT ADVANCE" : "NEW ADVANCE")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">CASH *</label>
+                            <select class="input" value="@(editing.CashId?.ToString() ?? "")" @onchange="OnCashChanged">
+                                <option value="">-- SELECT CASH --</option>
+                                @foreach (var c in cashes)
+                                {
+                                    <option value="@c.Id">@c.Name</option>
+                                }
+                            </select>
+                            <ValidationMessage For="() => editing.CashId" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">EMPLOYEE NAME *</label>
+                            <InputText @bind-Value="editing.EmployeeName" class="input" placeholder="e.g. Ahmed Salah" />
+                            <ValidationMessage For="() => editing.EmployeeName" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">DATE *</label>
+                            <InputDate @bind-Value="editing.Date" class="input" />
+                            <ValidationMessage For="() => editing.Date" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">AMOUNT *</label>
+                            <InputNumber @bind-Value="editing.Amount" class="input" />
+                            <ValidationMessage For="() => editing.Amount" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">DOC NUM</label>
+                            <InputText @bind-Value="editing.DocNum" class="input" placeholder="e.g. ADV-2026-001" />
+                        </div>
+                        <div class="field field--wide">
+                            <label class="label">MONETARY CATEGORIES</label>
+                            @if (SelectedCashCategories.Count == 0)
+                            {
+                                <div class="field__hint mono">Select a cash desk to see its monetary categories.</div>
+                            }
+                            else
+                            {
+                                <div class="mc-editor">
+                                    @for (var i = 0; i < editing.CategoryBreakdown.Count; i++)
+                                    {
+                                        var bd = editing.CategoryBreakdown[i];
+                                        <div class="mc-row">
+                                            <span class="mc-name mono">@bd.Category.ToString("N2")</span>
+                                            <span class="mc-x mono">× (avail @bd.Available)</span>
+                                            <InputNumber @bind-Value="bd.Entered" class="input input--sm mono" placeholder="Count" />
+                                            <span class="mc-x mono">= @((bd.Category * bd.Entered).ToString("N2"))</span>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="mono field__hint" style="margin-top:8px">
+                                    TOTAL: @(BreakdownTotal.ToString("N2"))
+                                    @if (!string.IsNullOrWhiteSpace(categoryError))
+                                    {
+                                        <span class="field__error">— @categoryError</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="field field--wide">
+                            <label class="label">DESCRIPTION</label>
+                            <InputText @bind-Value="editing.Description" class="input" placeholder="Optional notes" />
+                        </div>
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">@($"{items.Count} RECORDS")</span>
+            <div class="toolbar">
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                }
+                <div class="searchbox">
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH EMPLOYEE / CASH..."
+                               @onkeydown="OnSearchKey" />
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                </div>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty empty--rich">
+                <div class="empty__icon mono">[]</div>
+                <div class="empty__title">NO ADVANCES FOUND</div>
+                <div class="empty__hint">
+                    @(string.IsNullOrWhiteSpace(search)
+                        ? "No advance records yet. Create the first one."
+                        : $"Nothing matches \"{search}\".")
+                </div>
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW ADVANCE</button>
+                }
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th style="width:80px">NUM</th><th>EMPLOYEE</th><th style="width:120px">DATE</th><th style="width:130px">AMOUNT</th><th>CASH</th><th style="width:110px">STATUS</th><th style="width:200px">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var a in items)
+                    {
+                        <tr>
+                            <td><span class="badge badge--black mono">@a.AdvanceNum</span></td>
+                            <td><div class="cust-cell"><b>@a.EmployeeName</b></div></td>
+                            <td class="mono">@a.Date.ToString("dd/MM/yyyy")</td>
+                            <td class="mono">@a.Amount.ToString("N2")</td>
+                            <td class="mono">@a.CashName</td>
+                            <td>
+                                @if (a.AdvanceStutas == 1)
+                                {
+                                    <span class="badge badge--black">COMPLETED</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--blue">PENDING</span>
+                                }
+                            </td>
+                            <td class="actions">
+                                @if(a.AdvanceStutas == 0){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">EDIT</button>}
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(a.Id)">DETAILS</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (pageNumber > 1 || hasMore)
+            {
+                <div class="form__actions" style="justify-content:center; padding:16px">
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                </div>
+            }
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<AdvanceDto> items = new();
+    private List<CashDto> cashes = new();
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private bool hasMore;
+
+    private AdvanceForm? editing;
+    private bool isEdit;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Api.EnsureCashesAsync();
+        cashes = Api.Cashes ?? new();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            var result = await Api.GetAllAsync(search: search, page: pageNumber, pageSize: pageSize + 1);
+            items = result ?? new();
+            hasMore = items.Count > pageSize;
+            if (hasMore) items.RemoveAt(items.Count - 1);
+
+            if (items.Count == 0 && pageNumber > 1)
+            {
+                pageNumber = 1;
+                await LoadAsync();
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task GoToAsync(int target)
+    {
+        pageNumber = target;
+        await LoadAsync();
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size)) pageSize = size;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await GoToAsync(1);
+    }
+
+    private async Task ClearSearch()
+    {
+        search = string.Empty;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private void CloseEditor() => editing = null;
+
+    private List<AdvanceCategoryLine> SelectedCashCategories =>
+        editing?.CashId is Guid cid
+            ? cashes.FirstOrDefault(c => c.Id == cid)?.MonetaryCategories
+                .Select(m => new AdvanceCategoryLine { MonetaryCategoryId = m.Id, Category = m.Category, Available = m.Balance })
+                .ToList() ?? new()
+            : new();
+
+    private decimal BreakdownTotal =>
+        editing?.CategoryBreakdown.Sum(b => b.Category * b.Entered) ?? 0;
+
+    private string categoryError = string.Empty;
+
+    private void BuildBreakdown(Guid? cashId, List<AdvanceMonetaryCategoryDto>? existing = null)
+    {
+        categoryError = string.Empty;
+        editing!.CategoryBreakdown = new();
+        if (cashId is not Guid cid) return;
+
+        var cats = cashes.FirstOrDefault(c => c.Id == cid)?.MonetaryCategories ?? new();
+        foreach (var m in cats)
+        {
+            var was = existing?.FirstOrDefault(e => e.MonetaryCategoryId == m.Id);
+            editing.CategoryBreakdown.Add(new AdvanceCategoryLine
+            {
+                MonetaryCategoryId = m.Id,
+                Category = m.Category,
+                Available = m.Balance,
+                Entered = was?.Amount ?? 0
+            });
+        }
+    }
+
+    private void OnCashChanged(ChangeEventArgs e)
+    {
+        if (editing is null) return;
+        Guid? id = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
+        editing.CashId = id;
+        BuildBreakdown(id);
+    }
+
+    private void OpenCreate()
+    {
+        isEdit = false;
+        editing = new AdvanceForm();
+        categoryError = string.Empty;
+        StateHasChanged();
+    }
+
+    private void OpenEdit(AdvanceDto a)
+    {
+        isEdit = true;
+        editing = new AdvanceForm
+        {
+            Id = a.Id,
+            CashId = a.CashId,
+            EmployeeName = a.EmployeeName,
+            Amount = a.Amount,
+            DocNum = a.DocNum,
+            Date = a.Date == default ? DateOnly.FromDateTime(DateTime.Now) : a.Date,
+            Description = a.Description
+        };
+        BuildBreakdown(a.CashId, a.AdvanceMonetaryCategories);
+        categoryError = string.Empty;
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+
+        categoryError = string.Empty;
+        if (editing.Amount != BreakdownTotal)
+        {
+            categoryError = $"Total ({BreakdownTotal.ToString("N2")}) must equal amount ({editing.Amount.ToString("N2")}).";
+            return;
+        }
+
+        try
+        {
+            var req = new AdvanceSaveRequest
+            {
+                CashId = editing.CashId.GetValueOrDefault(),
+                EmployeeName = editing.EmployeeName,
+                Amount = editing.Amount,
+                DocNum = editing.DocNum,
+                Date = editing.Date == default ? DateOnly.FromDateTime(DateTime.Now) : editing.Date,
+                Description = editing.Description,
+                AdvanceMonetaryCategoryDtos = editing.CategoryBreakdown
+                    .Where(b => b.Entered > 0)
+                    .Select(b => new AdvanceMonetaryCategoryDto
+                    {
+                        MonetaryCategoryId = b.MonetaryCategoryId,
+                        Category = b.Category,
+                        Amount = b.Entered
+                    })
+                    .ToList()
+            };
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+            status.Success(isEdit ? "Advance updated." : "Advance created.");
+            editing = null;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(AdvanceDto a) =>
+        InvokeAsync(() => confirm.Show("DELETE ADVANCE", $"Delete advance #{a.AdvanceNum} for '{a.EmployeeName}'?", async () =>
+        {
+            try
+            {
+                await Api.DeleteAsync(a.Id);
+                status.Success("Advance deleted.");
+                if (items.Count == 1 && pageNumber > 1) pageNumber--;
+                await LoadAsync();
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private void NavigateToDetails(Guid id) => Navigation.NavigateTo($"/finance/advances/{id}");
+
+    private sealed class AdvanceForm
+    {
+        public Guid Id { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Cash is required.")]
+        public Guid? CashId { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Employee name is required.")]
+        public string EmployeeName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Date is required.")]
+        public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+
+        [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "99999999999", ErrorMessage = "Amount is required.")]
+        public decimal Amount { get; set; }
+
+        public string DocNum { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public List<AdvanceCategoryLine> CategoryBreakdown { get; set; } = new();
+    }
+
+    private sealed class AdvanceCategoryLine
+    {
+        public Guid MonetaryCategoryId { get; set; }
+        public decimal Category { get; set; }
+        public int Available { get; set; }
+        public int Entered { get; set; }
+    }
+}

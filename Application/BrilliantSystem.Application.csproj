@@ -22,7 +22,6 @@
     <Folder Include="Features\Accounts\Query\GetAccountById\" />
     <Folder Include="Features\Products\Commands\UpdateProduct\" />
     <Folder Include="Features\Transactions\Commands\CreateTransaction\" />
-    <Folder Include="PipelineBehaviour\" />
   </ItemGroup>
 
   <PropertyGroup>

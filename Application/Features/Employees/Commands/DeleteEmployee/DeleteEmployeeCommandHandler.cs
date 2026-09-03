@@ -22,7 +22,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee
         {
             var employee = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.Id)
-                .FirstAsync(cancellationToken);
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (employee is null)
             {

@@ -31,13 +31,21 @@
         Message = message;
         _onConfirm = onConfirm;
         Open = true;
+        StateHasChanged();
     }
 
     private async Task Confirm()
     {
         Open = false;
+        StateHasChanged();
         if (_onConfirm is not null) await _onConfirm();
+        await OnClosed.InvokeAsync(true);
     }
 
-    private void Cancel() => Open = false;
+    private async Task Cancel()
+    {
+        Open = false;
+        await OnClosed.InvokeAsync(false);
+        StateHasChanged();
+    }
 }

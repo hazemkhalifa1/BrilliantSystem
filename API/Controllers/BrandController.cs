@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Brands.Commands.CreateBrand;
 using BrilliantSystem.Application.Features.Brands.Commands.DeleteBrand;
 using BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<BrandDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<BrandDto>>>> GetBrands(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<BrandDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<BrandDto>>>> GetBrands(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllBrandsQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<BrandDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<BrandDto>>.SuccessResult(result));
         }
 
         [HttpPost]

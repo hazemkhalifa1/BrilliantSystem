@@ -6,6 +6,47 @@
 <PageTitle>Bank Accounts // Brilliant System</PageTitle>
 
 <div class="page">
+    @if (editing is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT BANK ACCOUNT" : "NEW BANK ACCOUNT")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                        <DataAnnotationsValidator />
+                        <div class="field field--grow">
+                            <label class="label">ACCOUNT NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. NBE - Operating Account" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">BANK *</label>
+                            <InputSelect @bind-Value="editing.BankId" class="input">
+                                <option value="">-- SELECT BANK --</option>
+                                @foreach (var b in banks)
+                                {
+                                    <option value="@b.Id">@b.Name (@b.Code)</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => editing.BankId" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">OPENING BALANCE</label>
+                            <InputNumber @bind-Value="editing.Balance" class="input mono" />
+                            <ValidationMessage For="() => editing.Balance" class="field__error" />
+                        </div>
+                        <div class="form__actions">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
     <header class="page__head">
         <div>
             <div class="mono page__kicker">FINANCE // TREASURY</div>
@@ -66,7 +107,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:52px"></th><th>BANK</th><th>ACCOUNT</th><th>LEDGER CODE</th><th class="ta-r">BALANCE</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:52px"></th><th>BANK</th><th>ACCOUNT</th><th>LEDGER CODE</th><th>BALANCE</th><th style="width:130px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 10); i++)
                     {
@@ -120,8 +161,8 @@
                         <th>BANK</th>
                         <th>ACCOUNT</th>
                         <th>LEDGER CODE</th>
-                        <th class="ta-r">BALANCE</th>
-                        <th class="ta-r" style="width:130px">ACTIONS</th>
+                        <th>BALANCE</th>
+                        <th style="width:130px">ACTIONS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -133,8 +174,8 @@
                             <td>@a.BankName</td>
                             <td><b>@a.Name</b></td>
                             <td><span class="badge badge--blue mono">@(a.AccountCode != 0 ? a.AccountCode.ToString() : "-") @(string.IsNullOrEmpty(a.AccountName) ? "" : $"· {a.AccountName}")</span></td>
-                            <td class="ta-r"><span class="mono"><b>@a.Balance.ToString("N2")</b></span></td>
-                            <td class="ta-r actions">
+                            <td><span class="mono"><b>@a.Balance.ToString("N2")</b></span></td>
+                            <td class=" actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">DEL</button>
                             </td>
@@ -148,40 +189,7 @@
         }
     </section>
 
-    @if (editing is not null)
-    {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT BANK ACCOUNT" : "NEW BANK ACCOUNT")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
-                <DataAnnotationsValidator />
-                <div class="field field--grow">
-                    <label class="label">ACCOUNT NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. NBE - Operating Account" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
-                </div>
-                <div class="field">
-                    <label class="label">BANK *</label>
-                    <InputSelect @bind-Value="editing.BankId" class="input">
-                        <option value="">-- SELECT BANK --</option>
-                        @foreach (var b in banks)
-                        {
-                            <option value="@b.Id">@b.Name (@b.Code)</option>
-                        }
-                    </InputSelect>
-                    <ValidationMessage For="() => editing.BankId" class="field__error" />
-                </div>
-                <div class="field">
-                    <label class="label">OPENING BALANCE</label>
-                    <InputNumber @bind-Value="editing.Balance" class="input mono" />
-                    <ValidationMessage For="() => editing.Balance" class="field__error" />
-                </div>
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
-                </div>
-            </EditForm>
-        </section>
-    }
+    
 </div>
 
 <ConfirmDialog @ref="confirm" />
@@ -191,7 +199,7 @@
     public ConfirmDialog confirm = default!;
 
     private List<BankAccountDto> items = new();
-    private List<BankDto> banks = new();
+    private List<BankDto>? banks = new();
     private bool loading = true;
 
     private Guid? filterBankId;
@@ -220,7 +228,11 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { banks = await Banks.GetAllAsync(pageSize: 200) ?? new(); }
+        try
+        {
+            var result = await Banks.GetPagedAsync(pageSize: 200) ?? new();
+            banks = result?.Items ?? new();
+        }
         catch (ApiException ex) { status.Error(ex.Message); }
         await LoadAsync();
     }
@@ -258,6 +270,8 @@
         pageNumber = 1;
         await LoadAsync();
     }
+
+    private void CloseEditor() => editing = null;
 
     private async Task OnFilterChanged()
     {

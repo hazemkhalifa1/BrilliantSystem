@@ -9,7 +9,7 @@
         public Guid TRAccountId { get; set; }
         public Guid WIPAccountId { get; set; }
         public Guid AdvancePaymentAccountId { get; set; }
-        public List<Transaction> Transactions { get; set; } = null!;
+        public List<InventoryTransactions> Transactions { get; set; } = null!;
         public List<SheetOffer> SheetOffers { get; set; } = null!;
     }
 }

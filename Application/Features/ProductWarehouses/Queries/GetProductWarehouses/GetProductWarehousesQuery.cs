@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.ProductWarehouses.Dtos;
 
 namespace BrilliantSystem.Application.Features.ProductWarehouses.Queries.GetProductWarehouses
 {
-    public record GetProductWarehousesQuery : IQuery<IReadOnlyList<ProductWarehouseDto>>
+    public record GetProductWarehousesQuery : IQuery<PagedResult<ProductWarehouseDto>>
     {
         public string? Search { get; set; }
 

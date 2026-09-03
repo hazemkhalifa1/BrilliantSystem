@@ -21,7 +21,6 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
         public decimal AnnualBalance { get; set; }
-        public decimal DueBalance { get; set; }
         public decimal Salary { get; set; }
         public decimal Imprest { get; set; }
         public Guid HiringDocTypeId { get; set; }
@@ -41,8 +40,6 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             entity.SocialInsurance = command.SocialInsurance;
             entity.MedicalGovInsurance = command.MedicalGovInsurance;
             entity.Status = command.Status;
-            entity.AnnualBalance = command.AnnualBalance;
-            entity.DueBalance = command.DueBalance;
             entity.Salary = command.Salary;
             entity.Imprest = command.Imprest;
             entity.HiringDocTypeId = command.HiringDocTypeId;

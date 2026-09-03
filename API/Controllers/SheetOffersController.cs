@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetOffer;
 using BrilliantSystem.Application.Features.SheetOffers.Commands.DeleteSheetOffer;
 using BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetOffer;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<List<SheetOfferDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<List<SheetOfferDto>>>> GetSheetOffers(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<SheetOfferDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<SheetOfferDto>>>> GetSheetOffers(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllSheetOffersQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<List<SheetOfferDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<SheetOfferDto>>.SuccessResult(result));
         }
 
         [HttpPost]

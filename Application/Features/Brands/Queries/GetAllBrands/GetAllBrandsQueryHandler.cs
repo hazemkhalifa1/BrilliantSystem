@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Brands.Queries.GetAllBrands
 {
-    public class GetAllBrandsQueryHandler : IQueryHandler<GetAllBrandsQuery, IReadOnlyList<BrandDto>>
+    public class GetAllBrandsQueryHandler : IQueryHandler<GetAllBrandsQuery, PagedResult<BrandDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -15,16 +15,26 @@ namespace BrilliantSystem.Application.Features.Brands.Queries.GetAllBrands
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<IReadOnlyList<BrandDto>> Handle(GetAllBrandsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<BrandDto>> Handle(GetAllBrandsQuery request, CancellationToken cancellationToken)
         {
-            var brandDtos = await _unitOfWork.Repository<Brand>()
-                .Query(b => b.Name.Contains(request.Search ?? string.Empty))
+            var query = _unitOfWork.Repository<Brand>()
+                .Query(b => b.Name.Contains(request.Search ?? string.Empty));
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var brandDtos = await query
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(BrandDto.FromEntity)
                 .ToListAsync(cancellationToken);
 
-            return brandDtos;
+            return new PagedResult<BrandDto>
+            {
+                Items = brandDtos,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

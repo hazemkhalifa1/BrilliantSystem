@@ -2,15 +2,15 @@
 {
     public class JournalEntryLine : BaseEntity
     {
-        public Guid JournalEntryId { get; private set; }
-        public Guid AccountId { get; private set; }
-        public decimal DebitAmount { get; private set; }
-        public decimal CreditAmount { get; private set; }
-        public string? Description { get; private set; }
+        public Guid JournalEntryId { get; set; }
+        public Guid AccountId { get; set; }
+        public decimal DebitAmount { get; set; }
+        public decimal CreditAmount { get; set; }
+        public string? Description { get; set; }
 
         // Navigation
-        public JournalEntry JournalEntry { get; private set; } = null!;
-        public Account Account { get; private set; } = null!;
+        public JournalEntry JournalEntry { get; set; } = null!;
+        public Account Account { get; set; } = null!;
 
         private JournalEntryLine() { }
 

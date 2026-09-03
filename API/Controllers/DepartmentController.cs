@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Departments.Commands.CreateDepartment;
 using BrilliantSystem.Application.Features.Departments.Commands.DeleteDepartment;
 using BrilliantSystem.Application.Features.Departments.Commands.UpdateDepartment;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<DepartmentDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<DepartmentDto>>>> GetDepartments(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<DepartmentDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<DepartmentDto>>>> GetDepartments(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllDepartmentsQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<DepartmentDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<DepartmentDto>>.SuccessResult(result));
         }
 
         [HttpPost]

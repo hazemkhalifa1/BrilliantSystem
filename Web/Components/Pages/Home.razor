@@ -107,7 +107,7 @@
             try
             {
                 var p = await Products.GetAllAsync(pageSize: 100);
-                productCount = p?.Count ?? 0;
+                productCount = p?.Items.Count ?? 0;
                 productsOk = true;
                 productsMsg = $"{productCount} records";
             }
@@ -125,7 +125,7 @@
             try
             {
                 var e = await Employees.GetAllAsync(pageSize: 100);
-                employeeCount = e?.Count ?? 0;
+                employeeCount = e?.Items.Count ?? 0;
                 employeesOk = true;
                 employeesMsg = $"{employeeCount} records";
             }
@@ -134,7 +134,7 @@
             try
             {
                 var b = await Boms.GetAllAsync(pageSize: 100);
-                bomCount = b?.Count ?? 0;
+                bomCount = b?.Items.Count ?? 0;
                 bomsOk = true;
                 bomsMsg = $"{bomCount} records";
             }

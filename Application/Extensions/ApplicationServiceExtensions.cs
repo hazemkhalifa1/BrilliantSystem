@@ -1,11 +1,13 @@
-using System.Reflection;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Application.Interfaces.Accounts;
+using BrilliantSystem.Application.Services;
 using BrilliantSystem.Application.Services.Accounts;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Reflection;
 
 namespace BrilliantSystem.Application.Extensions;
 
@@ -33,6 +35,7 @@ public static class ApplicationServiceExtensions
 
         // 4. Application services.
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IZKTecoService, ZKTecoService>();
 
         // 5. Some legacy handlers inject the non-generic ILogger rather than
         //    the open generic ILogger<T>; back it with a named logger.

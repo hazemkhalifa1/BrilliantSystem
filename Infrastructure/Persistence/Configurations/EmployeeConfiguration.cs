@@ -22,12 +22,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .WithMany(d => d.Employees)
                    .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(e => e.AnnualBalance)
-                   .HasPrecision(18, 4);
-
-            builder.Property(e => e.DueBalance)
-                   .HasPrecision(18, 4);
-
             builder.Property(e => e.Imprest)
                    .HasPrecision(18, 4);
 

@@ -1,0 +1,21 @@
+using BrilliantSystem.Web.Models;
+
+namespace BrilliantSystem.Web.Services;
+
+public class EmployeeService(ApiClient api)
+{
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
+        => api.GetAsync<PagedDto<EmployeeDto>>($"Employee?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+
+    public Task<EmployeeDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => api.GetAsync<EmployeeDto>($"Employee/{id}", ct);
+
+    public Task<EmployeeDto?> CreateAsync(EmployeeSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<EmployeeSaveRequest, EmployeeDto>("Employee", req, ct);
+
+    public Task<EmployeeDto?> UpdateAsync(Guid id, EmployeeSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<EmployeeSaveRequest, EmployeeDto>($"Employee/{id}", req, ct);
+
+    public Task DeleteAsync(Guid id, CancellationToken ct = default)
+        => api.DeleteAsync($"Employee/{id}", ct);
+}

@@ -38,6 +38,7 @@ namespace BrilliantSystem.Application.Services.Accounts
             if (pearnt.IsLeaf)
             {
                 pearnt.IsLeaf = false;
+                leafSeq = pearnt.Code;
             }
 
             if (level <= 0)
@@ -45,16 +46,18 @@ namespace BrilliantSystem.Application.Services.Accounts
                 level = pearnt.Level + 1;
             }
 
-            await _unitOfWork.Repository<Account>().AddAsync(new Account
+            var newAcc = new Account
             {
                 Id = id,
                 Name = accountName,
                 Level = level,
                 IsLeaf = isLeaf,
-                Code = leafSeq + (10 * level),
+                Code = leafSeq + (int)(Math.Pow(10, (level - 1))),
                 PearntAccountId = pearnt.Id,
                 Type = type
-            });
+            };
+
+            await _unitOfWork.Repository<Account>().AddAsync(newAcc);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
@@ -120,6 +123,18 @@ namespace BrilliantSystem.Application.Services.Accounts
                 .OrderBy(a => a.Code)
                 .Select(a => map[a.Id])
                 .ToList();
+        }
+
+        public async Task RenameAccountAsync(Guid accountId, string newName, CancellationToken cancellationToken)
+        {
+            var account = await _unitOfWork.Repository<Account>().Query(a => a.Id == accountId).FirstOrDefaultAsync(cancellationToken);
+            if (account is null)
+            {
+                throw new Exception($"Account {accountId} not found.");
+            }
+
+            account.Name = newName;
+            _unitOfWork.Repository<Account>().Update(account);
         }
     }
 }

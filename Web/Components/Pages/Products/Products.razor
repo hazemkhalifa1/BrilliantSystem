@@ -1,6 +1,7 @@
 ﻿@page "/products"
 @attribute [Authorize]
 @inject ProductService Api
+@inject StockService StockApi
 @inject BrandService Brands
 @inject WarehouseService Warehouses
 
@@ -19,74 +20,81 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT PRODUCT" : "NEW PRODUCT")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                <DataAnnotationsValidator />
-                <div class="field">
-                    <label class="label">NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT PRODUCT" : "NEW PRODUCT")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
-                <div class="field">
-                    <label class="label">BRAND *</label>
-                    <InputSelect @bind-Value="brandIdString" class="input mono">
-                        <option value="">-- SELECT BRAND --</option>
-                        @foreach (var b in brandOptions)
-                        {
-                            <option value="@b.Id.ToString()">@b.Name</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">EXTERNAL CODE</label>
-                    <InputText @bind-Value="editing.ExternalCode" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">INTERNAL CODE</label>
-                    <InputText @bind-Value="editing.InternalCode" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">PRICE *</label>
-                    <InputNumber @bind-Value="editing.Price" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">TYPE *</label>
-                    <InputSelect @bind-Value="editing.ProductType" class="input mono">
-                        <option value="FinalProduct">FINAL PRODUCT</option>
-                        <option value="SparePart">SPARE PART</option>
-                    </InputSelect>
-                </div>
-
-                <div class="field field--wide">
-                    <label class="label">INITIAL STOCK PER WAREHOUSE</label>
-                    @if (editing.StockRows.Count == 0)
-                    {
-                        <p class="mono muted">// NO STOCK ROWS - ADD ONE OR LEAVE EMPTY</p>
-                    }
-                    @foreach (var row in editing.StockRows)
-                    {
-                        <div class="stock-row">
-                            <InputSelect @bind-Value="row.WarehouseId" class="input mono stock-row__wh">
-                                <option value="">-- WAREHOUSE --</option>
-                                @foreach (var w in warehouseOptions)
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">BRAND *</label>
+                            <InputSelect @bind-Value="editing.BrandId" class="input mono">
+                                <option value="">-- SELECT BRAND --</option>
+                                @foreach (var b in brandOptions)
                                 {
-                                    <option value="@w.Id.ToString()">@w.Name</option>
+                                    <option value="@b.Id">@b.Name</option>
                                 }
                             </InputSelect>
-                            <InputNumber @bind-Value="row.Stock" class="input mono" />
-                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.StockRows.Remove(row)">X</button>
                         </div>
-                    }
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">+ ADD STOCK ROW</button>
-                </div>
+                        <div class="field">
+                            <label class="label">EXTERNAL CODE</label>
+                            <InputText @bind-Value="editing.ExternalCode" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">INTERNAL CODE</label>
+                            <InputText @bind-Value="editing.InternalCode" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">PRICE *</label>
+                            <InputNumber @bind-Value="editing.Price" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">TYPE *</label>
+                            <InputSelect @bind-Value="editing.ProductType" class="input mono">
+                                <option value="FinalProduct">FINAL PRODUCT</option>
+                                <option value="SparePart">SPARE PART</option>
+                            </InputSelect>
+                        </div>
 
-                <div class="form__actions field--wide">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="CancelEdit">CANCEL</button>
+                        <div class="field field--wide">
+                            <label class="label">INITIAL STOCK PER WAREHOUSE</label>
+                            @if (editing.StockRows.Count == 0)
+                            {
+                                <p class="mono muted">// NO STOCK ROWS - ADD ONE OR LEAVE EMPTY</p>
+                            }
+                            @foreach (var row in editing.StockRows)
+                            {
+                                <div class="stock-row">
+                                    <InputSelect @bind-Value="row.WarehouseId" class="input mono stock-row__wh">
+                                        <option value="">-- WAREHOUSE --</option>
+                                        @foreach (var w in warehouseOptions)
+                                        {
+                                            <option value="@w.Id">@w.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <InputNumber @bind-Value="row.Stock" class="input mono" />
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.StockRows.Remove(row)">X</button>
+                                </div>
+                            }
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">+ ADD STOCK ROW</button>
+                        </div>
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -115,9 +123,9 @@
                         <th>INTERNAL CODE</th>
                         <th>BRAND</th>
                         <th>TYPE</th>
-                        <th class="ta-r">PRICE</th>
-                        <th class="ta-r">STOCK</th>
-                        <th></th>
+                        <th>PRICE</th>
+                        <th>STOCK</th>
+                        <th>ACTIONS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -128,9 +136,9 @@
                             <td class="mono">@p.InternalCode</td>
                             <td>@p.BrandName</td>
                             <td><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
-                            <td class="ta-r mono">@p.Price.ToString("N2")</td>
-                            <td class="ta-r"><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
-                            <td class="ta-r actions">
+                            <td class=" mono">@p.Price.ToString("N2")</td>
+                            <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
+                            <td actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)">DEL</button>
                             </td>
@@ -161,14 +169,14 @@
 
     private ProductForm? editing;
     private bool isEdit;
-    private string brandIdString = string.Empty;
+    private Guid brandIdString;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
         try
         {
-            brandOptions = await Brands.GetAllAsync(pageSize: 200) ?? new();
+            brandOptions = (await Brands.GetAllAsync(pageSize: 200))?.Items ?? new();
             warehouseOptions = await Warehouses.GetAllAsync(pageSize: 200) ?? new();
         }
         catch { }
@@ -181,8 +189,8 @@
         try
         {
             var res = await Api.GetAllAsync(search, page, PageSize);
-            items = res ?? new();
-            hasNext = items.Count == PageSize;
+            items = res?.Items ?? new();
+            hasNext = res?.HasNext ?? false;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
@@ -192,23 +200,33 @@
     {
         isEdit = false;
         editing = new ProductForm();
-        brandIdString = string.Empty;
     }
 
-    private void OpenEdit(ProductListItem p)
+    private async Task OpenEdit(ProductListItem p)
     {
         isEdit = true;
         editing = new ProductForm
         {
-            Id = Guid.Parse(p.Id),
+            Id = p.Id,
             Name = p.Name,
             ExternalCode = p.ExternalCode,
             InternalCode = p.InternalCode,
             Price = p.Price,
             ProductType = p.ProductType,
-            BrandName = p.BrandName
+            BrandName = p.BrandName,
+            BrandId = p.BrandId
         };
-        brandIdString = string.Empty;
+
+        try
+        {
+            var stockRows = await StockApi.GetAllAsync(p.Id.ToString());
+            if (stockRows?.Items is not null)
+                foreach (var s in stockRows.Items)
+                    if (s.ProductId != Guid.Empty)
+                        editing.StockRows.Add(new StockRowInput { WarehouseId = s.WarehouseId, Stock = s.Stock });
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
         status.Info($"Editing '{p.Name}'. Note: API does not expose a GET-by-id DTO with brand id / stock rows; re-save stock rows manually.");
     }
 
@@ -219,7 +237,7 @@
         if (editing is null) return;
         try
         {
-            if (string.IsNullOrEmpty(brandIdString))
+            if (editing.BrandId == Guid.Empty)
                 throw new ApiException("Brand is required.");
 
             var req = new ProductSaveRequest
@@ -228,11 +246,11 @@
                 ExternalCode = editing.ExternalCode,
                 InternalCode = editing.InternalCode,
                 Price = editing.Price,
-                BrandId = Guid.Parse(brandIdString),
+                BrandId = brandIdString,
                 ProductType = editing.ProductType,
                 ProductWarehouseDtos = editing.StockRows
-                    .Where(r => !string.IsNullOrEmpty(r.WarehouseId))
-                    .Select(r => new WarehouseStockInput { WarehouseId = Guid.Parse(r.WarehouseId), Stock = r.Stock })
+                    .Where(r => r.WarehouseId != Guid.Empty)
+                    .Select(r => new WarehouseStockInput { WarehouseId = r.WarehouseId, Stock = r.Stock })
                     .ToList()
             };
 
@@ -247,12 +265,12 @@
         catch (FormatException) { status.Error("Invalid GUID in one of the fields."); }
     }
 
-    private void CancelEdit() => editing = null;
+    private void CloseEditor() => editing = null;
 
     private Task AskDelete(ProductListItem p) =>
         InvokeAsync(() => confirm.Show("DELETE PRODUCT", $"Delete '{p.Name}'? This cannot be undone.", async () =>
         {
-            try { await Api.DeleteAsync(Guid.Parse(p.Id)); status.Success("Product deleted."); await Load(); }
+            try { await Api.DeleteAsync(p.Id); status.Success("Product deleted."); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
 
@@ -283,12 +301,13 @@
         public decimal Price { get; set; }
         public string ProductType { get; set; } = "FinalProduct";
         public string BrandName { get; set; } = string.Empty;
+        public Guid BrandId { get; set; }
         public List<StockRowInput> StockRows { get; set; } = new();
     }
 
     private sealed class StockRowInput
     {
-        public string WarehouseId { get; set; } = string.Empty;
+        public Guid WarehouseId { get; set; }
         public decimal Stock { get; set; }
     }
 }

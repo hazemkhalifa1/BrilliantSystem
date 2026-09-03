@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.HiringDocs.Queries.GetAllHiringDocs
 {
-    public class GetAllHiringDocsQueryHandler : IQueryHandler<GetAllHiringDocsQuery, List<HiringDocDto>>
+    public class GetAllHiringDocsQueryHandler : IQueryHandler<GetAllHiringDocsQuery, PagedResult<HiringDocDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<GetAllHiringDocsQueryHandler> _logger;
@@ -18,17 +18,27 @@ namespace BrilliantSystem.Application.Features.HiringDocs.Queries.GetAllHiringDo
             _logger = logger;
         }
 
-        public async Task<List<HiringDocDto>> Handle(GetAllHiringDocsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<HiringDocDto>> Handle(GetAllHiringDocsQuery request, CancellationToken cancellationToken)
         {
-            var hiringDocs = await _unitOfWork.Repository<HiringDoc>()
+            var query = _unitOfWork.Repository<HiringDoc>()
                 .Query(h => h.Name.Contains(request.Search ?? string.Empty))
-                .AsNoTracking()
+                .AsNoTracking();
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var hiringDocs = await query
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(HiringDocDto.ToDto)
                 .ToListAsync(cancellationToken);
 
-            return hiringDocs;
+            return new PagedResult<HiringDocDto>
+            {
+                Items = hiringDocs,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

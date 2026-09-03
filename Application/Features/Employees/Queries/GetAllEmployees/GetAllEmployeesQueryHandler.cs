@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
 {
-    public class GetAllEmployeesQueryHandler : IQueryHandler<GetAllEmployeesQuery, List<EmployeeDto>>
+    public class GetAllEmployeesQueryHandler : IQueryHandler<GetAllEmployeesQuery, PagedResult<EmployeeDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<GetAllEmployeesQueryHandler> _logger;
@@ -18,17 +18,27 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             _logger = logger;
         }
 
-        public async Task<List<EmployeeDto>> Handle(GetAllEmployeesQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<EmployeeDto>> Handle(GetAllEmployeesQuery request, CancellationToken cancellationToken)
         {
-            var employees = await _unitOfWork.Repository<Employee>()
+            var query = _unitOfWork.Repository<Employee>()
                 .Query(e => e.Name.Contains(request.Search ?? string.Empty))
-                .AsNoTracking()
+                .AsNoTracking();
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var employees = await query
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(EmployeeDto.ToDto)
                 .ToListAsync(cancellationToken);
 
-            return employees;
+            return new PagedResult<EmployeeDto>
+            {
+                Items = employees,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

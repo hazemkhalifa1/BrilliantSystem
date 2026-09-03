@@ -7,6 +7,8 @@ namespace BrilliantSystem.Application.Features.ProductWarehouses.Dtos
     {
         public Guid Id { get; set; }
         public string ProductName { get; set; } = string.Empty;
+        public Guid ProductId { get; set; }
+        public Guid WarehouseId { get; set; }
         public string WarehouseName { get; set; } = string.Empty;
         public decimal Stock { get; set; }
 
@@ -16,6 +18,8 @@ namespace BrilliantSystem.Application.Features.ProductWarehouses.Dtos
             {
                 Id = pw.Id,
                 ProductName = pw.Product.Name,
+                ProductId = pw.ProductId,
+                WarehouseId = pw.WarehouseId,
                 WarehouseName = pw.Warehouse.Name,
                 Stock = pw.Stock
             };

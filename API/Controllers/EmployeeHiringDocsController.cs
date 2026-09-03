@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.CreateEmployeeHiringDoc;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.UpdateEmployeeHiringDoc;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.DeleteEmployeeHiringDoc;
@@ -23,20 +24,42 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result));
         }
 
+        [HttpGet("{id:guid}/file")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetFile(Guid id, CancellationToken cancellationToken)
+        {
+            var doc = await Mediator.Send(new GetEmployeeHiringDocByIdQuery(id), cancellationToken);
+
+            if (string.IsNullOrWhiteSpace(doc.FilePath) || !System.IO.File.Exists(doc.FilePath))
+                return NotFound(ApiResponse<object>.FailureResult("File not found on server."));
+
+            var stream = new FileStream(doc.FilePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var contentType = Path.GetExtension(doc.FilePath).ToLowerInvariant() switch
+            {
+                ".pdf" => "application/pdf",
+                ".png" => "image/png",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                _ => "application/octet-stream"
+            };
+            return File(stream, contentType);
+        }
+
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<EmployeeHiringDocDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<EmployeeHiringDocDto>>>> GetEmployeeHiringDocss(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<EmployeeHiringDocDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<EmployeeHiringDocDto>>>> GetEmployeeHiringDocss(
+            [FromQuery] Guid? employeeId = null,
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(
-                new GetAllEmployeeHiringDocsQuery { Search = search, Page = page, PageSize = pageSize },
+                new GetAllEmployeeHiringDocsQuery { EmployeeId = employeeId, Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<EmployeeHiringDocDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<EmployeeHiringDocDto>>.SuccessResult(result));
         }
 
         [HttpPost]
@@ -44,7 +67,7 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> Create(
-            [FromBody] CreateEmployeeHiringDocCommand command,
+            [FromForm] CreateEmployeeHiringDocCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
@@ -58,7 +81,7 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> Update(
             Guid id,
-            [FromBody] UpdateEmployeeHiringDocCommand command,
+            [FromForm] UpdateEmployeeHiringDocCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;

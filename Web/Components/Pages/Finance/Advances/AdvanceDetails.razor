@@ -1,0 +1,507 @@
+@page "/finance/advances/{Id:guid}"
+@attribute [Authorize]
+@inject AdvanceService Api
+@inject AccountsService Accounts
+@inject NavigationManager Navigation
+
+<PageTitle>Advance Details // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // ADVANCES</div>
+            <h1 class="page__title">ADVANCE #@(advance is null ? "…" : advance.AdvanceNum)</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+            @if (canComplete)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenComplete">+ COMPLETE</button>
+            }
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING...</div>
+    }
+    else if (advance is null)
+    {
+        <div class="empty empty--rich">
+            <div class="empty__title">ADVANCE NOT FOUND</div>
+            <div class="empty__hint">This advance may have been deleted.</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">BACK TO LIST</button>
+        </div>
+    }
+    else
+    {
+        <section class="kpis">
+            <div class="kpi kpi--ink">
+                <span class="kpi__label mono">EMPLOYEE</span>
+                <span class="kpi__value" style="font-size:16px">@advance.EmployeeName</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">AMOUNT</span>
+                <span class="kpi__value">@advance.Amount.ToString("N2")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">DATE</span>
+                <span class="kpi__value">@advance.Date.ToString("dd/MM/yyyy")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">CASH</span>
+                <span class="kpi__value" style="font-size:16px">@advance.CashName</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">STATUS</span>
+                <span class="kpi__value" style="font-size:16px">
+                    @if (advance.AdvanceStutas == 1)
+                    {
+                        <span class="badge badge--black">COMPLETED</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge--blue">PENDING</span>
+                    }
+                </span>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(advance.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">DESCRIPTION</span></div>
+                <div class="empty" style="padding:16px; text-align:left">@advance.Description</div>
+            </section>
+        }
+
+        @if (advance.AdvanceMonetaryCategories.Count > 0)
+        {
+            <section class="panel">
+                <div class="panel__head">
+                    <span class="mono">MONETARY CATEGORIES</span>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width:60px">#</th>
+                            <th>CATEGORY</th>
+                            <th style="width:140px">AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (mc, idx) in advance.AdvanceMonetaryCategories.Select((x, i) => (x, i)))
+                        {
+                            <tr>
+                                <td><span class="badge badge--black mono">@(idx + 1)</span></td>
+                                <td class="mono">@mc.Category.ToString("N2")</td>
+                                <td class="mono">@mc.Amount.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+
+        @if (advance.CashTransactions.Count > 0)
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">CASH TRANSACTIONS</span></div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width:120px">DATE</th>
+                            <th>DESCRIPTION</th>
+                            <th style="width:140px">TYPE</th>
+                            <th style="width:140px">AMOUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in advance.CashTransactions)
+                        {
+                            <tr>
+                                <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
+                                <td class="mono">@ct.Description</td>
+                                <td class="mono">@(ct.TransactionType == 0 ? "IN" : "OUT")</td>
+                                <td class="mono">@ct.Amount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+    }
+</div>
+
+@if (advance is not null && completing)
+{
+    <div class="modal-backdrop" @onclick="CloseComplete">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">COMPLETE ADVANCE #@advance.AdvanceNum</span>
+                <button type="button" class="modal__close" @onclick="CloseComplete">×</button>
+            </div>
+            <div class="modal__body">
+                <div class="je-cashrow">
+                    <span class="mono je-cashrow__label">CASH CREDITED</span>
+                    <span class="mono je-cashrow__name">@advance.CashName</span>
+                    <span class="mono je-cashrow__amt">@advance.Amount.ToString("N2")</span>
+                </div>
+
+                <p class="mono field__hint" style="margin:12px 0 8px">
+                    DISTRIBUTE THE ADVANCE AS DEBIT LINES AGAINST LEDGER ACCOUNTS (TOTAL MUST EQUAL @advance.Amount.ToString("N2"))
+                </p>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ACCOUNT</th>
+                            <th style="width:130px">AMOUNT</th>
+                            <th>NOTE</th>
+                            <th style="width:50px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < compLines.Count; i++)
+                        {
+                            var line = compLines[i];
+                            var lineIdx = i;
+                            <tr class="@(invalidLines.Contains(i) ? "je-row--invalid" : null)">
+                                <td>
+                                    <div class="account-picker">
+                                        <input class="input" placeholder="-- Type code or name --"
+                                               @bind="line.Display"
+                                               @bind:event="oninput"
+                                               @bind:after="() => OnLineSearch(lineIdx)"
+                                               @onkeydown="(e) => OnLineKeyDown(lineIdx, e)" />
+                                        @if (openLine == lineIdx)
+                                        {
+                                            <div class="account-picker__list">
+                                                @if (LineResults(lineIdx).Count == 0)
+                                                {
+                                                    <div class="account-suggest__empty mono">No matching accounts.</div>
+                                                }
+                                                else
+                                                {
+                                                    @for (var idx = 0; idx < LineResults(lineIdx).Count; idx++)
+                                                    {
+                                                        var acc = LineResults(lineIdx)[idx];
+                                                        <button type="button"
+                                                                class="account-suggest__item @(idx == line.Active ? "account-suggest__item--active" : null)"
+                                                                @onclick="() => SelectLineAccount(lineIdx, acc)"
+                                                                @onmouseover="() => line.Active = idx">
+                                                            <span class="mono">@acc.Code — @acc.Name</span>
+                                                        </button>
+                                                    }
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td><InputNumber @bind-Value="line.Amount" class="input input--sm mono" style="width:120px" /></td>
+                                <td><InputText @bind-Value="line.Note" class="input input--sm" placeholder="Note (optional)" /></td>
+                                <td><button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => RemoveLine(lineIdx)">&times;</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="je-tools">
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">+ ADD LINE</button>
+                    <span class="mono je-tools__total">
+                        TOTAL DEBITS: @(LinesTotal.ToString("N2"))
+                        @if (linesTotalError is not null)
+                        {
+                            <span class="field__error">— @linesTotalError</span>
+                        }
+                    </span>
+                </div>
+
+                <div class="form__actions" style="margin-top:16px">
+                    <button type="button" class="btn btn--danger" @onclick="Complete" disabled="@(saving)">
+                        @(saving ? "POSTING..." : "POST JOURNAL & COMPLETE")
+                    </button>
+                    <button type="button" class="btn btn--ghost" @onclick="CloseComplete">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private AdvanceDto? advance;
+    private bool loading = true;
+
+    private bool completing;
+    private bool saving;
+    private List<LeafAccount> leafAccounts = new();
+    private List<CompLine> compLines = new();
+    private HashSet<int> invalidLines = new();
+    private string? linesTotalError;
+    private int? openLine;
+
+    private List<LeafAccount> LineResults(int i)
+    {
+        if (i < 0 || i >= compLines.Count) return new();
+        var q = compLines[i].Q.Trim();
+        if (string.IsNullOrWhiteSpace(q)) return leafAccounts;
+        return leafAccounts
+            .Where(a => a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                        || a.Code.ToString().Contains(q))
+            .ToList();
+    }
+
+    private void OnLineSearch(int i)
+    {
+        openLine = i;
+        if (i >= 0 && i < compLines.Count)
+        {
+            compLines[i].Q = compLines[i].Display;
+            compLines[i].Active = -1;
+        }
+        StateHasChanged();
+    }
+
+    private void OnLineKeyDown(int i, KeyboardEventArgs e)
+    {
+        if (i < 0 || i >= compLines.Count) return;
+        var results = LineResults(i);
+        if (results.Count == 0) return;
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                compLines[i].Active = Math.Min(compLines[i].Active + 1, results.Count - 1);
+                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name}";
+                StateHasChanged();
+                break;
+            case "ArrowUp":
+                compLines[i].Active = Math.Max(compLines[i].Active - 1, 0);
+                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name}";
+                StateHasChanged();
+                break;
+            case "Enter":
+                if (compLines[i].Active >= 0 && compLines[i].Active < results.Count)
+                {
+                    SelectLineAccount(i, results[compLines[i].Active]);
+                }
+                else if (results.Count == 1)
+                {
+                    SelectLineAccount(i, results[0]);
+                }
+                break;
+            case "Escape":
+                compLines[i].Display = compLines[i].Q;
+                openLine = null;
+                compLines[i].Active = -1;
+                StateHasChanged();
+                break;
+        }
+    }
+
+    private void SelectLineAccount(int i, LeafAccount acc)
+    {
+        if (i < 0 || i >= compLines.Count) return;
+        compLines[i].AccountId = acc.Id;
+        compLines[i].Display = $"{acc.Code} — {acc.Name}";
+        compLines[i].Q = $"{acc.Code} — {acc.Name}";
+        openLine = null;
+        StateHasChanged();
+    }
+
+    private bool canComplete => advance is not null && advance.CashTransactions.Count == 0 &&advance.AdvanceStutas==0;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            advance = await Api.GetByIdAsync(Id);
+            if (advance is not null)
+            {
+                await Api.EnsureCashesAsync();
+                await LoadAccountsAsync();
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task LoadAccountsAsync()
+    {
+        try
+        {
+            var chart = await Accounts.GetChartAsync() ?? new();
+            leafAccounts = new();
+            FlattenLeaves(chart);
+        }
+        catch (ApiException) { leafAccounts = new(); }
+    }
+
+    private void FlattenLeaves(List<ChartAccountDto> nodes)
+    {
+        foreach (var n in nodes)
+        {
+            var isLeaf = n.IsLeaf || n.Children.Count == 0;
+            if (isLeaf)
+            {
+                if (n.Code != 0 && n.Level > 0)
+                    leafAccounts.Add(new LeafAccount { Id = n.Id, Code = n.Code, Name = n.Name });
+            }
+            else FlattenLeaves(n.Children);
+        }
+    }
+
+    private void OpenComplete()
+    {
+        completing = true;
+        saving = false;
+        linesTotalError = null;
+        compLines = new List<CompLine> { new() };
+        openLine = null;
+    }
+
+    private void CloseComplete()
+    {
+        completing = false;
+        saving = false;
+        openLine = null;
+    }
+
+    private void AddLine() => compLines.Add(new CompLine());
+
+    private void RemoveLine(int i)
+    {
+        compLines.RemoveAt(i);
+        if (compLines.Count == 0) compLines.Add(new CompLine());
+    }
+
+    private Guid? LookupAccount(string display)
+    {
+        if (string.IsNullOrWhiteSpace(display)) return null;
+
+        var text = display.Trim();
+
+        // 1) exact match on the datalist label "Code · Name"
+        var exact = leafAccounts.FirstOrDefault(a => $"{a.Code} · {a.Name}" == text);
+        if (exact is not null) return exact.Id;
+
+        // 2) exact code
+        if (int.TryParse(text, out var code))
+        {
+            var byCode = leafAccounts.FirstOrDefault(a => a.Code == code);
+            if (byCode is not null) return byCode.Id;
+        }
+
+        // 3) exact name
+        var byName = leafAccounts.FirstOrDefault(a => a.Name.Equals(text, StringComparison.OrdinalIgnoreCase));
+        if (byName is not null) return byName.Id;
+
+        // 4) code starts-with (handles "245431 · ..." partially typed)
+        var byCodePrefix = leafAccounts
+            .OrderBy(a => a.Code)
+            .FirstOrDefault(a => $"{a.Code} · {a.Name}".StartsWith(text, StringComparison.OrdinalIgnoreCase)
+                              || a.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase));
+        return byCodePrefix?.Id;
+    }
+
+    private decimal LinesTotal => compLines.Sum(l => l.Amount);
+
+    private async Task Complete()
+    {
+        linesTotalError = null;
+
+        var total = LinesTotal;
+        if (total != advance!.Amount)
+        {
+            linesTotalError = $"Total ({total.ToString("N2")}) must equal amount ({advance.Amount.ToString("N2")}).";
+            return;
+        }
+
+        var missing = compLines
+            .Select((l, idx) => (l, idx))
+            .Where(x =>
+            {
+                // Re-resolve the account from the typed display at post time,
+                // in case the datalist autofill did not raise an input event.
+                if (x.l.AccountId is null && !string.IsNullOrWhiteSpace(x.l.Display))
+                    x.l.AccountId = LookupAccount(x.l.Display);
+
+                return x.l.AccountId is null || x.l.Amount <= 0;
+            })
+            .Select(x => x.idx)
+            .ToList();
+
+        invalidLines = new HashSet<int>(missing);
+
+        if (missing.Count > 0)
+        {
+            var n = missing.Select(x => x + 1).ToList();
+            linesTotalError = $"Line {(string.Join(", ", n))} needs an account and a positive amount.";
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            var request = new CompleteAdvanceRequest
+            {
+                Id = advance.Id,
+                CashTransactionDtos = compLines.Select(l => new CompleteCashTransactionDto
+                {
+                    AccountId = l.AccountId!.Value,
+                    AccountName = leafAccounts.FirstOrDefault(a => a.Id == l.AccountId)?.Name ?? "",
+                    Amount = l.Amount,
+                    TransactionType = 0,
+                    Description = string.IsNullOrWhiteSpace(l.Note) ? advance.Description : l.Note,
+                }).ToList(),
+                AdvanceMonetaryCategoryDtos = advance.AdvanceMonetaryCategories
+                    .Select(c => new AdvanceMonetaryCategoryDto
+                    {
+                        MonetaryCategoryId = c.MonetaryCategoryId,
+                        Category = c.Category,
+                        Amount = c.Amount,
+                    })
+                    .ToList(),
+            };
+
+            await Api.CompleteAsync(advance.Id, request);
+            status.Success("Advance completed and journal entry posted.");
+            completing = false;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { saving = false; StateHasChanged(); }
+    }
+
+    private void Back() => Navigation.NavigateTo("/finance/advances");
+
+    private sealed class CompLine
+    {
+        public Guid? AccountId { get; set; }
+        public string Display { get; set; } = string.Empty;
+        public string Q { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Note { get; set; } = string.Empty;
+        public int Active { get; set; } = -1;
+    }
+
+    private sealed class LeafAccount
+    {
+        public Guid Id;
+        public int Code;
+        public string Name = string.Empty;
+    }
+}

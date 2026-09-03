@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeaveRecord;
 using BrilliantSystem.Application.Features.LeaveRecords.Commands.DeleteLeaveRecord;
 using BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeaveRecord;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<LeaveRecordDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<LeaveRecordDto>>>> GetLeaveRecords(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<LeaveRecordDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<LeaveRecordDto>>>> GetLeaveRecords(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllLeaveRecordsQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<LeaveRecordDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<LeaveRecordDto>>.SuccessResult(result));
         }
 
         [HttpPost]

@@ -87,6 +87,53 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("AddOrder");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Advance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AdvanceNum")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AdvanceStutas")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("CashId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DocNum")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashId");
+
+                    b.ToTable("Advance");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -280,6 +327,94 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("Brand");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Cash", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("Cash");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.CashTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AdvanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("AppUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CashId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DocNum")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("AdvanceId");
+
+                    b.HasIndex("AppUserId");
+
+                    b.HasIndex("CashId");
+
+                    b.ToTable("CashTransaction");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -355,10 +490,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<int>("Age")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("AnnualBalance")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
                     b.Property<Guid?>("ApplicationUserId")
                         .HasColumnType("uniqueidentifier");
 
@@ -371,9 +502,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("DepartmentId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("DueBalance")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
+                    b.Property<string>("EmployeeCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("GraduationUniversity")
                         .IsRequired()
@@ -518,6 +649,129 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("HiringDocType");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.InventoryTransactions", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("DateOfTransaction")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.ToTable("InventoryTransactions");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EntryNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EntryNumber"));
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SourceType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("JournalEntry");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntryLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CreditAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("DebitAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("JournalEntryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.ToTable("JournalEntryLine");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.LeaveRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -575,6 +829,35 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ManufacturingOrder");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.MonetaryCategory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("CashId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Category")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashId");
+
+                    b.ToTable("MonetaryCategory");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Notification", b =>
@@ -980,48 +1263,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("Supplier");
                 });
 
-            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Transaction", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("CustomerId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateOnly>("DateOfTransaction")
-                        .HasColumnType("date");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(18, 4)
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<int>("TransactionType")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("WarehouseId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CustomerId");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.ToTable("Transaction");
-                });
-
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.UserDeviceToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1233,6 +1474,56 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Warehouse");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Advance", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Cash", "Cash")
+                        .WithMany("Advances")
+                        .HasForeignKey("CashId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.AdvanceMonetaryCategory", "AdvanceMonetaryCategories", b1 =>
+                        {
+                            b1.Property<Guid>("AdvanceId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("MonetaryCategoryId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.HasKey("AdvanceId", "Id");
+
+                            b1.HasIndex("MonetaryCategoryId");
+
+                            b1.ToTable("AdvanceMonetaryCategory");
+
+                            b1.WithOwner("Advance")
+                                .HasForeignKey("AdvanceId");
+
+                            b1.HasOne("BrilliantSystem.Domain.Entities.MonetaryCategory", "MonetaryCategory")
+                                .WithMany()
+                                .HasForeignKey("MonetaryCategoryId")
+                                .OnDelete(DeleteBehavior.Cascade)
+                                .IsRequired();
+
+                            b1.Navigation("Advance");
+
+                            b1.Navigation("MonetaryCategory");
+                        });
+
+                    b.Navigation("AdvanceMonetaryCategories");
+
+                    b.Navigation("Cash");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.BOMList", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Product", "FinalProduct")
@@ -1321,6 +1612,90 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Bank");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Cash", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.CashTransaction", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Advance", null)
+                        .WithMany("CashTransactions")
+                        .HasForeignKey("AdvanceId");
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Cash", "Cash")
+                        .WithMany("CashTransactions")
+                        .HasForeignKey("CashId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.CashTransactionMonetaryCategory", "CashTransactionMonetaryCategories", b1 =>
+                        {
+                            b1.Property<Guid>("CashTransactionId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("MonetaryCategoryId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("MonetryCategoryId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.HasKey("CashTransactionId", "Id");
+
+                            b1.HasIndex("MonetaryCategoryId");
+
+                            b1.ToTable("CashTransactionMonetaryCategory");
+
+                            b1.WithOwner("CashTransaction")
+                                .HasForeignKey("CashTransactionId");
+
+                            b1.HasOne("BrilliantSystem.Domain.Entities.MonetaryCategory", "MonetaryCategory")
+                                .WithMany()
+                                .HasForeignKey("MonetaryCategoryId")
+                                .OnDelete(DeleteBehavior.Cascade)
+                                .IsRequired();
+
+                            b1.Navigation("CashTransaction");
+
+                            b1.Navigation("MonetaryCategory");
+                        });
+
+                    b.Navigation("Account");
+
+                    b.Navigation("AppUser");
+
+                    b.Navigation("Cash");
+
+                    b.Navigation("CashTransactionMonetaryCategories");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Employee", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Account", "Account")
@@ -1383,6 +1758,63 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("HiringDocType");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.InventoryTransactions", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
+                        .WithMany("Transactions")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Product", "Product")
+                        .WithMany("Transactions")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Warehouse", "Warehouse")
+                        .WithMany("Transactions")
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Warehouse");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntry", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntryLine", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.JournalEntry", "JournalEntry")
+                        .WithMany("Lines")
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("JournalEntry");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.LeaveRecord", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Employee", "Employee")
@@ -1392,6 +1824,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.MonetaryCategory", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Cash", "Cash")
+                        .WithMany("MonetaryCategories")
+                        .HasForeignKey("CashId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cash");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Notification", b =>
@@ -1637,33 +2080,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("TechEngineer");
                 });
 
-            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Transaction", b =>
-                {
-                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
-                        .WithMany("Transactions")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("BrilliantSystem.Domain.Entities.Product", "Product")
-                        .WithMany("Transactions")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("BrilliantSystem.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany("Transactions")
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Customer");
-
-                    b.Navigation("Product");
-
-                    b.Navigation("Warehouse");
-                });
-
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.UserDeviceToken", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "User")
@@ -1736,6 +2152,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("OrderItems");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Advance", b =>
+                {
+                    b.Navigation("CashTransactions");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("DeviceTokens");
@@ -1755,6 +2176,15 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Brand", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Cash", b =>
+                {
+                    b.Navigation("Advances");
+
+                    b.Navigation("CashTransactions");
+
+                    b.Navigation("MonetaryCategories");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Customer", b =>
@@ -1786,6 +2216,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Employees");
 
                     b.Navigation("HiringDocs");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntry", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ManufacturingOrder", b =>

@@ -91,6 +91,10 @@ builder.Services.AddScoped<BankAccountService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<AccountsService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<CashService>();
+builder.Services.AddScoped<AdvanceService>();
+builder.Services.AddScoped<JournalEntryService>();
 
 var app = builder.Build();
 

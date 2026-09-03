@@ -37,7 +37,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 throw new Exception("Failed to create Employee");
             }
 
-            return EmployeeDto.ToDto.Compile()(entity);
+            return EmployeeDto.FromEntity(entity);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿@page "/bom/{Id:guid?}"
+﻿@page "/bom/new"
+@page "/bom/{Id:guid?}"
 @attribute [Authorize]
 @inject BomService Api
 @inject ProductService Products
@@ -24,7 +25,7 @@
     else
     {
         <section class="editor">
-            <EditForm OnValidSubmit="Save" class="form form--grid">
+            <EditForm Model="formModel" OnValidSubmit="Save" class="form form--grid">
                 <div class="field">
                     <label class="label">BOM NAME *</label>
                     <InputText @bind-Value="name" class="input" />
@@ -74,7 +75,7 @@
             <section class="panel">
                 <div class="panel__head"><span class="mono">// SAVED COMPONENTS (@savedItems.Count)</span></div>
                 <table class="table">
-                    <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th class="ta-r">QTY PER UNIT</th></tr></thead>
+                    <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th >QTY PER UNIT</th></tr></thead>
                     <tbody>
                         @{ int i = 1; }
                         @foreach (var s in savedItems)
@@ -82,7 +83,7 @@
                             <tr>
                                 <td class="mono muted">@i++</td>
                                 <td>@s.ComponentProductName</td>
-                                <td class="ta-r mono">@s.Quantity.ToString("N2")</td>
+                                <td class=" mono">@s.Quantity.ToString("N2")</td>
                             </tr>
                         }
                     </tbody>
@@ -105,11 +106,12 @@
     private List<ProductListItem> productOptions = new();
     private List<BomRow> items = new();
     private List<BomListItemDto> savedItems = new();
+    private readonly BomFormModel formModel = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { productOptions = await Products.GetAllAsync(pageSize: 500) ?? new(); }
+        try { productOptions = (await Products.GetAllAsync(pageSize: 500))?.Items ?? new(); }
         catch (ApiException ex) { status.Error(ex.Message); }
 
         if (Id is not null && Id != Guid.Empty)
@@ -121,8 +123,10 @@
                 if (bom is not null)
                 {
                     name = bom.Name;
+                    finalProductIdString = bom.FinalProductId == Guid.Empty ? string.Empty : bom.FinalProductId.ToString();
                     savedItems = bom.BOMListItemDtos;
-                    foreach (var it in savedItems) items.Add(new BomRow { Quantity = it.Quantity });
+                    foreach (var it in savedItems)
+                        items.Add(new BomRow { ComponentProductId = it.ComponentProductId.ToString(), Quantity = it.Quantity });
                 }
             }
             catch (ApiException ex) { status.Error(ex.Message); }
@@ -172,6 +176,10 @@
     }
 
     private void Back() => Nav.NavigateTo("/bom");
+
+    private sealed class BomFormModel
+    {
+    }
 
     private sealed class BomRow
     {

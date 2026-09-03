@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.BOMLists.Commands.CreateBOMList;
 using BrilliantSystem.Application.Features.BOMLists.Commands.DeleteBOMList;
 using BrilliantSystem.Application.Features.BOMLists.Commands.UpdateBOMList;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<BOMListDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<BOMListDto>>>> GetBOMLists(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<BOMListDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<BOMListDto>>>> GetBOMLists(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllBOMListsQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<BOMListDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<BOMListDto>>.SuccessResult(result));
         }
 
         [HttpPost]

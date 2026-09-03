@@ -51,7 +51,11 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         builder.Entity<OrderItem>().HasOne(o => o.Warehouse).WithMany().OnDelete(DeleteBehavior.Restrict);
         builder.Entity<ProductWarehouse>().Property(e => e.Stock).HasPrecision(18, 4);
         builder.Entity<Supplier>().Property(e => e.Amount).HasPrecision(18, 4);
-        builder.Entity<Transaction>().Property(e => e.Quantity).HasPrecision(18, 4);
+        builder.Entity<InventoryTransactions>().Property(e => e.Quantity).HasPrecision(18, 4);
+        builder.Entity<MonetaryCategory>().Property(e => e.Category).HasPrecision(18, 4);
+        builder.Entity<JournalEntry>()
+            .Property(j => j.EntryNumber)
+            .ValueGeneratedOnAdd();
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

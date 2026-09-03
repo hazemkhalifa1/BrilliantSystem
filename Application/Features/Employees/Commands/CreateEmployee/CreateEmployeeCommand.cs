@@ -11,6 +11,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         public string GraduationUniversity { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public EmployeeLevels Level { get; set; }
+        public string EmployeeCode { get; set; } = null!;
         public int Age { get; set; }
         public bool IsDisability { get; set; }
         public int YearsOfExperience { get; set; }
@@ -19,10 +20,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
-        public decimal AnnualBalance { get; set; }
-        public decimal DueBalance { get; set; }
         public decimal Salary { get; set; }
-        public decimal Imprest { get; set; }
         public Guid HiringDocTypeId { get; set; }
         public Guid DepartmentId { get; set; }
 
@@ -33,6 +31,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 Name = command.Name,
                 GraduationUniversity = command.GraduationUniversity,
                 TitleSpec = command.TitleSpec,
+                EmployeeCode = command.EmployeeCode,
                 Level = command.Level,
                 Age = command.Age,
                 IsDisability = command.IsDisability,
@@ -42,10 +41,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 SocialInsurance = command.SocialInsurance,
                 MedicalGovInsurance = command.MedicalGovInsurance,
                 Status = command.Status,
-                AnnualBalance = command.AnnualBalance,
-                DueBalance = command.DueBalance,
                 Salary = command.Salary,
-                Imprest = command.Imprest,
                 HiringDocTypeId = command.HiringDocTypeId,
                 DepartmentId = command.DepartmentId
             };

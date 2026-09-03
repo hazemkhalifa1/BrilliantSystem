@@ -16,7 +16,7 @@ public abstract class BaseEntity
     /// <summary>
     /// UTC timestamp of when the entity was first persisted.
     /// </summary>
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     /// <summary>
     /// UTC timestamp of the last update, or <c>null</c> if never modified.

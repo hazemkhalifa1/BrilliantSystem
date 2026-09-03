@@ -39,7 +39,10 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
                     _logger.LogError("Account for Employee with id : {id} is not found", request.Id);
                     throw new NotFoundException($"Account for Employee with id : {request.Id} is not found");
                 }
-                employeeAcc.Name = request.Name;
+                else
+                {
+                    employeeAcc.Name = request.Name;
+                }
             }
 
             UpdateEmployeeCommand.ToEntity(request, ref oldEntity);
@@ -52,7 +55,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
                 throw new Exception("Failed to Update Employee");
             }
 
-            return EmployeeDto.ToDto.Compile()(oldEntity);
+            return EmployeeDto.FromEntity(oldEntity);
         }
     }
 }

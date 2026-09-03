@@ -7,19 +7,22 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         public CreateEmployeeCommandValidation()
         {
             RuleFor(x => x.Name)
-                .NotEmpty();
+                .NotEmpty().WithMessage("Name is required");
 
             RuleFor(x => x.DepartmentId)
-                .NotEmpty();
+                .NotEmpty().WithMessage("Department is required");
 
             RuleFor(x => x.HiringDocTypeId)
-                .NotEmpty();
+                .NotEmpty().WithMessage("Hiring Doc Type is required");
+
+            RuleFor(x => x.EmployeeCode)
+                .NotEmpty().WithMessage("Employee Code is required");
 
             RuleFor(x => x.Salary)
-                .GreaterThanOrEqualTo(0);
+                .GreaterThan(0).WithMessage("Salary must be greater than 0");
 
             RuleFor(x => x.Age)
-                .GreaterThan(0);
+                .GreaterThan(18).WithMessage("Salary must be greater than 18");
         }
     }
 }

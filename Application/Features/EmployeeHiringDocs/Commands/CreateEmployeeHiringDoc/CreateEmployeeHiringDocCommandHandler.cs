@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.AspNetCore.Hosting;
@@ -25,16 +26,9 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Creat
 
         public async Task<EmployeeHiringDocDto> Handle(CreateEmployeeHiringDocCommand request, CancellationToken cancellationToken)
         {
-            var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "employee-hiring-docs");
-            Directory.CreateDirectory(uploadsFolder);
+            var FilePath = DocumentSetting.UploadFile(request.File, "employee-hiring-docs");
 
-            var uniqueName = $"{Guid.NewGuid():N}_{Path.GetFileName(request.File.FileName)}";
-            var filePath = Path.Combine(uploadsFolder, uniqueName);
-
-            await using var stream = new FileStream(filePath, FileMode.Create);
-            await request.File.CopyToAsync(stream, cancellationToken);
-
-            var entity = CreateEmployeeHiringDocCommand.ToEntity(request, $"/uploads/employee-hiring-docs/{uniqueName}");
+            var entity = CreateEmployeeHiringDocCommand.ToEntity(request, FilePath);
 
             await _unitOfWork.Repository<EmployeeHiringDoc>().AddAsync(entity, cancellationToken);
 
@@ -46,7 +40,7 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Creat
                 throw new Exception("Failed to create EmployeeHiringDoc");
             }
 
-            return EmployeeHiringDocDto.ToDto.Compile()(entity);
+            return EmployeeHiringDocDto.FromEntity(entity);
         }
     }
 }

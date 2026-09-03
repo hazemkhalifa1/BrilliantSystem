@@ -62,11 +62,11 @@
             else
             {
                 <table class="table">
-                    <thead><tr><th>WAREHOUSE</th><th class="ta-r">STOCK</th></tr></thead>
+                    <thead><tr><th>WAREHOUSE</th><th >STOCK</th></tr></thead>
                     <tbody>
                         @foreach (var s in card.ProductWarehouseDtos)
                         {
-                            <tr><td>@s.WarehouseName</td><td class="ta-r mono">@s.Stock.ToString("N0")</td></tr>
+                            <tr><td>@s.WarehouseName</td><td class=" mono">@s.Stock.ToString("N0")</td></tr>
                         }
                     </tbody>
                 </table>
@@ -85,7 +85,7 @@
             else
             {
                 <table class="table">
-                    <thead><tr><th>DATE</th><th>WAREHOUSE</th><th>CUSTOMER</th><th>TYPE</th><th class="ta-r">QTY</th></tr></thead>
+                    <thead><tr><th>DATE</th><th>WAREHOUSE</th><th>CUSTOMER</th><th>TYPE</th><th>QTY</th>ACTIONS</tr></thead>
                     <tbody>
                         @foreach (var t in card.TransactionDtos)
                         {
@@ -94,7 +94,7 @@
                                 <td>@t.WarehouseName</td>
                                 <td>@t.CustomerName</td>
                                 <td><span class="badge @(t.TransactionType == "In" ? "badge--blue" : "badge--red") mono">@t.TransactionType.ToUpper()</span></td>
-                                <td class="ta-r mono">@t.Quantity.ToString("N2")</td>
+                                <td class="mono">@t.Quantity.ToString("N2")</td>
                             </tr>
                         }
                     </tbody>

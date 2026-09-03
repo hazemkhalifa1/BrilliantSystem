@@ -2,8 +2,12 @@
 {
     public class Cash : BaseEntity
     {
-        public decimal Balance { get; set; } = 0;
-        public Guid AccountId { get; set; } = Guid.Parse("2E960FBF-C9E8-4958-BE6B-B8A1DBFD8D62");
+        public string Name { get; set; } = null!;
+        public decimal Balance { get; set; }
+        public List<CashTransaction> CashTransactions { get; set; } = new List<CashTransaction>();
+        public List<Advance> Advances { get; set; } = new List<Advance>();
+        public List<MonetaryCategory> MonetaryCategories { get; set; } = new List<MonetaryCategory>();
+        public Guid AccountId { get; set; }
         public Account Account { get; set; } = null!;
     }
 }

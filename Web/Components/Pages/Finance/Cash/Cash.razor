@@ -1,0 +1,340 @@
+@page "/finance/cash"
+@attribute [Authorize]
+@inject CashService Api
+@inject NavigationManager Navigation
+
+<PageTitle>Cash // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // CASH</div>
+            <h1 class="page__title">CASH INDEX</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW CASH</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="kpis">
+        <div class="kpi kpi--ink">
+            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__value">@items.Count</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(hasMore ? "…" : pageNumber)</span></span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PER PAGE</span>
+            <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+    </section>
+
+    @if (editing is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT CASH" : "NEW CASH")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. Main Cash Desk" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">OPENING BALANCE</label>
+                            <InputNumber @bind-Value="editing.Balance" class="input" />
+                            <span class="field__hint mono">Must equal the sum of categories below (denomination × count).</span>
+                        </div>
+
+                        <div class="field">
+                            <label class="label">MONETARY CATEGORIES</label>
+                            <div class="mc-editor">
+                                @for (var i = 0; i < editing.MonetaryCategories.Count; i++)
+                                {
+                                    var idx = i;
+                                    <div class="mc-row">
+                                        <InputNumber @bind-Value="editing.MonetaryCategories[idx].Category" class="input input--sm mono" placeholder="Denomination" />
+                                        <span class="mc-x">×</span>
+                                        <InputNumber @bind-Value="editing.MonetaryCategories[idx].Balance" class="input input--sm mono" placeholder="Count" />
+                                        <span class="mc-x mono">= @(editing.MonetaryCategories[idx].Category * editing.MonetaryCategories[idx].Balance)</span>
+                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveCategory(idx)">&times;</button>
+                                    </div>
+                                    <br />
+                                }
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">+ ADD CATEGORY</button>
+                            </div>
+                            <div class="mono field__hint" style="margin-top:8px">TOTAL: @(CategoriesTotal.ToString("N2"))</div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(balanceError))
+                        {
+                            <div class="field__error">@balanceError</div>
+                        }
+
+                        <div class="form__actions">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">@($"{items.Count} RECORDS")</span>
+            <div class="toolbar">
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                }
+                <div class="searchbox">
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH NAME..."
+                               @onkeydown="OnSearchKey" />
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                </div>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <table class="table table--skeleton" aria-hidden="true">
+                <thead><tr><th style="width:110px">ID</th><th>NAME</th><th style="width:140px">BALANCE</th><th style="width:130px"></th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < Math.Min(pageSize, 6); i++)
+                    {
+                        <tr class="skel-row">
+                            <td><span class="skel skel--text" style="width:55px"></span></td>
+                            <td><span class="skel skel--text" style="width:@(45 + (i * 19) % 40)%"></span></td>
+                            <td><span class="skel skel--text" style="width:80px"></span></td>
+                            <td><span class="skel skel--text" style="width:80%"></span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty empty--rich">
+                <div class="empty__icon mono">[]</div>
+                <div class="empty__title">NO CASH FOUND</div>
+                <div class="empty__hint">
+                    @(string.IsNullOrWhiteSpace(search)
+                        ? "No cash desks registered yet. Create the first one."
+                        : $"Nothing matches \"{search}\".")
+                </div>
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW CASH</button>
+                }
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th style="width:90px">ID</th><th>NAME</th><th style="width:140px">BALANCE</th><th style="width:200px">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var (c, idx) in items.Select((x, i) => (x, i)))
+                    {
+                        var rowNumber = (pageNumber - 1) * pageSize + idx + 1;
+                        <tr>
+                            <td><span class="badge badge--black mono">@rowNumber</span></td>
+                            <td>
+                                <div class="cust-cell"><b>@c.Name</b></div>
+                            </td>
+                            <td class="mono">@c.Balance.ToString("N2")</td>
+                            <td class="actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">EDIT</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(c.Id)">DETAILS</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (pageNumber > 1 || hasMore)
+            {
+                <div class="form__actions" style="justify-content:center; padding:16px">
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                </div>
+            }
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<CashDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private bool hasMore;
+
+    private CashForm? editing;
+    private bool isEdit;
+    private string balanceError = string.Empty;
+
+    private decimal CategoriesTotal =>
+        editing?.MonetaryCategories.Sum(m => m.Category * m.Balance) ?? 0;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            var result = await Api.GetAllAsync(search: search, page: pageNumber, pageSize: pageSize + 1);
+            items = result ?? new();
+            hasMore = items.Count > pageSize;
+            if (hasMore) items.RemoveAt(items.Count - 1);
+
+            if (items.Count == 0 && pageNumber > 1)
+            {
+                pageNumber = 1;
+                await LoadAsync();
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task GoToAsync(int target)
+    {
+        pageNumber = target;
+        await LoadAsync();
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size)) pageSize = size;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await GoToAsync(1);
+    }
+
+    private async Task ClearSearch()
+    {
+        search = string.Empty;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private void CloseEditor() { editing = null; balanceError = string.Empty; }
+
+    private void OpenCreate() { isEdit = false; editing = new CashForm(); balanceError = string.Empty; }
+    private void OpenEdit(CashDto c)
+    {
+        isEdit = true;
+        editing = new CashForm
+        {
+            Id = c.Id,
+            Name = c.Name,
+            Balance = c.Balance,
+            MonetaryCategories = c.MonetaryCategories
+                .Select(m => new MonetaryCategoryDto { Id = m.Id, Category = m.Category, Balance = m.Balance })
+                .ToList()
+        };
+        balanceError = string.Empty;
+    }
+
+    private void AddCategory()
+    {
+        if (editing is null) return;
+        editing.MonetaryCategories.Add(new MonetaryCategoryDto());
+    }
+
+    private void RemoveCategory(int index)
+    {
+        if (editing is null) return;
+        if (index >= 0 && index < editing.MonetaryCategories.Count)
+            editing.MonetaryCategories.RemoveAt(index);
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+
+        balanceError = string.Empty;
+        if (editing.Balance != CategoriesTotal)
+        {
+            balanceError = $"Opening balance ({editing.Balance.ToString("N2")}) must equal the sum of categories ({CategoriesTotal.ToString("N2")}).";
+            return;
+        }
+
+        try
+        {
+            var req = new CashSaveRequest
+            {
+                Name = editing.Name,
+                Balance = editing.Balance,
+                MonetaryCategories = editing.MonetaryCategories
+                    .Select(m => new MonetaryCategoryDto { Id = m.Id, Category = m.Category, Balance = m.Balance })
+                    .ToList()
+            };
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+            status.Success(isEdit ? "Cash updated." : "Cash created.");
+            editing = null;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(CashDto c) =>
+        InvokeAsync(() => confirm.Show("DELETE CASH", $"Delete '{c.Name}'?", async () =>
+        {
+            try
+            {
+                await Api.DeleteAsync(c.Id);
+                status.Success("Cash deleted.");
+                if (items.Count == 1 && pageNumber > 1) pageNumber--;
+                await LoadAsync();
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private void NavigateToDetails(Guid id) => Navigation.NavigateTo($"/finance/cash/{id}");
+
+    private sealed class CashForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public List<MonetaryCategoryDto> MonetaryCategories { get; set; } = new();
+    }
+}

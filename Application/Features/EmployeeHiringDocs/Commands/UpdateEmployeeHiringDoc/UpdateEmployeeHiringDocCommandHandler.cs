@@ -1,6 +1,7 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.AspNetCore.Hosting;
@@ -37,16 +38,12 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Updat
                 throw new NotFoundException("EmployeeHiringDoc is not found");
             }
 
-            var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "employee-hiring-docs");
-            Directory.CreateDirectory(uploadsFolder);
+            var filePath = DocumentSetting.UploadFile(request.File, "employee-hiring-docs");
 
-            var uniqueName = $"{Guid.NewGuid()}{Path.GetExtension(request.File.FileName)}";
-            var filePath = Path.Combine(uploadsFolder, uniqueName);
+            if (oldEntity.FilePath is not null)
+                DocumentSetting.DeleteFile(oldEntity.FilePath);
 
-            await using var stream = new FileStream(filePath, FileMode.Create);
-            await request.File.CopyToAsync(stream, cancellationToken);
-
-            UpdateEmployeeHiringDocCommand.ToEntity(request, ref oldEntity, $"/uploads/employee-hiring-docs/{uniqueName}");
+            UpdateEmployeeHiringDocCommand.ToEntity(request, ref oldEntity, filePath);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
@@ -56,7 +53,7 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Updat
                 throw new Exception("Failed to Update EmployeeHiringDoc");
             }
 
-            return EmployeeHiringDocDto.ToDto.Compile()(oldEntity);
+            return EmployeeHiringDocDto.FromEntity(oldEntity);
         }
     }
 }

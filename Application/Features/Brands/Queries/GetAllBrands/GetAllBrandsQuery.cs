@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Brands.DTOs;
 
 namespace BrilliantSystem.Application.Features.Brands.Queries.GetAllBrands
 {
-    public record GetAllBrandsQuery : IQuery<IReadOnlyList<BrandDto>>
+    public record GetAllBrandsQuery : IQuery<PagedResult<BrandDto>>
     {
         public string? Search { get; set; }
 

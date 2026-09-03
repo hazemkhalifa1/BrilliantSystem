@@ -48,10 +48,13 @@ public class ApiClient
     public async Task DeleteAsync(string url, CancellationToken ct = default)
         => await SendAsync<object>(HttpMethod.Delete, url, body: null, ct);
 
-    public async Task<T?> PostMultipartAsync<T>(string url, MultipartFormDataContent content, CancellationToken ct = default)
+    public async Task<T?> PatchAsync<T>(string url, CancellationToken ct = default)
+        => await SendAsync<T>(new HttpMethod("PATCH"), url, body: null, ct);
+
+    public async Task<T?> PostMultipartAsync<T>(HttpMethod method, string url, MultipartFormDataContent content, CancellationToken ct = default)
     {
         var response = await SendWithAuthAsync(
-            () => new HttpRequestMessage(HttpMethod.Post, url) { Content = content }, ct);
+            () => new HttpRequestMessage(method, url) { Content = content }, ct);
         using (response)
         {
             var raw = await response.Content.ReadAsStringAsync(ct);
@@ -64,6 +67,20 @@ public class ApiClient
             if (envelope is null || !envelope.Success)
                 throw new ApiException(envelope?.Message ?? "Request failed.", status, envelope?.Errors);
             return envelope.Data;
+        }
+    }
+
+    public async Task<byte[]> GetFileAsync(string url, CancellationToken ct = default)
+    {
+        var response = await SendWithAuthAsync(() => new HttpRequestMessage(HttpMethod.Get, url), ct);
+        using (response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                var raw = await response.Content.ReadAsStringAsync(ct);
+                throw UnwrapError(raw, (int)response.StatusCode);
+            }
+            return await response.Content.ReadAsByteArrayAsync(ct);
         }
     }
 

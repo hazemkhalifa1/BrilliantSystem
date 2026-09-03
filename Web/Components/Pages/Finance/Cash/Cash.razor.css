@@ -1,0 +1,42 @@
+.field__hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted, #888);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.mc-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid var(--line, #e5e5e5);
+    border-radius: 8px;
+    background: var(--surface-alt, #fafafa);
+}
+
+.mc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line, #e5e5e5);
+}
+
+.mc-row:last-of-type {
+    border-bottom: none;
+}
+
+.mc-row .input--sm {
+    width: 130px;
+}
+
+.mc-x {
+    color: var(--muted, #888);
+    font-weight: 700;
+}
+
+.mc-editor .btn--ghost {
+    align-self: flex-start;
+}

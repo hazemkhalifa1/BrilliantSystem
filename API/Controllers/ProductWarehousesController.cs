@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.ProductWarehouses.Commands.CreateProductWarehouse;
 using BrilliantSystem.Application.Features.ProductWarehouses.Commands.DeleteProductWarehouse;
 using BrilliantSystem.Application.Features.ProductWarehouses.Commands.UpdateProductWarehouse;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductWarehouseDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<ProductWarehouseDto>>>> GetProductWarehouses(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductWarehouseDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<ProductWarehouseDto>>>> GetProductWarehouses(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetProductWarehousesQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<ProductWarehouseDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<ProductWarehouseDto>>.SuccessResult(result));
         }
 
         [HttpPost]

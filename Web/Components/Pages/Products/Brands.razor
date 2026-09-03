@@ -17,21 +17,28 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT BRAND" : "NEW BRAND")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
-                <DataAnnotationsValidator />
-                <div class="field">
-                    <label class="label">NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT BRAND" : "NEW BRAND")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field field--wide">
+                            <label class="label">NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -48,13 +55,13 @@
         else
         {
             <table class="table">
-                <thead><tr><th>NAME</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <thead><tr><th>NAME</th><th >ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var b in items)
                     {
                         <tr>
                             <td>@b.Name</td>
-                            <td class="ta-r actions">
+                            <td class="  actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(b)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">DEL</button>
                             </td>
@@ -87,12 +94,13 @@
     private async Task Load()
     {
         loading = true;
-        try { items = await Api.GetAllAsync(pageSize: 200) ?? new(); }
+        try { items = (await Api.GetAllAsync(pageSize: 200))?.Items ?? new(); }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
 
     private void OpenCreate() { isEdit = false; editing = new BrandForm(); }
+    private void CloseEditor() => editing = null;
     private void OpenEdit(BrandDto b) { isEdit = true; editing = new BrandForm { Id = b.Id, Name = b.Name }; }
 
     private async Task Save()

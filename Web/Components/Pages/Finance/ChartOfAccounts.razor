@@ -20,40 +20,59 @@
 
     @if (editingParent is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">NEW SUB-ACCOUNT</div>
-            <div class="coa-parent mono">
-                PARENT:
-                @foreach (var step in editingPath)
-                {
-                    <span class="coa-parent__step">@step.Code · @step.Name</span>
-                }
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">NEW SUB-ACCOUNT</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="form" OnValidSubmit="SaveAccount" class="form">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">ACCOUNT NAME *</label>
+                            <InputText @bind-Value="form.Name" class="input" placeholder="e.g. Commercial International Bank" />
+                            <ValidationMessage For="() => form.Name" class="field__error" />
+                        </div>
+                        <div class="field coa-level-note mono">
+                            LEVEL @(editingParent.Level + 1) · CODE AUTO
+                        </div>
+                        <div class="form__actions">
+                            <button type="submit" class="btn btn--primary">CREATE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
             </div>
-            <EditForm Model="form" OnValidSubmit="SaveAccount" class="form form--inline">
-                <DataAnnotationsValidator />
-                <div class="field field--grow">
-                    <label class="label">ACCOUNT NAME *</label>
-                    <InputText @bind-Value="form.Name" class="input" placeholder="e.g. Commercial International Bank" />
-                    <ValidationMessage For="() => form.Name" class="field__error" />
+        </div>
+    }
+
+    @if (renamingAccount is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span>RENAME ACCOUNT</span>
                 </div>
-                <div class="field">
-                    <label class="label">TYPE</label>
-                    <InputSelect @bind-Value="form.Type" class="input input--sm">
-                        @foreach (var t in TypeOptions)
-                        {
-                            <option value="@t.Key">@t.Value</option>
-                        }
-                    </InputSelect>
+                <div class="modal__body">
+                    <div class="coa-parent mono" style="margin-bottom:12px">
+                        ACCOUNT: @renamingAccount.Code · @renamingAccount.Name
+                    </div>
+                    <EditForm Model="renameForm" OnValidSubmit="SaveRename" class="form">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">NEW NAME *</label>
+                            <InputText @bind-Value="renameForm.Name" class="input" placeholder="Account name" />
+                            <ValidationMessage For="() => renameForm.Name" class="field__error" />
+                        </div>
+                        <div class="form__actions">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseRename">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-                <div class="field coa-level-note mono">
-                    LEVEL @(editingParent.Level + 1) · CODE AUTO
-                </div>
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">CREATE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
-                </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -91,7 +110,7 @@
                         <th>ACCOUNT</th>
                         <th style="width:130px">TYPE</th>
                         <th style="width:90px">LEVEL</th>
-                        <th class="ta-r" style="width:120px">ACTIONS</th>
+                        <th style="width:120px">ACTIONS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -110,7 +129,9 @@
                                     {
                                         <button type="button"
                                                 class="coa-toggle mono @(expanded.Contains(r.Node.Id) ? "is-open" : null)"
-                                                @onclick="() => Toggle(r.Node.Id)">@(expanded.Contains(r.Node.Id) ? "−" : "+")</button>
+                                                @onclick="() => Toggle(r.Node.Id)">
+                                            @(expanded.Contains(r.Node.Id) ? "−" : "+")
+                                        </button>
                                     }
                                     else
                                     {
@@ -129,9 +150,13 @@
                             </td>
                             <td><span class="@TypeBadgeClass(r.Node.Type) mono">@TypeLabel(r.Node.Type)</span></td>
                             <td class="mono coa-level">L@r.Node.Level</td>
-                            <td class="ta-r actions">
+                        <td class=" actions">
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenRename(r.Node)">RENAME</button>
+                            @if (row.Depth < 3)
+                            {
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenAddChild(r)">+ CHILD</button>
-                            </td>
+                            }
+                        </td>
                         </tr>
                     }
                 </tbody>
@@ -157,6 +182,9 @@
     private List<ChartAccountDto> editingPath = new();
     private AccountForm form = new();
 
+    private ChartAccountDto? renamingAccount;
+    private RenameForm renameForm = new();
+
     private static readonly Dictionary<int, string> TypeOptions = new()
     {
         [0] = "Assets",
@@ -178,7 +206,13 @@
     {
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
-        public string Type { get; set; } = "Assets";
+        public int Type { get; set; } = 0;
+    }
+
+    private sealed class RenameForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -337,7 +371,7 @@
     {
         editingParent = row.Node;
         editingPath = new List<ChartAccountDto>(row.Path);
-        form = new AccountForm { Type = TypeOptions.TryGetValue(row.Node.Type, out var t) ? t : "Assets" };
+        form = new AccountForm { Type = row.Node.Type };
     }
 
     private void CloseEditor()
@@ -347,12 +381,38 @@
         form = new AccountForm();
     }
 
+    private void OpenRename(ChartAccountDto node)
+    {
+        renamingAccount = node;
+        renameForm = new RenameForm { Name = node.Name };
+    }
+
+    private void CloseRename()
+    {
+        renamingAccount = null;
+        renameForm = new RenameForm();
+    }
+
+    private async Task SaveRename()
+    {
+        if (renamingAccount is null) return;
+        var id = renamingAccount.Id;
+        try
+        {
+            await Api.RenameAsync(id, renameForm.Name);
+            status.Success("Account renamed.");
+            CloseRename();
+            await ReloadKeeping(id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
     private async Task SaveAccount()
     {
         if (editingParent is null) return;
         try
         {
-            var newId = await Api.CreateAsync(editingParent.Code, form.Name, form.Type);
+            var newId = await Api.CreateAsync(editingParent.Code, form.Name, TypeOptions[form.Type]);
             CloseEditor();
             status.Success("Account created under ledger.");
             await ReloadKeeping(newId);

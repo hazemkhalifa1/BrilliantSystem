@@ -23,7 +23,7 @@ namespace BrilliantSystem.Application.Features.HiringDocTypes.Commands.DeleteHir
             var hiringDocType = await _unitOfWork.Repository<HiringDocType>()
                 .Query(h => h.Id == request.Id)
                 .Include(h => h.HiringDocs)
-                .FirstAsync(cancellationToken);
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (hiringDocType is null)
             {

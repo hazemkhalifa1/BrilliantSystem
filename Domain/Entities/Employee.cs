@@ -6,6 +6,7 @@ namespace BrilliantSystem.Domain.Entities
     public class Employee : BaseEntity
     {
         public string Name { get; set; } = null!;
+        public string EmployeeCode { get; set; } = null!;
         public string GraduationUniversity { get; set; } = null!;
         public string TitleSpec { get; set; } = null!;
         public EmployeeLevels Level { get; set; }
@@ -17,8 +18,6 @@ namespace BrilliantSystem.Domain.Entities
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
-        public decimal AnnualBalance { get; set; }
-        public decimal DueBalance { get; set; }
         public decimal Salary { get; set; }
         public decimal Imprest { get; set; }
 

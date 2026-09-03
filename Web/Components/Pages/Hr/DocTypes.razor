@@ -17,35 +17,44 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT DOC TYPE" : "NEW DOC TYPE")</div>
-            <p class="mono muted editor__hint">// NOTE: backend update replaces the whole document list.</p>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form">
-                <DataAnnotationsValidator />
-                <div class="field">
-                    <label class="label">TYPE NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT DOC TYPE" : "NEW DOC TYPE")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
-
-                <div class="field field--wide">
-                    <label class="label">REQUIRED DOCUMENTS</label>
-                    @foreach (var doc in editing.Docs)
-                    {
-                        <div class="stock-row">
-                            <InputText placeholder="DOCUMENT NAME" @bind-Value="doc.Name" class="input" />
-                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.Docs.Remove(doc)">X</button>
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form">
+                        <DataAnnotationsValidator />
+                        <div class="field field--wide">
+                            <label class="label">TYPE NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
-                    }
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => editing.Docs.Add(new HiringDocItem())">+ ADD DOCUMENT</button>
-                </div>
 
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                        <div class="field field--wide section-divider">
+                            <span class="mono editor__subtitle">// REQUIRED DOCUMENTS</span>
+                        </div>
+
+                        <div class="field field--wide">
+                            @foreach (var doc in editing.Docs)
+                            {
+                                <div class="stock-row">
+                                    <InputText placeholder="DOCUMENT NAME" @bind-Value="doc.Name" class="input" />
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.Docs.Remove(doc)">X</button>
+                                </div>
+                            }
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => editing.Docs.Add(new HiringDocItem())">+ ADD DOCUMENT</button>
+                        </div>
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE DOC TYPE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -62,18 +71,45 @@
         else
         {
             <table class="table table--expand">
-                <thead><tr><th>TYPE NAME</th><th>DOCS REQUIRED</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <thead><tr><th>TYPE NAME</th><th>DOCS REQUIRED</th><th >ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var t in items)
                     {
                         <tr class="row--clickable" @onclick="() => Toggle(t.Id)">
-                            <td>@t.Name <span class="mono muted">@(expanded == t.Id ? "[-]" : $"[{t.HiringDocDtos.Count}]")</span></td>
-                            <td>@(t.HiringDocDtos.Count == 0 ? "-" : string.Join(", ", t.HiringDocDtos.Select(d => d.Name)))</td>
-                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                            <td>@t.Name <span class="mono muted">@(expanded == t.Id ? "[-]" : "[+]")</span></td>
+                            <td>@(t.HiringDocDtos.Count == 0 ? "-" : $"{t.HiringDocDtos.Count} DOCS")</td>
+                            <td class=" actions" @onclick:stopPropagation="true">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(t)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(t)">DEL</button>
                             </td>
                         </tr>
+                        @if (expanded == t.Id)
+                        {
+                            <tr class="row--details">
+                                <td colspan="3">
+                                    @if (t.HiringDocDtos.Count == 0)
+                                    {
+                                        <span class="mono muted">// NO REQUIRED DOCUMENTS CONFIGURED</span>
+                                    }
+                                    else
+                                    {
+                                        <table class="table table--nested">
+                                            <thead><tr><th>#</th><th>REQUIRED DOCUMENT</th></tr></thead>
+                                            <tbody>
+                                                @foreach (var d in t.HiringDocDtos)
+                                                {
+                                                    var idx = t.HiringDocDtos.IndexOf(d) + 1;
+                                                    <tr>
+                                                        <td class="mono muted">@idx</td>
+                                                        <td>@d.Name</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </td>
+                            </tr>
+                        }
                     }
                 </tbody>
             </table>
@@ -105,12 +141,14 @@
     private async Task Load()
     {
         loading = true;
-        try { items = await Api.GetAllAsync(pageSize: 200) ?? new(); }
+        try { items = (await Api.GetAllAsync(pageSize: 200))?.Items ?? new(); }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
 
     private void OpenCreate() { isEdit = false; editing = new DocTypeForm(); }
+
+    private void CloseEditor() => editing = null;
 
     private void OpenEdit(HiringDocTypeDto t)
     {

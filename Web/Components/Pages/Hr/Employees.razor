@@ -19,9 +19,14 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                 <DataAnnotationsValidator />
                 <div class="field">
                     <label class="label">FULL NAME *</label>
@@ -32,6 +37,11 @@
                     <label class="label">TITLE / SPECIALIZATION</label>
                     <InputText @bind-Value="editing.TitleSpec" class="input" />
                 </div>
+                        <div class="field">
+                            <label class="label">EMPLOYEE CODE *</label>
+                            <InputText @bind-Value="editing.EmployeeCode" class="input" />
+                            <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
+                        </div>
                 <div class="field">
                     <label class="label">DEPARTMENT *</label>
                     <InputSelect @bind-Value="deptIdString" class="input mono">
@@ -64,9 +74,9 @@
                 <div class="field">
                     <label class="label">CONTRACT *</label>
                     <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
-                        <option value="0">PERMANENT</option>
-                        <option value="1">TEMPORARY</option>
-                        <option value="2">FREELANCE</option>
+                        <option value="0">FULL TIME</option>
+                        <option value="1">REOMTE</option>
+                        <option value="2">PART TIME</option>
                     </InputSelect>
                 </div>
                 <div class="field">
@@ -107,25 +117,15 @@
                     <label class="label">SALARY</label>
                     <InputNumber @bind-Value="editing.Salary" class="input mono" />
                 </div>
-                <div class="field">
-                    <label class="label">IMPREST</label>
-                    <InputNumber @bind-Value="editing.Imprest" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">ANNUAL BALANCE</label>
-                    <InputNumber @bind-Value="editing.AnnualBalance" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">DUE BALANCE</label>
-                    <InputNumber @bind-Value="editing.DueBalance" class="input mono" />
-                </div>
 
                 <div class="form__actions field--wide">
                     <button type="submit" class="btn btn--primary">SAVE EMPLOYEE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                    <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
                 </div>
             </EditForm>
-        </section>
+                </div>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -152,10 +152,11 @@
                         <th>NAME</th>
                         <th>TITLE</th>
                         <th>DEPT</th>
+                        <th>CODE</th>
                         <th>LEVEL</th>
                         <th>STATUS</th>
-                        <th class="ta-r">SALARY</th>
-                        <th></th>
+                        <th>SALARY</th>
+                        <th>ACTIONS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -165,10 +166,11 @@
                             <td><NavLink href="@($"hr/employees/{e.Id}")" class="link" @onclick:stopPropagation="true">@e.Name</NavLink></td>
                             <td>@e.TitleSpec</td>
                             <td>@e.DepartmentName</td>
+                            <td>@e.EmployeeCode</td>
                             <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
                             <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
-                            <td class="ta-r mono">@e.Salary.ToString("N2")</td>
-                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                            <td class=" mono">@e.Salary.ToString("N2")</td>
+                            <td class=" actions" @onclick:stopPropagation="true">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(e)">DEL</button>
                             </td>
@@ -182,7 +184,7 @@
     </section>
 </div>
 
-<ConfirmDialog @ref="confirm" />
+<ConfirmDialog @ref="confirm" OnClosed="@((_) => InvokeAsync(StateHasChanged))" />
 
 @code {
     [Inject] private NavigationManager Nav { get; set; } = default!;
@@ -210,8 +212,8 @@
         if (!firstRender) return;
         try
         {
-            deptOptions = await Departments.GetAllAsync(pageSize: 200) ?? new();
-            docTypeOptions = await DocTypes.GetAllAsync(pageSize: 200) ?? new();
+            deptOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new();
+            docTypeOptions = (await DocTypes.GetAllAsync(pageSize: 200))?.Items ?? new();
         }
         catch { }
         await Load();
@@ -222,8 +224,9 @@
         loading = true;
         try
         {
-            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
-            hasNext = items.Count == PageSize;
+            var paged = await Api.GetAllAsync(search, page, PageSize);
+            items = paged?.Items ?? new();
+            hasNext = paged?.HasNext ?? false;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
@@ -238,6 +241,8 @@
         deptIdString = string.Empty;
         docTypeIdString = string.Empty;
     }
+
+    private void CloseEditor() => editing = null;
 
     private void OpenEdit(EmployeeDto e)
     {
@@ -257,14 +262,11 @@
             HiringDate = DateTime.SpecifyKind(e.HiringDate, DateTimeKind.Utc),
             SocialInsurance = e.SocialInsurance,
             MedicalGovInsurance = e.MedicalGovInsurance,
-            AnnualBalance = e.AnnualBalance,
-            DueBalance = e.DueBalance,
             Salary = e.Salary,
             Imprest = e.Imprest
         };
-        deptIdString = string.Empty;
-        docTypeIdString = string.Empty;
-        status.Info("Editing employee: re-select department & doc type (API does not return their IDs).");
+        deptIdString = e.DepartmentId.ToString();
+        docTypeIdString = e.HiringDocTypeId.ToString();
     }
 
     private static int ParseLevel(string s) => s switch
@@ -273,7 +275,9 @@
     };
     private static int ParseContract(string s) => s switch
     {
-        "Temporary" => 1, "Freelance" => 2, _ => 0
+        "Remote" => 1,
+        "PartTime" => 2,
+        _ => 0
     };
     private static int ParseStatus(string s) => s switch
     {
@@ -294,6 +298,7 @@
                 GraduationUniversity = editing.GraduationUniversity,
                 TitleSpec = editing.TitleSpec,
                 Level = editing.Level,
+                EmployeeCode = editing.EmployeeCode,
                 Age = editing.Age,
                 IsDisability = editing.IsDisability,
                 YearsOfExperience = editing.YearsOfExperience,
@@ -302,8 +307,6 @@
                 SocialInsurance = editing.SocialInsurance,
                 MedicalGovInsurance = editing.MedicalGovInsurance,
                 Status = editing.Status,
-                AnnualBalance = editing.AnnualBalance,
-                DueBalance = editing.DueBalance,
                 Salary = editing.Salary,
                 Imprest = editing.Imprest,
                 DepartmentId = deptId,
@@ -342,6 +345,7 @@
         public Guid Id { get; set; }
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
+        public string EmployeeCode { get; set; } = string.Empty;
         public string GraduationUniversity { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public int Level { get; set; }
@@ -353,8 +357,6 @@
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public int Status { get; set; }
-        public decimal AnnualBalance { get; set; }
-        public decimal DueBalance { get; set; }
         public decimal Salary { get; set; }
         public decimal Imprest { get; set; }
     }

@@ -1,5 +1,4 @@
 using BrilliantSystem.Domain.Entities;
-using BrilliantSystem.Domain.Enums;
 using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.Employees.Dtos
@@ -16,19 +15,23 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
         public string ContractType { get; set; } = string.Empty;
+        public string EmployeeCode { get; set; } = string.Empty;
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public string Status { get; set; } = string.Empty;
         public decimal AnnualBalance { get; set; }
-        public decimal DueBalance { get; set; }
         public decimal Salary { get; set; }
         public decimal Imprest { get; set; }
+        public Guid DepartmentId { get; set; }
+        public Guid HiringDocTypeId { get; set; }
         public string DepartmentName { get; set; } = string.Empty;
         public string HiringDocTypeName { get; set; } = string.Empty;
 
         public static Expression<Func<Employee, EmployeeDto>> ToDto =>
             e => new EmployeeDto
             {
+                DepartmentId = e.DepartmentId,
+                HiringDocTypeId = e.HiringDocTypeId,
                 Id = e.Id,
                 Name = e.Name,
                 GraduationUniversity = e.GraduationUniversity,
@@ -36,18 +39,42 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 Level = e.Level.ToString(),
                 Age = e.Age,
                 IsDisability = e.IsDisability,
+                EmployeeCode = e.EmployeeCode,
                 YearsOfExperience = e.YearsOfExperience,
                 HiringDate = e.HiringDate,
                 ContractType = e.ContractType.ToString(),
                 SocialInsurance = e.SocialInsurance,
                 MedicalGovInsurance = e.MedicalGovInsurance,
                 Status = e.Status.ToString(),
-                AnnualBalance = e.AnnualBalance,
-                DueBalance = e.DueBalance,
+                AnnualBalance = e.GetAnnualLeaveEntitlement(),
                 Salary = e.Salary,
                 Imprest = e.Imprest,
                 DepartmentName = e.Department.Name,
                 HiringDocTypeName = e.HiringDocType.Name
             };
+
+        public static EmployeeDto FromEntity(Employee e) => new()
+        {
+            Id = e.Id,
+            Name = e.Name,
+            GraduationUniversity = e.GraduationUniversity,
+            TitleSpec = e.TitleSpec,
+            Level = e.Level.ToString(),
+            Age = e.Age,
+            IsDisability = e.IsDisability,
+            YearsOfExperience = e.YearsOfExperience,
+            HiringDate = e.HiringDate,
+            ContractType = e.ContractType.ToString(),
+            SocialInsurance = e.SocialInsurance,
+            MedicalGovInsurance = e.MedicalGovInsurance,
+            Status = e.Status.ToString(),
+            AnnualBalance = e.GetAnnualLeaveEntitlement(),
+            Salary = e.Salary,
+            Imprest = e.Imprest,
+            DepartmentId = e.DepartmentId,
+            HiringDocTypeId = e.HiringDocTypeId,
+            DepartmentName = e.Department?.Name ?? string.Empty,
+            HiringDocTypeName = e.HiringDocType?.Name ?? string.Empty
+        };
     }
 }

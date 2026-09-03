@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Departments.Queries.GetAllDepartment
 {
-    public class GetAllDepartmentsQueryHandler : IQueryHandler<GetAllDepartmentsQuery, List<DepartmentDto>>
+    public class GetAllDepartmentsQueryHandler : IQueryHandler<GetAllDepartmentsQuery, PagedResult<DepartmentDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger _logger;
@@ -18,19 +18,27 @@ namespace BrilliantSystem.Application.Features.Departments.Queries.GetAllDepartm
             _logger = logger;
         }
 
-        public async Task<List<DepartmentDto>> Handle(GetAllDepartmentsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedResult<DepartmentDto>> Handle(GetAllDepartmentsQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<Department>().Query();
 
             if (!string.IsNullOrEmpty(request.Search))
-                query.Where(d => d.Name.Contains(request.Search.Trim()));
+                query = query.Where(d => d.Name.Contains(request.Search.Trim()));
+
+            var totalCount = await query.CountAsync(cancellationToken);
 
             var departments = await query.Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(DepartmentDto.ToDto)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
-            return departments;
+            return new PagedResult<DepartmentDto>
+            {
+                Items = departments,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
     }
 }

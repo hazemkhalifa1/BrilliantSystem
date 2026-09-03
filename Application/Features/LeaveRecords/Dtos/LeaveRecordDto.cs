@@ -22,5 +22,16 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Dtos
                 Notes = lr.Notes,
                 EmployeeName = lr.Employee.Name
             };
+
+        public static LeaveRecordDto FromEntity(LeaveRecord lr) =>
+             new LeaveRecordDto
+             {
+                 Id = lr.Id,
+                 LeaveDate = lr.LeaveDate,
+                 Reason = lr.Reason.ToString(),
+                 Days = lr.Days,
+                 Notes = lr.Notes,
+             };
+
     }
 }

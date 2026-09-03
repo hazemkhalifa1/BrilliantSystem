@@ -6,39 +6,48 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Products.Queries;
 
-public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, IReadOnlyList<ProductDto>>
-{
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetProductsQueryHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
-
-    public async Task<IReadOnlyList<ProductDto>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
+    public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, PagedResult<ProductDto>>
     {
-        var query = _unitOfWork.Repository<Product>().Query();
+        private readonly IUnitOfWork _unitOfWork;
 
-        if (!string.IsNullOrWhiteSpace(request.Search))
+        public GetProductsQueryHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+
+        public async Task<PagedResult<ProductDto>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
         {
-            var search = request.Search.Trim();
-            query = query.Where(p =>
-                p.Name.Contains(search)
-                || p.ExternalCode.Contains(search)
-                || p.InternalCode.Contains(search));
+            var query = _unitOfWork.Repository<Product>().Query();
+
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var search = request.Search.Trim();
+                query = query.Where(p =>
+                    p.Name.Contains(search)
+                    || p.ExternalCode.Contains(search)
+                    || p.InternalCode.Contains(search));
+            }
+
+            if (request.BrandId.HasValue)
+            {
+                query = query.Where(p => p.BrandId == request.BrandId.Value);
+            }
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var products = await query
+                .AsNoTracking()
+                .OrderBy(p => p.Name)
+                .Skip((request.Page - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .Include(p => p.ProductWarehouses)
+                .Include(p => p.Brand)
+                .Select(ProductDto.MapToResponse)
+                .ToListAsync(cancellationToken);
+
+            return new PagedResult<ProductDto>
+            {
+                Items = products,
+                Page = request.Page,
+                PageSize = request.PageSize,
+                TotalCount = totalCount
+            };
         }
-
-        if (request.BrandId.HasValue)
-        {
-            query = query.Where(p => p.BrandId == request.BrandId.Value);
-        }
-
-        var products = await query
-            .AsNoTracking()
-            .OrderBy(p => p.Name)
-            .Skip((request.Page - 1) * request.PageSize)
-            .Take(request.PageSize)
-            .Include(p => p.ProductWarehouses)
-            .Select(ProductDto.MapToResponse)
-            .ToListAsync(cancellationToken);
-
-        return products;
     }
-}

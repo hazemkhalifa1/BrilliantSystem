@@ -10,5 +10,18 @@ window.brilliant = {
     try {
       await fetch('/auth/logout', { method: 'POST' });
     } catch (e) { /* ignore */ }
+  },
+  createBlobUrl: function (bytes, contentType) {
+    let data = bytes;
+    if (typeof bytes === 'string') {
+      const bin = atob(bytes);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      data = arr;
+    }
+    return URL.createObjectURL(new Blob([data], { type: contentType || 'application/pdf' }));
+  },
+  revokeBlobUrl: function (url) {
+    if (url) URL.revokeObjectURL(url);
   }
 };

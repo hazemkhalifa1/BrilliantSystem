@@ -2,8 +2,8 @@
 {
     public enum ContractType
     {
-        Permanent,
-        Temporary,
-        Freelance
+        FullTime,
+        Remote,
+        PartTime
     }
 }

@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Products.Commands;
 using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Application.Features.Products.Queries;
@@ -31,20 +32,20 @@ public class ProductsController : BaseAPIController
         return Ok(ApiResponse<ProductCardDto>.SuccessResult(result));
     }
 
-    [HttpGet]
-    [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<ProductDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<ProductDto>>>> GetProducts(
-        [FromQuery] string? search = null,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20,
-        CancellationToken cancellationToken = default)
-    {
-        var result = await Mediator.Send(
-            new GetProductsQuery { Search = search, Page = page, PageSize = pageSize },
-            cancellationToken);
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<ProductDto>>>> GetProducts(
+            [FromQuery] string? search = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(
+                new GetProductsQuery { Search = search, Page = page, PageSize = pageSize },
+                cancellationToken);
 
-        return Ok(ApiResponse<IReadOnlyList<ProductDto>>.SuccessResult(result));
-    }
+            return Ok(ApiResponse<PagedResult<ProductDto>>.SuccessResult(result));
+        }
 
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]

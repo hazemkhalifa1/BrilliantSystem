@@ -1,4 +1,5 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.HiringDocTypes.Commands.CreateHiringDocType;
 using BrilliantSystem.Application.Features.HiringDocTypes.Commands.DeleteHiringDocType;
 using BrilliantSystem.Application.Features.HiringDocTypes.Commands.UpdateHiringDocType;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<List<HiringDocTypeDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<List<HiringDocTypeDto>>>> GetHiringDocTypes(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<HiringDocTypeDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<HiringDocTypeDto>>>> GetHiringDocTypes(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllHiringDocTypesQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<List<HiringDocTypeDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<HiringDocTypeDto>>.SuccessResult(result));
         }
 
         [HttpPost]

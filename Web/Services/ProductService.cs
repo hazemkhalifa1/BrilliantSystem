@@ -1,0 +1,21 @@
+using BrilliantSystem.Web.Models;
+
+namespace BrilliantSystem.Web.Services;
+
+public class ProductService(ApiClient api)
+{
+    public Task<PagedDto<ProductListItem>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
+        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+
+    public Task<ProductCard?> GetCardAsync(Guid id, CancellationToken ct = default)
+        => api.GetAsync<ProductCard>($"Products/{id}", ct);
+
+    public Task<ProductListItem?> CreateAsync(ProductSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<ProductSaveRequest, ProductListItem>("Products", req, ct);
+
+    public Task<ProductListItem?> UpdateAsync(Guid id, ProductSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<ProductSaveRequest, ProductListItem>($"Products/{id}", req, ct);
+
+    public Task DeleteAsync(Guid id, CancellationToken ct = default)
+        => api.DeleteAsync($"Products/{id}", ct);
+}

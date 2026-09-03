@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee;
@@ -25,8 +26,8 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<EmployeeDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<EmployeeDto>>>> GetEmployees(
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<EmployeeDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<PagedResult<EmployeeDto>>>> GetEmployees(
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllEmployeesQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
-            return Ok(ApiResponse<IReadOnlyList<EmployeeDto>>.SuccessResult(result));
+            return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result));
         }
 
         [HttpPost]

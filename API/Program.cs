@@ -1,9 +1,7 @@
-using BrilliantSystem.Api.Middleware;
+using BrilliantSystem.Api.Extensions;
 using BrilliantSystem.Application.Extensions;
-using BrilliantSystem.Application.pipline;
 using BrilliantSystem.Infrastructure.Extensions;
 using BrilliantSystem.Infrastructure.Persistence;
-using MediatR;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -108,7 +106,7 @@ await DbInitializer.InitializeAsync(app.Services);
 // ---------------------------------------------------------------------------
 
 // Global exception handling must run before everything else.
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.HandelExceptions();
 
 if (app.Environment.IsDevelopment())
 {

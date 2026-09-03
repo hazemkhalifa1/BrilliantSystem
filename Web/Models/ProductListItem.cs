@@ -1,0 +1,14 @@
+namespace BrilliantSystem.Web.Models;
+
+public class ProductListItem
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string ExternalCode { get; set; } = string.Empty;
+    public string InternalCode { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public string BrandName { get; set; } = string.Empty;
+    public Guid BrandId { get; set; }
+    public string ProductType { get; set; } = string.Empty;
+    public decimal Stock { get; set; }
+}

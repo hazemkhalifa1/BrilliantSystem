@@ -18,47 +18,54 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT LEAVE RECORD" : "NEW LEAVE RECORD")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
-                <DataAnnotationsValidator />
-                <div class="field">
-                    <label class="label">EMPLOYEE *</label>
-                    <InputSelect @bind-Value="employeeIdString" class="input mono">
-                        <option value="">-- EMPLOYEE --</option>
-                        @foreach (var e in employeeOptions)
-                        {
-                            <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
-                        }
-                    </InputSelect>
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT LEAVE RECORD" : "NEW LEAVE RECORD")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
-                <div class="field">
-                    <label class="label">DATE *</label>
-                    <InputDate Type="InputDateType.Date" @bind-Value="editing.LeaveDate" class="input mono" />
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">EMPLOYEE *</label>
+                            <InputSelect @bind-Value="employeeIdString" class="input mono">
+                                <option value="">-- EMPLOYEE --</option>
+                                @foreach (var e in employeeOptions)
+                                {
+                                    <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">DATE *</label>
+                            <InputDate Type="InputDateType.Date" @bind-Value="editing.LeaveDate" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">REASON *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.Reason" class="input mono">
+                                @foreach (var r in Reasons)
+                                {
+                                    <option value="@r.Value">@r.Label</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">DAYS *</label>
+                            <InputNumber @bind-Value="editing.Days" class="input mono" />
+                        </div>
+                        <div class="field field--grow field--wide">
+                            <label class="label">NOTES</label>
+                            <InputText @bind-Value="editing.Notes" class="input" />
+                        </div>
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-                <div class="field">
-                    <label class="label">REASON *</label>
-                    <InputSelect TValue="int" @bind-Value="editing.Reason" class="input mono">
-                        @foreach (var r in Reasons)
-                        {
-                            <option value="@r.Value">@r.Label</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">DAYS *</label>
-                    <InputNumber @bind-Value="editing.Days" class="input mono" />
-                </div>
-                <div class="field field--grow">
-                    <label class="label">NOTES</label>
-                    <InputText @bind-Value="editing.Notes" class="input" />
-                </div>
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
-                </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -80,7 +87,7 @@
         else
         {
             <table class="table">
-                <thead><tr><th>EMPLOYEE</th><th>DATE</th><th>REASON</th><th class="ta-r">DAYS</th><th>NOTES</th><th></th></tr></thead>
+                <thead><tr><th>EMPLOYEE</th><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th><th>ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var l in items)
                     {
@@ -88,9 +95,9 @@
                             <td>@l.EmployeeName</td>
                             <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
                             <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
-                            <td class="ta-r mono">@l.Days</td>
+                            <td class=" mono">@l.Days</td>
                             <td>@l.Notes</td>
-                            <td class="ta-r actions">
+                            <td class=" actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">DEL</button>
                             </td>
@@ -134,18 +141,21 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { employeeOptions = await Employees.GetAllAsync(pageSize: 500) ?? new(); }
+        try { employeeOptions = (await Employees.GetAllAsync(pageSize: 500))?.Items ?? new(); }
         catch { }
         await Load();
     }
+
+    private void CloseEditor() => editing = null;
 
     private async Task Load()
     {
         loading = true;
         try
         {
-            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
-            hasNext = items.Count == PageSize;
+            var paged = await Api.GetAllAsync(search, page, PageSize);
+            items = paged?.Items ?? new();
+            hasNext = paged?.HasNext ?? false;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }

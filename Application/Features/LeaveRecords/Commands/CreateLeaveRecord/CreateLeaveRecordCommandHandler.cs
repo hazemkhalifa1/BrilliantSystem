@@ -31,7 +31,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
                 throw new Exception("Failed to create LeaveRecord");
             }
 
-            return LeaveRecordDto.ToDto.Compile()(entity);
+            return LeaveRecordDto.FromEntity(entity);
         }
     }
 }

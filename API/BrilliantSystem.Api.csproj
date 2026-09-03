@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="uploads\employee-hiring-docs\" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Infrastructure\BrilliantSystem.Infrastructure.csproj" />
   </ItemGroup>
 

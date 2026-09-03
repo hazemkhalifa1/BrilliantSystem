@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.LeaveRecords.Dtos;
 
 namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveRecords
 {
-    public record GetAllLeaveRecordsQuery : IQuery<List<LeaveRecordDto>>
+    public record GetAllLeaveRecordsQuery : IQuery<PagedResult<LeaveRecordDto>>
     {
         public string? Search { get; set; }
         public DateOnly? DateSearch { get; set; }

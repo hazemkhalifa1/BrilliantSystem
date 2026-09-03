@@ -41,36 +41,43 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT CUSTOMER" : "NEW CUSTOMER")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
-                <DataAnnotationsValidator />
-                <div class="field field--grow">
-                    <label class="label">NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT CUSTOMER" : "NEW CUSTOMER")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
-                <div class="field field--grow">
-                    <label class="label">EMAIL</label>
-                    <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
-                    <ValidationMessage For="() => editing.Email" class="field__error" />
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                        <DataAnnotationsValidator />
+                        <div class="field field--grow">
+                            <label class="label">NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field field--grow">
+                            <label class="label">EMAIL</label>
+                            <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
+                            <ValidationMessage For="() => editing.Email" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">PHONE</label>
+                            <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
+                            <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
+                        </div>
+                        <div class="field field--wide">
+                            <label class="label">ADDRESS</label>
+                            <InputText @bind-Value="editing.Address" class="input" />
+                            <ValidationMessage For="() => editing.Address" class="field__error" />
+                        </div>
+                        <div class="form__actions">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-                <div class="field">
-                    <label class="label">PHONE</label>
-                    <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
-                    <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
-                </div>
-                <div class="field field--wide">
-                    <label class="label">ADDRESS</label>
-                    <InputText @bind-Value="editing.Address" class="input" />
-                    <ValidationMessage For="() => editing.Address" class="field__error" />
-                </div>
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
-                </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -138,7 +145,7 @@
                         <th>EMAIL</th>
                         <th>PHONE</th>
                         <th>ADDRESS</th>
-                        <th class="ta-r" style="width:130px">ACTIONS</th>
+                        <th  style="width:130px">ACTIONS</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -156,7 +163,7 @@
                             <td class="mono cell-trunc">@c.Email</td>
                             <td class="mono">@c.PhoneNumber</td>
                             <td class="cell-trunc" title="@c.Address">@c.Address</td>
-                            <td class="ta-r actions">
+                            <td class=" actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">DEL</button>
                             </td>
@@ -289,6 +296,8 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+
+    private void CloseEditor() => editing = null;
 
     private static string Initials(string name)
     {

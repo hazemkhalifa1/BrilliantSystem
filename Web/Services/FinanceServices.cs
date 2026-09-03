@@ -112,4 +112,10 @@ public class AccountsService(ApiClient api)
         if (level is not null) body["level"] = level.Value;
         return await api.PostAsync<Dictionary<string, object>, Guid>("Accounts", body, ct);
     }
+
+    public Task RenameAsync(Guid id, string name, CancellationToken ct = default)
+    {
+        var body = new Dictionary<string, object> { ["name"] = name };
+        return api.PutAsync<Dictionary<string, object>, string>($"Accounts/{id}", body, ct);
+    }
 }

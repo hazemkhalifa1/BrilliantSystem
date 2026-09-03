@@ -1,0 +1,585 @@
+@page "/finance/journal-entries"
+@attribute [Authorize]
+@inject JournalEntryService Api
+@inject AccountsService Accounts
+
+<PageTitle>Journal Entries // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // GENERAL LEDGER</div>
+            <h1 class="page__title">JOURNAL ENTRIES</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW JOURNAL ENTRY</button>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="kpis">
+        <div class="kpi kpi--ink">
+            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__value">@items.Count</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">TOTAL</span>
+            <span class="kpi__value">@totalCount</span>
+        </div>
+        <div class="kpi">
+            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(hasMore ? "…" : pageNumber)</span></span>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">GL JOURNAL</span>
+            <div class="toolbar">
+                @if (!string.IsNullOrWhiteSpace(search))
+                {
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                }
+                <div class="searchbox">
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH POSTED BY..."
+                               @onkeydown="OnSearchKey" />
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                </div>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING LEDGER...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty empty--rich">
+                <div class="empty__icon mono">JE</div>
+                <div class="empty__title">NO JOURNAL ENTRIES</div>
+                <div class="empty__hint">
+                    @(string.IsNullOrWhiteSpace(search)
+                        ? "No journal entries yet. Completing an advance posts one."
+                        : $"Nothing matches \"{search}\".")
+                </div>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width:90px">NO.</th>
+                        <th style="width:120px">DATE</th>
+                        <th>DESCRIPTION</th>
+                        <th style="width:130px">SOURCE</th>
+                        <th style="width:150px">POSTED BY</th>
+                        <th style="width:110px">TOTAL</th>
+                        <th style="width:90px">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var j in items)
+                    {
+                        var open = expanded.Contains(j.EntryNumber);
+                        <tr class="@(open ? "is-expanded" : null)">
+                            <td><span class="badge badge--black mono">@($"JE-{j.EntryNumber}")</span></td>
+                            <td class="mono">@j.Date.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="cust-cell"><b>@j.Description</b>
+                                    @if (!string.IsNullOrWhiteSpace(j.Reference))
+                                    {
+                                        <span class="chip chip--outline mono">@j.Reference</span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="mono">@SourceLabel(j.SourceType)</td>
+                            <td class="mono">@(j.PostedByUserName ?? "—")</td>
+                            <td class="mono">@j.Lines.Sum(l => l.DebitAmount).ToString("N2")</td>
+                            <td class="actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Toggle(j.EntryNumber)">
+                                    @(open ? "HIDE" : "LINES")
+                                </button>
+                            </td>
+                        </tr>
+                        @if (open)
+                        {
+                            <tr class="je-lines-row">
+                                <td colspan="7" style="padding:0">
+                                    <table class="table table--nested">
+                                        <thead>
+                                            <tr>
+                                                <th>ACCOUNT</th>
+                                                <th style="width:140px">DR</th>
+                                                <th style="width:140px">CR</th>
+                                                <th>NOTE</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var l in j.Lines)
+                                            {
+                                                <tr>
+                                                    <td class="mono">@l.AccountName</td>
+                                                    <td class="mono">@(l.DebitAmount > 0 ? l.DebitAmount.ToString("N2") : "")</td>
+                                                    <td class="mono">@(l.CreditAmount > 0 ? l.CreditAmount.ToString("N2") : "")</td>
+                                                    <td class="mono">@l.Description</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+
+            @if (pageNumber > 1 || hasMore)
+            {
+                <div class="form__actions" style="justify-content:center; padding:16px">
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                </div>
+            }
+        }
+    </section>
+</div>
+
+@if (creating)
+{
+    <div class="modal-backdrop" @onclick="CloseCreate">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">NEW JOURNAL ENTRY</span>
+                <button type="button" class="modal__close" @onclick="CloseCreate">×</button>
+            </div>
+            <div class="modal__body">
+                <div class="form form--grid">
+                    <div class="field">
+                        <label class="label">DATE *</label>
+                        <InputDate @bind-Value="form.Date" class="input" />
+                    </div>
+                    <div class="field">
+                        <label class="label">REFERENCE</label>
+                        <InputText @bind-Value="form.Reference" class="input" placeholder="e.g. JE-REF-001" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">DESCRIPTION *</label>
+                        <InputText @bind-Value="form.Description" class="input" placeholder="e.g. Opening balance adjustment" />
+                    </div>
+                </div>
+
+                <p class="mono field__hint" style="margin:12px 0 8px">
+                    DR LINES MUST EQUAL CR LINES
+                </p>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ACCOUNT</th>
+                            <th style="width:130px">DR</th>
+                            <th style="width:130px">CR</th>
+                            <th>NOTE</th>
+                            <th style="width:50px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < lines.Count; i++)
+                        {
+                            var line = lines[i];
+                            var lineIdx = i;
+                            <tr class="@(invalidLines.Contains(i) ? "je-row--invalid" : null)">
+                                <td>
+                                    <div class="account-picker">
+                                        <input class="input" placeholder="-- Type code or name --"
+                                               @bind="line.Display"
+                                               @bind:event="oninput"
+                                               @bind:after="() => OnLineSearch(lineIdx)"
+                                               @onkeydown="(e) => OnLineKeyDown(lineIdx, e)" />
+                                        @if (openLine == lineIdx)
+                                        {
+                                            <div class="account-picker__list">
+                                                @if (LineResults(lineIdx).Count == 0)
+                                                {
+                                                    <div class="account-suggest__empty mono">No matching accounts.</div>
+                                                }
+                                                else
+                                                {
+                                                    @for (var idx = 0; idx < LineResults(lineIdx).Count; idx++)
+                                                    {
+                                                        var acc = LineResults(lineIdx)[idx];
+                                                        <button type="button"
+                                                                class="account-suggest__item @(idx == line.Active ? "account-suggest__item--active" : null)"
+                                                                @onclick="() => SelectLineAccount(lineIdx, acc)"
+                                                                @onmouseover="() => line.Active = idx">
+                                                            <span class="mono">@acc.Code — @acc.Name</span>
+                                                        </button>
+                                                    }
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td><InputNumber @bind-Value="line.Debit" class="input input--sm mono" style="width:120px" /></td>
+                                <td><InputNumber @bind-Value="line.Credit" class="input input--sm mono" style="width:120px" /></td>
+                                <td><InputText @bind-Value="line.Note" class="input input--sm" placeholder="Note (optional)" /></td>
+                                <td><button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => RemoveLine(lineIdx)">&times;</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td class="mono" style="padding:10px 12px"><b>TOTAL</b></td>
+                            <td class="mono" style="padding:10px 12px"><b>@TotalDebits.ToString("N2")</b></td>
+                            <td class="mono" style="padding:10px 12px"><b>@TotalCredits.ToString("N2")</b></td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="je-tools">
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">+ ADD LINE</button>
+                    @if (balanceError is not null)
+                    {
+                        <span class="field__error mono">@balanceError</span>
+                    }
+                </div>
+
+                <div class="form__actions" style="margin-top:16px">
+                    <button type="button" class="btn btn--danger" @onclick="Save" disabled="@(saving)">
+                        @(saving ? "POSTING..." : "POST JOURNAL ENTRY")
+                    </button>
+                    <button type="button" class="btn btn--ghost" @onclick="CloseCreate">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    public StatusBar status = default!;
+
+    private List<JournalEntryDto> items = new();
+    private int totalCount;
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private bool hasMore;
+
+    private bool creating;
+    private bool saving;
+    private string? balanceError;
+    private List<LeafAccount> leafAccounts = new();
+    private List<JeLine> lines = new();
+    private HashSet<int> invalidLines = new();
+    private int? openLine;
+    private readonly JeForm form = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Task.WhenAll(LoadAsync(), LoadAccountsAsync());
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize + 1);
+            items = result?.Items ?? new();
+            totalCount = result?.TotalCount ?? 0;
+            hasMore = items.Count > pageSize;
+            if (hasMore) items.RemoveAt(items.Count - 1);
+
+            if (items.Count == 0 && pageNumber > 1)
+            {
+                pageNumber = 1;
+                await LoadAsync();
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task GoToAsync(int target)
+    {
+        pageNumber = target;
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await GoToAsync(1);
+    }
+
+    private async Task ClearSearch()
+    {
+        search = string.Empty;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private void Toggle(int entryNumber)
+    {
+        if (!expanded.Remove(entryNumber)) expanded.Add(entryNumber);
+    }
+
+    private HashSet<int> expanded = new();
+
+    private static string SourceLabel(int s) => s switch
+    {
+        0 => "MANUAL",
+        1 => "PURCHASE ORDER",
+        2 => "ADD ORDER",
+        3 => "RELEASE ORDER",
+        4 => "SHEET OFFER",
+        5 => "MFG ORDER",
+        6 => "PAYROLL",
+        _ => "—"
+    };
+
+    private async Task LoadAccountsAsync()
+    {
+        try
+        {
+            var chart = await Accounts.GetChartAsync() ?? new();
+            leafAccounts = new();
+            FlattenLeaves(chart);
+        }
+        catch (ApiException) { leafAccounts = new(); }
+    }
+
+    private void FlattenLeaves(List<ChartAccountDto> nodes)
+    {
+        foreach (var n in nodes)
+        {
+            var isLeaf = n.IsLeaf || n.Children.Count == 0;
+            if (isLeaf)
+            {
+                if (n.Code != 0 && n.Level > 0)
+                    leafAccounts.Add(new LeafAccount { Id = n.Id, Code = n.Code, Name = n.Name });
+            }
+            else FlattenLeaves(n.Children);
+        }
+    }
+
+    private void OpenCreate()
+    {
+        creating = true;
+        saving = false;
+        balanceError = null;
+        invalidLines = new();
+        lines = new List<JeLine> { new() };
+        openLine = null;
+        form.Date = DateOnly.FromDateTime(DateTime.Now);
+        form.Description = string.Empty;
+        form.Reference = string.Empty;
+    }
+
+    private void CloseCreate()
+    {
+        creating = false;
+        saving = false;
+        openLine = null;
+    }
+
+    private void AddLine() => lines.Add(new JeLine());
+
+    private void RemoveLine(int i)
+    {
+        lines.RemoveAt(i);
+        if (lines.Count == 0) lines.Add(new JeLine());
+    }
+
+    private List<LeafAccount> LineResults(int i)
+    {
+        if (i < 0 || i >= lines.Count) return new();
+        var q = lines[i].Q.Trim();
+        if (string.IsNullOrWhiteSpace(q)) return leafAccounts;
+        return leafAccounts
+            .Where(a => a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
+                        || a.Code.ToString().Contains(q))
+            .ToList();
+    }
+
+    private void OnLineSearch(int i)
+    {
+        openLine = i;
+        if (i >= 0 && i < lines.Count)
+        {
+            lines[i].Q = lines[i].Display;
+            lines[i].Active = -1;
+        }
+        StateHasChanged();
+    }
+
+    private void OnLineKeyDown(int i, KeyboardEventArgs e)
+    {
+        if (i < 0 || i >= lines.Count) return;
+        var results = LineResults(i);
+        if (results.Count == 0) return;
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                lines[i].Active = Math.Min(lines[i].Active + 1, results.Count - 1);
+                lines[i].Display = $"{results[lines[i].Active].Code} — {results[lines[i].Active].Name}";
+                StateHasChanged();
+                break;
+            case "ArrowUp":
+                lines[i].Active = Math.Max(lines[i].Active - 1, 0);
+                lines[i].Display = $"{results[lines[i].Active].Code} — {results[lines[i].Active].Name}";
+                StateHasChanged();
+                break;
+            case "Enter":
+                if (lines[i].Active >= 0 && lines[i].Active < results.Count)
+                {
+                    SelectLineAccount(i, results[lines[i].Active]);
+                }
+                else if (results.Count == 1)
+                {
+                    SelectLineAccount(i, results[0]);
+                }
+                break;
+            case "Escape":
+                lines[i].Display = lines[i].Q;
+                openLine = null;
+                lines[i].Active = -1;
+                StateHasChanged();
+                break;
+        }
+    }
+
+    private void SelectLineAccount(int i, LeafAccount acc)
+    {
+        if (i < 0 || i >= lines.Count) return;
+        lines[i].AccountId = acc.Id;
+        lines[i].Display = $"{acc.Code} — {acc.Name}";
+        lines[i].Q = $"{acc.Code} — {acc.Name}";
+        openLine = null;
+        StateHasChanged();
+    }
+
+    private Guid? LookupAccount(string display)
+    {
+        if (string.IsNullOrWhiteSpace(display)) return null;
+
+        var text = display.Trim();
+
+        var exact = leafAccounts.FirstOrDefault(a => $"{a.Code} · {a.Name}" == text);
+        if (exact is not null) return exact.Id;
+
+        if (int.TryParse(text, out var code))
+        {
+            var byCode = leafAccounts.FirstOrDefault(a => a.Code == code);
+            if (byCode is not null) return byCode.Id;
+        }
+
+        var byName = leafAccounts.FirstOrDefault(a => a.Name.Equals(text, StringComparison.OrdinalIgnoreCase));
+        if (byName is not null) return byName.Id;
+
+        var byCodePrefix = leafAccounts
+            .OrderBy(a => a.Code)
+            .FirstOrDefault(a => $"{a.Code} · {a.Name}".StartsWith(text, StringComparison.OrdinalIgnoreCase)
+                              || a.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase));
+        return byCodePrefix?.Id;
+    }
+
+    private decimal TotalDebits => lines.Sum(l => l.Debit);
+    private decimal TotalCredits => lines.Sum(l => l.Credit);
+
+    private async Task Save()
+    {
+        balanceError = null;
+
+        if (string.IsNullOrWhiteSpace(form.Description))
+        {
+            balanceError = "Description is required.";
+            return;
+        }
+
+        var posting = lines
+            .Select((l, idx) => (l, idx))
+            .Where(x =>
+            {
+                if (x.l.AccountId is null) x.l.AccountId = LookupAccount(x.l.Display);
+                return x.l.AccountId is null
+                       || (x.l.Debit <= 0 && x.l.Credit <= 0)
+                       || (x.l.Debit > 0 && x.l.Credit > 0);
+            })
+            .Select(x => x.idx)
+            .ToList();
+
+        invalidLines = new HashSet<int>(posting);
+
+        if (posting.Count > 0)
+        {
+            var n = posting.Select(x => x + 1).ToList();
+            balanceError = $"Line {(string.Join(", ", n))} needs an account and exactly one amount (DR or CR).";
+            return;
+        }
+
+        if (TotalDebits != TotalCredits)
+        {
+            balanceError = $"Not balanced: DR {TotalDebits.ToString("N2")} vs CR {TotalCredits.ToString("N2")}.";
+            return;
+        }
+
+        saving = true;
+        try
+        {
+            var request = new JournalEntrySaveRequest
+            {
+                Date = form.Date,
+                Description = form.Description,
+                Reference = form.Reference,
+                SourceType = 0,
+                Lines = lines.Select(l => new JournalEntryLineSaveRequest
+                {
+                    AccountId = l.AccountId!.Value,
+                    Debit = l.Debit,
+                    Credit = l.Credit,
+                    Description = string.IsNullOrWhiteSpace(l.Note) ? null : l.Note,
+                }).ToList(),
+            };
+
+            await Api.CreateAsync(request);
+            status.Success("Journal entry posted.");
+            creating = false;
+            pageNumber = 1;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { saving = false; StateHasChanged(); }
+    }
+
+    private sealed class JeForm
+    {
+        public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+        public string Description { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    private sealed class JeLine
+    {
+        public Guid? AccountId { get; set; }
+        public string Display { get; set; } = string.Empty;
+        public string Q { get; set; } = string.Empty;
+        public decimal Debit { get; set; }
+        public decimal Credit { get; set; }
+        public string Note { get; set; } = string.Empty;
+        public int Active { get; set; } = -1;
+    }
+
+    private sealed class LeafAccount
+    {
+        public Guid Id;
+        public int Code;
+        public string Name = string.Empty;
+    }
+}

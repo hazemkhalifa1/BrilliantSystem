@@ -19,6 +19,7 @@ public class WarehouseDetailsDto
             Location = w.Location,
             ProductWarehouseDtos = w.ProductWarehouses.Select(pw => new ProductWarehouseQueryForWarehouseDto
             {
+                ProductId = pw.ProductId,
                 ProductName = pw.Product.Name,
                 Stock = pw.Stock
             }).ToList()

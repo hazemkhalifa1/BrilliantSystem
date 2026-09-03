@@ -1,6 +1,7 @@
 ﻿@page "/warehouses"
 @attribute [Authorize]
 @inject WarehouseService Api
+@inject ProductService Products
 
 <PageTitle>Warehouses // Brilliant System</PageTitle>
 
@@ -17,25 +18,58 @@
 
     @if (editing is not null)
     {
-        <section class="editor">
-            <div class="editor__title mono">@(isEdit ? "EDIT WAREHOUSE" : "NEW WAREHOUSE")</div>
-            <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
-                <DataAnnotationsValidator />
-                <div class="field">
-                    <label class="label">NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
+        <div class="modal-backdrop" @onclick="CloseEditor">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT WAREHOUSE" : "NEW WAREHOUSE")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
-                <div class="field">
-                    <label class="label">LOCATION</label>
-                    <InputText @bind-Value="editing.Location" class="input" />
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">LOCATION</label>
+                            <InputText @bind-Value="editing.Location" class="input" />
+                        </div>
+                        <div class="field field--wide section-divider">
+                            <span class="mono editor__subtitle">// INITIAL STOCK PER PRODUCT</span>
+                        </div>
+
+                        <div class="field field--wide">
+                            @if (editing.Rows.Count == 0)
+                            {
+                                <p class="mono muted">// NO STOCK ROWS - ADD ONE OR LEAVE EMPTY</p>
+                            }
+                            @foreach (var row in editing.Rows)
+                            {
+                                <div class="stock-row">
+                                    <InputSelect @bind-Value="row.ProductId" class="input mono stock-row__wh">
+                                        <option value="">-- PRODUCT --</option>
+                                        @foreach (var p in productOptions)
+                                        {
+                                            <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
+                                        }
+                                    </InputSelect>
+                                    <InputNumber @bind-Value="row.Stock" class="input mono" />
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.Rows.Remove(row)">X</button>
+                                </div>
+                            }
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddRow">+ ADD STOCK ROW</button>
+                        </div>
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
-                <div class="form__actions">
-                    <button type="submit" class="btn btn--primary">SAVE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
-                </div>
-            </EditForm>
-        </section>
+            </div>
+        </div>
     }
 
     <section class="panel">
@@ -57,14 +91,14 @@
         else
         {
             <table class="table table--expand">
-                <thead><tr><th>NAME</th><th>LOCATION</th><th class="ta-r">ACTIONS</th></tr></thead>
+                <thead><tr><th>NAME</th><th>LOCATION</th><th >ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var w in items)
                     {
                         <tr class="row--clickable" @onclick="() => ToggleDetails(w.Id)">
                             <td>@w.Name <span class="mono muted">@detailsIcon(w.Id)</span></td>
                             <td>@w.Location</td>
-                            <td class="ta-r actions" @onclick:stopPropagation="true">
+                            <td class=" actions" @onclick:stopPropagation="true">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(w)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(w)">DEL</button>
                             </td>
@@ -84,11 +118,11 @@
                                     else
                                     {
                                         <table class="table table--nested">
-                                            <thead><tr><th>PRODUCT</th><th class="ta-r">STOCK</th></tr></thead>
+                                            <thead><tr><th>PRODUCT</th><th >STOCK</th></tr></thead>
                                             <tbody>
                                                 @foreach (var s in det.ProductWarehouseDtos)
                                                 {
-                                                    <tr><td>@s.ProductName</td><td class="ta-r mono">@s.Stock.ToString("N2")</td></tr>
+                                                    <tr><td>@s.ProductName</td><td class=" mono">@s.Stock.ToString("N2")</td></tr>
                                                 }
                                             </tbody>
                                         </table>
@@ -112,6 +146,7 @@
     public ConfirmDialog confirm = default!;
 
     private List<WarehouseDto> items = new();
+    private List<ProductListItem> productOptions = new();
     private readonly Dictionary<Guid, WarehouseDetails?> details = new();
     private Guid? expandedId;
     private bool loading = true;
@@ -126,6 +161,8 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        try { productOptions = (await Products.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        catch { }
         await Load();
     }
 
@@ -153,22 +190,60 @@
     }
 
     private void OpenCreate() { isEdit = false; editing = new WarehouseForm(); }
-    private void OpenEdit(WarehouseDto w) { isEdit = true; editing = new WarehouseForm { Id = w.Id, Name = w.Name, Location = w.Location }; }
+    private void CloseEditor() => editing = null;
+    private void AddRow() => editing?.Rows.Add(new WarehouseStockRow());
+
+    private async Task OpenEdit(WarehouseDto w)
+    {
+        isEdit = true;
+        editing = new WarehouseForm
+        {
+            Id = w.Id,
+            Name = w.Name,
+            Location = w.Location,
+            Rows = new List<WarehouseStockRow>()
+        };
+        try
+        {
+            var det = await Api.GetByIdAsync(w.Id);
+            if (det?.ProductWarehouseDtos is not null)
+                foreach (var s in det.ProductWarehouseDtos)
+                    if (s.ProductId != Guid.Empty)
+                        editing.Rows.Add(new WarehouseStockRow { ProductId = s.ProductId.ToString(), Stock = s.Stock });
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
 
     private async Task Save()
     {
         if (editing is null) return;
         try
         {
+            var stockRows = editing.Rows
+                .Where(r => !string.IsNullOrEmpty(r.ProductId))
+                .Select(r => new ProductStockForWarehouse { ProductId = Guid.Parse(r.ProductId), Stock = r.Stock })
+                .ToList();
+
             if (isEdit)
-                await Api.UpdateAsync(editing.Id, new WarehouseUpdateRequest { Name = editing.Name, Location = editing.Location });
+                await Api.UpdateAsync(editing.Id, new WarehouseUpdateRequest
+                {
+                    Name = editing.Name,
+                    Location = editing.Location,
+                    ProductWarehouseDtos = stockRows
+                });
             else
-                await Api.CreateAsync(new WarehouseCreateRequest { Name = editing.Name, Location = editing.Location });
+                await Api.CreateAsync(new WarehouseCreateRequest
+                {
+                    Name = editing.Name,
+                    Location = editing.Location,
+                    ProductWarehouses = stockRows
+                });
             status.Success(isEdit ? "Warehouse updated." : "Warehouse created.");
             editing = null;
             await Load();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
+        catch (FormatException) { status.Error("Invalid product in one of the rows."); }
     }
 
     private Task AskDelete(WarehouseDto w) =>
@@ -198,6 +273,13 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
         public string Location { get; set; } = string.Empty;
+        public List<WarehouseStockRow> Rows { get; set; } = new();
+    }
+
+    private sealed class WarehouseStockRow
+    {
+        public string ProductId { get; set; } = string.Empty;
+        public decimal Stock { get; set; }
     }
 }
 

@@ -11,7 +11,7 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
         public string TransactionType { get; set; } = string.Empty;
         public string CustomerName { get; set; }
 
-        public static TransactionDto MapToResponse(Transaction transaction) => new()
+        public static TransactionDto MapToResponse(InventoryTransactions transaction) => new()
         {
             Id = transaction.Id.ToString(),
             WarehouseName = transaction.Warehouse.Name,
