@@ -1,0 +1,198 @@
+@page "/hr/attendance"
+@attribute [Authorize]
+@inject AttendanceService Api
+
+<PageTitle>Attendance // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">HR // ATTENDANCE</div>
+            <h1 class="page__title">ATTENDANCE LOGS</h1>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono">@totalCount RECORDS // PAGE @(pageNumber)</span>
+            <div class="toolbar">
+                @if (!string.IsNullOrWhiteSpace(employeeCode) || fromDate is not null || toDate is not null)
+                {
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">&times; CLEAR</button>
+                }
+                <div class="searchbox">
+                    <input class="input input--sm mono" placeholder="EMPLOYEE CODE..."
+                           value="@employeeCode" @oninput="OnEmployeeCodeInput" />
+                </div>
+                <div class="field field--inline">
+                    <label class="label mono">FROM</label>
+                    <input type="date" class="input input--sm mono"
+                           value="@fromDateStr" @onchange="OnFromDateChange" />
+                </div>
+                <div class="field field--inline">
+                    <label class="label mono">TO</label>
+                    <input type="date" class="input input--sm mono"
+                           value="@toDateStr" @onchange="OnToDateChange" />
+                </div>
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty empty--rich">
+                <div class="empty__icon mono">[]</div>
+                <div class="empty__title">NO ATTENDANCE RECORDS FOUND</div>
+                <div class="empty__hint">Try adjusting your search filters.</div>
+            </div>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>EMPLOYEE CODE</th>
+                        <th>DATE & TIME</th>
+                        <th>TYPE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in items)
+                    {
+                        <tr>
+                            <td class="mono">@log.EmployeeCode</td>
+                            <td class="mono">@log.DateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td>
+                                <span class="badge @(log.Type == 0 ? "badge--blue" : "badge--red") mono">
+                                    @(log.Type == 0 ? "IN" : "OUT")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@totalCount"
+               TotalPages="@totalPages" OnPageChanged="GoToPage" />
+    </section>
+</div>
+
+@code {
+    public StatusBar status = default!;
+
+    private List<AttendanceLogDto> items = new();
+    private bool loading = true;
+    private string employeeCode = string.Empty;
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private int totalCount;
+    private int totalPages;
+
+    private string? fromDateStr;
+    private string? toDateStr;
+    private DateTime? fromDate;
+    private DateTime? toDate;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            var result = await Api.GetAllAsync(
+                employeeCode: string.IsNullOrWhiteSpace(employeeCode) ? null : employeeCode,
+                fromDate: fromDateStr,
+                toDate: toDateStr,
+                page: pageNumber,
+                pageSize: pageSize);
+
+            items = result?.Items ?? new();
+            totalCount = result?.TotalCount ?? 0;
+            totalPages = result?.TotalPages ?? 0;
+        }
+        catch (ApiException ex)
+        {
+            status.Error(ex.Message);
+        }
+        finally
+        {
+            loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task GoToPage(int p)
+    {
+        pageNumber = p;
+        await LoadAsync();
+    }
+
+    private Timer? debounce;
+
+    private void OnEmployeeCodeInput(ChangeEventArgs ev)
+    {
+        employeeCode = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ =>
+        {
+            pageNumber = 1;
+            await InvokeAsync(LoadAsync);
+        }, null, 400, Timeout.Infinite);
+    }
+
+    private async Task OnFromDateChange(ChangeEventArgs ev)
+    {
+        var val = ev.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            fromDate = null;
+            fromDateStr = null;
+        }
+        else if (DateTime.TryParse(val, out var dt))
+        {
+            fromDate = dt;
+            fromDateStr = dt.ToString("yyyy-MM-dd");
+        }
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnToDateChange(ChangeEventArgs ev)
+    {
+        var val = ev.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            toDate = null;
+            toDateStr = null;
+        }
+        else if (DateTime.TryParse(val, out var dt))
+        {
+            toDate = dt;
+            toDateStr = dt.ToString("yyyy-MM-dd");
+        }
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task ClearFilters()
+    {
+        employeeCode = string.Empty;
+        fromDate = null;
+        toDate = null;
+        fromDateStr = null;
+        toDateStr = null;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+}

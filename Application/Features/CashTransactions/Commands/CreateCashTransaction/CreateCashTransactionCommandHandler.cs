@@ -42,7 +42,7 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
                     CashId = request.CashId,
                     Amount = request.Amount,
                     Date = request.Date,
-                    UserId = request.UserId,
+                    AppUserId = request.UserId,
                     Description = request.Description,
                     DocNum = request.DocNum,
                     TransactionType = request.TransactionType,

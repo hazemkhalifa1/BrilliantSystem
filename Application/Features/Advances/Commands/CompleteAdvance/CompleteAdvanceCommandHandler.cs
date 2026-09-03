@@ -98,7 +98,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
                     TransactionType = TransactionType.Out,
                     DocNum = advance.DocNum,
                     Description = advance.Description,
-                    UserId = request.UserId,
+                    AppUserId = request.UserId,
                     CashId = advance.CashId,
                     CashTransactionMonetaryCategories = request.AdvanceMonetaryCategoryDtos
                         .Select(ct =>
@@ -147,9 +147,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
             }
             catch (Exception ex)
             {
-
-                await trans.RollbackAsync(cancellationToken);
-
                 if (ex is Microsoft.EntityFrameworkCore.DbUpdateException due)
                 {
                     foreach (var e in due.Entries)
@@ -160,6 +157,8 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
                                 .Aggregate((a, b) => $"{a}, {b}"));
                     }
                 }
+
+                await trans.RollbackAsync(cancellationToken);
 
                 _logger.LogError(ex, ex.Message);
 

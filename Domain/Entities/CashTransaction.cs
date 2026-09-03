@@ -11,7 +11,7 @@ namespace BrilliantSystem.Domain.Entities
         public TransactionType TransactionType { get; set; }
         public Guid CashId { get; set; }
         public Guid AccountId { get; set; }
-        public Guid UserId { get; set; }
+        public Guid AppUserId { get; set; }
         public ApplicationUser AppUser { get; set; } = null!;
         public Cash Cash { get; set; } = null!;
         public Account Account { get; set; } = null!;

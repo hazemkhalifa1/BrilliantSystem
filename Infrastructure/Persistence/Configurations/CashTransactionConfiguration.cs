@@ -16,6 +16,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
             builder.OwnsMany(a => a.CashTransactionMonetaryCategories)
                    .WithOwner(a => a.CashTransaction)
                    .HasForeignKey(a => a.CashTransactionId);
+            builder.HasOne(c => c.AppUser)
+                   .WithMany()
+                   .HasForeignKey(c => c.AppUserId)
+                   .OnDelete(DeleteBehavior.Restrict);
 
         }
     }

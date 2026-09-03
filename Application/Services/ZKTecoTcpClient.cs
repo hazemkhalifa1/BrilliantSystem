@@ -1,11 +1,10 @@
 ﻿using BrilliantSystem.Application.Common.Dtos;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
 namespace BrilliantSystem.Application.Services
 {
-
-
     public class ZKTecoTcpClient : IDisposable
     {
         // Commands
@@ -16,28 +15,28 @@ namespace BrilliantSystem.Application.Services
         private const ushort CMD_DATA_WRRQ = 1500;
         private const ushort CMD_PREPARE_DATA = 1501;
         private const ushort CMD_DATA = 1502;
+        private const ushort CMD_AUTH = 1102;
         private const ushort CMD_FREE_DATA = 1502;
         private const ushort CMD_ACK_OK = 2000;
 
-        private TcpClient _tcp;
-        private NetworkStream _stream;
+        private UdpClient _udp;
+        private IPEndPoint _endPoint;
         private ushort _sessionId = 0;
         private ushort _replyId = 0;
 
-        // ─── Connect ─────────────────────────────────────────────
+        // ─── Connect (UDP — no handshake, just store endpoint) ────
         public async Task ConnectAsync(string ip, int port = 4370)
         {
-            _tcp = new TcpClient();
-            _tcp.ReceiveTimeout = 5000;
-            _tcp.SendTimeout = 5000;
-            await _tcp.ConnectAsync(ip, port);
-            _stream = _tcp.GetStream();
+            _endPoint = new IPEndPoint(IPAddress.Parse(ip), port);
+            _udp = new UdpClient();
+            _udp.Client.ReceiveTimeout = 5000;
+            _udp.Client.SendTimeout = 5000;
+            _udp.Connect(_endPoint);
 
-            // أرسل CMD_CONNECT — session=0, reply=0
+            // CMD_CONNECT to get session id
             await SendPacketAsync(CMD_CONNECT, Array.Empty<byte>());
             var resp = await ReceivePacketAsync();
 
-            // الجهاز بيرد بـ session id في الـ header
             _sessionId = BitConverter.ToUInt16(resp, 4);
         }
 
@@ -57,11 +56,9 @@ namespace BrilliantSystem.Application.Services
         // ─── Get Attendance Logs ──────────────────────────────────
         public async Task<List<AttendanceLog>> GetAttendanceLogsAsync()
         {
-            // اطلب الـ attendance data — command string = "query"
             var cmd = Encoding.ASCII.GetBytes("query");
             await SendPacketAsync(CMD_DATA_WRRQ, cmd);
 
-            // اجمع كل الـ data
             var allData = await ReadAllDataAsync();
 
             return ParseLogs(allData);
@@ -70,17 +67,21 @@ namespace BrilliantSystem.Application.Services
         // ─── Disconnect ──────────────────────────────────────────
         public async Task DisconnectAsync()
         {
-            await SendPacketAsync(CMD_EXIT, Array.Empty<byte>());
-            _tcp.Close();
+            try
+            {
+                await SendPacketAsync(CMD_EXIT, Array.Empty<byte>());
+            }
+            catch { /* best effort */ }
+            _udp?.Dispose();
         }
 
-        // ─── Send Packet ─────────────────────────────────────────
+        // ─── Send Packet (UDP — no length prefix) ────────────────
         private async Task SendPacketAsync(ushort command, byte[] data)
         {
             _replyId++;
 
-            // TCP ZKTeco packet:
-            // [4 bytes prefix] + [2 cmd] + [2 checksum] + [2 session] + [2 reply] + [data]
+            // ZKTeco UDP packet:
+            // [2 cmd] + [2 checksum] + [2 session] + [2 reply] + [data]
             var payload = new byte[8 + data.Length];
             BitConverter.GetBytes(command).CopyTo(payload, 0);
             BitConverter.GetBytes((ushort)0).CopyTo(payload, 2);        // checksum placeholder
@@ -88,29 +89,17 @@ namespace BrilliantSystem.Application.Services
             BitConverter.GetBytes(_replyId).CopyTo(payload, 6);
             data.CopyTo(payload, 8);
 
-            // احسب الـ checksum وحطه
             var checksum = CalcChecksum(payload);
             BitConverter.GetBytes(checksum).CopyTo(payload, 2);
 
-            // TCP prefix = طول الـ payload
-            var packet = new byte[4 + payload.Length];
-            BitConverter.GetBytes(payload.Length).CopyTo(packet, 0);
-            payload.CopyTo(packet, 4);
-
-            await _stream.WriteAsync(packet);
+            await _udp.SendAsync(payload, payload.Length);
         }
 
-        // ─── Receive Packet ──────────────────────────────────────
+        // ─── Receive Packet (UDP — full datagram) ─────────────────
         private async Task<byte[]> ReceivePacketAsync()
         {
-            // أول 4 bytes = الطول
-            var lenBuf = new byte[4];
-            await _stream.ReadExactlyAsync(lenBuf);
-            var length = BitConverter.ToInt32(lenBuf, 0);
-
-            var buf = new byte[length];
-            await _stream.ReadExactlyAsync(buf);
-            return buf;
+            var result = await _udp.ReceiveAsync();
+            return result.Buffer;
         }
 
         // ─── Read All Data (handles multi-packet) ────────────────
@@ -119,7 +108,6 @@ namespace BrilliantSystem.Application.Services
             var first = await ReceivePacketAsync();
             var cmd = BitConverter.ToUInt16(first, 0);
 
-            // لو CMD_PREPARE_DATA يبقى في data جاية في packets متعددة
             if (cmd == CMD_PREPARE_DATA)
             {
                 var totalSize = BitConverter.ToInt32(first, 8);
@@ -130,13 +118,12 @@ namespace BrilliantSystem.Application.Services
                     var chunk = await ReceivePacketAsync();
                     var chunkCmd = BitConverter.ToUInt16(chunk, 0);
                     if (chunkCmd == CMD_DATA)
-                        buffer.AddRange(chunk[8..]); // تخطى الـ 8 byte header
+                        buffer.AddRange(chunk[8..]);
                 }
 
                 return buffer.ToArray();
             }
 
-            // لو data صغيرة جاية في رد واحد
             return first.Length > 8 ? first[8..] : Array.Empty<byte>();
         }
 
@@ -144,22 +131,20 @@ namespace BrilliantSystem.Application.Services
         private List<AttendanceLog> ParseLogs(byte[] data)
         {
             var logs = new List<AttendanceLog>();
-            const int size = 40; // كل record = 40 byte
+            const int size = 40;
             var offset = 0;
 
             while (offset + size <= data.Length)
             {
                 var rec = data[offset..(offset + size)];
 
-                // User ID = أول 9 bytes نص ASCII
                 var userId = Encoding.ASCII.GetString(rec, 0, 9)
                                            .Trim('\0', ' ');
 
-                // Timestamp مخزن كـ 4 bytes integer (ZK time encoding)
                 var zkTime = BitConverter.ToUInt32(rec, 24);
                 var dt = DecodeZKTime(zkTime);
 
-                var inOutMode = rec[28]; // 0=IN, 1=OUT
+                var inOutMode = rec[28];
 
                 if (!string.IsNullOrWhiteSpace(userId))
                 {
@@ -178,7 +163,6 @@ namespace BrilliantSystem.Application.Services
         }
 
         // ─── ZK Time Decode ──────────────────────────────────────
-        // ZKTeco بيخزن الوقت كـ integer مش كـ bytes منفصلة
         private static DateTime DecodeZKTime(uint t)
         {
             var second = t % 60; t /= 60;
@@ -207,6 +191,17 @@ namespace BrilliantSystem.Application.Services
             return (ushort)~chk;
         }
 
-        public void Dispose() => _tcp?.Dispose();
+        public async Task AuthenticateAsync(int password)
+        {
+            var pwdBytes = BitConverter.GetBytes(password);
+            await SendPacketAsync(CMD_AUTH, pwdBytes);
+            var resp = await ReceivePacketAsync();
+
+            var ackCmd = BitConverter.ToUInt16(resp, 0);
+            if (ackCmd != CMD_ACK_OK && ackCmd != 2005)
+                throw new Exception("فشل الـ Authentication — تأكد من الـ Password");
+        }
+
+        public void Dispose() => _udp?.Dispose();
     }
 }

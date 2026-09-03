@@ -84,6 +84,7 @@ builder.Services.AddScoped<HiringDocService>();
 builder.Services.AddScoped<EmployeeDocService>();
 builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<BomService>();
+builder.Services.AddScoped<AttendanceService>();
 
 // ---- Finance services ----
 builder.Services.AddScoped<BankService>();

@@ -3,7 +3,7 @@
   "mcp": {
     "playwright": {
       "type": "local",
-      "command": ["npx", "-y", "@playwright/mcp"],
+      "command": ["node", "C:\\Users\\Hazem Khalefa\\.node\\node_modules\\@playwright\\mcp\\cli.js"],
       "enabled": true,
       "environment": {
         "BROWSER": "chromium"

@@ -399,9 +399,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
 
                     b.HasIndex("AccountId");
@@ -1638,7 +1635,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("AppUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("BrilliantSystem.Domain.Entities.Cash", "Cash")

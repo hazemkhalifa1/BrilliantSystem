@@ -24,10 +24,18 @@
     <Folder Include="Features\Transactions\Commands\CreateTransaction\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="Interop.ZKemKeeper">
+      <HintPath>libs\Interop.ZKemKeeper.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PlatformTarget>x86</PlatformTarget>
   </PropertyGroup>
 
 </Project>
