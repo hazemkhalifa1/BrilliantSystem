@@ -7,14 +7,11 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.UpdateAdvance
         public UpdateAdvanceCommandValidator()
         {
             RuleFor(x => x.Amount)
-                .GreaterThan(0)
-                .Equal(x => x.AdvanceMonetaryCategoryDtos.Sum(m => m.Amount * m.Category));
+                .GreaterThan(0);
 
             RuleFor(x => x.EmployeeName).NotEmpty();
 
             RuleFor(x => x.Description).NotEmpty();
-
-            RuleFor(x => x.AdvanceMonetaryCategoryDtos.Sum(m => m.Amount * m.Category)).Equal(x => (int)x.Amount).GreaterThan(0);
         }
     }
 }

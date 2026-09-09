@@ -18,7 +18,7 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">@(isEdit ? "EDIT LEAVE RECORD" : "NEW LEAVE RECORD")</span>

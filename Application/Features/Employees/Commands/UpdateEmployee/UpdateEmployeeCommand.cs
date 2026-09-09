@@ -13,6 +13,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public string TitleSpec { get; set; } = string.Empty;
         public EmployeeLevels Level { get; set; }
         public int Age { get; set; }
+        public string EmployeeCode { get; set; } = string.Empty;
         public bool IsDisability { get; set; }
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
@@ -25,6 +26,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public decimal Imprest { get; set; }
         public Guid HiringDocTypeId { get; set; }
         public Guid DepartmentId { get; set; }
+        public Guid ShiftId { get; set; }
 
         public static Employee ToEntity(UpdateEmployeeCommand command, ref Employee entity)
         {
@@ -32,7 +34,9 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             entity.GraduationUniversity = command.GraduationUniversity;
             entity.TitleSpec = command.TitleSpec;
             entity.Level = command.Level;
+            entity.EmployeeCode = command.EmployeeCode;
             entity.Age = command.Age;
+            entity.ShiftId = command.ShiftId;
             entity.IsDisability = command.IsDisability;
             entity.YearsOfExperience = command.YearsOfExperience;
             entity.HiringDate = command.HiringDate;

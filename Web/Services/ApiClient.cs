@@ -90,7 +90,7 @@ public class ApiClient
         {
             var request = new HttpRequestMessage(method, url);
             if (body is not null)
-                request.Content = JsonContent.Create(body);
+                request.Content = JsonContent.Create(body, options: JsonOpts);
             return request;
         }, ct);
 

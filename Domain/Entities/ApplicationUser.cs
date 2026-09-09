@@ -19,6 +19,9 @@ public class ApplicationUser : IdentityUser<Guid>
     /// <summary>UTC timestamp of when the account was created.</summary>
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>Whether the account is active and allowed to sign in.</summary>
+    public bool IsActive { get; set; } = true;
+
     /// <summary>
     /// Navigation collection to this user's persisted refresh tokens.
     /// Kept for rotation/revocation management.

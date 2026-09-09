@@ -1,5 +1,4 @@
 ﻿using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +10,13 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateAdvanceCommandHandler> _logger;
+        private readonly IDocumentSequenceService _documentSequenceService;
 
-        public CreateAdvanceCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateAdvanceCommandHandler> logger)
+        public CreateAdvanceCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateAdvanceCommandHandler> logger, IDocumentSequenceService documentSequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _documentSequenceService = documentSequenceService;
         }
 
         public async Task<bool> Handle(CreateAdvanceCommand request, CancellationToken cancellationToken)
@@ -29,15 +30,10 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
                     AdvanceNum = lastAdvNum + 1,
                     Amount = request.Amount,
                     CashId = request.CashId,
-                    DocNum = request.DocNum,
+                    DocNum = request.DocNum is int docNum && docNum > 0 ? docNum : await _documentSequenceService.GetNextDocumentNumberAsync(cancellationToken),
                     Description = request.Description,
                     Date = request.Date == default ? DateOnly.FromDateTime(DateTime.Now) : request.Date,
                     EmployeeName = request.EmployeeName,
-                    AdvanceMonetaryCategories = request.AdvanceMonetaryCategoryDtos.Select(mc => new AdvanceMonetaryCategory
-                    {
-                        MonetaryCategoryId = mc.MonetaryCategoryId,
-                        Amount = mc.Amount
-                    }).ToList(),
                 };
 
                 await _unitOfWork.Repository<Advance>().AddAsync(entity, cancellationToken);
@@ -53,20 +49,8 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
                     throw new Exception($"Can not found cash with id:{request.CashId}");
                 }
 
-                cash.Balance -= request.AdvanceMonetaryCategoryDtos.Sum(mc => mc.Amount * mc.Category);
+                cash.Balance -= request.Amount;
 
-                foreach (var monetaryCategory in request.AdvanceMonetaryCategoryDtos)
-                {
-                    var cashMonetaryCategory = cash.MonetaryCategories.FirstOrDefault(m => m.Id == monetaryCategory.MonetaryCategoryId);
-
-                    if (cashMonetaryCategory is null)
-                    {
-                        _logger.LogError("Can not found Cash Monetary Category  with id:{MonetaryCategoryId}", monetaryCategory.MonetaryCategoryId);
-                        throw new NotFoundException($"Can not found Cash Monetary Category with id:{monetaryCategory.MonetaryCategoryId}");
-                    }
-
-                    cashMonetaryCategory.Amount -= monetaryCategory.Amount;
-                }
                 await _unitOfWork.CompleteAsync(cancellationToken);
                 await trans.CommitAsync(cancellationToken);
                 return true;

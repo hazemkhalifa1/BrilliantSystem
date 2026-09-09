@@ -20,7 +20,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Dto
                 Id = e.Id,
                 Name = e.Name,
                 Balance = e.Balance,
-                        AccountId = e.AccountId,
+                AccountId = e.AccountId,
                 MonetaryCategories = e.MonetaryCategories.Select(m => new MonetaryCategoryDto { Id = m.Id, Category = m.Category, Balance = m.Amount }).ToList(),
                 CashTransactions = e.CashTransactions.Select(ct => new CashTransactionDto
                 {
@@ -39,6 +39,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Dto
                     {
                         Id = a.Id,
                         EmployeeName = a.EmployeeName,
+                        DocNum = a.DocNum,
                         Amount = a.Amount,
                         Date = a.Date,
                         AdvanceNum = a.AdvanceNum,
@@ -50,6 +51,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Dto
     {
         public Guid Id { get; set; }
         public int AdvanceNum { get; set; }
+        public int DocNum { get; set; }
         public string EmployeeName { get; set; } = null!;
         public decimal Amount { get; set; }
         public DateOnly Date { get; set; }

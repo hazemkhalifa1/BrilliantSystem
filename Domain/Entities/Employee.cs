@@ -23,6 +23,7 @@ namespace BrilliantSystem.Domain.Entities
 
         // Foreign Keys
 
+        public Guid ShiftId { get; set; }
         public Guid HiringDocTypeId { get; set; }
         public Guid DepartmentId { get; set; }
         public Guid? AccountId { get; set; }
@@ -34,12 +35,19 @@ namespace BrilliantSystem.Domain.Entities
 
         [ForeignKey(nameof(HiringDocTypeId))]
         public HiringDocType HiringDocType { get; set; } = null!;
+
         public Account? Account { get; set; }
+
+        [ForeignKey(nameof(ShiftId))]
+        public Shift Shift { get; set; } = null!;
+
         public List<EmployeeHiringDoc> EmployeeHiringDocs { get; set; } = null!;
 
         [ForeignKey(nameof(DepartmentId))]
         public Department Department { get; set; } = null!;
+
         public List<LeaveRecord> LeaveRecords { get; set; } = null!;
+        public List<DailyAttendanceLog> DailyAttendanceLogs { get; set; } = null!;
 
         // Additional Properties
         public int GetServiceMonths() =>

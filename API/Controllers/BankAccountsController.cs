@@ -16,6 +16,7 @@ namespace BrilliantSystem.Api.Controllers
     public class BankAccountsController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = Permissions.BankAccounts.View)]
         [ProducesResponseType(typeof(ApiResponse<BankAccountDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<BankAccountDto>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -26,6 +27,7 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
+        [Authorize(Policy = Permissions.BankAccounts.View)]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<BankAccountDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<BankAccountDto>>>> GetBankAccounts(
             [FromQuery] Guid? bankId = null,
@@ -42,7 +44,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.BankAccounts.Create)]
         [ProducesResponseType(typeof(ApiResponse<BankAccountDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -55,7 +57,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.BankAccounts.Update)]
         [ProducesResponseType(typeof(ApiResponse<BankAccountDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -70,7 +72,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.BankAccounts.Delete)]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)

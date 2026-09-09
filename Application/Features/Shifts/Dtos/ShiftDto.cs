@@ -1,0 +1,24 @@
+﻿using BrilliantSystem.Domain.Entities;
+using System.Linq.Expressions;
+
+namespace BrilliantSystem.Application.Features.Shifts.Dtos
+{
+    public class ShiftDto
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public TimeOnly Start { get; set; }
+        public TimeOnly End { get; set; }
+
+        public static Expression<Func<Shift, ShiftDto>> ToDto =>
+
+            s => new ShiftDto
+            {
+                Id = s.Id,
+                Name = s.Name,
+                Start = s.Start,
+                End = s.End
+            };
+
+    }
+}

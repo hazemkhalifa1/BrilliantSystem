@@ -14,6 +14,7 @@ public class CustomersController : BaseAPIController
 {
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = Permissions.Customers.View)]
     [ProducesResponseType(typeof(ApiResponse<CustomerResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<CustomerResponse>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -24,6 +25,7 @@ public class CustomersController : BaseAPIController
 
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Customers.View)]
     [ProducesResponseType(typeof(ApiResponse<PagedResult<CustomerResponse>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<PagedResult<CustomerResponse>>>> GetCustomers(
         [FromQuery] string? search = null,
@@ -39,7 +41,7 @@ public class CustomersController : BaseAPIController
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Customers.Create)]
     [ProducesResponseType(typeof(ApiResponse<CustomerResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse<CustomerResponse>>> Create(
@@ -51,7 +53,7 @@ public class CustomersController : BaseAPIController
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Customers.Update)]
     [ProducesResponseType(typeof(ApiResponse<CustomerResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -66,7 +68,7 @@ public class CustomersController : BaseAPIController
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Customers.Delete)]
     [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)

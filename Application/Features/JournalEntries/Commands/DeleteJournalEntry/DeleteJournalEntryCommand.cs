@@ -2,5 +2,8 @@
 
 namespace BrilliantSystem.Application.Features.JournalEntries.Commands.DeleteJournalEntry
 {
-    public record DeleteJournalEntryCommand(Guid Id) : ICommand<bool>;
+    public record DeleteJournalEntryCommand : ICommand<bool>
+    {
+        public Guid Id { get; set; }
+    }
 }

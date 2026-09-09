@@ -38,8 +38,8 @@ public static class FinanceSeeder
         var accounts = await dbContext.Accounts.AsNoTracking().ToListAsync(ct);
         var level3 = accounts.Where(a => a.Level == 3).ToDictionary(a => (a.Code, a.Name));
         var leavesByParent = accounts
-            .Where(a => a.Level == 4 && a.PearntAccountId is not null)
-            .GroupBy(a => a.PearntAccountId!.Value)
+            .Where(a => a.Level == 4 && a.ParentAccountId is not null)
+            .GroupBy(a => a.ParentAccountId!.Value)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         foreach (var group in ChartOfAccountsSeeder.ReadChart()
@@ -114,10 +114,10 @@ public static class FinanceSeeder
 
             // The receivable leaf seeded from this very row is the TR account.
             var tr = accounts.FirstOrDefault(a =>
-                a.PearntAccountId == trNode.Id &&
+                a.ParentAccountId == trNode.Id &&
                 a.Name == customerName &&
                 int.Parse(row.SubItemNo) == a.Code)
-                ?? accounts.FirstOrDefault(a => a.PearntAccountId == trNode.Id && a.Name == customerName);
+                ?? accounts.FirstOrDefault(a => a.ParentAccountId == trNode.Id && a.Name == customerName);
 
             var wip = wipNode is null ? null : await FindOrCreateChildAsync(dbContext, accounts, wipNode, customerName, AccountType.Assets, ct);
             var advance = advanceNode is null ? null : await FindOrCreateChildAsync(dbContext, accounts, advanceNode, customerName, AccountType.Liabilities, ct);
@@ -175,14 +175,14 @@ public static class FinanceSeeder
     private static async Task<Account> FindOrCreateChildAsync(
         AppDbContext dbContext, List<Account> accounts, Account parent, string name, AccountType type, CancellationToken ct)
     {
-        var existing = accounts.FirstOrDefault(a => a.PearntAccountId == parent.Id && a.Name == name);
+        var existing = accounts.FirstOrDefault(a => a.ParentAccountId == parent.Id && a.Name == name);
         if (existing is not null)
         {
             return existing;
         }
 
         var nextCode = accounts
-            .Where(a => a.PearntAccountId == parent.Id)
+            .Where(a => a.ParentAccountId == parent.Id)
             .Select(a => a.Code)
             .DefaultIfEmpty(0)
             .Max() + 10 * (parent.Level + 1);
@@ -194,7 +194,7 @@ public static class FinanceSeeder
             Level = parent.Level + 1,
             IsLeaf = true,
             Type = type,
-            PearntAccountId = parent.Id,
+            ParentAccountId = parent.Id,
         };
 
         parent.IsLeaf = false;

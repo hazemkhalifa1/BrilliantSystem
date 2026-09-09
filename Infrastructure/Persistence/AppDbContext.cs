@@ -23,6 +23,12 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
 
     public DbSet<UserDeviceToken> UserDeviceTokens => Set<UserDeviceToken>();
 
+    public DbSet<Shift> Shifts => Set<Shift>();
+
+    public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
+
+    public DbSet<DailyAttendanceLog> DailyAttendanceLogs => Set<DailyAttendanceLog>();
+
     public DbSet<Bank> Banks => Set<Bank>();
 
     public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
@@ -56,6 +62,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         builder.Entity<JournalEntry>()
             .Property(j => j.EntryNumber)
             .ValueGeneratedOnAdd();
+
+        builder.Entity<DocumentSequence>().HasData(
+            new DocumentSequence { Id = 1, LastDocNum = 0 });
+
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

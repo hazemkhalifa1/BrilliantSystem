@@ -18,8 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Accounts\Query\GetAllAccounts\" />
-    <Folder Include="Features\Accounts\Query\GetAccountById\" />
+    <Folder Include="Common\Dtos\" />
     <Folder Include="Features\Products\Commands\UpdateProduct\" />
     <Folder Include="Features\Transactions\Commands\CreateTransaction\" />
   </ItemGroup>
@@ -35,7 +34,6 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <PlatformTarget>x86</PlatformTarget>
   </PropertyGroup>
 
 </Project>

@@ -1,0 +1,19 @@
+.tb-table {
+    width: 100%;
+    min-width: 900px;
+}
+
+.tb-table th.tb-num,
+.tb-table td.tb-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tb-balance--cr {
+    color: var(--secondary);
+}
+
+.tb-table .tb-zero {
+    color: var(--on-surface-variant);
+}

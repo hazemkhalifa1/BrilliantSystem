@@ -16,6 +16,7 @@ namespace BrilliantSystem.Api.Controllers
     public class EmployeeHiringDocsController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = Permissions.DocTypes.View)]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -25,6 +26,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("{id:guid}/file")]
+        [Authorize(Policy = Permissions.DocTypes.View)]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetFile(Guid id, CancellationToken cancellationToken)
@@ -47,6 +49,7 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
+        [Authorize(Policy = Permissions.DocTypes.View)]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<EmployeeHiringDocDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<EmployeeHiringDocDto>>>> GetEmployeeHiringDocss(
             [FromQuery] Guid? employeeId = null,
@@ -63,7 +66,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.DocTypes.Create)]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> Create(
@@ -75,7 +78,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.DocTypes.Update)]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -90,7 +93,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.DocTypes.Delete)]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)

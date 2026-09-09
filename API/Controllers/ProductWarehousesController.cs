@@ -16,6 +16,7 @@ namespace BrilliantSystem.Api.Controllers
     public class ProductWarehousesController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = Permissions.Stock.View)]
         [ProducesResponseType(typeof(ApiResponse<ProductWarehouseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<ProductWarehouseDto>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -26,6 +27,7 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Stock.View)]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductWarehouseDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<ProductWarehouseDto>>>> GetProductWarehouses(
             [FromQuery] string? search = null,
@@ -41,7 +43,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.Stock.Create)]
         [ProducesResponseType(typeof(ApiResponse<ProductWarehouseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<ProductWarehouseDto>>> Create(
@@ -53,7 +55,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.Stock.Update)]
         [ProducesResponseType(typeof(ApiResponse<ProductWarehouseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -68,7 +70,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.Stock.Delete)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<bool>>> Delete(Guid id, CancellationToken cancellationToken)

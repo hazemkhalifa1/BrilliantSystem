@@ -6,11 +6,11 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.CreateJou
     {
         public CreateJournalEntryCommandValidation()
         {
-            RuleFor(x => x.Reference).MaximumLength(150).WithMessage("Reference cannot exceed 150 characters.");
             RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.")
                 .MaximumLength(500).WithMessage("Description cannot exceed 500 characters.");
             RuleFor(x => x.Date).NotEmpty().WithMessage("Date is required.");
             RuleFor(x => x.SourceType).IsInEnum().WithMessage("Invalid source type.");
+            RuleFor(x => x.JournalEntryLines).NotEmpty().WithMessage("At least one journal entry line is required.");
         }
     }
 

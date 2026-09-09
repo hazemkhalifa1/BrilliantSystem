@@ -7,7 +7,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.CreateJou
     {
         public DateOnly Date { get; set; }
         public string Description { get; set; } = null!;
-        public string Reference { get; set; } = null!;
+        public int? DocNum { get; set; }
         public JournalEntrySource SourceType { get; set; }
         public Guid? SourceId { get; set; }
         public Guid CreatedByUserId { get; set; }

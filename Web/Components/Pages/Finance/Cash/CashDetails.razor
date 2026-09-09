@@ -57,6 +57,7 @@
                         <thead>
                             <tr>
                                 <th style="width:60px">#</th>
+                                <th>#DOC</th>
                                 <th>EMPLOYEE</th>
                                 <th style="width:130px">AMOUNT</th>
                             </tr>
@@ -66,6 +67,7 @@
                             {
                                 <tr>
                                     <td><span class="badge badge--black mono">@(idx + 1)</span></td>
+                                    <td><div class="cust-cell"><b>@adv.DocNum</b></div></td>
                                     <td><div class="cust-cell"><b>@adv.EmployeeName</b></div></td>
                                     <td class="mono">@adv.Amount.ToString("N2")</td>
                                 </tr>
@@ -123,6 +125,7 @@
                     <thead>
                         <tr>
                             <th style="width:120px">DATE</th>
+                            <th style="width:80px">DOC#</th>
                             <th>DESCRIPTION</th>
                             <th style="width:120px">TYPE</th>
                             <th style="width:140px">AMOUNT</th>
@@ -133,6 +136,7 @@
                         {
                             <tr>
                                 <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
+                                <td class="mono">@ct.DocNum</td>
                                 <td class="mono">@ct.Description</td>
                                 <td class="mono">@((int)ct.TransactionType == 0 ? "IN" : "OUT")</td>
                                 <td class="mono">@ct.Amount.ToString("N2")</td>
@@ -151,7 +155,7 @@
 
 @if (showTransactionModal)
 {
-    <div class="modal-backdrop" @onclick="CloseTransactionModal">
+    <div class="modal-backdrop">
         <div class="modal" @onclick:stopPropagation="true">
             <div class="modal__head">
                 <span class="modal__title">ADD CASH TRANSACTION</span>
@@ -172,6 +176,18 @@
                         <InputDate @bind-Value="txForm.Date" class="input" />
                         <ValidationMessage For="() => txForm.Date" class="field__error" />
                     </div>
+                    <div class="field">
+                        <label class="label" style="display:flex; align-items:center; gap:8px; cursor:pointer">
+                            <input type="checkbox" @bind="txForm.ManualDocNum" /> MANUAL DOC NUM
+                        </label>
+                    </div>
+                    @if (txForm.ManualDocNum)
+                    {
+                        <div class="field">
+                            <label class="label">DOC NUM</label>
+                            <InputNumber @bind-Value="txForm.DocNum" class="input" placeholder="e.g. 1001" />
+                        </div>
+                    }
                     <div class="field">
                         <label class="label">ACCOUNT *</label>
                         <div class="account-picker">
@@ -196,7 +212,7 @@
                                                     class="account-suggest__item @(idx == activeAccountIndex ? "account-suggest__item--active" : null)"
                                                     @onclick="() => SelectAccount(acc)"
                                                     @onmouseover="() => activeAccountIndex = idx">
-                                                <span class="mono">@acc.Code — @acc.Name</span>
+                                                <span class="mono">@acc.Code — @acc.Name - @acc.ParentName</span>
                                             </button>
                                         }
                                     }
@@ -205,35 +221,8 @@
                         </div>
                         <ValidationMessage For="() => txForm.AccountId" class="field__error" />
                     </div>
-                    <div class="field">
-                        <label class="label">DOC NUM</label>
-                        <InputText @bind-Value="txForm.DocNum" class="input" placeholder="e.g. TX-2026-001" />
-                    </div>
-                    <div class="field field--wide">
-                        <label class="label">MONETARY CATEGORIES <span class="muted">(FROM @(cash?.Name.ToUpper()))</span></label>
-                        @if (cash is not null && cash.MonetaryCategories.Count == 0)
-                        {
-                            <div class="field__hint mono">This cash has no monetary categories.</div>
-                        }
-                        else
-                        {
-                            <div class="mc-editor">
-                                @for (var i = 0; i < txForm.CategoryBreakdown.Count; i++)
-                                {
-                                    var bd = txForm.CategoryBreakdown[i];
-                                    <div class="mc-row">
-                                        <span class="mc-name mono">@bd.Category.ToString("N2")</span>
-                                        <span class="mc-x mono">× (avail @bd.Available)</span>
-                                        <InputNumber @bind-Value="bd.Entered" @bind:after="OnAmountRecalc" class="input input--sm mono" placeholder="Count" />
-                                        <span class="mc-x mono">= @((bd.Category * bd.Entered).ToString("N2"))</span>
-                                    </div>
-                                }
-                            </div>
-                        }
-                    </div>
                     <div class="field field--wide">
                         <label class="label">AMOUNT *</label>
-                        <div class="mono field__hint">Auto-fills from monetary categories total. You can still edit it.</div>
                         <InputNumber @bind-Value="txForm.Amount" class="input" />
                         <ValidationMessage For="() => txForm.Amount" class="field__error" />
                     </div>
@@ -285,30 +274,14 @@
     {
         try
         {
-            var chart = await Accounts.GetChartAsync() ?? new();
-            leafAccounts = new();
-            FlattenLeaves(chart);
+            leafAccounts = await Accounts.GetLeafAccountsAsync() ?? new();
         }
         catch (ApiException) { leafAccounts = new(); }
     }
 
-    private void FlattenLeaves(List<ChartAccountDto> nodes)
-    {
-        foreach (var n in nodes)
-        {
-            var isLeaf = n.IsLeaf || n.Children.Count == 0;
-            if (isLeaf)
-            {
-                if (n.Code != 0 && n.Level > 0)
-                    leafAccounts.Add(new LeafAccount { Id = n.Id, Code = n.Code, Name = n.Name });
-            }
-            else FlattenLeaves(n.Children);
-        }
-    }
-
     private bool showTransactionModal;
     private TransactionForm txForm = new();
-    private List<LeafAccount> leafAccounts = new();
+    private List<LeafAccountsDto> leafAccounts = new();
 
     private string accountQuery = string.Empty;
     private string accountQueryDirty = string.Empty;
@@ -319,7 +292,7 @@
     private bool showAccountSuggest =>
         !string.IsNullOrWhiteSpace(accountInputText) && !accountPicked;
 
-    private List<LeafAccount> filteredLeafAccounts
+    private List<LeafAccountsDto> filteredLeafAccounts
     {
         get
         {
@@ -377,10 +350,10 @@
         }
     }
 
-    private void SelectAccount(LeafAccount acc)
+    private void SelectAccount(LeafAccountsDto acc)
     {
         txForm!.AccountId = acc.Id;
-        accountQuery = $"{acc.Code} — {acc.Name}";
+        accountQuery = $"{acc.Code} — {acc.Name} - {acc.ParentName}";
         accountQueryDirty = accountQuery;
         accountInputText = accountQuery;
         accountPicked = true;
@@ -389,14 +362,12 @@
 
     private void OnAmountRecalc()
     {
-        txForm.Amount = CategoryTotal;
         StateHasChanged();
     }
 
     private void OpenTransactionModal()
     {
         txForm = new TransactionForm();
-        txForm.CategoryBreakdown = BuildBreakdown();
         accountQuery = string.Empty;
         accountQueryDirty = string.Empty;
         accountInputText = string.Empty;
@@ -405,31 +376,14 @@
         showTransactionModal = true;
     }
 
-    private List<CategoryLine> BuildBreakdown()
-    {
-        var list = new List<CategoryLine>();
-        if (cash is null) return list;
-        foreach (var m in cash.MonetaryCategories)
-        {
-            list.Add(new CategoryLine
-            {
-                MonetaryCategoryId = m.Id,
-                Category = m.Category,
-                Available = m.Balance,
-                Entered = 0
-            });
-        }
-        return list;
-    }
+
 
     private void CloseTransactionModal() => showTransactionModal = false;
 
-    private decimal CategoryTotal => txForm.CategoryBreakdown.Sum(b => b.Category * b.Entered);
 
     private async Task SaveTransaction()
     {
         if (cash is null) return;
-        txForm.Amount = CategoryTotal;
         try
         {
             var req = new CashTransactionSaveRequest
@@ -441,15 +395,6 @@
                 Date = txForm.Date == default ? DateOnly.FromDateTime(DateTime.Now) : txForm.Date,
                 DocNum = txForm.DocNum,
                 TransactionType = txForm.TransactionType,
-                CashTransactionMonetaryCategories = txForm.CategoryBreakdown
-                    .Where(b => b.Entered > 0)
-                    .Select(b => new CashTransactionMonetaryCategoryDto
-                    {
-                        MonetaryCategoryId = b.MonetaryCategoryId,
-                        Category = b.Category,
-                        Amount = b.Entered
-                    })
-                    .ToList()
             };
             await Api.AddTransactionAsync(cash.Id, req);
             status.Success("Cash transaction created.");
@@ -476,19 +421,12 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Description is required.")]
         public string Description { get; set; } = string.Empty;
 
-        public string DocNum { get; set; } = string.Empty;
+        public bool ManualDocNum { get; set; }
+
+        public int? DocNum { get; set; }
 
         public int TransactionType { get; set; }
 
-        public List<CategoryLine> CategoryBreakdown { get; set; } = new();
-    }
-
-    private sealed class CategoryLine
-    {
-        public Guid MonetaryCategoryId { get; set; }
-        public decimal Category { get; set; }
-        public int Available { get; set; }
-        public int Entered { get; set; }
     }
 
     private sealed class LeafAccount

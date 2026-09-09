@@ -7,7 +7,7 @@ namespace BrilliantSystem.Domain.Entities
         public int EntryNumber { get; set; }
         public DateOnly Date { get; set; }
         public string Description { get; set; } = null!;
-        public string Reference { get; set; } = null!;
+        public int DocNum { get; set; }
         public JournalEntrySource SourceType { get; set; }
         public Guid? SourceId { get; set; }
         public Guid CreatedByUserId { get; set; }
@@ -20,7 +20,7 @@ namespace BrilliantSystem.Domain.Entities
             string description,
             JournalEntrySource sourceType,
             Guid userId,
-            string reference,
+            int docNum,
             Guid? sourceId = null
             )
         {
@@ -31,7 +31,7 @@ namespace BrilliantSystem.Domain.Entities
                 SourceType = sourceType,
                 CreatedByUserId = userId,
                 SourceId = sourceId,
-                Reference = reference
+                DocNum = docNum
             };
         }
 

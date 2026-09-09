@@ -1,5 +1,4 @@
 ﻿using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
@@ -23,7 +22,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
         {
             var advance = await _unitOfWork.Repository<Advance>()
                 .Query(a => a.Id == request.Id)
-                .Include(a => a.AdvanceMonetaryCategories)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (advance is null)
@@ -50,44 +48,13 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
                 {
                     cash.Balance -= diff;
                     advance.Amount += diff;
-                    foreach (var mc in request.AdvanceMonetaryCategoryDtos)
-                    {
-                        var advanceMC = advance.AdvanceMonetaryCategories
-                            .FirstOrDefault(d => d.MonetaryCategoryId == mc.MonetaryCategoryId);
+                }
+                var cashAccount = await _unitOfWork.Repository<Account>().GetByIdAsync(cash.AccountId);
 
-                        var cashMC = cash.MonetaryCategories
-                            .FirstOrDefault(c => c.Id == mc.MonetaryCategoryId);
-
-                        if (cashMC is null)
-                            throw new Exception($"Category not found in cash: {mc.MonetaryCategoryId}");
-
-                        if (diff > 0)
-                        {
-                            if (advanceMC is not null)
-                            {
-                                advanceMC.Amount += mc.Amount;
-                            }
-                            else
-                            {
-                                advance.AdvanceMonetaryCategories.Add(new AdvanceMonetaryCategory
-                                {
-                                    MonetaryCategoryId = mc.MonetaryCategoryId,
-                                    Amount = mc.Amount
-                                });
-                            }
-
-                            cashMC.Amount -= mc.Amount;
-                        }
-                        else if (diff < 0)
-                        {
-                            if (advanceMC is null)
-                                throw new Exception($"Category not found in advance: {mc.MonetaryCategoryId}");
-
-                            advanceMC.Amount -= mc.Amount;
-
-                            cashMC.Amount += mc.Amount;
-                        }
-                    }
+                if (cashAccount is null)
+                {
+                    _logger.LogError("Can not found Cash Account with id:{AccountId}", cash.AccountId);
+                    throw new Exception($"Can not found Cash Account with id:{cash.AccountId}");
                 }
 
                 var cashTransaction = new CashTransaction
@@ -100,27 +67,13 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
                     Description = advance.Description,
                     AppUserId = request.UserId,
                     CashId = advance.CashId,
-                    CashTransactionMonetaryCategories = request.AdvanceMonetaryCategoryDtos
-                        .Select(ct =>
-                        {
-                            var existing = cash.MonetaryCategories
-                                .FirstOrDefault(m => m.Id == ct.MonetaryCategoryId);
-                            if (existing is null)
-                            {
-                                _logger.LogError("Can not found Cash Monetary Category with id:{MonetaryCategoryId}", ct.MonetaryCategoryId);
-                                throw new NotFoundException($"Can not found Cash Monetary Category with id:{ct.MonetaryCategoryId}");
-                            }
-                            return new CashTransactionMonetaryCategory
-                            {
-                                Amount = ct.Amount,
-                                MonetaryCategory = existing
-                            };
-                        }).ToList()
                 };
 
                 var jur = JournalEntry.Create(advance.Date, advance.Description, JournalEntrySource.Payroll, request.UserId, advance.DocNum, advance.Id);
 
                 jur.AddLine(cash.AccountId, 0, advance.Amount, advance.Description);
+
+                cashAccount.TotalCr += advance.Amount;
 
                 foreach (var ct in request.CashTransactionDtos)
                 {
@@ -128,7 +81,28 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
                         ct.TransactionType == TransactionType.In ? ct.Amount : 0,
                         ct.TransactionType == TransactionType.Out ? ct.Amount : 0,
                         ct.Description);
+
+                    var account = await _unitOfWork.Repository<Account>().GetByIdAsync(ct.AccountId);
+
+                    if (account is null)
+                    {
+                        _logger.LogError("Can not found Account with id:{AccountId}", ct.AccountId);
+                        throw new Exception($"Can not found Account with id:{ct.AccountId}");
+                    }
+
+                    switch (ct.TransactionType)
+                    {
+                        case TransactionType.In:
+                            account.TotalDr += ct.Amount;
+                            break;
+                        case TransactionType.Out:
+                            account.TotalCr += ct.Amount;
+                            break;
+                        default:
+                            throw new ArgumentOutOfRangeException(nameof(ct.TransactionType), ct.TransactionType, null);
+                    }
                 }
+
                 advance.AdvanceStutas = AdvanceStutas.Completed;
                 await _unitOfWork.Repository<JournalEntry>().AddAsync(jur);
                 await _unitOfWork.Repository<CashTransaction>().AddAsync(cashTransaction);
@@ -147,7 +121,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
             }
             catch (Exception ex)
             {
-                if (ex is Microsoft.EntityFrameworkCore.DbUpdateException due)
+                if (ex is DbUpdateException due)
                 {
                     foreach (var e in due.Entries)
                     {

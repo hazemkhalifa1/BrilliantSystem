@@ -118,7 +118,7 @@ public static class ChartOfAccountsSeeder
             Code = code,
             Level = level,
             Type = type,
-            PearntAccountId = parentId,
+            ParentAccountId = parentId,
             IsLeaf = isLeaf,
         };
 

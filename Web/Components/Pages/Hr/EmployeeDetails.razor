@@ -47,7 +47,7 @@
             </div>
             <div class="spec-box">
                 <span class="spec-box__label mono">SERVICE TIME</span>
-                <span class="spec-box__value mono">@YearsOfService YRS</span>
+                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} YRS // " : "")@MonthOfService MONTH</span>
             </div>
             <div class="spec-box spec-box--red">
                 <span class="spec-box__label mono">SALARY</span>
@@ -76,9 +76,13 @@
                 <div class="panel__head"><span class="mono">// LEAVE BALANCES</span></div>
                 <table class="table table--kv">
                     <tbody>
+                        <tr><td class="mono muted">SHIFT</td><td class="mono">@employee.ShiftName</td></tr>
                         <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Sum(l=>l.Days)).ToString("N2"))</td></tr>
                         <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaveCount</td></tr>
+                        <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
+                        <tr><td class="mono muted">TOTAL LATE</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
+                        <tr><td class="mono muted">TOTAL OVERTIME</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -217,7 +221,8 @@
     private EmployeeDto? employee;
     private List<LeaveRecordDto> leaves = new();
     private bool loading = true;
-    private int YearsOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 365.25));
+    private int MonthOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 30));
+    private int YearsOfService => employee is null ? 0 : Math.Max(0, MonthOfService / 12);
     private int leaveCount => leaves.Count;
 
     private HiringDocTypeDto? docType;

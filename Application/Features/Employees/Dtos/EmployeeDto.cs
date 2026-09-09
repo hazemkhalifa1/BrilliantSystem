@@ -12,6 +12,9 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public string Level { get; set; } = string.Empty;
         public int Age { get; set; }
         public bool IsDisability { get; set; }
+        public TimeSpan TotalLate { get; set; }
+        public int TotalAttendance { get; set; }
+        public TimeSpan TotalOvertime { get; set; }
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
         public string ContractType { get; set; } = string.Empty;
@@ -26,6 +29,8 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public Guid HiringDocTypeId { get; set; }
         public string DepartmentName { get; set; } = string.Empty;
         public string HiringDocTypeName { get; set; } = string.Empty;
+        public Guid ShiftId { get; set; }
+        public string ShiftName { get; set; } = string.Empty;
 
         public static Expression<Func<Employee, EmployeeDto>> ToDto =>
             e => new EmployeeDto
@@ -38,6 +43,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 TitleSpec = e.TitleSpec,
                 Level = e.Level.ToString(),
                 Age = e.Age,
+                ShiftId = e.ShiftId,
                 IsDisability = e.IsDisability,
                 EmployeeCode = e.EmployeeCode,
                 YearsOfExperience = e.YearsOfExperience,
@@ -50,7 +56,8 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 Salary = e.Salary,
                 Imprest = e.Imprest,
                 DepartmentName = e.Department.Name,
-                HiringDocTypeName = e.HiringDocType.Name
+                HiringDocTypeName = e.HiringDocType.Name,
+                ShiftName = e.Shift.Name
             };
 
         public static EmployeeDto FromEntity(Employee e) => new()

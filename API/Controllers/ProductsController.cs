@@ -15,6 +15,7 @@ public class ProductsController : BaseAPIController
 {
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = Permissions.Products.View)]
     [ProducesResponseType(typeof(ApiResponse<ProductCardDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ProductCardDto>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -24,6 +25,7 @@ public class ProductsController : BaseAPIController
     }
 
     [HttpGet("card/{id:guid}")]
+    [Authorize(Policy = Permissions.Products.View)]
     [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ProductDto>>> GetProductCardById(Guid id, CancellationToken cancellationToken)
@@ -33,6 +35,7 @@ public class ProductsController : BaseAPIController
     }
 
         [HttpGet]
+        [Authorize(Policy = Permissions.Products.View)]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<ProductDto>>>> GetProducts(
             [FromQuery] string? search = null,
@@ -48,7 +51,7 @@ public class ProductsController : BaseAPIController
         }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Products.Create)]
     [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse<ProductDto>>> Create(
@@ -60,7 +63,7 @@ public class ProductsController : BaseAPIController
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Products.Update)]
     [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -75,7 +78,7 @@ public class ProductsController : BaseAPIController
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Products.Delete)]
     [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)

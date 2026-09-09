@@ -16,6 +16,7 @@ namespace BrilliantSystem.Api.Controllers
     public class HiringDocTypesController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
+        [Authorize(Policy = Permissions.DocTypes.View)]
         [ProducesResponseType(typeof(ApiResponse<HiringDocTypeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<HiringDocTypeDto>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -26,6 +27,7 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
+        [Authorize(Policy = Permissions.DocTypes.View)]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<HiringDocTypeDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<HiringDocTypeDto>>>> GetHiringDocTypes(
             [FromQuery] string? search = null,
@@ -41,7 +43,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.DocTypes.Create)]
         [ProducesResponseType(typeof(ApiResponse<HiringDocTypeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<HiringDocTypeDto>>> Create(
@@ -53,7 +55,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.DocTypes.Update)]
         [ProducesResponseType(typeof(ApiResponse<HiringDocTypeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -68,7 +70,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Policy = Permissions.DocTypes.Delete)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<bool>>> Delete(Guid id, CancellationToken cancellationToken)

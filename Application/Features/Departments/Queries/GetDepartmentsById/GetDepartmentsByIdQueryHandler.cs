@@ -19,9 +19,9 @@ namespace BrilliantSystem.Application.Features.Departments.Queries.GetDepartment
             _logger = logger;
         }
 
-        public Task<DepartmentDto> Handle(GetDepartmentsByIdQuery request, CancellationToken cancellationToken)
+        public async Task<DepartmentDto> Handle(GetDepartmentsByIdQuery request, CancellationToken cancellationToken)
         {
-            var department = _unitOfWork.Repository<Department>()
+            var department = await _unitOfWork.Repository<Department>()
                 .Query(d => d.Id == request.Id)
                 .Select(DepartmentDto.ToDto)
                 .FirstOrDefaultAsync(cancellationToken);

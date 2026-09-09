@@ -1,0 +1,393 @@
+@page "/admin/users"
+@attribute [Authorize]
+@inject UserService Api
+@inject RoleService RoleApi
+@inject CustomAuthStateProvider AuthState
+
+<PageTitle>Users // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">ADMIN // ACCOUNTS</div>
+            <h1 class="page__title">USERS</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW USER</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editForm is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT USER" : "NEW USER")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editForm" OnValidSubmit="Save" class="form">
+                        <DataAnnotationsValidator />
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label class="label">FIRST NAME *</label>
+                                <InputText @bind-Value="editForm.FirstName" class="input" />
+                                <ValidationMessage For="() => editForm.FirstName" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">LAST NAME *</label>
+                                <InputText @bind-Value="editForm.LastName" class="input" />
+                                <ValidationMessage For="() => editForm.LastName" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">EMAIL *</label>
+                                <InputText @bind-Value="editForm.Email" class="input" />
+                                <ValidationMessage For="() => editForm.Email" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">PHONE</label>
+                                <InputText @bind-Value="editForm.PhoneNumber" class="input" />
+                            </div>
+                            @if (!isEdit)
+                            {
+                                <div class="field">
+                                    <label class="label">PASSWORD *</label>
+                                    <InputText type="password" @bind-Value="editForm.Password" class="input" />
+                                    <ValidationMessage For="() => editForm.Password" class="field__error" />
+                                </div>
+                            }
+                        </div>
+
+                        <div class="field field--wide section-divider">
+                            <span class="mono editor__subtitle">// ROLES (@selectedRoles.Count SELECTED)</span>
+                        </div>
+
+                        <div class="field field--wide">
+                            @foreach (var role in roles)
+                            {
+                                <label class="check">
+                                    <input type="checkbox" checked="IsRoleChecked(role.Name)" @onchange="e => OnRoleToggle(role.Name, (bool?)e.Value)" />
+                                    <span class="mono">@role.Name</span>
+                                </label>
+                            }
+                        </div>
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE USER</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (resetUser is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">RESET PASSWORD</span>
+                    <button type="button" class="modal__close" @onclick="CloseReset">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="resetForm" OnValidSubmit="DoReset" class="form">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">NEW PASSWORD *</label>
+                            <InputText type="password" @bind-Value="resetForm.Password" class="input" />
+                            <ValidationMessage For="() => resetForm.Password" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">CONFIRM PASSWORD *</label>
+                            <InputText type="password" @bind-Value="resetForm.Confirm" class="input" />
+                            <ValidationMessage For="() => resetForm.Confirm" class="field__error" />
+                        </div>
+                        <div class="form__actions">
+                            <button type="submit" class="btn btn--primary">RESET PASSWORD</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseReset">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@users.Items.Count OF @users.TotalCount USERS</span>
+            <div class="search">
+                <input type="text" class="input" placeholder="SEARCH EMAIL / NAME..." @bind="search" @onkeydown="OnSearchKey" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE USERS.VIEW</div>
+        }
+        else if (users.Items.Count == 0)
+        {
+            <div class="empty mono">NO USERS FOUND.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLES</th><th>STATUS</th><th>CREATED</th><th class="align-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var u in users.Items)
+                    {
+                        var isSelf = u.Email.Equals(AuthState.CurrentUser?.FindFirst("email")?.Value, StringComparison.OrdinalIgnoreCase);
+                        <tr class="@(u.IsActive ? "" : "row--inactive")">
+                            <td>@u.FirstName @u.LastName</td>
+                            <td class="mono muted">@u.Email</td>
+                            <td>
+                                @if (u.Roles.Count == 0)
+                                {
+                                    <span class="mono muted">-</span>
+                                }
+                                else
+                                {
+                                    @foreach (var r in u.Roles)
+                                    {
+                                        <span class="chip mono">@r</span>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="chip chip--ok mono">ACTIVE</span>
+                                }
+                                else
+                                {
+                                    <span class="chip chip--off mono">DISABLED</span>
+                                }
+                            </td>
+                            <td class="mono muted">@u.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="actions align-r">
+                                @if (CanUpdate)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(u)">EDIT</button>
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenReset(u)">RESET PW</button>
+                                }
+                                @if (CanDelete)
+                                {
+                                    <button type="button" class="btn btn--danger btn--sm" disabled="@isSelf" title="@(isSelf ? "You cannot delete your own account." : "")" @onclick="() => AskDelete(u)">DEL</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <Pager Page="@users.Page"
+                   TotalCount="@users.TotalCount"
+                   TotalPages="@users.TotalPages"
+                   HasNext="@users.HasNext"
+                   PageSize="@users.PageSize"
+                   OnPageChanged="OnPageChanged" />
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private PagedDto<UserDto> users = new();
+    private List<RoleDto> roles = new();
+    private bool loading = true;
+    private string? search;
+
+    private readonly HashSet<string> selectedRoles = new(StringComparer.OrdinalIgnoreCase);
+
+    private UserForm? editForm;
+    private bool isEdit;
+
+    private UserDto? resetUser;
+    private ResetForm? resetForm;
+
+    private bool CanView => Easy("Administration.Users.View");
+    private bool CanCreate => Easy("Administration.Users.Create");
+    private bool CanUpdate => Easy("Administration.Users.Update");
+    private bool CanDelete => Easy("Administration.Users.Delete");
+
+    private bool Easy(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load(int page = 1)
+    {
+        loading = true;
+        try { users = (await Api.GetAllAsync(search, page, 20)) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnPageChanged(int page) => await Load(page);
+
+    private void OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") _ = Load(1);
+    }
+
+    private async Task EnsureRoles()
+    {
+        if (roles.Count == 0)
+        {
+            try { roles = (await RoleApi.GetAllAsync()) ?? new(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }
+    }
+
+    private async Task OpenCreate()
+    {
+        await EnsureRoles();
+        isEdit = false;
+        selectedRoles.Clear();
+        editForm = new UserForm();
+        StateHasChanged();
+    }
+
+    private async Task OpenEdit(UserDto u)
+    {
+        await EnsureRoles();
+        isEdit = true;
+        selectedRoles.Clear();
+        foreach (var r in u.Roles) selectedRoles.Add(r);
+        editForm = new UserForm
+        {
+            Id = u.Id,
+            FirstName = u.FirstName,
+            LastName = u.LastName,
+            Email = u.Email,
+            PhoneNumber = u.PhoneNumber,
+            IsActive = u.IsActive
+        };
+        StateHasChanged();
+    }
+
+    private void CloseEditor()
+    {
+        editForm = null;
+        selectedRoles.Clear();
+    }
+
+    private bool IsRoleChecked(string roleName) => selectedRoles.Contains(roleName);
+
+    private void OnRoleToggle(string roleName, bool? on)
+    {
+        if (on == true) selectedRoles.Add(roleName);
+        else selectedRoles.Remove(roleName);
+        StateHasChanged();
+    }
+
+    private async Task Save()
+    {
+        if (editForm is null) return;
+
+        try
+        {
+            var req = new UserSaveRequest
+            {
+                FirstName = editForm.FirstName.Trim(),
+                LastName = editForm.LastName.Trim(),
+                Email = editForm.Email.Trim(),
+                PhoneNumber = editForm.PhoneNumber?.Trim(),
+                Password = editForm.Password,
+                IsActive = editForm.IsActive,
+                Roles = selectedRoles.OrderBy(r => r).ToList()
+            };
+
+            if (isEdit) await Api.UpdateAsync(editForm.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? "User updated." : "User created.");
+            editForm = null;
+            selectedRoles.Clear();
+            await Load(users.Page);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private void OpenReset(UserDto u)
+    {
+        resetUser = u;
+        resetForm = new ResetForm();
+    }
+
+    private void CloseReset()
+    {
+        resetUser = null;
+        resetForm = null;
+    }
+
+    private async Task DoReset()
+    {
+        if (resetUser is null || resetForm is null) return;
+
+        if (!string.Equals(resetForm.Password, resetForm.Confirm, StringComparison.Ordinal))
+        {
+            status.Error("Passwords do not match.");
+            return;
+        }
+
+        try
+        {
+            await Api.ResetPasswordAsync(resetUser.Id, resetForm.Password);
+            status.Success($"Password reset for {resetUser.Email}.");
+            CloseReset();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(UserDto u) =>
+        InvokeAsync(() => confirm.Show("DELETE USER", $"Delete user '{u.FirstName} {u.LastName}' ({u.Email})?", async () =>
+        {
+            try { await Api.DeleteAsync(u.Id); status.Success("User deleted."); await Load(users.Page); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private sealed class UserForm
+    {
+        public Guid Id { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "First name is required.")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Last name is required.")]
+        public string LastName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
+        public string Email { get; set; } = string.Empty;
+
+        public string? PhoneNumber { get; set; }
+        public string Password { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
+    }
+
+    private sealed class ResetForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Password is required.")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters.")]
+        public string Password { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Confirm password.")]
+        public string Confirm { get; set; } = string.Empty;
+    }
+}

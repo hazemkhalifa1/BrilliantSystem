@@ -1,7 +1,6 @@
 using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Interfaces;
 using BrilliantSystem.Infrastructure.Common;
-using BrilliantSystem.Infrastructure.Extensions;
 using BrilliantSystem.Infrastructure.Persistence;
 using BrilliantSystem.Infrastructure.Persistence.Repositories;
 using BrilliantSystem.Infrastructure.Persistence.UnitOfWork;
@@ -38,6 +37,11 @@ public static class InfrastructureServiceExtensions
 
         // 3. Application-facing services.
         services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IDocumentSequenceService, DocumentSequenceService>();
+
+        // 3b. Background attendance sync (pulls raw logs from the device and
+        //     folds them into per-day TimeIn/TimeOut records in the DB).
+        services.AddHostedService<AttendanceSyncService>();
 
         // 4. ASP.NET Core Identity (UserManager / RoleManager).
         services.AddIdentityServices();

@@ -8,8 +8,10 @@ namespace BrilliantSystem.Domain.Entities
         public int Code { get; set; }
         public int Level { get; set; }
         public bool IsLeaf { get; set; }
-        public Guid? PearntAccountId { get; set; }
-        public Account? PearntAccount { get; set; }
+        public decimal TotalDr { get; set; }
+        public decimal TotalCr { get; set; }
+        public Guid? ParentAccountId { get; set; }
+        public Account? ParentAccount { get; set; }
         public List<Account>? SubAccounts { get; set; }
         public AccountType Type { get; set; }
     }

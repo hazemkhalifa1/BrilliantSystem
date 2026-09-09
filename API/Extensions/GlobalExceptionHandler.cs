@@ -2,6 +2,7 @@ using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -59,6 +60,19 @@ public static class GlobalExceptionHandler
 
                     case ConflictException ex:
                         await WriteErrorAsync(context, StatusCodes.Status409Conflict, ex.Message);
+                        return;
+
+                    case DbUpdateConcurrencyException ex:
+                        context.RequestServices
+                            .GetRequiredService<ILoggerFactory>()
+                            .CreateLogger("GlobalExceptionHandler")
+                            .LogWarning(ex, "Concurrency conflict while processing {Method} {Path}",
+                                context.Request.Method, context.Request.Path);
+
+                        await WriteErrorAsync(
+                            context,
+                            StatusCodes.Status409Conflict,
+                            "The record was modified by another user. Please refresh the page and try again.");
                         return;
 
                     default:

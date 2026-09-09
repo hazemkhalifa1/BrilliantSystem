@@ -1,4 +1,4 @@
-﻿using BrilliantSystem.Application.Common.Dtos;
+﻿using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -19,31 +19,31 @@ namespace BrilliantSystem.Application.Services.Accounts
             _logger = logger;
         }
 
-        public async Task<Guid> CreateAccountAsync(int pearntCode, string accountName, int level, bool isLeaf, AccountType type, CancellationToken cancellationToken, Guid? parentId = null)
+        public async Task<Guid> CreateAccountAsync(int parentCode, string accountName, int level, bool isLeaf, AccountType type, CancellationToken cancellationToken, Guid? parentId = null)
         {
-            var pearnt = parentId is Guid pid
+            var parent = parentId is Guid pid
                 ? await _unitOfWork.Repository<Account>().Query(a => a.Id == pid).FirstOrDefaultAsync(cancellationToken)
-                : await _unitOfWork.Repository<Account>().Query(a => a.Code == pearntCode).FirstOrDefaultAsync(cancellationToken);
+                : await _unitOfWork.Repository<Account>().Query(a => a.Code == parentCode).FirstOrDefaultAsync(cancellationToken);
 
-            if (pearnt is null)
+            if (parent is null)
             {
-                _logger.LogError("pearnt branch is not found");
-                throw new Exception("pearnt branch is not found");
+                _logger.LogError("Parent branch is not found");
+                throw new Exception("Parent branch is not found");
             }
 
-            var leafSeq = await _unitOfWork.Repository<Account>().Query(a => a.PearntAccountId == pearnt.Id).OrderByDescending(x => x.Code).Select(x => x.Code).FirstOrDefaultAsync(cancellationToken);
+            var leafSeq = await _unitOfWork.Repository<Account>().Query(a => a.ParentAccountId == parent.Id).OrderByDescending(x => x.Code).Select(x => x.Code).FirstOrDefaultAsync(cancellationToken);
 
             var id = Guid.NewGuid();
 
-            if (pearnt.IsLeaf)
+            if (parent.IsLeaf)
             {
-                pearnt.IsLeaf = false;
-                leafSeq = pearnt.Code;
+                parent.IsLeaf = false;
+                leafSeq = parent.Code;
             }
 
             if (level <= 0)
             {
-                level = pearnt.Level + 1;
+                level = parent.Level + 1;
             }
 
             var newAcc = new Account
@@ -53,7 +53,7 @@ namespace BrilliantSystem.Application.Services.Accounts
                 Level = level,
                 IsLeaf = isLeaf,
                 Code = leafSeq + (int)(Math.Pow(10, (level - 1))),
-                PearntAccountId = pearnt.Id,
+                ParentAccountId = parent.Id,
                 Type = type
             };
 
@@ -69,10 +69,13 @@ namespace BrilliantSystem.Application.Services.Accounts
             return id;
         }
 
-        public async Task<List<AccountDto>> GetAccountBranch(Guid LeafId, CancellationToken cancellationToken)
+        public void GetAccountBranch(Guid LeafId, out string PartialAccountName, out string SubAccountName, out string MainAccountName, CancellationToken cancellationToken)
         {
+            PartialAccountName = string.Empty;
+            SubAccountName = string.Empty;
+            MainAccountName = string.Empty;
             var accounts = new List<AccountDto>();
-            var account = await _unitOfWork.Repository<Account>().SingleOrDefaultAsync(a => a.Id == LeafId);
+            var account = _unitOfWork.Repository<Account>().Query(a => a.Id == LeafId).FirstOrDefault();
             if (account is null)
             {
                 _logger.LogError("Leaf with id {LeafId} is not found", LeafId);
@@ -81,35 +84,44 @@ namespace BrilliantSystem.Application.Services.Accounts
 
             while (account is not null)
             {
-                accounts.Add(new AccountDto
+                switch (account.Level)
                 {
-                    Id = account.Id,
-                    Name = account.Name,
-                    Code = account.Code,
-                    Level = account.Level,
-                    IsLeaf = account.IsLeaf,
-                    Type = account.Type
-                });
-                if (account.PearntAccountId is null)
+                    case 1:
+                        MainAccountName = account.Name;
+                        break;
+                    case 2:
+                        SubAccountName = account.Name;
+                        break;
+                    case 3:
+                        PartialAccountName = account.Name;
+                        break;
+                    default:
+                        break;
+                }
+                if (account.ParentAccountId is null)
                     break;
-                account = await _unitOfWork.Repository<Account>().SingleOrDefaultAsync(a => a.Id == account.PearntAccountId);
+                account = _unitOfWork.Repository<Account>().GetByIdAsync(account.ParentAccountId.Value).Result;
             }
-            return accounts;
         }
 
         public async Task<List<AccountDto>> GetChartAsync(Guid? rootId, CancellationToken cancellationToken)
         {
-            var accounts = await _unitOfWork.Repository<Account>().GetAllAsync(cancellationToken);
+            var accounts = (await _unitOfWork.Repository<Account>().GetAllAsync(cancellationToken))
+                .OrderByDescending(a => a.Level)
+                .ThenBy(a => a.Code)
+                .ToList();
 
             var map = accounts.ToDictionary(
                 a => a.Id,
-                a => new AccountDto { Id = a.Id, Code = a.Code, Name = a.Name, Level = a.Level, IsLeaf = a.IsLeaf, Type = a.Type });
+                a => new AccountDto { Id = a.Id, Code = a.Code, TotalCr = a.TotalCr, TotalDr = a.TotalDr, Name = a.Name, Level = a.Level, IsLeaf = a.IsLeaf, Type = a.Type });
 
             foreach (var account in accounts)
             {
-                if (account.PearntAccountId is Guid parentId && map.TryGetValue(parentId, out var parent))
+                if (account.ParentAccountId is Guid parentId && map.TryGetValue(parentId, out var parent))
                 {
                     parent.Children.Add(map[account.Id]);
+                    parent.TotalDr += map[account.Id].TotalDr;
+                    parent.TotalCr += map[account.Id].TotalCr;
                 }
             }
 
@@ -119,7 +131,7 @@ namespace BrilliantSystem.Application.Services.Accounts
             }
 
             return accounts
-                .Where(a => a.PearntAccountId is null)
+                .Where(a => a.ParentAccountId is null)
                 .OrderBy(a => a.Code)
                 .Select(a => map[a.Id])
                 .ToList();

@@ -37,7 +37,7 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">@(isEdit ? "EDIT CASH" : "NEW CASH")</span>
@@ -53,8 +53,15 @@
                         </div>
                         <div class="field">
                             <label class="label">OPENING BALANCE</label>
+                            @if(!isEdit)
+                            {
                             <InputNumber @bind-Value="editing.Balance" class="input" />
                             <span class="field__hint mono">Must equal the sum of categories below (denomination × count).</span>
+                            }
+                            else
+                            {
+                                <label class="mono">@editing.Balance.ToString("N2")</label>
+                            }
                         </div>
 
                         <div class="field">
@@ -64,10 +71,10 @@
                                 {
                                     var idx = i;
                                     <div class="mc-row">
-                                        <InputNumber @bind-Value="editing.MonetaryCategories[idx].Category" class="input input--sm mono" placeholder="Denomination" />
+                                        <InputNumber @bind-Value="(editing.MonetaryCategories[idx].Category)" class="input input--sm mono" placeholder="Denomination" />
                                         <span class="mc-x">×</span>
                                         <InputNumber @bind-Value="editing.MonetaryCategories[idx].Balance" class="input input--sm mono" placeholder="Count" />
-                                        <span class="mc-x mono">= @(editing.MonetaryCategories[idx].Category * editing.MonetaryCategories[idx].Balance)</span>
+                                        <span class="mc-x mono">= @((editing.MonetaryCategories[idx].Category * editing.MonetaryCategories[idx].Balance).ToString("N2"))</span>
                                         <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveCategory(idx)">&times;</button>
                                     </div>
                                     <br />

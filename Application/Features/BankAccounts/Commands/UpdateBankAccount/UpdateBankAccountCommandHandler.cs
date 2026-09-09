@@ -66,7 +66,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.UpdateBankA
                     throw new Exception("Can not found account for this Bank.");
                 }
 
-                accOfBankAcc.PearntAccountId = idOfAccOfBank;
+                accOfBankAcc.ParentAccountId = idOfAccOfBank;
 
             }
 

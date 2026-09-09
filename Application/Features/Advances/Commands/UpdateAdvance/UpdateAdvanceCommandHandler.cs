@@ -25,7 +25,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.UpdateAdvance
             {
                 var oldAdvance = await _unitOfWork.Repository<Advance>()
                     .Query(a => a.Id == request.Id)
-                    .Include(a => a.AdvanceMonetaryCategories)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 if (oldAdvance is null)
@@ -57,9 +56,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.UpdateAdvance
                     oldAdvance.Amount = request.Amount;
                 }
 
-                if (oldAdvance.DocNum != request.DocNum)
-                    oldAdvance.DocNum = request.DocNum;
-
                 if (oldAdvance.Description != request.Description)
                     oldAdvance.Description = request.Description;
 
@@ -70,60 +66,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.UpdateAdvance
                     oldAdvance.Date = request.Date == default ? DateOnly.FromDateTime(DateTime.Now) : request.Date;
 
                 oldAdvance.UpdatedAt = DateTime.Now;
-
-                var incomingIds = request.AdvanceMonetaryCategoryDtos.Select(r => r.MonetaryCategoryId);
-
-                var toRemove = oldAdvance.AdvanceMonetaryCategories
-                    .Where(d => !incomingIds.Contains(d.MonetaryCategoryId))
-                    .ToList();
-
-                foreach (var mc in toRemove)
-                {
-                    oldAdvance.AdvanceMonetaryCategories.Remove(mc);
-                    var CashMC = cash.MonetaryCategories.Where(cmc => cmc.Id == mc.MonetaryCategoryId).FirstOrDefault();
-                    if (CashMC is null)
-                    {
-                        _logger.LogError("Can not found Cash Monetary Categories with id:{Id}", request.Id);
-                        throw new Exception($"Can not found Cash Monetary Categories with id:{request.Id}");
-                    }
-                    CashMC.Amount += mc.Amount;
-                }
-
-
-                foreach (var mc in request.AdvanceMonetaryCategoryDtos)
-                {
-                    var existing = oldAdvance.AdvanceMonetaryCategories.FirstOrDefault(d => d.MonetaryCategoryId == mc.MonetaryCategoryId);
-
-                    var CashMC = cash.MonetaryCategories.Where(cmc => cmc.Id == mc.MonetaryCategoryId).FirstOrDefault();
-
-                    if (CashMC is null)
-                    {
-                        _logger.LogError("Can not found Cash Monetary Categories with id:{Id}", request.Id);
-                        throw new Exception($"Can not found Cash Monetary Categories with id:{request.Id}");
-                    }
-
-                    if (existing is not null)
-                    {
-                        var diff = mc.Amount - existing.Amount;
-                        if (diff > 0 && CashMC.Amount < diff)
-                            throw new Exception($"Insufficient balance in category");
-
-                        CashMC.Amount -= diff;
-                        existing.Amount = mc.Amount;
-                    }
-                    else
-                    {
-                        if (CashMC.Amount < mc.Amount)
-                            throw new Exception($"Insufficient balance in category");
-
-                        CashMC.Amount -= mc.Amount;
-                        oldAdvance.AdvanceMonetaryCategories.Add(new AdvanceMonetaryCategory
-                        {
-                            MonetaryCategoryId = mc.MonetaryCategoryId,
-                            Amount = mc.Amount
-                        });
-                    }
-                }
 
                 await _unitOfWork.CompleteAsync(cancellationToken);
 

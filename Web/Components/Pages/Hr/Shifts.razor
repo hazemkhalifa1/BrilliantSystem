@@ -1,0 +1,152 @@
+@page "/hr/shifts"
+@attribute [Authorize]
+@inject ShiftService Api
+
+<PageTitle>Shifts // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">HR // ORG UNITS</div>
+            <h1 class="page__title">ShiftS</h1>
+        </div>
+        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW Shift</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT Shift" : "NEW Shift")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field field--wide">
+                            <label class="label">NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+
+                        <div class="field field--wide">
+                            <label class="label">START TIME *</label>
+                            <InputDate Type="InputDateType.Time" @bind-Value="editing.Start" class="input" />
+                            <ValidationMessage For="() => editing.Start" class="field__error" />
+                        </div>
+
+                        <div class="field field--wide">
+                            <label class="label">END TIME *</label>
+                            <InputDate Type="InputDateType.Time" @bind-Value="editing.End" class="input" />
+                            <ValidationMessage For="() => editing.End" class="field__error" />
+                        </div>
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    <section class="panel">
+        <div class="panel__head"><span class="mono">@items.Count RECORDS</span></div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">NO ShiftS YET.</div>
+        }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>NAME</th><th>START TIME</th><th>END TIME</th><th>ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var d in items)
+                    {
+                        <tr>
+                            <td>@d.Name</td>
+                            <td>@d.Start.ToString("HH:mm")</td>
+                            <td>@d.End.ToString("HH:mm")</td>
+                            <td class="actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">EDIT</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">DEL</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<ShiftDto> items = new();
+    private bool loading = true;
+    private ShiftForm? editing;
+    private bool isEdit;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try { items = (await Api.GetAllAsync(pageSize: 200))?.Items ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate() { isEdit = false; editing = new ShiftForm(); }
+    private void CloseEditor() => editing = null;
+    private void OpenEdit(ShiftDto d) { isEdit = true; editing = new ShiftForm { Id = d.Id, Name = d.Name, Start = d.Start, End = d.End }; }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        var req = new ShiftSaveRequest { Name = editing.Name, Start = editing.Start, End = editing.End };
+        try
+        {
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+            status.Success(isEdit ? "Shift updated." : "Shift created.");
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(ShiftDto d) =>
+    InvokeAsync(() => confirm.Show("DELETE Shift", $"Delete Shift '{d.Name}'?", async () =>
+    {
+        try { await Api.DeleteAsync(d.Id); status.Success("Shift deleted."); await Load(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }));
+
+    private sealed class ShiftForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Start time is required.")]
+        public TimeOnly Start { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "End time is required.")]
+        public TimeOnly End { get; set; }
+    }
+}

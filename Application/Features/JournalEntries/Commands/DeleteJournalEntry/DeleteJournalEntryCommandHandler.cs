@@ -20,22 +20,48 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.DeleteJou
 
         public async Task<bool> Handle(DeleteJournalEntryCommand request, CancellationToken cancellationToken)
         {
-
-            var journalEntry = await _unitOfWork.Repository<JournalEntry>().Query(x => x.Id == request.Id).Include(j => j.Lines).FirstOrDefaultAsync(cancellationToken);
-
-            if (journalEntry == null)
+            var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            try
             {
-                _logger.LogWarning("Journal entry not found.");
-                throw new NotFoundException($"Journal entry with ID {request.Id} not found.");
+                var journalEntry = await _unitOfWork.Repository<JournalEntry>()
+                    .Query(j => j.Id == request.Id)
+                    .Include(j => j.Lines)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (journalEntry is null)
+                {
+                    _logger.LogWarning("Journal entry not found.");
+                    throw new NotFoundException($"Journal entry with ID {request.Id} not found.");
+                }
+
+                foreach (var line in journalEntry.Lines.ToList())
+                {
+                    var account = await _unitOfWork.Repository<Account>().GetByIdAsync(line.AccountId, cancellationToken);
+                    if (account is not null)
+                    {
+                        account.TotalDr -= line.DebitAmount;
+                        account.TotalCr -= line.CreditAmount;
+                    }
+                    _unitOfWork.Repository<JournalEntryLine>().Delete(line);
+                }
+
+                _unitOfWork.Repository<JournalEntry>().Delete(journalEntry);
+
+                var result = await _unitOfWork.CompleteAsync(cancellationToken);
+                if (result <= 0)
+                {
+                    _logger.LogError("Deleting Journal Entry Failed");
+                    throw new Exception("Failed to delete Journal Entry.");
+                }
+
+                await trans.CommitAsync(cancellationToken);
+                return true;
             }
-
-            _unitOfWork.Repository<JournalEntry>().Delete(journalEntry);
-
-            await _unitOfWork.CompleteAsync(cancellationToken);
-
-            _logger.LogInformation("Journal entry deleted successfully.");
-
-            return true;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                throw;
+            }
         }
     }
 }

@@ -3,6 +3,7 @@
 @inject EmployeeService Api
 @inject DepartmentService Departments
 @inject HiringDocTypeService DocTypes
+@inject ShiftService Shifts
 
 <PageTitle>Employees // Brilliant System</PageTitle>
 
@@ -19,7 +20,7 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</span>
@@ -59,6 +60,16 @@
                         @foreach (var t in docTypeOptions)
                         {
                             <option value="@t.Id.ToString()">@t.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">SHIFT *</label>
+                            <InputSelect @bind-Value="shiftIdString" class="input mono">
+                        <option value="">-- SHIFT --</option>
+                        @foreach (var s in shiftOptions)
+                        {
+                            <option value="@s.Id.ToString()">@s.Name</option>
                         }
                     </InputSelect>
                 </div>
@@ -195,6 +206,7 @@
     private List<EmployeeDto> items = new();
     private List<DepartmentDto> deptOptions = new();
     private List<HiringDocTypeDto> docTypeOptions = new();
+    private List<ShiftDto> shiftOptions = new();
 
     private bool loading = true;
     private string search = string.Empty;
@@ -206,6 +218,7 @@
     private bool isEdit;
     private string deptIdString = string.Empty;
     private string docTypeIdString = string.Empty;
+    private string shiftIdString = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -214,6 +227,7 @@
         {
             deptOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new();
             docTypeOptions = (await DocTypes.GetAllAsync(pageSize: 200))?.Items ?? new();
+            shiftOptions = (await Shifts.GetAllAsync(pageSize: 200))?.Items ?? new();
         }
         catch { }
         await Load();
@@ -240,6 +254,7 @@
         editing = new EmployeeForm();
         deptIdString = string.Empty;
         docTypeIdString = string.Empty;
+        shiftIdString = string.Empty;
     }
 
     private void CloseEditor() => editing = null;
@@ -253,6 +268,7 @@
             Name = e.Name,
             TitleSpec = e.TitleSpec,
             GraduationUniversity = e.GraduationUniversity,
+            EmployeeCode = e.EmployeeCode,
             Level = ParseLevel(e.Level),
             ContractType = ParseContract(e.ContractType),
             Status = ParseStatus(e.Status),
@@ -267,6 +283,7 @@
         };
         deptIdString = e.DepartmentId.ToString();
         docTypeIdString = e.HiringDocTypeId.ToString();
+        shiftIdString = e.ShiftId.ToString();
     }
 
     private static int ParseLevel(string s) => s switch
@@ -291,6 +308,7 @@
         {
             if (!Guid.TryParse(deptIdString, out var deptId)) throw new ApiException("Department is required.");
             if (!Guid.TryParse(docTypeIdString, out var dtId)) throw new ApiException("Hiring doc type is required.");
+            if (!Guid.TryParse(shiftIdString, out var sId)) throw new ApiException("Shift is required.");
 
             var req = new EmployeeSaveRequest
             {
@@ -310,7 +328,8 @@
                 Salary = editing.Salary,
                 Imprest = editing.Imprest,
                 DepartmentId = deptId,
-                HiringDocTypeId = dtId
+                HiringDocTypeId = dtId,
+                ShiftId = sId
             };
 
             if (isEdit) await Api.UpdateAsync(editing.Id, req);

@@ -55,6 +55,10 @@
                 <span class="kpi__value" style="font-size:16px">@advance.CashName</span>
             </div>
             <div class="kpi">
+                <span class="kpi__label mono">DOC#</span>
+                <span class="kpi__value">@advance.DocNum</span>
+            </div>
+            <div class="kpi">
                 <span class="kpi__label mono">STATUS</span>
                 <span class="kpi__value" style="font-size:16px">
                     @if (advance.AdvanceStutas == 1)
@@ -77,34 +81,6 @@
             </section>
         }
 
-        @if (advance.AdvanceMonetaryCategories.Count > 0)
-        {
-            <section class="panel">
-                <div class="panel__head">
-                    <span class="mono">MONETARY CATEGORIES</span>
-                </div>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th style="width:60px">#</th>
-                            <th>CATEGORY</th>
-                            <th style="width:140px">AMOUNT</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var (mc, idx) in advance.AdvanceMonetaryCategories.Select((x, i) => (x, i)))
-                        {
-                            <tr>
-                                <td><span class="badge badge--black mono">@(idx + 1)</span></td>
-                                <td class="mono">@mc.Category.ToString("N2")</td>
-                                <td class="mono">@mc.Amount.ToString("N0")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </section>
-        }
-
         @if (advance.CashTransactions.Count > 0)
         {
             <section class="panel">
@@ -112,6 +88,7 @@
                 <table class="table">
                     <thead>
                         <tr>
+                            <th style="width:80px">DOC#</th>
                             <th style="width:120px">DATE</th>
                             <th>DESCRIPTION</th>
                             <th style="width:140px">TYPE</th>
@@ -122,6 +99,7 @@
                         @foreach (var ct in advance.CashTransactions)
                         {
                             <tr>
+                                <td class="mono">@ct.DocNum</td>
                                 <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
                                 <td class="mono">@ct.Description</td>
                                 <td class="mono">@(ct.TransactionType == 0 ? "IN" : "OUT")</td>
@@ -137,7 +115,7 @@
 
 @if (advance is not null && completing)
 {
-    <div class="modal-backdrop" @onclick="CloseComplete">
+    <div class="modal-backdrop">
         <div class="modal modal--wide" @onclick:stopPropagation="true">
             <div class="modal__head">
                 <span class="modal__title">COMPLETE ADVANCE #@advance.AdvanceNum</span>
@@ -192,7 +170,7 @@
                                                                 class="account-suggest__item @(idx == line.Active ? "account-suggest__item--active" : null)"
                                                                 @onclick="() => SelectLineAccount(lineIdx, acc)"
                                                                 @onmouseover="() => line.Active = idx">
-                                                            <span class="mono">@acc.Code — @acc.Name</span>
+                                                            <span class="mono">@acc.Code — @acc.Name - @acc.ParentName</span>
                                                         </button>
                                                     }
                                                 }
@@ -240,18 +218,18 @@
 
     private bool completing;
     private bool saving;
-    private List<LeafAccount> leafAccounts = new();
+    private List<LeafAccountsDto> LeafAccountsDtos = new();
     private List<CompLine> compLines = new();
     private HashSet<int> invalidLines = new();
     private string? linesTotalError;
     private int? openLine;
 
-    private List<LeafAccount> LineResults(int i)
+    private List<LeafAccountsDto> LineResults(int i)
     {
         if (i < 0 || i >= compLines.Count) return new();
         var q = compLines[i].Q.Trim();
-        if (string.IsNullOrWhiteSpace(q)) return leafAccounts;
-        return leafAccounts
+        if (string.IsNullOrWhiteSpace(q)) return LeafAccountsDtos;
+        return LeafAccountsDtos
             .Where(a => a.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
                         || a.Code.ToString().Contains(q))
             .ToList();
@@ -278,12 +256,12 @@
         {
             case "ArrowDown":
                 compLines[i].Active = Math.Min(compLines[i].Active + 1, results.Count - 1);
-                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name}";
+                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name} — {results[compLines[i].Active].ParentName}";
                 StateHasChanged();
                 break;
             case "ArrowUp":
                 compLines[i].Active = Math.Max(compLines[i].Active - 1, 0);
-                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name}";
+                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name} — {results[compLines[i].Active].ParentName}";
                 StateHasChanged();
                 break;
             case "Enter":
@@ -305,12 +283,12 @@
         }
     }
 
-    private void SelectLineAccount(int i, LeafAccount acc)
+    private void SelectLineAccount(int i, LeafAccountsDto acc)
     {
         if (i < 0 || i >= compLines.Count) return;
         compLines[i].AccountId = acc.Id;
-        compLines[i].Display = $"{acc.Code} — {acc.Name}";
-        compLines[i].Q = $"{acc.Code} — {acc.Name}";
+        compLines[i].Display = $"{acc.Code} — {acc.Name} - {acc.ParentName}";
+        compLines[i].Q = $"{acc.Code} — {acc.Name} - {acc.ParentName}";
         openLine = null;
         StateHasChanged();
     }
@@ -343,26 +321,12 @@
     {
         try
         {
-            var chart = await Accounts.GetChartAsync() ?? new();
-            leafAccounts = new();
-            FlattenLeaves(chart);
+            LeafAccountsDtos = await Accounts.GetLeafAccountsAsync() ?? new();
         }
-        catch (ApiException) { leafAccounts = new(); }
+        catch (ApiException) { LeafAccountsDtos = new(); }
     }
 
-    private void FlattenLeaves(List<ChartAccountDto> nodes)
-    {
-        foreach (var n in nodes)
-        {
-            var isLeaf = n.IsLeaf || n.Children.Count == 0;
-            if (isLeaf)
-            {
-                if (n.Code != 0 && n.Level > 0)
-                    leafAccounts.Add(new LeafAccount { Id = n.Id, Code = n.Code, Name = n.Name });
-            }
-            else FlattenLeaves(n.Children);
-        }
-    }
+
 
     private void OpenComplete()
     {
@@ -395,22 +359,22 @@
         var text = display.Trim();
 
         // 1) exact match on the datalist label "Code · Name"
-        var exact = leafAccounts.FirstOrDefault(a => $"{a.Code} · {a.Name}" == text);
+        var exact = LeafAccountsDtos.FirstOrDefault(a => $"{a.Code} · {a.Name}" == text);
         if (exact is not null) return exact.Id;
 
         // 2) exact code
         if (int.TryParse(text, out var code))
         {
-            var byCode = leafAccounts.FirstOrDefault(a => a.Code == code);
+            var byCode = LeafAccountsDtos.FirstOrDefault(a => a.Code == code);
             if (byCode is not null) return byCode.Id;
         }
 
         // 3) exact name
-        var byName = leafAccounts.FirstOrDefault(a => a.Name.Equals(text, StringComparison.OrdinalIgnoreCase));
+        var byName = LeafAccountsDtos.FirstOrDefault(a => a.Name.Equals(text, StringComparison.OrdinalIgnoreCase));
         if (byName is not null) return byName.Id;
 
         // 4) code starts-with (handles "245431 · ..." partially typed)
-        var byCodePrefix = leafAccounts
+        var byCodePrefix = LeafAccountsDtos
             .OrderBy(a => a.Code)
             .FirstOrDefault(a => $"{a.Code} · {a.Name}".StartsWith(text, StringComparison.OrdinalIgnoreCase)
                               || a.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase));
@@ -462,19 +426,11 @@
                 CashTransactionDtos = compLines.Select(l => new CompleteCashTransactionDto
                 {
                     AccountId = l.AccountId!.Value,
-                    AccountName = leafAccounts.FirstOrDefault(a => a.Id == l.AccountId)?.Name ?? "",
+                    AccountName = LeafAccountsDtos.FirstOrDefault(a => a.Id == l.AccountId)?.Name ?? "",
                     Amount = l.Amount,
                     TransactionType = 0,
                     Description = string.IsNullOrWhiteSpace(l.Note) ? advance.Description : l.Note,
-                }).ToList(),
-                AdvanceMonetaryCategoryDtos = advance.AdvanceMonetaryCategories
-                    .Select(c => new AdvanceMonetaryCategoryDto
-                    {
-                        MonetaryCategoryId = c.MonetaryCategoryId,
-                        Category = c.Category,
-                        Amount = c.Amount,
-                    })
-                    .ToList(),
+                }).ToList()
             };
 
             await Api.CompleteAsync(advance.Id, request);
@@ -496,12 +452,5 @@
         public decimal Amount { get; set; }
         public string Note { get; set; } = string.Empty;
         public int Active { get; set; } = -1;
-    }
-
-    private sealed class LeafAccount
-    {
-        public Guid Id;
-        public int Code;
-        public string Name = string.Empty;
     }
 }

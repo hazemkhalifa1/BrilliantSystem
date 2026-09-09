@@ -14,7 +14,7 @@
 
         private JournalEntryLine() { }
 
-        internal static JournalEntryLine Create(
+        public static JournalEntryLine Create(
             Guid journalEntryId,
             Guid accountId,
             decimal debit,

@@ -24,7 +24,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.DeleteAdvance
             {
                 var oldAdvance = await _unitOfWork.Repository<Advance>()
                     .Query(a => a.Id == request.Id)
-                    .Include(a => a.AdvanceMonetaryCategories)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 if (oldAdvance is null)
@@ -45,17 +44,6 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.DeleteAdvance
                 }
 
                 cash.Balance += oldAdvance.Amount;
-
-                foreach (var mc in oldAdvance.AdvanceMonetaryCategories)
-                {
-                    var CashMC = cash.MonetaryCategories.Where(cmc => cmc.Id == mc.MonetaryCategoryId).FirstOrDefault();
-                    if (CashMC is null)
-                    {
-                        _logger.LogError("Can not found Cash Monetary Categories with id:{Id}", request.Id);
-                        throw new Exception($"Can not found Cash Monetary Categories with id:{request.Id}");
-                    }
-                    CashMC.Amount += mc.Amount;
-                }
 
                 _unitOfWork.Repository<Advance>().Delete(oldAdvance);
 

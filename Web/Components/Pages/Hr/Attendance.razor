@@ -8,7 +8,7 @@
     <header class="page__head">
         <div>
             <div class="mono page__kicker">HR // ATTENDANCE</div>
-            <h1 class="page__title">ATTENDANCE LOGS</h1>
+            <h1 class="page__title">DAILY ATTENDANCE</h1>
         </div>
     </header>
 
@@ -22,7 +22,8 @@
                 {
                     <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">&times; CLEAR</button>
                 }
-                <div class="searchbox">
+                <div class="field field--inline">
+                    <label class="label mono">EMPLOYEE CODE</label>
                     <input class="input input--sm mono" placeholder="EMPLOYEE CODE..."
                            value="@employeeCode" @oninput="OnEmployeeCodeInput" />
                 </div>
@@ -56,21 +57,25 @@
             <table class="table">
                 <thead>
                     <tr>
+                        <th>EMPLOYEE NAME</th>
                         <th>EMPLOYEE CODE</th>
-                        <th>DATE & TIME</th>
-                        <th>TYPE</th>
+                        <th>DATE</th>
+                        <th>TIME IN</th>
+                        <th>TIME OUT</th>
+                        <th>STATUS</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var log in items)
                     {
                         <tr>
+                            <td class="mono">@log.EmployeeName</td>
                             <td class="mono">@log.EmployeeCode</td>
-                            <td class="mono">@log.DateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td class="mono">@log.Date.ToString("yyyy-MM-dd")</td>
+                            <td class="mono">@(log.TimeIn?.ToString("HH:mm:ss") ?? "--")</td>
+                            <td class="mono">@(log.TimeOut?.ToString("HH:mm:ss") ?? "--")</td>
                             <td>
-                                <span class="badge @(log.Type == 0 ? "badge--blue" : "badge--red") mono">
-                                    @(log.Type == 0 ? "IN" : "OUT")
-                                </span>
+                                <span class="badge @BadgeClass(log.Status) mono">@StatusText(log.Status)</span>
                             </td>
                         </tr>
                     }
@@ -86,7 +91,7 @@
 @code {
     public StatusBar status = default!;
 
-    private List<AttendanceLogDto> items = new();
+    private List<DailyAttendanceDto> items = new();
     private bool loading = true;
     private string employeeCode = string.Empty;
     private int pageNumber = 1;
@@ -110,7 +115,7 @@
         loading = true;
         try
         {
-            var result = await Api.GetAllAsync(
+            var result = await Api.GetDailyAsync(
                 employeeCode: string.IsNullOrWhiteSpace(employeeCode) ? null : employeeCode,
                 fromDate: fromDateStr,
                 toDate: toDateStr,
@@ -195,4 +200,18 @@
         pageNumber = 1;
         await LoadAsync();
     }
+
+    private static string BadgeClass(int status) => status switch
+    {
+        1 => "badge--blue",
+        2 => "badge--amber",
+        _ => "badge--red"
+    };
+
+    private static string StatusText(int status) => status switch
+    {
+        1 => "Present",
+        2 => "Missing Punch",
+        _ => "Absent"
+    };
 }

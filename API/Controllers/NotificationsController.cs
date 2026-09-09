@@ -76,7 +76,7 @@ public class NotificationsController : BaseAPIController
     }
 
     [HttpPost("send-to-role")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Notifications.Create)]
     [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<Unit>>> SendToRole(

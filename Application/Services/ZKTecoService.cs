@@ -1,4 +1,4 @@
-﻿using BrilliantSystem.Application.Common.Dtos;
+﻿using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Interfaces;
 using Interop.ZKemKeeper;
 
@@ -8,7 +8,7 @@ namespace BrilliantSystem.Application.Services
     {
         // رسمياً: الزم تشغيل الـ process بتاع الـ host على 32-bit (x86)
         // عشان الـ zkemkeeper.dll هي COM native 32-bit.
-        public Task<List<AttendanceLog>> GetAttendanceLogsAsync(string ip, int port, int password = 0)
+        public Task<List<AttendanceLog>> GetAttendanceLogsAsync(string ip, int port, int password = 0, CancellationToken cancellationToken = default)
         {
             var logs = new List<AttendanceLog>();
             var zk = new CZKEMClass();

@@ -1,18 +1,4 @@
-using BrilliantSystem.Web.Models;
-
 namespace BrilliantSystem.Web.Services;
-
-public class AuthResponseDto
-{
-    public string AccessToken { get; set; } = string.Empty;
-    public string RefreshToken { get; set; } = string.Empty;
-    public DateTime AccessTokenExpiresAtUtc { get; set; }
-    public DateTime RefreshTokenExpiresAtUtc { get; set; }
-    public string UserId { get; set; } = string.Empty;
-}
-
-public record LoginRequest(string Email, string Password);
-public record RefreshRequest(string RefreshToken);
 
 /// <summary>
 /// Raw auth HTTP calls - deliberately NOT routed through AuthHandler to avoid recursion.

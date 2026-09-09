@@ -20,7 +20,7 @@
 
     @if (editingParent is not null)
     {
-        <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">NEW SUB-ACCOUNT</span>
@@ -49,7 +49,7 @@
 
     @if (renamingAccount is not null)
     {
-        <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span>RENAME ACCOUNT</span>

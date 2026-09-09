@@ -55,7 +55,7 @@ public sealed class RegisterCommandHandler : ICommandHandler<RegisterCommand, Au
             }));
         }
 
-        await _userManager.AddToRoleAsync(user, Roles.User);
+        await _userManager.AddToRoleAsync(user, global::BrilliantSystem.Domain.Common.Roles.User);
 
         var token = await _jwtTokenService.GenerateTokensAsync(user, null, cancellationToken);
         return AuthResponse.MapToResponse(token);

@@ -37,7 +37,7 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">@(isEdit ? "EDIT ADVANCE" : "NEW ADVANCE")</span>
@@ -73,38 +73,17 @@
                             <ValidationMessage For="() => editing.Amount" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">DOC NUM</label>
-                            <InputText @bind-Value="editing.DocNum" class="input" placeholder="e.g. ADV-2026-001" />
+                            <label class="label" style="display:flex; align-items:center; gap:8px; cursor:pointer">
+                                <input type="checkbox" @bind="editing.ManualDocNum" /> MANUAL DOC NUM
+                            </label>
                         </div>
-                        <div class="field field--wide">
-                            <label class="label">MONETARY CATEGORIES</label>
-                            @if (SelectedCashCategories.Count == 0)
-                            {
-                                <div class="field__hint mono">Select a cash desk to see its monetary categories.</div>
-                            }
-                            else
-                            {
-                                <div class="mc-editor">
-                                    @for (var i = 0; i < editing.CategoryBreakdown.Count; i++)
-                                    {
-                                        var bd = editing.CategoryBreakdown[i];
-                                        <div class="mc-row">
-                                            <span class="mc-name mono">@bd.Category.ToString("N2")</span>
-                                            <span class="mc-x mono">× (avail @bd.Available)</span>
-                                            <InputNumber @bind-Value="bd.Entered" class="input input--sm mono" placeholder="Count" />
-                                            <span class="mc-x mono">= @((bd.Category * bd.Entered).ToString("N2"))</span>
-                                        </div>
-                                    }
-                                </div>
-                                <div class="mono field__hint" style="margin-top:8px">
-                                    TOTAL: @(BreakdownTotal.ToString("N2"))
-                                    @if (!string.IsNullOrWhiteSpace(categoryError))
-                                    {
-                                        <span class="field__error">— @categoryError</span>
-                                    }
-                                </div>
-                            }
-                        </div>
+                        @if (editing.ManualDocNum)
+                        {
+                            <div class="field">
+                                <label class="label">DOC NUM</label>
+                                <InputNumber @bind-Value="editing.DocNum" class="input" placeholder="e.g. 1001" />
+                            </div>
+                        }
                         <div class="field field--wide">
                             <label class="label">DESCRIPTION</label>
                             <InputText @bind-Value="editing.Description" class="input" placeholder="Optional notes" />
@@ -161,13 +140,15 @@
         }
         else
         {
+            <div class="table-wrap">
             <table class="table">
-                <thead><tr><th style="width:80px">NUM</th><th>EMPLOYEE</th><th style="width:120px">DATE</th><th style="width:130px">AMOUNT</th><th>CASH</th><th style="width:110px">STATUS</th><th style="width:200px">ACTIONS</th></tr></thead>
+                <thead><tr><th style="width:80px">NUM</th><th style="width:80px">DOC#</th><th>EMPLOYEE</th><th style="width:120px">DATE</th><th style="width:130px">AMOUNT</th><th>CASH</th><th style="width:110px">STATUS</th><th style="width:200px">ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var a in items)
                     {
                         <tr>
                             <td><span class="badge badge--black mono">@a.AdvanceNum</span></td>
+                            <td class="mono">@a.DocNum</td>
                             <td><div class="cust-cell"><b>@a.EmployeeName</b></div></td>
                             <td class="mono">@a.Date.ToString("dd/MM/yyyy")</td>
                             <td class="mono">@a.Amount.ToString("N2")</td>
@@ -191,6 +172,7 @@
                     }
                 </tbody>
             </table>
+            </div>
 
             @if (pageNumber > 1 || hasMore)
             {
@@ -240,7 +222,7 @@
         try
         {
             var result = await Api.GetAllAsync(search: search, page: pageNumber, pageSize: pageSize + 1);
-            items = result ?? new();
+            items = result.OrderByDescending(a=>a.AdvanceNum).ToList() ?? new();
             hasMore = items.Count > pageSize;
             if (hasMore) items.RemoveAt(items.Count - 1);
 
@@ -281,51 +263,18 @@
 
     private void CloseEditor() => editing = null;
 
-    private List<AdvanceCategoryLine> SelectedCashCategories =>
-        editing?.CashId is Guid cid
-            ? cashes.FirstOrDefault(c => c.Id == cid)?.MonetaryCategories
-                .Select(m => new AdvanceCategoryLine { MonetaryCategoryId = m.Id, Category = m.Category, Available = m.Balance })
-                .ToList() ?? new()
-            : new();
-
-    private decimal BreakdownTotal =>
-        editing?.CategoryBreakdown.Sum(b => b.Category * b.Entered) ?? 0;
-
-    private string categoryError = string.Empty;
-
-    private void BuildBreakdown(Guid? cashId, List<AdvanceMonetaryCategoryDto>? existing = null)
-    {
-        categoryError = string.Empty;
-        editing!.CategoryBreakdown = new();
-        if (cashId is not Guid cid) return;
-
-        var cats = cashes.FirstOrDefault(c => c.Id == cid)?.MonetaryCategories ?? new();
-        foreach (var m in cats)
-        {
-            var was = existing?.FirstOrDefault(e => e.MonetaryCategoryId == m.Id);
-            editing.CategoryBreakdown.Add(new AdvanceCategoryLine
-            {
-                MonetaryCategoryId = m.Id,
-                Category = m.Category,
-                Available = m.Balance,
-                Entered = was?.Amount ?? 0
-            });
-        }
-    }
 
     private void OnCashChanged(ChangeEventArgs e)
     {
         if (editing is null) return;
         Guid? id = Guid.TryParse(e.Value?.ToString(), out var g) ? g : null;
         editing.CashId = id;
-        BuildBreakdown(id);
     }
 
     private void OpenCreate()
     {
         isEdit = false;
         editing = new AdvanceForm();
-        categoryError = string.Empty;
         StateHasChanged();
     }
 
@@ -338,24 +287,14 @@
             CashId = a.CashId,
             EmployeeName = a.EmployeeName,
             Amount = a.Amount,
-            DocNum = a.DocNum,
             Date = a.Date == default ? DateOnly.FromDateTime(DateTime.Now) : a.Date,
             Description = a.Description
         };
-        BuildBreakdown(a.CashId, a.AdvanceMonetaryCategories);
-        categoryError = string.Empty;
     }
 
     private async Task Save()
     {
         if (editing is null) return;
-
-        categoryError = string.Empty;
-        if (editing.Amount != BreakdownTotal)
-        {
-            categoryError = $"Total ({BreakdownTotal.ToString("N2")}) must equal amount ({editing.Amount.ToString("N2")}).";
-            return;
-        }
 
         try
         {
@@ -364,18 +303,9 @@
                 CashId = editing.CashId.GetValueOrDefault(),
                 EmployeeName = editing.EmployeeName,
                 Amount = editing.Amount,
-                DocNum = editing.DocNum,
+                DocNum = isEdit ? null : editing.DocNum,
                 Date = editing.Date == default ? DateOnly.FromDateTime(DateTime.Now) : editing.Date,
                 Description = editing.Description,
-                AdvanceMonetaryCategoryDtos = editing.CategoryBreakdown
-                    .Where(b => b.Entered > 0)
-                    .Select(b => new AdvanceMonetaryCategoryDto
-                    {
-                        MonetaryCategoryId = b.MonetaryCategoryId,
-                        Category = b.Category,
-                        Amount = b.Entered
-                    })
-                    .ToList()
             };
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
@@ -417,18 +347,10 @@
         [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "99999999999", ErrorMessage = "Amount is required.")]
         public decimal Amount { get; set; }
 
-        public string DocNum { get; set; } = string.Empty;
+        public bool ManualDocNum { get; set; }
+
+        public int? DocNum { get; set; }
 
         public string Description { get; set; } = string.Empty;
-
-        public List<AdvanceCategoryLine> CategoryBreakdown { get; set; } = new();
-    }
-
-    private sealed class AdvanceCategoryLine
-    {
-        public Guid MonetaryCategoryId { get; set; }
-        public decimal Category { get; set; }
-        public int Available { get; set; }
-        public int Entered { get; set; }
     }
 }

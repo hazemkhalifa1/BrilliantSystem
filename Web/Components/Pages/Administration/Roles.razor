@@ -1,0 +1,260 @@
+@page "/admin/roles"
+@attribute [Authorize]
+@inject RoleService Api
+@inject CustomAuthStateProvider AuthState
+
+<PageTitle>Roles &amp; Permissions // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">ADMIN // ACCESS CONTROL</div>
+            <h1 class="page__title">ROLES &amp; PERMISSIONS</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW ROLE</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (editForm is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT ROLE" : "NEW ROLE")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editForm" OnValidSubmit="Save" class="form">
+                        <DataAnnotationsValidator />
+                        <div class="field field--wide">
+                            <label class="label">ROLE NAME *</label>
+                            <InputText @bind-Value="editForm.Name" class="input" />
+                            <ValidationMessage For="() => editForm.Name" class="field__error" />
+                        </div>
+
+                        <div class="field field--wide section-divider">
+                            <span class="mono editor__subtitle">// PERMISSIONS (@selectedPerms.Count SELECTED)</span>
+                        </div>
+
+                        @if (loadGroupsError)
+                        {
+                            <div class="field--wide mono muted">// COULD NOT LOAD PERMISSION CATALOG. RETRY.</div>
+                        }
+                        else
+                        {
+                            <div class="perm-grid field--wide">
+                                @foreach (var group in allGroups)
+                                {
+                                    <fieldset class="perm-group">
+                                        <legend class="mono perm-group__title">@group.DisplayName</legend>
+                                        <div class="perm-group__body">
+                                            @foreach (var perm in group.Permissions)
+                                            {
+                                                <label class="check">
+                                                    <input type="checkbox" checked="IsChecked(perm)" @onchange="e => OnToggle(perm, (bool?)e.Value)" />
+                                                    <span class="mono perm-group__label">@perm</span>
+                                                </label>
+                                            }
+                                        </div>
+                                    </fieldset>
+                                }
+                            </div>
+                        }
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE ROLE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    <section class="panel">
+        <div class="panel__head"><span class="mono">@roles.Count ROLES</span></div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE ROLES.VIEW</div>
+        }
+        else if (roles.Count == 0)
+        {
+            <div class="empty mono">NO ROLES YET.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead><tr><th>ROLE NAME</th><th>TYPE</th><th>USERS</th><th class="align-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var r in roles)
+                    {
+                        <tr>
+                            <td>@r.Name</td>
+                            <td>
+                                @if (r.IsSystem)
+                                {
+                                    <span class="chip chip--sys mono">SYSTEM</span>
+                                }
+                                else
+                                {
+                                    <span class="mono muted">CUSTOM</span>
+                                }
+                            </td>
+                            <td>@r.UserCount</td>
+                            <td class="actions align-r">
+                                @if (CanUpdate)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" disabled="@r.IsSystem" title="@(r.IsSystem ? "Admin role is system-protected." : "")" @onclick="() => OpenEdit(r)">EDIT</button>
+                                }
+                                @if (CanDelete)
+                                {
+                                    <button type="button" class="btn btn--danger btn--sm" disabled="@r.IsSystem" title="@(r.IsSystem ? "Admin role is system-protected." : "")" @onclick="() => AskDelete(r)">DEL</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<RoleDto> roles = new();
+    private List<PermissionGroupDto> allGroups = new();
+    private bool loading = true;
+    private bool loadGroupsError;
+
+    private readonly HashSet<string> selectedPerms = new(StringComparer.OrdinalIgnoreCase);
+
+    private RoleForm? editForm;
+    private bool isEdit;
+
+    private bool CanView => Easy("Administration.Roles.View");
+    private bool CanCreate => Easy("Administration.Roles.Create");
+    private bool CanUpdate => Easy("Administration.Roles.Update");
+    private bool CanDelete => Easy("Administration.Roles.Delete");
+
+    private bool Easy(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try { roles = (await Api.GetAllAsync()) ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task EnsureGroups()
+    {
+        if (allGroups.Count == 0 && !loadGroupsError)
+        {
+            try { allGroups = (await Api.GetPermissionGroupsAsync()) ?? new(); loadGroupsError = false; }
+            catch (ApiException ex) { loadGroupsError = true; status.Error(ex.Message); }
+        }
+    }
+
+    private async Task OpenCreate()
+    {
+        await EnsureGroups();
+        isEdit = false;
+        selectedPerms.Clear();
+        editForm = new RoleForm();
+        StateHasChanged();
+    }
+
+    private async Task OpenEdit(RoleDto r)
+    {
+        await EnsureGroups();
+        isEdit = true;
+        selectedPerms.Clear();
+        editForm = new RoleForm { Id = r.Id, Name = r.Name };
+        try
+        {
+            var details = await Api.GetByIdAsync(r.Id);
+            if (details is not null)
+            {
+                foreach (var p in details.Permissions) selectedPerms.Add(p);
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        StateHasChanged();
+    }
+
+    private void CloseEditor()
+    {
+        editForm = null;
+        selectedPerms.Clear();
+    }
+
+    private bool IsChecked(string permission) => selectedPerms.Contains(permission);
+
+    private void OnToggle(string permission, bool? on)
+    {
+        if (on == true) selectedPerms.Add(permission);
+        else selectedPerms.Remove(permission);
+        StateHasChanged();
+    }
+
+    private async Task Save()
+    {
+        if (editForm is null) return;
+        if (string.IsNullOrWhiteSpace(editForm.Name))
+        {
+            status.Error("Role name is required.");
+            return;
+        }
+
+        try
+        {
+            var req = new RoleSaveRequest
+            {
+                Name = editForm.Name.Trim(),
+                PermissionNames = selectedPerms.OrderBy(p => p).ToList()
+            };
+
+            if (isEdit) await Api.UpdateAsync(editForm.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? "Role updated." : "Role created.");
+            editForm = null;
+            selectedPerms.Clear();
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(RoleDto r) =>
+        InvokeAsync(() => confirm.Show("DELETE ROLE", $"Delete role '{r.Name}'? Users assigned to it will lose its permissions.", async () =>
+        {
+            try { await Api.DeleteAsync(r.Id); status.Success("Role deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+
+    private sealed class RoleForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Role name is required.")]
+        public string Name { get; set; } = string.Empty;
+    }
+}

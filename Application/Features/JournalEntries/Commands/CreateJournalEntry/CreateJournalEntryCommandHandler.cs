@@ -9,39 +9,70 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.CreateJou
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateJournalEntryCommandHandler> _logger;
+        private readonly IDocumentSequenceService _documentSequenceService;
 
-        public CreateJournalEntryCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateJournalEntryCommandHandler> logger)
+        public CreateJournalEntryCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateJournalEntryCommandHandler> logger, IDocumentSequenceService documentSequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _documentSequenceService = documentSequenceService;
         }
 
         public async Task<bool> Handle(CreateJournalEntryCommand request, CancellationToken cancellationToken)
         {
+            var docNum = request.DocNum is { } dn && dn > 0
+                ? dn
+                : await _documentSequenceService.GetNextDocumentNumberAsync(cancellationToken);
+
+            if (request.JournalEntryLines is null || request.JournalEntryLines.Count == 0)
+            {
+                _logger.LogError("At least one journal entry line is required.");
+                throw new ArgumentException("At least one journal entry line is required.");
+            }
+
             var journalEntry = JournalEntry.Create(
                     request.Date,
                     request.Description,
                     request.SourceType,
                     request.CreatedByUserId,
-                    request.Reference,
+                    docNum,
                     request.SourceId);
-
-            foreach (var line in request.JournalEntryLines)
+            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            try
             {
-                journalEntry.AddLine(line.AccountId, line.Debit, line.Credit, line.Description);
+
+                foreach (var line in request.JournalEntryLines)
+                {
+                    journalEntry.AddLine(line.AccountId, line.Debit, line.Credit, line.Description);
+
+                    var account = await _unitOfWork.Repository<Account>().GetByIdAsync(line.AccountId, cancellationToken);
+
+                    if (account is null)
+                    {
+                        _logger.LogError($"Account with ID {line.AccountId} not found.");
+                        throw new Exception($"Account with ID {line.AccountId} not found.");
+                    }
+                    account.TotalDr += line.Debit;
+                    account.TotalCr += line.Credit;
+                }
+
+                await _unitOfWork.Repository<JournalEntry>().AddAsync(journalEntry, cancellationToken);
+
+                var result = await _unitOfWork.CompleteAsync(cancellationToken);
+
+                if (result <= 0)
+                {
+                    _logger.LogError("Creating Journal Entity Failed");
+                    throw new Exception("Failed to create Journal Entity");
+                }
+                await transaction.CommitAsync(cancellationToken);
+                return true;
             }
-
-            await _unitOfWork.Repository<JournalEntry>().AddAsync(journalEntry, cancellationToken);
-
-            var result = await _unitOfWork.CompleteAsync(cancellationToken);
-
-            if (result <= 0)
+            catch (Exception)
             {
-                _logger.LogError("Creating Journal Entity Failed");
-                throw new Exception("Failed to create Journal Entity");
-            }
 
-            return true;
+                throw;
+            }
         }
     }
 }

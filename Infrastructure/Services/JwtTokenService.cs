@@ -5,6 +5,7 @@ using System.Text;
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Interfaces;
+using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using BrilliantSystem.Infrastructure.Common;
@@ -24,15 +25,18 @@ public sealed class JwtTokenService : IJwtTokenService
 {
     private readonly JwtSettings _jwtSettings;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly IUnitOfWork _unitOfWork;
 
     public JwtTokenService(
         IOptions<JwtSettings> jwtSettings,
         UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole<Guid>> roleManager,
         IUnitOfWork unitOfWork)
     {
         _jwtSettings = jwtSettings.Value;
         _userManager = userManager;
+        _roleManager = roleManager;
         _unitOfWork = unitOfWork;
     }
 
@@ -134,6 +138,28 @@ public sealed class JwtTokenService : IJwtTokenService
         // Embed the user's roles so [Authorize(Roles = "...")] works.
         var roles = await _userManager.GetRolesAsync(user);
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+
+        // Embed the permissions granted by the user's roles as "permission"
+        // claims so [Authorize(Policy = Permissions.<Module>.<Action>)] works
+        // without an extra lookup on every request.
+        var addedPermissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var roleName in roles)
+        {
+            var role = await _roleManager.FindByNameAsync(roleName);
+            if (role is null) continue;
+
+            var roleClaims = await _roleManager.GetClaimsAsync(role);
+            foreach (var claim in roleClaims)
+            {
+                if (claim.Type != Permissions.ClaimType || string.IsNullOrWhiteSpace(claim.Value))
+                    continue;
+
+                if (addedPermissions.Add(claim.Value))
+                {
+                    claims.Add(new Claim(Permissions.ClaimType, claim.Value));
+                }
+            }
+        }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

@@ -1,0 +1,221 @@
+@page "/finance/trial-balance"
+@attribute [Authorize]
+@inject AccountsService Api
+
+<PageTitle>Trial Balance // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">FINANCE // GENERAL LEDGER</div>
+            <h1 class="page__title">TRIAL BALANCE</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--ghost" @onclick="ExpandAll">EXPAND ALL</button>
+            <button type="button" class="btn btn--ghost" @onclick="CollapseAll">COLLAPSE ALL</button>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head panel__head--filters">
+            <span class="mono coa-count">@visibleRows.Count ACCOUNTS</span>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING LEDGER...</div>
+        }
+        else if (tree.Count == 0)
+        {
+            <div class="empty mono">CHART IS EMPTY. SEED THE ACCOUNTS FIRST.</div>
+        }
+        else
+        {
+            <div class="table-wrap je-table-wrap">
+                <table class="table je-main-table tb-table">
+                    <thead>
+                        <tr>
+                            <th style="width:110px">CODE</th>
+                            <th>ACCOUNT</th>
+                            <th style="width:150px">TYPE</th>
+                            <th style="width:150px" class="tb-num">DR</th>
+                            <th style="width:150px" class="tb-num">CR</th>
+                            <th style="width:160px" class="tb-num">BALANCE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in visibleRows)
+                        {
+                            var r = row;
+                            <tr>
+                                <td><span class="badge badge--black mono">@r.Node.Code</span></td>
+                                <td>
+                                    <div class="coa-cell" style="padding-left:@(r.Depth * 22)px">
+                                        @for (var i = 0; i < r.Depth; i++)
+                                        {
+                                            <span class="coa-guide"></span>
+                                        }
+                                        @if (HasChildren(r.Node))
+                                        {
+                                            <button type="button"
+                                                    class="coa-toggle mono @(expanded.Contains(r.Node.Id) ? "is-open" : null)"
+                                                    @onclick="() => Toggle(r.Node.Id)">
+                                                @(expanded.Contains(r.Node.Id) ? "−" : "+")
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="coa-dot"></span>
+                                        }
+                                        <span class="coa-name">@r.Node.Name</span>
+                                        @if (HasChildren(r.Node))
+                                        {
+                                            <span class="chip mono">@r.Node.Children.Count</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="chip chip--outline mono">LEAF</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td><span class="@TypeBadgeClass(r.Node.Type) mono">@TypeLabel(r.Node.Type)</span></td>
+                                <td class="tb-num mono">@(r.Node.TotalDr > 0 ? r.Node.TotalDr.ToString("N2") : "—")</td>
+                                <td class="tb-num mono">@(r.Node.TotalCr > 0 ? r.Node.TotalCr.ToString("N2") : "—")</td>
+                                <td class="tb-num mono @(r.Node.Balance < 0 ? "tb-balance--cr" : null)">
+                                    @if (r.Node.Balance > 0)
+                                    {
+                                        @r.Node.Balance.ToString("N2")
+                                    }
+                                    else if (r.Node.Balance < 0)
+                                    {
+                                        @($"{Math.Abs(r.Node.Balance).ToString("N2")} CR")
+                                    }
+                                    else
+                                    {
+                                        <span class="tb-zero">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="je-lines-foot @(Math.Abs(TotalBalance) < 0.005m ? "je-lines-foot--ok" : "je-lines-foot--bad")">
+                            <td colspan="3" class="je-lines-foot__label mono">TOTAL</td>
+                            <td class="tb-num mono"><b>@TotalDr.ToString("N2")</b></td>
+                            <td class="tb-num mono"><b>@TotalCr.ToString("N2")</b></td>
+                            <td class="tb-num mono"><b>@TotalBalance.ToString("N2")</b></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    public StatusBar status = default!;
+
+    private List<ChartAccountDto> tree = new();
+    private List<Row> visibleRows = new();
+    private HashSet<Guid> expanded = new();
+    private bool loading = true;
+
+    private decimal TotalDr => tree.Sum(r => r.TotalDr);
+    private decimal TotalCr => tree.Sum(r => r.TotalCr);
+    private decimal TotalBalance => TotalDr - TotalCr;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            tree = await Api.GetChartAsync() ?? new();
+            if (tree.Count > 0) ExpandAllCore();
+            Rebuild();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private static bool HasChildren(ChartAccountDto n) => n.Children.Count > 0;
+
+    private void ExpandAll() { ExpandAllCore(); Rebuild(); }
+    private void CollapseAll() { expanded = new HashSet<Guid>(); Rebuild(); }
+
+    private void ExpandAllCore()
+    {
+        expanded = new HashSet<Guid>();
+        CollectParents(tree);
+    }
+
+    private void CollectParents(List<ChartAccountDto> nodes)
+    {
+        foreach (var n in nodes)
+        {
+            if (n.Children.Count > 0)
+            {
+                expanded.Add(n.Id);
+                CollectParents(n.Children);
+            }
+        }
+    }
+
+    private void Toggle(Guid id)
+    {
+        if (!expanded.Remove(id)) expanded.Add(id);
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        visibleRows = new List<Row>();
+        Flatten(tree, 0);
+    }
+
+    private void Flatten(List<ChartAccountDto> nodes, int depth)
+    {
+        foreach (var n in nodes)
+        {
+            visibleRows.Add(new Row(n, depth));
+            if (expanded.Contains(n.Id))
+            {
+                Flatten(n.Children, depth + 1);
+            }
+        }
+    }
+
+    private sealed class Row
+    {
+        public Row(ChartAccountDto node, int depth) { Node = node; Depth = depth; }
+        public ChartAccountDto Node;
+        public int Depth;
+    }
+
+    private static string TypeLabel(int t) => t switch
+    {
+        0 => "ASSETS",
+        1 => "EXPENSES",
+        2 => "LIABILITIES",
+        3 => "REVENUE",
+        4 => "EQUITY",
+        _ => "—"
+    };
+
+    private static string TypeBadgeClass(int t) => t switch
+    {
+        0 => "coa-type coa-type--assets",
+        1 => "coa-type coa-type--expenses",
+        2 => "coa-type coa-type--liab",
+        3 => "coa-type coa-type--revenue",
+        4 => "coa-type coa-type--equity",
+        _ => "coa-type"
+    };
+}

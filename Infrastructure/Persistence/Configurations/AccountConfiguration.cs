@@ -8,9 +8,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Account> builder)
         {
-            builder.HasOne(a => a.PearntAccount)
+            builder.HasOne(a => a.ParentAccount)
                    .WithMany(a => a.SubAccounts)
-                   .HasForeignKey(a => a.PearntAccountId)
+                   .HasForeignKey(a => a.ParentAccountId)
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(a => a.Code);

@@ -18,12 +18,21 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .HasForeignKey(ehd => ehd.EmployeeId)
                    .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasMany(e => e.DailyAttendanceLogs)
+                   .WithOne(dal => dal.Employee)
+                   .HasForeignKey(dal => dal.EmployeeId)
+                   .OnDelete(DeleteBehavior.Cascade);
+
             builder.HasOne(e => e.Department)
                    .WithMany(d => d.Employees)
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(e => e.Imprest)
                    .HasPrecision(18, 4);
+
+            builder.HasOne(e => e.Shift)
+                   .WithMany(s => s.Employees)
+                   .HasForeignKey(e => e.ShiftId);
 
             builder.Property(e => e.Salary)
                    .HasPrecision(18, 4);

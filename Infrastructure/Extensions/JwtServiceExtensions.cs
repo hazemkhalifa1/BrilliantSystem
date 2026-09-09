@@ -1,7 +1,9 @@
 using System.Text;
 using BrilliantSystem.Domain.Common;
+using BrilliantSystem.Infrastructure.Authorization;
 using BrilliantSystem.Infrastructure.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -64,6 +66,13 @@ public static class JwtServiceExtensions
         {
             options.AddPolicy(Policies.RequireAdmin, policy => policy.RequireRole(Roles.Admin));
         });
+
+        // Permission-based authorization. Any policy named
+        // "Permissions.<Module>.<Action>" (see Domain/Common/Permissions.cs) is
+        // resolved dynamically into a PermissionRequirement; the handler grants
+        // it when the JWT carries the matching permission claim (Admin bypass).
+        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
         return services;
     }

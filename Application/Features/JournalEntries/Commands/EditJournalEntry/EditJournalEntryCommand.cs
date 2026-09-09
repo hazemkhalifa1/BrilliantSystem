@@ -7,8 +7,8 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.EditJourn
     {
         public Guid Id { get; set; }
         public DateOnly Date { get; set; }
+        public int? DocNum { get; set; }
         public string Description { get; set; } = null!;
-        public string Reference { get; set; } = null!;
         public JournalEntrySource SourceType { get; set; }
         public Guid? SourceId { get; set; }
         public Guid CreatedByUserId { get; set; }

@@ -15,6 +15,9 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
             RuleFor(x => x.HiringDocTypeId)
                 .NotEmpty().WithMessage("Hiring Doc Type is required");
 
+            RuleFor(x => x.ShiftId)
+                .NotEmpty().WithMessage("Shift Type is required");
+
             RuleFor(x => x.EmployeeCode)
                 .NotEmpty().WithMessage("Employee Code is required");
 

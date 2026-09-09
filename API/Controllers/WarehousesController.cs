@@ -13,6 +13,7 @@ public class WarehousesController : BaseAPIController
 {
 
     [HttpGet("{id:guid}")]
+    [Authorize(Policy = Permissions.Warehouses.View)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> GetById(Guid id, CancellationToken cancellationToken)
@@ -23,6 +24,7 @@ public class WarehousesController : BaseAPIController
     }
 
     [HttpGet]
+    [Authorize(Policy = Permissions.Warehouses.View)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<WarehouseDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<WarehouseDto>>>> GetWarehouses(
         [FromQuery] string? search = null,
@@ -38,7 +40,7 @@ public class WarehousesController : BaseAPIController
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Warehouses.Create)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> Create(
         [FromBody] CreateWarehouseCommand command,
@@ -49,7 +51,7 @@ public class WarehousesController : BaseAPIController
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Warehouses.Update)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> Update(
@@ -63,7 +65,7 @@ public class WarehousesController : BaseAPIController
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Policy = Permissions.Warehouses.Delete)]
     [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)

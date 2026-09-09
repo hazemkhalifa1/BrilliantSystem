@@ -1,4 +1,4 @@
-﻿using BrilliantSystem.Application.Common.Dtos;
+﻿using BrilliantSystem.Application.Features.Common.Dtos;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;

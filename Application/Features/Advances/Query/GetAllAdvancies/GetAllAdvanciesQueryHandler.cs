@@ -32,7 +32,6 @@ namespace BrilliantSystem.Application.Features.Advances.Query.GetAllAdvancies
                 .Skip(request.PageSize * (request.Page - 1))
                 .Take(request.PageSize)
                 .Include(ct => ct.Cash)
-                .Include(ct => ct.AdvanceMonetaryCategories)
                 .Select(AdvanceDto.ToDto)
                 .ToListAsync(cancellationToken);
 

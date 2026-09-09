@@ -12,10 +12,9 @@ namespace BrilliantSystem.Application.Features.Advances.Dtos
         public string EmployeeName { get; set; } = null!;
         public DateOnly Date { get; set; }
         public string Description { get; set; } = null!;
-        public string DocNum { get; set; } = null!;
+        public int DocNum { get; set; }
         public AdvanceStutas AdvanceStutas { get; set; }
         public List<CashTransaction> CashTransactions { get; set; } = new List<CashTransaction>();
-        public List<AdvanceMonetaryCategoryDto> AdvanceMonetaryCategories { get; set; } = new List<AdvanceMonetaryCategoryDto>();
         public Guid CashId { get; set; }
         public string CashName { get; set; } = null!;
 
@@ -31,13 +30,7 @@ namespace BrilliantSystem.Application.Features.Advances.Dtos
                 DocNum = a.DocNum,
                 AdvanceStutas = a.AdvanceStutas,
                 CashId = a.CashId,
-                CashName = a.Cash.Name,
-                AdvanceMonetaryCategories = a.AdvanceMonetaryCategories.Select(c => new AdvanceMonetaryCategoryDto
-                {
-                    Amount = c.Amount,
-                    Category = c.MonetaryCategory.Category,
-                    MonetaryCategoryId = c.MonetaryCategoryId,
-                }).ToList(),
+                CashName = a.Cash.Name
             };
     }
 }

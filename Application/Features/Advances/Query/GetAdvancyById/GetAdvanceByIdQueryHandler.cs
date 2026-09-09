@@ -25,7 +25,6 @@ namespace BrilliantSystem.Application.Features.Advances.Query.GetAdvancyById
                 .Query(a =>
                     a.Id == request.Id)
                 .Include(ct => ct.Cash)
-                .Include(ct => ct.AdvanceMonetaryCategories)
                 .Select(AdvanceDto.ToDto)
                 .FirstOrDefaultAsync(cancellationToken);
 

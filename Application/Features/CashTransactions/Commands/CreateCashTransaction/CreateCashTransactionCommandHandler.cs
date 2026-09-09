@@ -12,11 +12,13 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateCashTransactionCommandHandler> _logger;
+        private readonly IDocumentSequenceService _documentSequenceService;
 
-        public CreateCashTransactionCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateCashTransactionCommandHandler> logger)
+        public CreateCashTransactionCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateCashTransactionCommandHandler> logger, IDocumentSequenceService documentSequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _documentSequenceService = documentSequenceService;
         }
 
         public async Task<bool> Handle(CreateCashTransactionCommand request, CancellationToken cancellationToken)
@@ -36,6 +38,14 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
                     throw new NotFoundException("Cash Not Found");
                 }
 
+                var cashAccount = await _unitOfWork.Repository<Account>().GetByIdAsync(cash.AccountId, cancellationToken);
+
+                if (cashAccount is null)
+                {
+                    _logger.LogWarning("Cash Account with Id : {AccountId} NotFound", cash.AccountId);
+                    throw new NotFoundException("Cash Account Not Found");
+                }
+
                 var cashTransaction = new CashTransaction
                 {
                     AccountId = request.AccountId,
@@ -44,73 +54,43 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
                     Date = request.Date,
                     AppUserId = request.UserId,
                     Description = request.Description,
-                    DocNum = request.DocNum,
+                    DocNum = request.DocNum is int docNum && docNum > 0 ? docNum : await _documentSequenceService.GetNextDocumentNumberAsync(cancellationToken),
                     TransactionType = request.TransactionType,
-                    CashTransactionMonetaryCategories = request.CashTransactionMonetaryCategories
-                        .Select(ct =>
-                        {
-                            var existing = cash.MonetaryCategories
-                                .FirstOrDefault(m => m.Id == ct.MonetaryCategoryId);
-                            if (existing is null)
-                            {
-                                _logger.LogError("Can not found Cash Monetary Category with id:{MonetaryCategoryId}", ct.MonetaryCategoryId);
-                                throw new NotFoundException($"Can not found Cash Monetary Category with id:{ct.MonetaryCategoryId}");
-                            }
-                            return new CashTransactionMonetaryCategory
-                            {
-                                Amount = ct.Amount,
-                                MonetaryCategory = existing
-                            };
-                        }).ToList()
                 };
+
+                var account = await _unitOfWork.Repository<Account>().GetByIdAsync(request.AccountId, cancellationToken);
+
+                if (account is null)
+                {
+                    _logger.LogWarning("Account with Id : {AccountId} NotFound", request.AccountId);
+                    throw new NotFoundException("Account Not Found");
+                }
 
                 var journalEntry = JournalEntry.Create(
                     request.Date,
                     request.Description,
                     JournalEntrySource.Payroll,
                     request.UserId,
-                    request.DocNum,
+                    cashTransaction.DocNum,
                     cashTransaction.Id);
 
                 if (request.TransactionType == TransactionType.In)
                 {
-                    journalEntry.AddLine(request.AccountId, 0, request.Amount, request.Description);
-                    journalEntry.AddLine(cash.AccountId, request.Amount, 0, request.Description);
+                    journalEntry.AddLine(cash.AccountId, request.Amount, 0, request.Description); // cash account is debited when cash is coming in
+                    cashAccount.TotalDr += request.Amount;
+                    cash.Balance += request.Amount;
 
-                    cash.Balance += request.CashTransactionMonetaryCategories.Sum(mc => mc.Amount * mc.Category);
-
-                    foreach (var monetaryCategory in request.CashTransactionMonetaryCategories)
-                    {
-                        var cashMonetaryCategory = cash.MonetaryCategories.FirstOrDefault(m => m.Id == monetaryCategory.MonetaryCategoryId);
-
-                        if (cashMonetaryCategory is null)
-                        {
-                            _logger.LogError("Can not found Cash Monetary Category  with id:{MonetaryCategoryId}", monetaryCategory.MonetaryCategoryId);
-                            throw new NotFoundException($"Can not found Cash Monetary Category with id:{monetaryCategory.MonetaryCategoryId}");
-                        }
-
-                        cashMonetaryCategory.Amount += monetaryCategory.Amount;
-                    }
+                    journalEntry.AddLine(request.AccountId, 0, request.Amount, request.Description); // account is credited when cash is coming in
+                    account.TotalDr += request.Amount;
                 }
                 else
                 {
-                    journalEntry.AddLine(cash.AccountId, 0, request.Amount, request.Description);
-                    journalEntry.AddLine(request.AccountId, request.Amount, 0, request.Description);
+                    journalEntry.AddLine(cash.AccountId, 0, request.Amount, request.Description); // cash account is credited when cash is going out
+                    cashAccount.TotalCr += request.Amount;
+                    cash.Balance -= request.Amount;
 
-                    cash.Balance -= request.CashTransactionMonetaryCategories.Sum(mc => mc.Amount * mc.Category);
-
-                    foreach (var monetaryCategory in request.CashTransactionMonetaryCategories)
-                    {
-                        var cashMonetaryCategory = cash.MonetaryCategories.FirstOrDefault(m => m.Id == monetaryCategory.MonetaryCategoryId);
-
-                        if (cashMonetaryCategory is null)
-                        {
-                            _logger.LogError("Can not found Cash Monetary Category  with id:{MonetaryCategoryId}", monetaryCategory.MonetaryCategoryId);
-                            throw new NotFoundException($"Can not found Cash Monetary Category with id:{monetaryCategory.MonetaryCategoryId}");
-                        }
-
-                        cashMonetaryCategory.Amount -= monetaryCategory.Amount;
-                    }
+                    journalEntry.AddLine(request.AccountId, request.Amount, 0, request.Description); // account is debited when cash is going out
+                    account.TotalCr += request.Amount;
                 }
 
                 await _unitOfWork.Repository<CashTransaction>().AddAsync(cashTransaction);

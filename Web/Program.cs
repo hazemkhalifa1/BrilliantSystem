@@ -83,6 +83,7 @@ builder.Services.AddScoped<HiringDocTypeService>();
 builder.Services.AddScoped<HiringDocService>();
 builder.Services.AddScoped<EmployeeDocService>();
 builder.Services.AddScoped<LeaveService>();
+builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
 builder.Services.AddScoped<AttendanceService>();
 
@@ -96,6 +97,10 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<CashService>();
 builder.Services.AddScoped<AdvanceService>();
 builder.Services.AddScoped<JournalEntryService>();
+
+// ---- Administration services ----
+builder.Services.AddScoped<RoleService>();
+builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 

@@ -21,17 +21,56 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
 
         public async Task<EmployeeDto> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
         {
-            var employee = _unitOfWork.Repository<Employee>()
+            var employee = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.Id)
                 .AsNoTracking()
                 .Select(EmployeeDto.ToDto)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (employee == null)
             {
                 _logger.LogWarning("Employee with Id : {Id} NotFound", request.Id);
                 throw new NotFoundException("Employee Not Found");
             }
+
+            var shift = await _unitOfWork.Repository<Shift>()
+                .GetByIdAsync(employee.ShiftId);
+
+            if (shift == null)
+            {
+                _logger.LogWarning("Shift for Employee with Id : {Id} NotFound", request.Id);
+                throw new NotFoundException("Shift Not Found");
+            }
+
+            var DalyAttendance = await _unitOfWork.Repository<DailyAttendanceLog>()
+                .GetAsync(d =>
+                d.EmployeeId == request.Id &&
+                d.Date.Month == DateTime.Today.Month &&
+                d.Date.Year == DateTime.Today.Year);
+
+            employee.TotalAttendance = DalyAttendance.Count();
+
+            employee.TotalLate = DalyAttendance
+                .Where(d => d.TimeIn.HasValue)
+                .Select(d =>
+                {
+                    var timeIn = TimeOnly.FromDateTime(d.TimeIn.Value);
+                    return timeIn > shift.Start
+                        ? (timeIn - shift.Start)
+                        : TimeSpan.Zero;
+                })
+                .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
+
+            employee.TotalOvertime = DalyAttendance
+                .Where(d => d.TimeOut.HasValue)
+                .Select(d =>
+                {
+                    var timeOut = TimeOnly.FromDateTime(d.TimeOut.Value);
+                    return timeOut < shift.End
+                        ? (shift.End - timeOut)
+                        : TimeSpan.Zero;
+                })
+                .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
 
             return employee;
         }
