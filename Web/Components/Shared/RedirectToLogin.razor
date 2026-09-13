@@ -4,6 +4,10 @@
     protected override void OnAfterRender(bool firstRender)
     {
         if (!firstRender) return;
-        Navigation.NavigateTo($"/login?returnUrl={Uri.EscapeDataString(Navigation.Uri)}", forceLoad: true);
+        var current = Navigation.Uri;
+        var loginUri = current.Contains("/portal", StringComparison.OrdinalIgnoreCase)
+            ? "/portal/login"
+            : "/login";
+        Navigation.NavigateTo($"{loginUri}?returnUrl={Uri.EscapeDataString(current)}", forceLoad: true);
     }
 }

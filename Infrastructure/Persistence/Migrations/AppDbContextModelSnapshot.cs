@@ -573,6 +573,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("DepartmentId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EmployeeCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -601,6 +605,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -1316,6 +1324,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<TimeOnly>("End")
                         .HasColumnType("time");
+
+                    b.Property<int>("LateGracePeriod")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()

@@ -1,0 +1,157 @@
+@page "/portal/login"
+@layout Layout.EmptyLayout
+@inject AuthApiService AuthApi
+@inject SessionState Session
+@inject CustomAuthStateProvider AuthStateProvider
+@inject NavigationManager Nav
+@inject IJSRuntime Js
+
+<div class="lgx">
+    <!-- ============ HERO / BLUEPRINT PANEL ============ -->
+    <aside class="lgx-hero lgx-hero--portal">
+        <div class="lgx-hero__grid" aria-hidden="true"></div>
+
+        <header class="lgx-hero__top">
+            <img src="logo_GOey.png" alt="Brilliant System" class="lgx-hero__logo" />
+            <span class="mono lgx-hero__ver">EMP.PORTAL // v0.1</span>
+        </header>
+
+        <div class="lgx-hero__mid">
+            <h1 class="lgx-hero__title">EMPLOYEE<br />PORTAL</h1>
+            <p class="mono lgx-hero__sub">
+                PERSONNEL SELF-SERVICE<br />
+                READ-ONLY PROFILE ACCESS
+            </p>
+
+            <ul class="lgx-meta mono">
+                <li class="lgx-meta__row">
+                    <span>API GATEWAY</span>
+                    <span class="lgx-meta__val"><i class="lgx-dot"></i>:5027 ONLINE</span>
+                </li>
+                <li class="lgx-meta__row">
+                    <span>AUTH MODE</span>
+                    <span class="lgx-meta__val">JWT // BEARER</span>
+                </li>
+                <li class="lgx-meta__row">
+                    <span>ACCESS LEVEL</span>
+                    <span class="lgx-meta__val">SELF ONLY</span>
+                </li>
+                <li class="lgx-meta__row">
+                    <span>CLEARANCE</span>
+                    <span class="lgx-meta__val lgx-meta__val--green">EMPLOYEES ALLOWED</span>
+                </li>
+            </ul>
+        </div>
+
+        <footer class="lgx-stamp mono">
+            PERSONNEL GATEWAY<br />NO. BS-EMP // EST. 2026
+        </footer>
+    </aside>
+
+    <!-- ============ FORM PANE ============ -->
+    <main class="lgx-pane">
+        <div class="lgx-card">
+            <div class="lgx-card__head">
+                <span class="lgx-card__head-title">EMPLOYEE LOGIN</span>
+                <span class="badge badge--blue mono">SELF-SERVICE</span>
+            </div>
+
+            <div class="lgx-card__body">
+                <StatusBar @ref="status" />
+
+                <EditForm Model="form" OnValidSubmit="Submit" class="lgx-form">
+                    <div class="field">
+                        <label class="label" for="email">EMAIL</label>
+                        <InputText id="email" @bind-Value="form.Email" class="input mono" placeholder="employee@brilliant-eng.com" />
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="password">PASSWORD</label>
+                        <div class="pw-field">
+                            <InputText type="@(_showPassword ? "text" : "password")" id="password" @bind-Value="form.Password" class="input mono pw-input" placeholder="********" />
+                            <button type="button" class="pw-toggle" @onclick="TogglePassword" aria-label="Toggle password visibility" title="@(_showPassword ? "Hide password" : "Show password")">
+                                @if (_showPassword)
+                                {
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                        <line x1="1" y1="1" x2="23" y2="23" />
+                                    </svg>
+                                }
+                                else
+                                {
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                }
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full btn--lg" disabled="@busy">
+                        @(busy ? "AUTHORIZING..." : "AUTHORIZE →")
+                    </button>
+                </EditForm>
+
+                <div class="lgx-foot mono">
+                    <span>GATEWAY // http://localhost:5027</span>
+                    <span>© BRILLIANT SYSTEM</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+@code {
+    private LoginModel form = new();
+    private bool busy;
+    private bool _showPassword;
+    public StatusBar status = default!;
+
+    private void TogglePassword() => _showPassword = !_showPassword;
+
+    private sealed class LoginModel
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+
+    private async Task Submit()
+    {
+        busy = true;
+        try
+        {
+            var auth = await AuthApi.PortalLoginAsync(form.Email, form.Password);
+            if (auth is null || string.IsNullOrWhiteSpace(auth.AccessToken))
+                throw new ApiException("Invalid credentials.");
+
+            Session.Set(auth);
+            await Session.PersistAsync();
+            await Js.InvokeVoidAsync("brilliant.exchangeToken", auth.AccessToken);
+
+            string returnUrl = "/portal";
+            try
+            {
+                var uri = new Uri(Nav.Uri);
+                var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+                var ru = query["returnUrl"];
+                if (!string.IsNullOrEmpty(ru) && ru.StartsWith('/')) returnUrl = ru;
+            }
+            catch { }
+
+            Nav.NavigateTo(returnUrl, forceLoad: true);
+        }
+        catch (ApiException ex)
+        {
+            status.Error(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            status.Error($"Connection failed: {ex.Message}");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

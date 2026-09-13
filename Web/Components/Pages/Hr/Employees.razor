@@ -27,113 +27,123 @@
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
-                <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                <DataAnnotationsValidator />
-                <div class="field">
-                    <label class="label">FULL NAME *</label>
-                    <InputText @bind-Value="editing.Name" class="input" />
-                    <ValidationMessage For="() => editing.Name" class="field__error" />
-                </div>
-                <div class="field">
-                    <label class="label">TITLE / SPECIALIZATION</label>
-                    <InputText @bind-Value="editing.TitleSpec" class="input" />
-                </div>
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">FULL NAME *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">TITLE / SPECIALIZATION</label>
+                            <InputText @bind-Value="editing.TitleSpec" class="input" />
+                        </div>
                         <div class="field">
                             <label class="label">EMPLOYEE CODE *</label>
                             <InputText @bind-Value="editing.EmployeeCode" class="input" />
                             <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
                         </div>
-                <div class="field">
-                    <label class="label">DEPARTMENT *</label>
-                    <InputSelect @bind-Value="deptIdString" class="input mono">
-                        <option value="">-- DEPARTMENT --</option>
-                        @foreach (var d in deptOptions)
-                        {
-                            <option value="@d.Id.ToString()">@d.Name</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">HIRING DOC TYPE *</label>
-                    <InputSelect @bind-Value="docTypeIdString" class="input mono">
-                        <option value="">-- DOC TYPE --</option>
-                        @foreach (var t in docTypeOptions)
-                        {
-                            <option value="@t.Id.ToString()">@t.Name</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">SHIFT *</label>
+                        <div class="field">
+                            <label class="label">EMAIL *</label>
+                            <InputText @bind-Value="editing.Email" class="input" />
+                            <ValidationMessage For="() => editing.Email" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">PASSWORD *</label>
+                            <InputText @bind-Value="editing.Password" class="input" />
+                            <ValidationMessage For="() => editing.Password" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">DEPARTMENT *</label>
+                            <InputSelect @bind-Value="deptIdString" class="input mono">
+                                <option value="">-- DEPARTMENT --</option>
+                                @foreach (var d in deptOptions)
+                                {
+                                    <option value="@d.Id.ToString()">@d.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">HIRING DOC TYPE *</label>
+                            <InputSelect @bind-Value="docTypeIdString" class="input mono">
+                                <option value="">-- DOC TYPE --</option>
+                                @foreach (var t in docTypeOptions)
+                                {
+                                    <option value="@t.Id.ToString()">@t.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">SHIFT *</label>
                             <InputSelect @bind-Value="shiftIdString" class="input mono">
-                        <option value="">-- SHIFT --</option>
-                        @foreach (var s in shiftOptions)
-                        {
-                            <option value="@s.Id.ToString()">@s.Name</option>
-                        }
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">LEVEL *</label>
-                    <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
-                        <option value="0">JUNIOR</option>
-                        <option value="1">MID</option>
-                        <option value="2">SENIOR</option>
-                        <option value="3">INTERIOR</option>
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">CONTRACT *</label>
-                    <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
-                        <option value="0">FULL TIME</option>
-                        <option value="1">REOMTE</option>
-                        <option value="2">PART TIME</option>
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">STATUS *</label>
-                    <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
-                        <option value="0">ACTIVE</option>
-                        <option value="1">INACTIVE</option>
-                        <option value="2">TERMINATED</option>
-                    </InputSelect>
-                </div>
-                <div class="field">
-                    <label class="label">HIRING DATE *</label>
-                    <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">AGE</label>
-                    <InputNumber @bind-Value="editing.Age" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">EXPERIENCE (YEARS)</label>
-                    <InputNumber @bind-Value="editing.YearsOfExperience" class="input mono" />
-                </div>
-                <div class="field">
-                    <label class="label">GRADUATION UNIVERSITY</label>
-                    <InputText @bind-Value="editing.GraduationUniversity" class="input" />
-                </div>
+                                <option value="">-- SHIFT --</option>
+                                @foreach (var s in shiftOptions)
+                                {
+                                    <option value="@s.Id.ToString()">@s.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">LEVEL *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
+                                <option value="0">JUNIOR</option>
+                                <option value="1">MID</option>
+                                <option value="2">SENIOR</option>
+                                <option value="3">INTERIOR</option>
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">CONTRACT *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
+                                <option value="0">FULL TIME</option>
+                                <option value="1">REOMTE</option>
+                                <option value="2">PART TIME</option>
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">STATUS *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
+                                <option value="0">ACTIVE</option>
+                                <option value="1">INACTIVE</option>
+                                <option value="2">TERMINATED</option>
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">HIRING DATE *</label>
+                            <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">AGE</label>
+                            <InputNumber @bind-Value="editing.Age" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">EXPERIENCE (YEARS)</label>
+                            <InputNumber @bind-Value="editing.YearsOfExperience" class="input mono" />
+                        </div>
+                        <div class="field">
+                            <label class="label">GRADUATION UNIVERSITY</label>
+                            <InputText @bind-Value="editing.GraduationUniversity" class="input" />
+                        </div>
 
-                <div class="checks field--wide">
-                    <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> DISABILITY</label>
-                    <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> SOCIAL INSURANCE</label>
-                    <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> MEDICAL (GOV) INSURANCE</label>
-                </div>
+                        <div class="checks field--wide">
+                            <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> DISABILITY</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> SOCIAL INSURANCE</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> MEDICAL (GOV) INSURANCE</label>
+                        </div>
 
-                <div class="field field--wide section-divider">
-                    <span class="mono editor__subtitle">// FINANCIAL DATA</span>
-                </div>
-                <div class="field">
-                    <label class="label">SALARY</label>
-                    <InputNumber @bind-Value="editing.Salary" class="input mono" />
-                </div>
+                        <div class="field field--wide section-divider">
+                            <span class="mono editor__subtitle">// FINANCIAL DATA</span>
+                        </div>
+                        <div class="field">
+                            <label class="label">SALARY</label>
+                            <InputNumber @bind-Value="editing.Salary" class="input mono" />
+                        </div>
 
-                <div class="form__actions field--wide">
-                    <button type="submit" class="btn btn--primary">SAVE EMPLOYEE</button>
-                    <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
-                </div>
-            </EditForm>
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">SAVE EMPLOYEE</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                        </div>
+                    </EditForm>
                 </div>
             </div>
         </div>
@@ -269,6 +279,7 @@
             TitleSpec = e.TitleSpec,
             GraduationUniversity = e.GraduationUniversity,
             EmployeeCode = e.EmployeeCode,
+            Email = e.Email,
             Level = ParseLevel(e.Level),
             ContractType = ParseContract(e.ContractType),
             Status = ParseStatus(e.Status),
@@ -288,7 +299,10 @@
 
     private static int ParseLevel(string s) => s switch
     {
-        "Mid" => 1, "Senior" => 2, "Interior" => 3, _ => 0
+        "Mid" => 1,
+        "Senior" => 2,
+        "Interior" => 3,
+        _ => 0
     };
     private static int ParseContract(string s) => s switch
     {
@@ -298,7 +312,9 @@
     };
     private static int ParseStatus(string s) => s switch
     {
-        "Inactive" => 1, "Terminated" => 2, _ => 0
+        "Inactive" => 1,
+        "Terminated" => 2,
+        _ => 0
     };
 
     private async Task Save()
@@ -313,6 +329,8 @@
             var req = new EmployeeSaveRequest
             {
                 Name = editing.Name,
+                Email = editing.Email,
+                Password = editing.Password,
                 GraduationUniversity = editing.GraduationUniversity,
                 TitleSpec = editing.TitleSpec,
                 Level = editing.Level,
@@ -365,6 +383,8 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
         public string EmployeeCode { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
         public string GraduationUniversity { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public int Level { get; set; }

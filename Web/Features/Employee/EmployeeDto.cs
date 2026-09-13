@@ -7,10 +7,13 @@ public class EmployeeDto
     public string GraduationUniversity { get; set; } = string.Empty;
     public string TitleSpec { get; set; } = string.Empty;
     public string Level { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
     public string EmployeeCode { get; set; } = string.Empty;
     public int Age { get; set; }
     public bool IsDisability { get; set; }
     public TimeSpan TotalLate { get; set; }
+    public TimeSpan TotalLateGrace { get; set; }
     public int TotalAttendance { get; set; }
     public TimeSpan TotalOvertime { get; set; }
     public int YearsOfExperience { get; set; }

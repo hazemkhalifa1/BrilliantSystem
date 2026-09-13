@@ -39,8 +39,9 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.DeleteJou
                     var account = await _unitOfWork.Repository<Account>().GetByIdAsync(line.AccountId, cancellationToken);
                     if (account is not null)
                     {
-                        account.TotalDr -= line.DebitAmount;
-                        account.TotalCr -= line.CreditAmount;
+                        account.TotalDr -= line.DebitAmount < 0 ? account.TotalDr = 0 : account.TotalDr -= line.DebitAmount;
+
+                        account.TotalCr -= line.CreditAmount < 0 ? account.TotalCr = 0 : account.TotalCr -= line.CreditAmount;
                     }
                     _unitOfWork.Repository<JournalEntryLine>().Delete(line);
                 }

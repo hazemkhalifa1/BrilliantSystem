@@ -7,6 +7,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveR
     {
         public string? Search { get; set; }
         public DateOnly? DateSearch { get; set; }
+        public Guid? EmployeeId { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 20;
     }

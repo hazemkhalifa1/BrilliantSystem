@@ -61,6 +61,7 @@
                 <table class="table table--kv">
                     <tbody>
                         <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
+                        <tr><td class="mono muted">EMAIL</td><td>@employee.Email</td></tr>
                         <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
                         <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
                         <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
@@ -82,6 +83,7 @@
                         <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaveCount</td></tr>
                         <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
                         <tr><td class="mono muted">TOTAL LATE</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
+                        <tr><td class="mono muted">TOTAL LATE GRACE</td><td class="mono">@employee.TotalLateGrace.ToString("c")</td></tr>
                         <tr><td class="mono muted">TOTAL OVERTIME</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
                 </table>

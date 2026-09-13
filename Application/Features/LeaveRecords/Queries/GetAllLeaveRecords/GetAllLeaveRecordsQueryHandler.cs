@@ -21,6 +21,8 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveR
         public async Task<PagedResult<LeaveRecordDto>> Handle(GetAllLeaveRecordsQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<LeaveRecord>().Query();
+            if (request.EmployeeId is not null)
+                query = query.Where(lr => lr.EmployeeId == request.EmployeeId);
             if (!string.IsNullOrEmpty(request.Search))
                 query = query.Where(lr => lr.Employee.Name.Contains(request.Search));
 

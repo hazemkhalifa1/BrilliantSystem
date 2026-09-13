@@ -29,6 +29,6 @@ public class AuthResponse
         AccessToken = token.AccessToken,
         RefreshToken = token.RefreshToken,
         AccessTokenExpiresAtUtc = token.AccessTokenExpiresAtUtc,
-        RefreshTokenExpiresAtUtc = token.RefreshTokenExpiresAtUtc,
+        RefreshTokenExpiresAtUtc = token.RefreshTokenExpiresAtUtc ?? DateTime.UtcNow.AddMinutes(30),
     };
 }

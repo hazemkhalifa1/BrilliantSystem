@@ -1,0 +1,291 @@
+@page "/portal"
+@layout PortalLayout
+@attribute [Authorize]
+@inject PortalService Api
+
+<PageTitle>@(employee?.Name ?? "Employee") // Brilliant System Portal</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">PERSONNEL FILE // READ-ONLY</div>
+            <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING FILE...</div>
+    }
+    else if (employee is null)
+    {
+        <div class="empty mono">RECORD NOT FOUND.</div>
+    }
+    else
+    {
+        <section class="spec-grid">
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">DEPARTMENT</span>
+                <span class="spec-box__value">@employee.DepartmentName.ToUpper()</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">LEVEL / CONTRACT</span>
+                <span class="spec-box__value">@($"{employee.Level.ToUpper()} // {employee.ContractType.ToUpper()}")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">STATUS</span>
+                <span class="spec-box__value">@employee.Status.ToUpper()</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">HIRING DATE</span>
+                <span class="spec-box__value mono">@employee.HiringDate.ToString("yyyy-MM-dd")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">SERVICE TIME</span>
+                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} YRS // " : "")@MonthOfService MONTH</span>
+            </div>
+            <div class="spec-box spec-box--red">
+                <span class="spec-box__label mono">SALARY</span>
+                <span class="spec-box__value mono">@employee.Salary.ToString("N2")</span>
+            </div>
+        </section>
+
+        <div class="two-col">
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// EMPLOYMENT DATA</span></div>
+                <table class="table table--kv">
+                    <tbody>
+                        <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
+                        <tr><td class="mono muted">EMAIL</td><td>@employee.Email</td></tr>
+                        <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
+                        <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
+                        <tr><td class="mono muted">DISABILITY</td><td>@(employee.IsDisability ? "YES" : "NO")</td></tr>
+                        <tr><td class="mono muted">SOCIAL INSURANCE</td><td>@(employee.SocialInsurance ? "YES" : "NO")</td></tr>
+                        <tr><td class="mono muted">MEDICAL INSURANCE</td><td>@(employee.MedicalGovInsurance ? "YES" : "NO")</td></tr>
+                        <tr><td class="mono muted">DOC TYPE (HIRING)</td><td>@employee.HiringDocTypeName</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// LEAVE BALANCES</span></div>
+                <table class="table table--kv">
+                    <tbody>
+                        <tr><td class="mono muted">SHIFT</td><td class="mono">@employee.ShiftName</td></tr>
+                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Sum(l=>l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
+                        <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaves.Count</td></tr>
+                        <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
+                        <tr><td class="mono muted">TOTAL LATE</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
+                        <tr><td class="mono muted">TOTAL LATE GRACE</td><td class="mono">@employee.TotalLateGrace.ToString("c")</td></tr>
+                        <tr><td class="mono muted">TOTAL OVERTIME</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">// REQUIRED HIRING DOCUMENTS</span>
+                <span class="mono">@uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId)) / @requiredDocs.Count ON FILE</span>
+            </div>
+
+            @if (docLoading)
+            {
+                <div class="empty mono">LOADING DOCUMENTS...</div>
+            }
+            else if (requiredDocs.Count == 0)
+            {
+                <div class="empty mono">
+                    NO REQUIRED DOCS CONFIGURED.<br />
+                    <span class="muted">CONTACT HR IF YOU BELIEVE THIS IS AN ERROR.</span>
+                </div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>DOCUMENT</th>
+                            <th>STATUS</th>
+                            <th>FILE NAME</th>
+                            <th>PREVIEW</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in requiredDocs)
+                        {
+                            var up = uploadedDocs.FirstOrDefault(u => u.HiringDocId == doc.Id);
+                            <tr>
+                                <td>@doc.Name</td>
+                                <td>
+                                    @if (up is null)
+                                    {
+                                        <span class="badge badge--red mono">MISSING</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge--blue mono">ON FILE</span>
+                                    }
+                                </td>
+                                <td class="mono">
+                                    @if (up is null)
+                                    {
+                                        <span class="muted">—</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@FileNameOf(up.FilePath)</span>
+                                        @if (up.UploadDate.HasValue)
+                                        {
+                                            <span class="muted"> // @up.UploadDate.Value.ToString("yyyy-MM-dd")</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (up is not null)
+                                    {
+                                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
+                                            @(previewing == up.Id ? "OPENING…" : "PREVIEW")
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">// RECENT LEAVE RECORDS (@leaves.Count)</span></div>
+            @if (leaves.Count == 0)
+            {
+                <div class="empty mono">NO LEAVE RECORDS.</div>
+            }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in leaves)
+                        {
+                            <tr>
+                                <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
+                                <td class=" mono">@l.Days</td>
+                                <td>@l.Notes</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    }
+</div>
+
+@if (previewUrl is not null)
+{
+    <div class="modal-backdrop">
+        <div class="modal modal--wide doc-preview">
+            <div class="modal__head">
+                <span class="modal__title">@previewTitle</span>
+                <button type="button" class="modal__close mono" @onclick="ClosePreview" title="CLOSE">&times;</button>
+            </div>
+            <iframe src="@previewUrl" class="doc-preview__frame" title="@previewTitle"></iframe>
+        </div>
+    </div>
+}
+
+@code {
+    public StatusBar status = default!;
+
+    private EmployeeDto? employee;
+    private List<LeaveRecordDto> leaves = new();
+    private bool loading = true;
+    private int MonthOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 30));
+    private int YearsOfService => employee is null ? 0 : Math.Max(0, MonthOfService / 12);
+
+    private HiringDocTypeDto? docType;
+    private List<HiringDocItem> requiredDocs => docType?.HiringDocDtos ?? new();
+    private List<EmployeeHiringDocDto> uploadedDocs = new();
+    private bool docLoading;
+    private Guid? previewing;
+    private string? previewUrl;
+    private string previewTitle = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { employee = await Api.GetMyProfileAsync(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        try
+        {
+            var all = await Api.GetMyLeavesAsync();
+            leaves = all?.Items ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        if (employee is not null) await LoadDocsAsync();
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private async Task LoadDocsAsync()
+    {
+        docLoading = true;
+        try
+        {
+            if (employee!.HiringDocTypeId != Guid.Empty)
+                docType = await Api.GetMyDocTypeAsync(employee.HiringDocTypeId);
+            uploadedDocs = (await Api.GetMyDocsAsync())?.Items ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { docLoading = false; StateHasChanged(); }
+    }
+
+    private static string FileNameOf(string path) =>
+        string.IsNullOrEmpty(path) ? "-" : path[(path.LastIndexOf('\\') + 1)..];
+
+    private async Task PreviewDoc(EmployeeHiringDocDto up)
+    {
+        previewing = up.Id;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.GetMyDocFileAsync(up.Id);
+            previewTitle = $"{up.HiringDocName} // {FileNameOf(up.FilePath)}";
+            previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(up.FilePath));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { previewing = null; StateHasChanged(); }
+    }
+
+    private async Task ClosePreview()
+    {
+        if (previewUrl is not null)
+            await JS.InvokeVoidAsync("brilliant.revokeBlobUrl", previewUrl);
+        previewUrl = null;
+        StateHasChanged();
+    }
+
+    private static string ContentTypeOf(string path) =>
+        Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf",
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            _ => "application/octet-stream"
+        };
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+}

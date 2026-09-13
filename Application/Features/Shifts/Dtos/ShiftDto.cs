@@ -9,6 +9,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Dtos
         public string Name { get; set; } = string.Empty;
         public TimeOnly Start { get; set; }
         public TimeOnly End { get; set; }
+        public int LateGracePeriod { get; set; }
 
         public static Expression<Func<Shift, ShiftDto>> ToDto =>
 
@@ -17,7 +18,8 @@ namespace BrilliantSystem.Application.Features.Shifts.Dtos
                 Id = s.Id,
                 Name = s.Name,
                 Start = s.Start,
-                End = s.End
+                End = s.End,
+                LateGracePeriod = s.LateGracePeriod
             };
 
     }

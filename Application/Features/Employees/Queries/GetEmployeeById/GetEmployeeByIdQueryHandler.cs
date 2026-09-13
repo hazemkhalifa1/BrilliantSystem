@@ -55,9 +55,24 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
                 .Select(d =>
                 {
                     var timeIn = TimeOnly.FromDateTime(d.TimeIn.Value);
-                    return timeIn > shift.Start
-                        ? (timeIn - shift.Start)
+                    var graceEnd = shift.Start.AddMinutes(shift.LateGracePeriod);
+                    return timeIn > graceEnd
+                        ? (timeIn - graceEnd)
                         : TimeSpan.Zero;
+                })
+                .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
+
+            employee.TotalLateGrace = DalyAttendance
+                .Where(d => d.TimeIn.HasValue)
+                .Select(d =>
+                {
+                    var timeIn = TimeOnly.FromDateTime(d.TimeIn.Value);
+                    var graceEnd = shift.Start.AddMinutes(shift.LateGracePeriod);
+                    if (timeIn > shift.Start && timeIn <= graceEnd)
+                        return timeIn - shift.Start;
+                    else if (timeIn > graceEnd)
+                        return TimeSpan.FromMinutes(shift.LateGracePeriod);
+                    return TimeSpan.Zero;
                 })
                 .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
 

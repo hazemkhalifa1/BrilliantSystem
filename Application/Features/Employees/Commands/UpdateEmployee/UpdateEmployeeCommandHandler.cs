@@ -45,6 +45,11 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
                 }
             }
 
+            if (!string.IsNullOrEmpty(request.Password))
+            {
+                oldEntity.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            }
+
             UpdateEmployeeCommand.ToEntity(request, ref oldEntity);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);

@@ -8,6 +8,8 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
     public record CreateEmployeeCommand : IQuery<EmployeeDto>
     {
         public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = null!;
+        public string Password { get; set; } = null!;
         public string GraduationUniversity { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public EmployeeLevels Level { get; set; }
@@ -33,6 +35,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 GraduationUniversity = command.GraduationUniversity,
                 TitleSpec = command.TitleSpec,
                 EmployeeCode = command.EmployeeCode,
+                Email = command.Email,
                 Level = command.Level,
                 Age = command.Age,
                 ShiftId = command.ShiftId,

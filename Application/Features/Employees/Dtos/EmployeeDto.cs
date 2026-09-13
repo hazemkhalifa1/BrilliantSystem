@@ -13,12 +13,14 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public int Age { get; set; }
         public bool IsDisability { get; set; }
         public TimeSpan TotalLate { get; set; }
+        public TimeSpan TotalLateGrace { get; set; }
         public int TotalAttendance { get; set; }
         public TimeSpan TotalOvertime { get; set; }
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
         public string ContractType { get; set; } = string.Empty;
         public string EmployeeCode { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public string Status { get; set; } = string.Empty;
@@ -46,6 +48,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 ShiftId = e.ShiftId,
                 IsDisability = e.IsDisability,
                 EmployeeCode = e.EmployeeCode,
+                Email = e.Email,
                 YearsOfExperience = e.YearsOfExperience,
                 HiringDate = e.HiringDate,
                 ContractType = e.ContractType.ToString(),
@@ -67,6 +70,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             GraduationUniversity = e.GraduationUniversity,
             TitleSpec = e.TitleSpec,
             Level = e.Level.ToString(),
+            Email = e.Email,
             Age = e.Age,
             IsDisability = e.IsDisability,
             YearsOfExperience = e.YearsOfExperience,

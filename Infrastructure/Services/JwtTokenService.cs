@@ -1,7 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Interfaces;
@@ -13,6 +9,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace BrilliantSystem.Infrastructure.Services;
 
@@ -38,6 +38,17 @@ public sealed class JwtTokenService : IJwtTokenService
         _userManager = userManager;
         _roleManager = roleManager;
         _unitOfWork = unitOfWork;
+    }
+
+    public async Task<JwtToken> GeneratePortalTokensAsync(Employee employee, string? createdByIp = null, CancellationToken cancellationToken = default)
+    {
+        var accessToken = await CreatePortalAccessToken(employee);
+        return new JwtToken(
+            UserId: employee.Id.ToString(),
+            AccessToken: accessToken,
+            null,
+            AccessTokenExpiresAtUtc: DateTime.UtcNow.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
+            null);
     }
 
     public async Task<JwtToken> GenerateTokensAsync(
@@ -185,4 +196,30 @@ public sealed class JwtTokenService : IJwtTokenService
             ExpiresAtUtc = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryDays),
             CreatedByIp = ipAddress ?? "unknown",
         };
+
+    private async Task<string> CreatePortalAccessToken(Employee employee)
+    {
+        var now = DateTime.UtcNow;
+
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, employee.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, employee.Email ?? string.Empty),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(ClaimTypes.NameIdentifier, employee.Id.ToString()),
+        };
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var securityToken = new JwtSecurityToken(
+            issuer: _jwtSettings.Issuer,
+            audience: _jwtSettings.Audience,
+            claims: claims,
+            notBefore: now,
+            expires: now.AddMinutes(_jwtSettings.AccessTokenExpiryMinutes),
+            signingCredentials: credentials);
+
+        return new JwtSecurityTokenHandler().WriteToken(securityToken);
+    }
 }

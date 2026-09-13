@@ -39,6 +39,12 @@
                         </div>
 
                         <div class="field field--wide">
+                            <label class="label">LATE GRACE PERIOD (minutes) *</label>
+                            <InputNumber @bind-Value="editing.LateGracePeriod" class="input" />
+                            <ValidationMessage For="() => editing.LateGracePeriod" class="field__error" />
+                        </div>
+
+                        <div class="field field--wide">
                             <label class="label">END TIME *</label>
                             <InputDate Type="InputDateType.Time" @bind-Value="editing.End" class="input" />
                             <ValidationMessage For="() => editing.End" class="field__error" />
@@ -68,13 +74,14 @@
         else
         {
             <table class="table">
-                <thead><tr><th>NAME</th><th>START TIME</th><th>END TIME</th><th>ACTIONS</th></tr></thead>
+                <thead><tr><th>NAME</th><th>START TIME</th><th>Late Grace Period</th><th>END TIME</th><th>ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var d in items)
                     {
                         <tr>
                             <td>@d.Name</td>
                             <td>@d.Start.ToString("HH:mm")</td>
+                            <td>@d.LateGracePeriod min</td>
                             <td>@d.End.ToString("HH:mm")</td>
                             <td class="actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">EDIT</button>
@@ -115,12 +122,12 @@
 
     private void OpenCreate() { isEdit = false; editing = new ShiftForm(); }
     private void CloseEditor() => editing = null;
-    private void OpenEdit(ShiftDto d) { isEdit = true; editing = new ShiftForm { Id = d.Id, Name = d.Name, Start = d.Start, End = d.End }; }
+    private void OpenEdit(ShiftDto d) { isEdit = true; editing = new ShiftForm { Id = d.Id, Name = d.Name, Start = d.Start, End = d.End, LateGracePeriod = d.LateGracePeriod }; }
 
     private async Task Save()
     {
         if (editing is null) return;
-        var req = new ShiftSaveRequest { Name = editing.Name, Start = editing.Start, End = editing.End };
+        var req = new ShiftSaveRequest { Name = editing.Name, Start = editing.Start, End = editing.End, LateGracePeriod = editing.LateGracePeriod };
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
@@ -146,6 +153,9 @@
         public string Name { get; set; } = string.Empty;
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Start time is required.")]
         public TimeOnly Start { get; set; }
+
+        public int LateGracePeriod { get; set; }
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "End time is required.")]
         public TimeOnly End { get; set; }
     }

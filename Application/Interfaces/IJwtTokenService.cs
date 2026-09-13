@@ -18,6 +18,11 @@ public interface IJwtTokenService
         string? createdByIp = null,
         CancellationToken cancellationToken = default);
 
+    Task<JwtToken> GeneratePortalTokensAsync(
+        Employee employee,
+        string? createdByIp = null,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Validates a refresh token, revokes it (rotation) and issues a new
     /// access token + refresh token pair for the same user.

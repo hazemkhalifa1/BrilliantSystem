@@ -12,6 +12,6 @@ namespace BrilliantSystem.Application.Common;
 public sealed record JwtToken(
     string UserId,
     string AccessToken,
-    string RefreshToken,
+    string? RefreshToken,
     DateTime AccessTokenExpiresAtUtc,
-    DateTime RefreshTokenExpiresAtUtc);
+    DateTime? RefreshTokenExpiresAtUtc);

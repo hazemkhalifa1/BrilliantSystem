@@ -1268,3 +1268,53 @@ select.input option,
     .je-lines-table { min-width: 720px; }
     .je-main-table { min-width: 800px; }
 }
+
+/* ============ EMPLOYEE PORTAL ============ */
+
+.portal-shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+.portal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 24px;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-bottom: 4px solid var(--secondary);
+    flex-wrap: wrap;
+}
+
+.portal-head__brand { display: flex; align-items: center; gap: 14px; }
+
+.portal-head__logo {
+    height: 40px;
+    width: auto;
+    display: block;
+    background: var(--container-lowest);
+    padding: 5px 8px;
+    box-shadow: 4px 4px 0 var(--secondary);
+}
+
+.portal-head__titles { display: grid; gap: 1px; }
+
+.portal-head__tag { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--on-primary); }
+.portal-head__env { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: var(--on-primary-container); }
+
+.portal-head__user { display: flex; align-items: center; gap: 12px; }
+.portal-head__email { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--secondary-container); word-break: break-all; }
+
+.portal-head__user .btn--danger-ghost { width: auto; }
+
+.portal-body {
+    flex: 1;
+    background:
+        repeating-linear-gradient(45deg, transparent 0 34px, rgba(7, 91, 189, 0.035) 34px 36px),
+        var(--surface);
+    padding: 32px 24px 64px;
+}
+
+.portal-body .page { padding: 0; max-width: 1280px; margin: 0 auto; }
+
+.lgx-hero--portal { border-right-color: var(--secondary); }
+.lgx-meta__val--green { color: #3fbf6f; }

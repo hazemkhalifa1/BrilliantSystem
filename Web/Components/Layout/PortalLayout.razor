@@ -1,0 +1,41 @@
+@inherits LayoutComponentBase
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<div class="portal-shell">
+    <header class="portal-head">
+        <div class="portal-head__brand">
+            <img src="logo_GOey.png" alt="Brilliant System" class="portal-head__logo" />
+            <div class="portal-head__titles">
+                <span class="mono portal-head__tag">EMPLOYEE PORTAL</span>
+                <span class="mono portal-head__env">SELF-SERVICE // READ ONLY</span>
+            </div>
+        </div>
+        <div class="portal-head__user">
+            <span class="mono portal-head__email">@UserEmail</span>
+            <button type="button" class="btn btn--sm btn--danger-ghost" @onclick="Logout">LOG OUT</button>
+        </div>
+    </header>
+    <main class="portal-body">
+        @Body
+    </main>
+</div>
+
+@code {
+    private string UserEmail { get; set; } = "EMPLOYEE";
+
+    protected override void OnInitialized()
+    {
+        var email = AuthState.CurrentUser?.FindFirst("email")?.Value
+                 ?? AuthState.CurrentUser?.Identity?.Name;
+        UserEmail = string.IsNullOrEmpty(email) ? "EMPLOYEE" : email.ToUpperInvariant();
+    }
+
+    private async Task Logout()
+    {
+        try { await Js.InvokeVoidAsync("brilliant.logout"); } catch { }
+        await AuthState.NotifySignOutAsync();
+        Navigation.NavigateTo("/portal/login", forceLoad: true);
+    }
+}

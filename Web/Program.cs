@@ -98,6 +98,9 @@ builder.Services.AddScoped<CashService>();
 builder.Services.AddScoped<AdvanceService>();
 builder.Services.AddScoped<JournalEntryService>();
 
+// ---- Employee Portal ----
+builder.Services.AddScoped<PortalService>();
+
 // ---- Administration services ----
 builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<UserService>();

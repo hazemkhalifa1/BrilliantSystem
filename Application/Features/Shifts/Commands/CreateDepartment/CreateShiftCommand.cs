@@ -9,6 +9,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
         public string Name { get; set; } = string.Empty;
         public TimeOnly Start { get; set; }
         public TimeOnly End { get; set; }
+        public int LateGracePeriod { get; set; }
 
         public static Shift ToEntity(CreateShiftCommand command)
         {
@@ -16,7 +17,8 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
             {
                 Name = command.Name,
                 Start = command.Start,
-                End = command.End
+                End = command.End,
+                LateGracePeriod = command.LateGracePeriod
             };
         }
     }

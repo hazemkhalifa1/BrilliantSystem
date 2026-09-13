@@ -12,6 +12,9 @@ public class AuthApiService
     public async Task<AuthResponseDto?> LoginAsync(string email, string password, CancellationToken ct = default)
         => await SendAsync("Auth/login", new LoginRequest(email, password), ct);
 
+    public async Task<AuthResponseDto?> PortalLoginAsync(string email, string password, CancellationToken ct = default)
+        => await SendAsync("Auth/portal-login", new LoginRequest(email, password), ct);
+
     public async Task<AuthResponseDto?> RefreshAsync(string refreshToken, CancellationToken ct = default)
         => await SendAsync("Auth/refresh", new RefreshRequest(refreshToken), ct);
 

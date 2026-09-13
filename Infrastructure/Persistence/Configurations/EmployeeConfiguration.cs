@@ -41,11 +41,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .WithMany(hdt => hdt.Employees)
                    .HasForeignKey(e => e.HiringDocTypeId)
                    .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(e => e.ApplicationUser)
-                   .WithOne()
-                   .HasForeignKey<Employee>(e => e.ApplicationUserId)
-                   .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

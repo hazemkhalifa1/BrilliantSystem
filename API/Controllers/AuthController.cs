@@ -35,6 +35,18 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<AuthResponse>.SuccessResult(result, "Logged in."));
         }
 
+        [HttpPost("portal-login")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+        public async Task<ActionResult<ApiResponse<AuthResponse>>> PortalLogin(
+            [FromBody] PortalLoginQuery query,
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(query, cancellationToken);
+            return Ok(ApiResponse<AuthResponse>.SuccessResult(result, "Logged in."));
+        }
+
         [HttpPost("refresh")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status200OK)]

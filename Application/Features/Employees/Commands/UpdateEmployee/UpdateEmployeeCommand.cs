@@ -14,6 +14,8 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public EmployeeLevels Level { get; set; }
         public int Age { get; set; }
         public string EmployeeCode { get; set; } = string.Empty;
+        public string Email { get; set; } = null!;
+        public string Password { get; set; }
         public bool IsDisability { get; set; }
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
@@ -21,7 +23,6 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
-        public decimal AnnualBalance { get; set; }
         public decimal Salary { get; set; }
         public decimal Imprest { get; set; }
         public Guid HiringDocTypeId { get; set; }
@@ -35,6 +36,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             entity.TitleSpec = command.TitleSpec;
             entity.Level = command.Level;
             entity.EmployeeCode = command.EmployeeCode;
+            entity.Email = command.Email;
             entity.Age = command.Age;
             entity.ShiftId = command.ShiftId;
             entity.IsDisability = command.IsDisability;
