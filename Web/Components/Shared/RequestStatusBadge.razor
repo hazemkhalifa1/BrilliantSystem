@@ -1,0 +1,23 @@
+<span class="badge badge--@CssClass mono">@Label</span>
+
+@code {
+    [Parameter] public int Status { get; set; }
+
+    private string Label => Status switch
+    {
+        0 => "IN PROGRESS",
+        1 => "APPROVED",
+        2 => "REJECTED",
+        3 => "CANCELLED",
+        _ => Status.ToString()
+    };
+
+    private string CssClass => Status switch
+    {
+        0 => "amber",
+        1 => "blue",
+        2 => "red",
+        3 => "black",
+        _ => "black"
+    };
+}

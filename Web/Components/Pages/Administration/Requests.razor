@@ -1,0 +1,133 @@
+@page "/administration/requests"
+@attribute [Authorize]
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+
+<PageTitle>Requests // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">ADMINISTRATION // APPROVAL REQUESTS</div>
+            <h1 class="page__title">REQUESTS</h1>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@requests.Items.Count OF @requests.TotalCount REQUESTS</span>
+            <select class="input select--sm" @onchange="OnTypeChanged">
+                <option value="">ALL TYPES</option>
+                <option value="0">LEAVE REQUEST</option>
+                <option value="1">EXPENSE REQUEST</option>
+                <option value="2">PURCHASE REQUEST</option>
+            </select>
+            <div class="search">
+                <input type="text" class="input" placeholder="SEARCH REQUESTER / ID..." @bind="search" @onkeydown="OnSearchKey" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE REQUESTS.VIEW</div>
+        }
+        else if (requests.Items.Count == 0)
+        {
+            <div class="empty mono">NO REQUESTS FOUND.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead><tr><th>REQUESTER</th><th>TYPE</th><th>STATUS</th><th>NEXT STEP</th><th>SUBMITTED</th><th class="align-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var r in requests.Items)
+                    {
+                        <tr>
+                            <td>@r.RequestedByName</td>
+                            <td><span class="badge badge--blue mono">@RequestTypeLabel(r.RequestType)</span></td>
+                            <td><RequestStatusBadge Status="r.Status" /></td>
+                            <td class="mono">@NextStepOf(r)</td>
+                            <td class="mono muted">@r.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                            <td class="actions align-r">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(r.Id)">OPEN</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <Pager Page="@requests.Page"
+                   TotalCount="@requests.TotalCount"
+                   TotalPages="@requests.TotalPages"
+                   HasNext="@requests.HasNext"
+                   PageSize="@requests.PageSize"
+                   OnPageChanged="OnPageChanged" />
+        }
+    </section>
+</div>
+
+@code {
+    public StatusBar status = default!;
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private PagedDto<RequestDto> requests = new();
+    private bool loading = true;
+    private string? search;
+    private string? typeFilter;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private static string RequestTypeLabel(int value) => value switch
+    {
+        0 => "LEAVE REQUEST",
+        1 => "EXPENSE REQUEST",
+        2 => "PURCHASE REQUEST",
+        _ => value.ToString()
+    };
+
+    private static string NextStepOf(RequestDto r)
+    {
+        var step = r.WorkflowInstance?.Steps.OrderBy(s => s.Order).FirstOrDefault(s => s.Status == 1);
+        return step is null ? "—" : $"STEP {step.Order}";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load(int page = 1)
+    {
+        loading = true;
+        try
+        {
+            int? type = int.TryParse(typeFilter, out var t) ? t : null;
+            requests = (await Api.GetAllAsync(search, type, page, 20)) ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnPageChanged(int page) => await Load(page);
+
+    private void OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") _ = Load(1);
+    }
+
+    private async Task OnTypeChanged(ChangeEventArgs e)
+    {
+        typeFilter = e.Value?.ToString();
+        await Load(1);
+    }
+
+    private void Open(Guid id) => Nav.NavigateTo($"/administration/requests/{id}");
+}

@@ -7,13 +7,16 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
         public CreateLeaveRecordCommandValidation()
         {
             RuleFor(x => x.EmployeeId)
-                .NotEmpty();
+                .NotEmpty().WithMessage("Employee Id is required");
 
             RuleFor(x => x.Days)
-                .GreaterThan(0);
+                .GreaterThan(0).WithMessage("Days must be greater than 0 ");
 
             RuleFor(x => x.LeaveDate)
-                .NotEmpty();
+                .NotEmpty().WithMessage("Leave Date is required");
+
+            RuleFor(x => x.Reason)
+                .IsInEnum().WithMessage("Reason is required");
         }
     }
 }

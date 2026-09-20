@@ -23,4 +23,10 @@ public class PortalService(ApiClient api)
 
     public Task<byte[]> GetMyDocFileAsync(Guid id, CancellationToken ct = default)
         => api.GetFileAsync($"Portal/docs/{id}/file", ct);
+
+    public Task<bool> CreateLeaveRequestAsync(CreateLeaveRequestDto payload, CancellationToken ct = default)
+        => api.PostAsync<CreateLeaveRequestDto, bool>("LeaveRequest/create", payload, ct);
+
+    public Task<bool> CancelLeaveRequestAsync(CancelLeaveRequestDto payload, CancellationToken ct = default)
+        => api.PostAsync<CancelLeaveRequestDto, bool>("LeaveRequest/cancel", payload, ct);
 }

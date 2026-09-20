@@ -23,7 +23,7 @@ namespace BrilliantSystem.Application.Features.Departments.Queries.GetAllDepartm
             var query = _unitOfWork.Repository<Department>().Query();
 
             if (!string.IsNullOrEmpty(request.Search))
-                query = query.Where(d => d.Name.Contains(request.Search.Trim()));
+                query = query.Where(d => d.Name.Contains(request.Search.Trim()) || d.Manager != null && d.Manager.Name.Contains(request.Search.Trim()));
 
             var totalCount = await query.CountAsync(cancellationToken);
 

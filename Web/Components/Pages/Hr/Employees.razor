@@ -39,6 +39,14 @@
                             <InputText @bind-Value="editing.TitleSpec" class="input" />
                         </div>
                         <div class="field">
+                            <label class="label">PERSONAL PHONE NUMBER</label>
+                            <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">COMPANY PHONE NUMBER</label>
+                            <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
+                        </div>
+                        <div class="field">
                             <label class="label">EMPLOYEE CODE *</label>
                             <InputText @bind-Value="editing.EmployeeCode" class="input" />
                             <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
@@ -278,6 +286,8 @@
             Name = e.Name,
             TitleSpec = e.TitleSpec,
             GraduationUniversity = e.GraduationUniversity,
+            CompanyPhoneNumber = e.CompanyPhoneNumber,
+            PersonalPhoneNumber = e.PersonalPhoneNumber,
             EmployeeCode = e.EmployeeCode,
             Email = e.Email,
             Level = ParseLevel(e.Level),
@@ -332,6 +342,8 @@
                 Email = editing.Email,
                 Password = editing.Password,
                 GraduationUniversity = editing.GraduationUniversity,
+                CompanyPhoneNumber = editing.CompanyPhoneNumber,
+                PersonalPhoneNumber = editing.PersonalPhoneNumber,
                 TitleSpec = editing.TitleSpec,
                 Level = editing.Level,
                 EmployeeCode = editing.EmployeeCode,
@@ -386,6 +398,8 @@
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string GraduationUniversity { get; set; } = string.Empty;
+        public string CompanyPhoneNumber { get; set; } = string.Empty;
+        public string PersonalPhoneNumber { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public int Level { get; set; }
         public int Age { get; set; }

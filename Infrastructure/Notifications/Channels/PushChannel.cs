@@ -16,5 +16,5 @@ public sealed class PushChannel : INotificationChannel
     public NotificationChannelType ChannelType => NotificationChannelType.Push;
 
     public Task SendAsync(NotificationPayload payload, CancellationToken ct = default)
-        => _firebaseService.SendAsync(payload.UserId, payload.Title, payload.Message, ct);
+        => _firebaseService.SendAsync(payload.UserId.ToString(), payload.Title, payload.Message, ct);
 }

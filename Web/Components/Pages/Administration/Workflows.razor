@@ -1,0 +1,137 @@
+@page "/administration/workflows"
+@attribute [Authorize]
+@inject WorkflowService Api
+@inject CustomAuthStateProvider AuthState
+
+<PageTitle>Workflows // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">ADMINISTRATION // APPROVAL ROUTES</div>
+            <h1 class="page__title">WORKFLOWS</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="CreateNew">+ NEW WORKFLOW</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@workflows.Items.Count OF @workflows.TotalCount WORKFLOWS</span>
+            <div class="search">
+                <input type="text" class="input" placeholder="SEARCH WORKFLOW..." @bind="search" @onkeydown="OnSearchKey" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">LOADING...</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE WORKFLOWS.VIEW</div>
+        }
+        else if (workflows.Items.Count == 0)
+        {
+            <div class="empty mono">NO WORKFLOWS FOUND.</div>
+        }
+        else
+        {
+            <table class="table table--expand">
+                <thead><tr><th>NAME</th><th>REQUEST TYPE</th><th>STEPS</th><th>CREATED</th><th class="align-r">ACTIONS</th></tr></thead>
+                <tbody>
+                    @foreach (var w in workflows.Items)
+                    {
+                        <tr>
+                            <td>@w.Name</td>
+                            <td><span class="badge badge--blue mono">@RequestTypeLabel(w.RequestType)</span></td>
+                            <td class="mono muted">
+                                @if (w.WorkflowStepDtos.Count == 0)
+                                {
+                                    <span>-</span>
+                                }
+                                else
+                                {
+                                    @w.WorkflowStepDtos.Count
+                                }
+                            </td>
+                            <td class="mono muted">@w.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="actions align-r">
+                                @if (CanUpdate)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Edit(w.Id)">EDIT</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <Pager Page="@workflows.Page"
+                   TotalCount="@workflows.TotalCount"
+                   TotalPages="@workflows.TotalPages"
+                   HasNext="@workflows.HasNext"
+                   PageSize="@workflows.PageSize"
+                   OnPageChanged="OnPageChanged" />
+        }
+    </section>
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private PagedDto<WorkflowDto> workflows = new();
+    private bool loading = true;
+    private string? search;
+
+    private bool CanView => Easy("Workflows.View");
+    private bool CanCreate => Easy("Workflows.Create");
+    private bool CanUpdate => Easy("Workflows.Update");
+
+    private bool Easy(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
+
+    private static string RequestTypeLabel(int value) => value switch
+    {
+        0 => "LEAVE REQUEST",
+        1 => "EXPENSE REQUEST",
+        2 => "PURCHASE REQUEST",
+        _ => value.ToString()
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load(int page = 1)
+    {
+        loading = true;
+        try
+        {
+            workflows = (await Api.GetAllAsync(search, page, 20)) ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnPageChanged(int page) => await Load(page);
+
+    private void OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") _ = Load(1);
+    }
+
+    private void CreateNew() => Nav.NavigateTo("/administration/workflows/new");
+
+    private void Edit(Guid id) => Nav.NavigateTo($"/administration/workflows/{id}");
+}

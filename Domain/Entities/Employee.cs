@@ -9,6 +9,8 @@ namespace BrilliantSystem.Domain.Entities
         public string EmployeeCode { get; set; } = null!;
         public string Email { get; set; } = null!;
         public string Password { get; set; } = null!;
+        public string PersonalPhoneNumber { get; set; } = null!;
+        public string CompanyPhoneNumber { get; set; } = null!;
         public string GraduationUniversity { get; set; } = null!;
         public string TitleSpec { get; set; } = null!;
         public EmployeeLevels Level { get; set; }
@@ -29,6 +31,7 @@ namespace BrilliantSystem.Domain.Entities
         public Guid HiringDocTypeId { get; set; }
         public Guid DepartmentId { get; set; }
         public Guid? AccountId { get; set; }
+        public Guid? ApplicationUserId { get; set; }
 
         // Navigation Properties
 
@@ -44,6 +47,9 @@ namespace BrilliantSystem.Domain.Entities
 
         [ForeignKey(nameof(DepartmentId))]
         public Department Department { get; set; } = null!;
+
+        [ForeignKey(nameof(ApplicationUserId))]
+        public ApplicationUser ApplicationUser { get; set; } = null!;
 
         public List<LeaveRecord> LeaveRecords { get; set; } = null!;
         public List<DailyAttendanceLog> DailyAttendanceLogs { get; set; } = null!;

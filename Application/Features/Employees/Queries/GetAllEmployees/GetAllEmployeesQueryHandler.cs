@@ -21,8 +21,11 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
         public async Task<PagedResult<EmployeeDto>> Handle(GetAllEmployeesQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<Employee>()
-                .Query(e => e.Name.Contains(request.Search ?? string.Empty))
-                .AsNoTracking();
+                                   .Query(e => (request.Search == null || e.Name.Contains(request.Search) ||
+                                          e.CompanyPhoneNumber.Contains(request.Search) ||
+                                          e.PersonalPhoneNumber.Contains(request.Search))
+                                       && (!request.DepartmentId.HasValue || e.DepartmentId == request.DepartmentId.Value))
+                                   .AsNoTracking();
 
             var totalCount = await query.CountAsync(cancellationToken);
 

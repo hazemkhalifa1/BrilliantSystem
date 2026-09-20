@@ -34,6 +34,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .WithMany(s => s.Employees)
                    .HasForeignKey(e => e.ShiftId);
 
+            builder.HasOne(e => e.ApplicationUser)
+                   .WithOne(a => a.Employee)
+                   .HasForeignKey<Employee>(e => e.ApplicationUserId);
+
             builder.Property(e => e.Salary)
                    .HasPrecision(18, 4);
 

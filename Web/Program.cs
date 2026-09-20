@@ -104,6 +104,8 @@ builder.Services.AddScoped<PortalService>();
 // ---- Administration services ----
 builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<WorkflowService>();
+builder.Services.AddScoped<RequestService>();
 
 var app = builder.Build();
 

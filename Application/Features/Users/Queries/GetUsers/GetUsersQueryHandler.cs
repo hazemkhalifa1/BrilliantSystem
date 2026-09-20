@@ -14,7 +14,8 @@ public sealed class GetUsersQueryHandler : IQueryHandler<GetUsersQuery, PagedRes
 
     public async Task<PagedResult<UserDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var query = _userManager.Users.AsNoTracking();
+        IQueryable<ApplicationUser> query = _userManager.Users.AsNoTracking()
+            .Include(u => u.Employee);
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
@@ -60,6 +61,8 @@ public sealed class GetUsersQueryHandler : IQueryHandler<GetUsersQuery, PagedRes
             Email = user.Email ?? string.Empty,
             PhoneNumber = user.PhoneNumber ?? string.Empty,
             IsActive = user.IsActive,
+            EmployeeId = user.EmployeeId,
+            EmployeeName = user.Employee?.Name,
             CreatedAt = user.CreatedAt,
             Roles = roles.ToList(),
         };

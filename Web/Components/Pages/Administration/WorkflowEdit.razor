@@ -1,0 +1,337 @@
+@page "/administration/workflows/new"
+@page "/administration/workflows/{Id:guid?}"
+@attribute [Authorize]
+@inject WorkflowService Api
+@inject DepartmentService Departments
+@inject RoleService Roles
+@inject UserService Users
+@inject NavigationManager Nav
+
+<PageTitle>@(isEdit ? "Edit Workflow" : "New Workflow") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">ADMINISTRATION // APPROVAL ROUTES</div>
+            <h1 class="page__title">@(isEdit ? $"WORKFLOW // {name.ToUpper()}" : "NEW WORKFLOW")</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING...</div>
+    }
+    else
+    {
+        <section class="editor">
+            <EditForm Model="formModel" OnValidSubmit="Save" class="form form--grid">
+                <div class="field">
+                    <label class="label">WORKFLOW NAME *</label>
+                    <InputText @bind-Value="name" class="input" />
+                </div>
+                <div class="field">
+                    <label class="label">REQUEST TYPE *</label>
+                    <InputSelect @bind-Value="requestType" class="input mono">
+                        <option value="">-- SELECT --</option>
+                        <option value="0">LEAVE REQUEST</option>
+                        <option value="1">EXPENSE REQUEST</option>
+                        <option value="2">PURCHASE REQUEST</option>
+                    </InputSelect>
+                </div>
+
+                <div class="field field--wide section-divider">
+                    <div class="route-head">
+                        <span class="mono editor__subtitle">// APPROVAL ROUTE</span>
+                        <span class="route-head__count mono">@steps.Count STEP@(steps.Count == 1 ? "" : "S")</span>
+                    </div>
+                </div>
+
+                <div class="field field--wide">
+                    <div class="route">
+                        @foreach (var step in steps)
+                        {
+                            <div class="route-step">
+                                <div class="route-step__rail">
+                                    <span class="route-step__num mono">@step.Order.ToString("D2")</span>
+                                </div>
+
+                                <div class="route-step__body">
+                                    <div class="field">
+                                        <label class="label">APPROVER TARGET</label>
+                                        <InputSelect @bind-Value="step.TargetType" class="input mono">
+                                            <option value="">-- SELECT --</option>
+                                            <option value="0">USER</option>
+                                            <option value="1">DEPARTMENT</option>
+                                            <option value="2">ROLE</option>
+                                        </InputSelect>
+                                    </div>
+
+                                    @if (step.TargetType == "0")
+                                    {
+                                        <div class="field">
+                                            <label class="label">APPROVER USER</label>
+                                            <InputSelect @bind-Value="step.UserId" class="input mono">
+                                                <option value="">-- SELECT USER --</option>
+                                                @foreach (var u in userOptions)
+                                                {
+                                                    <option value="@u.Id">@u.FirstName @u.LastName</option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                    else if (step.TargetType == "1")
+                                    {
+                                        <div class="field">
+                                            <label class="label">APPROVER DEPARTMENT</label>
+                                            <InputSelect @bind-Value="step.DepartmentId" class="input mono">
+                                                <option value="">-- SELECT DEPARTMENT --</option>
+                                                @foreach (var d in departmentOptions)
+                                                {
+                                                    <option value="@d.Id">@d.Name</option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                    else if (step.TargetType == "2")
+                                    {
+                                        <div class="field">
+                                            <label class="label">APPROVER ROLE</label>
+                                            <InputSelect @bind-Value="step.RoleId" class="input mono">
+                                                <option value="">-- SELECT ROLE --</option>
+                                                @foreach (var r in roleOptions)
+                                                {
+                                                    <option value="@r.Id">@r.Name</option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="field">
+                                            <label class="label">TARGET SELECTION</label>
+                                            <div class="route-step__ph mono">SELECT A TARGET ABOVE</div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <button type="button" class="btn btn--danger btn--sm route-step__del" title="Remove step" @onclick="() => RemoveStep(step)">×</button>
+                            </div>
+                        }
+                    </div>
+
+                    @if (steps.Count == 0)
+                    {
+                        <div class="route-empty mono">NO APPROVAL STEPS YET — BUILD THE ROUTE</div>
+                    }
+
+                    <button type="button" class="route-add" @onclick="AddStep">
+                        <span class="route-add__plus">+</span> ADD APPROVAL STEP
+                    </button>
+                </div>
+
+                <div class="form__actions field--wide">
+                    <button type="submit" class="btn btn--primary">@(isEdit ? "UPDATE WORKFLOW" : "CREATE WORKFLOW")</button>
+                    <button type="button" class="btn btn--ghost" @onclick="Back">CANCEL</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    public StatusBar status = default!;
+
+    private bool loading = true;
+    private bool isEdit;
+    private string name = string.Empty;
+    private string requestType = string.Empty;
+
+    private List<DepartmentDto> departmentOptions = new();
+    private List<RoleDto> roleOptions = new();
+    private List<UserDto> userOptions = new();
+    private List<StepRow> steps = new();
+    private readonly WorkflowFormModel formModel = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            departmentOptions = (await Departments.GetAllAsync(pageSize: 500))?.Items ?? new();
+            roleOptions = await Roles.GetAllAsync() ?? new();
+            userOptions = (await Users.GetAllAsync(pageSize: 500))?.Items ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        if (Id is not null && Id != Guid.Empty)
+        {
+            isEdit = true;
+            try
+            {
+                var wf = await Api.GetByIdAsync(Id.Value);
+                if (wf is not null)
+                {
+                    name = wf.Name;
+                    requestType = wf.RequestType.ToString();
+                    foreach (var s in wf.WorkflowStepDtos)
+                    {
+                        steps.Add(new StepRow
+                        {
+                            Id = s.Id,
+                            Order = s.Order,
+                            TargetType = ((int)s.TargetType).ToString(),
+                            UserId = s.UserId?.ToString() ?? string.Empty,
+                            DepartmentId = s.DepartmentId?.ToString() ?? string.Empty,
+                            RoleId = s.RoleId?.ToString() ?? string.Empty
+                        });
+                    }
+                }
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private void AddStep()
+    {
+        var nextOrder = steps.Count > 0 ? steps.Max(s => s.Order) + 1 : 1;
+        steps.Add(new StepRow { Order = nextOrder });
+    }
+
+    private void RemoveStep(StepRow step)
+    {
+        steps.Remove(step);
+        for (int i = 0; i < steps.Count; i++)
+            steps[i].Order = i + 1;
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ApiException("Workflow name is required.");
+            if (string.IsNullOrEmpty(requestType))
+                throw new ApiException("Request type is required.");
+            if (steps.Count == 0)
+                throw new ApiException("At least one approval step is required.");
+
+            var stepCommands = new List<WorkflowStepCommandInput>();
+            foreach (var step in steps)
+            {
+                if (string.IsNullOrEmpty(step.TargetType))
+                    throw new ApiException($"Step {step.Order}: select a target type.");
+
+                switch (step.TargetType)
+                {
+                    case "0":
+                        if (string.IsNullOrEmpty(step.UserId) || !Guid.TryParse(step.UserId, out var uid))
+                            throw new ApiException($"Step {step.Order}: select a user.");
+                        stepCommands.Add(new WorkflowStepCommandInput
+                        {
+                            Id = step.Id,
+                            Order = step.Order,
+                            TargetType = 0,
+                            UserId = uid
+                        });
+                        break;
+                    case "1":
+                        if (string.IsNullOrEmpty(step.DepartmentId) || !Guid.TryParse(step.DepartmentId, out var did))
+                            throw new ApiException($"Step {step.Order}: select a department.");
+                        stepCommands.Add(new WorkflowStepCommandInput
+                        {
+                            Id = step.Id,
+                            Order = step.Order,
+                            TargetType = 1,
+                            DepartmentId = did
+                        });
+                        break;
+                    case "2":
+                        if (string.IsNullOrEmpty(step.RoleId) || !Guid.TryParse(step.RoleId, out var rid))
+                            throw new ApiException($"Step {step.Order}: select a role.");
+                        stepCommands.Add(new WorkflowStepCommandInput
+                        {
+                            Id = step.Id,
+                            Order = step.Order,
+                            TargetType = 2,
+                            RoleId = rid
+                        });
+                        break;
+                }
+            }
+
+            if (isEdit && Id is not null)
+            {
+                var updateReq = new UpdateWorkflowRequest
+                {
+                    Id = Id.Value,
+                    Name = name.Trim(),
+                    RequestType = int.Parse(requestType),
+                    WorkflowStepCommands = stepCommands.Where(c => c.Id != Guid.Empty).Select(c => new UpdateWorkflowStepRequest
+                    {
+                        Id = c.Id,
+                        Order = c.Order,
+                        TargetType = c.TargetType,
+                        DepartmentId = c.DepartmentId,
+                        RoleId = c.RoleId,
+                        UserId = c.UserId
+                    }).ToList()
+                };
+                await Api.UpdateAsync(Id.Value, updateReq);
+                status.Success("Workflow updated.");
+            }
+            else
+            {
+                var createReq = new CreateWorkflowRequest
+                {
+                    Name = name.Trim(),
+                    RequestType = int.Parse(requestType),
+                    WorkflowStepCommands = stepCommands.Select(c => new CreateWorkflowStepRequest
+                    {
+                        Order = c.Order,
+                        TargetType = c.TargetType,
+                        DepartmentId = c.DepartmentId,
+                        RoleId = c.RoleId,
+                        UserId = c.UserId
+                    }).ToList()
+                };
+                await Api.CreateAsync(createReq);
+                status.Success("Workflow created.");
+            }
+
+            Nav.NavigateTo("/administration/workflows");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private void Back() => Nav.NavigateTo("/administration/workflows");
+
+    private sealed class WorkflowFormModel { }
+
+    private sealed class StepRow
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public int Order { get; set; }
+        public string TargetType { get; set; } = string.Empty;
+        public string UserId { get; set; } = string.Empty;
+        public string DepartmentId { get; set; } = string.Empty;
+        public string RoleId { get; set; } = string.Empty;
+    }
+
+    private sealed class WorkflowStepCommandInput
+    {
+        public Guid Id { get; set; }
+        public int Order { get; set; }
+        public int TargetType { get; set; }
+        public Guid? DepartmentId { get; set; }
+        public Guid? RoleId { get; set; }
+        public Guid? UserId { get; set; }
+    }
+}

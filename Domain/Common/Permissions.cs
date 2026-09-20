@@ -1,5 +1,3 @@
-using System.Collections;
-
 namespace BrilliantSystem.Domain.Common;
 
 /// <summary>
@@ -97,6 +95,12 @@ public static class Permissions
         public const string Delete = "Hr.Leaves.Delete";
     }
 
+    public static class LeaveRequests
+    {
+        public const string Create = "LeaveRequests.Create";
+        public const string Cancel = "LeaveRequests.Cancel";
+    }
+
     public static class Attendance
     {
         public const string View = "Hr.Attendance.View";
@@ -111,6 +115,18 @@ public static class Permissions
         public const string Create = "Hr.Shifts.Create";
         public const string Update = "Hr.Shifts.Update";
         public const string Delete = "Hr.Shifts.Delete";
+    }
+    public static class Workflows
+    {
+        public const string View = "Workflows.View";
+        public const string Create = "Workflows.Create";
+        public const string Update = "Workflows.Update";
+        public const string Delete = "Workflows.Delete";
+    }
+
+    public static class Requests
+    {
+        public const string View = "Requests.View";
     }
 
     // ------------------------------------------------------------------ //
@@ -268,7 +284,14 @@ public static class Permissions
         Group("Administration", "ADMINISTRATION",
             P(Roles.View), P(Roles.Create), P(Roles.Update), P(Roles.Delete),
             P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete),
-            P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete)),
+            P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete),
+            P(Requests.View)),
+
+        Group("Workflows", "WORKFLOWS",
+            P(Workflows.View), P(Workflows.Create), P(Workflows.Update), P(Workflows.Delete)),
+
+        Group("LeaveRequests", "LEAVE REQUESTS",
+            P(LeaveRequests.Create), P(LeaveRequests.Cancel)),
     ];
 
     /// <summary>Flat list of every module/action permission name.</summary>

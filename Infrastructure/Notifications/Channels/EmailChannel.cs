@@ -25,7 +25,7 @@ public sealed class EmailChannel : INotificationChannel
 
     public async Task SendAsync(NotificationPayload payload, CancellationToken ct = default)
     {
-        var user = await _userManager.FindByIdAsync(payload.UserId);
+        var user = await _userManager.FindByIdAsync(payload.UserId.ToString());
         if (user?.Email is null)
         {
             return;

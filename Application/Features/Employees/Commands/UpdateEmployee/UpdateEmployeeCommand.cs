@@ -10,6 +10,8 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string GraduationUniversity { get; set; } = string.Empty;
+        public string CompanyPhoneNumber { get; set; } = null!;
+        public string PersonalPhoneNumber { get; set; } = null!;
         public string TitleSpec { get; set; } = string.Empty;
         public EmployeeLevels Level { get; set; }
         public int Age { get; set; }
@@ -33,6 +35,8 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         {
             entity.Name = command.Name;
             entity.GraduationUniversity = command.GraduationUniversity;
+            entity.CompanyPhoneNumber = command.CompanyPhoneNumber;
+            entity.PersonalPhoneNumber = command.PersonalPhoneNumber;
             entity.TitleSpec = command.TitleSpec;
             entity.Level = command.Level;
             entity.EmployeeCode = command.EmployeeCode;

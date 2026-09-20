@@ -5,6 +5,8 @@ public class EmployeeDto
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string GraduationUniversity { get; set; } = string.Empty;
+    public string CompanyPhoneNumber { get; set; } = string.Empty;
+    public string PersonalPhoneNumber { get; set; } = string.Empty;
     public string TitleSpec { get; set; } = string.Empty;
     public string Level { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

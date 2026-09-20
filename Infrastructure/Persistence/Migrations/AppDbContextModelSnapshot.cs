@@ -162,6 +162,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -514,6 +517,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("ManagerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -522,6 +528,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ManagerId");
 
                     b.ToTable("Department");
                 });
@@ -563,6 +571,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("ApplicationUserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CompanyPhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ContractType")
                         .HasColumnType("int");
@@ -609,6 +621,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PersonalPhoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -880,12 +896,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<int>("Reason")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("RequestId");
 
                     b.ToTable("LeaveRecord");
                 });
@@ -1233,6 +1254,37 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("ReleaseOrder");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Request", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("RequestType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RequestedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("WorkflowInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedById");
+
+                    b.ToTable("Requests", (string)null);
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.SheetOffer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1433,6 +1485,165 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Warehouse");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Workflow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RequestType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Workflows", (string)null);
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowInstance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("WorkflowId");
+
+                    b.ToTable("WorkflowInstances", (string)null);
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowInstanceStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ActionedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ActionedUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AssignedUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WorkflowInstanceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WorkflowStepId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionedUserId");
+
+                    b.HasIndex("AssignedUserId");
+
+                    b.HasIndex("WorkflowInstanceId");
+
+                    b.HasIndex("WorkflowStepId");
+
+                    b.ToTable("WorkflowInstanceSteps", (string)null);
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("DepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TargetType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WorkflowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("RoleId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WorkflowId");
+
+                    b.ToTable("WorkflowSteps", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -1738,6 +1949,16 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Department", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Employee", "Manager")
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Manager");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Employee", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Account", "Account")
@@ -1745,9 +1966,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AccountId");
 
                     b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "ApplicationUser")
-                        .WithOne()
-                        .HasForeignKey("BrilliantSystem.Domain.Entities.Employee", "ApplicationUserId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .WithOne("Employee")
+                        .HasForeignKey("BrilliantSystem.Domain.Entities.Employee", "ApplicationUserId");
 
                     b.HasOne("BrilliantSystem.Domain.Entities.Department", "Department")
                         .WithMany("Employees")
@@ -1873,7 +2093,13 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BrilliantSystem.Domain.Entities.Request", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.Navigation("Employee");
+
+                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.MonetaryCategory", b =>
@@ -2018,6 +2244,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("SheetOffer");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Request", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Employee", "RequestedBy")
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RequestedBy");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.SheetOffer", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
@@ -2141,6 +2378,90 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowInstance", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Request", "Request")
+                        .WithOne("WorkflowInstance")
+                        .HasForeignKey("BrilliantSystem.Domain.Entities.WorkflowInstance", "RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Workflow", "Workflow")
+                        .WithMany()
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Request");
+
+                    b.Navigation("Workflow");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowInstanceStep", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "ActionedUser")
+                        .WithMany()
+                        .HasForeignKey("ActionedUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "AssignedUser")
+                        .WithMany()
+                        .HasForeignKey("AssignedUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.WorkflowInstance", "WorkflowInstance")
+                        .WithMany("Steps")
+                        .HasForeignKey("WorkflowInstanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.WorkflowStep", "WorkflowStep")
+                        .WithMany()
+                        .HasForeignKey("WorkflowStepId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ActionedUser");
+
+                    b.Navigation("AssignedUser");
+
+                    b.Navigation("WorkflowInstance");
+
+                    b.Navigation("WorkflowStep");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowStep", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Workflow", "Workflow")
+                        .WithMany("Steps")
+                        .HasForeignKey("WorkflowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Role");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Workflow");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -2210,6 +2531,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("DeviceTokens");
+
+                    b.Navigation("Employee");
 
                     b.Navigation("NotificationSubscriptions");
 
@@ -2297,6 +2620,12 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("OrderItems");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Request", b =>
+                {
+                    b.Navigation("WorkflowInstance")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Shift", b =>
                 {
                     b.Navigation("Employees");
@@ -2312,6 +2641,16 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("ProductWarehouses");
 
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Workflow", b =>
+                {
+                    b.Navigation("Steps");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowInstance", b =>
+                {
+                    b.Navigation("Steps");
                 });
 #pragma warning restore 612, 618
         }

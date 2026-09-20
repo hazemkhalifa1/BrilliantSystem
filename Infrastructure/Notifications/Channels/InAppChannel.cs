@@ -19,7 +19,7 @@ public sealed class InAppChannel : INotificationChannel
 
     public async Task SendAsync(NotificationPayload payload, CancellationToken ct = default)
     {
-        if (!Guid.TryParse(payload.UserId, out var userId))
+        if (!Guid.TryParse(payload.UserId.ToString(), out var userId))
         {
             return;
         }

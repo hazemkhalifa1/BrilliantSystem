@@ -11,9 +11,11 @@ namespace BrilliantSystem.Domain.Entities
 
         // Foreign Keys
         public Guid EmployeeId { get; set; }
+        public Guid? RequestId { get; set; }
 
         // Navigation Properties
         public Employee Employee { get; set; } = null!;
+        public Request? Request { get; set; }
 
     }
 }

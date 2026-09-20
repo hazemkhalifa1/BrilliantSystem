@@ -98,7 +98,9 @@ public static class DbInitializer
 
             var desired = roleName == Roles.Admin
                 ? allPermissions
-                : allPermissions.Where(n => n.EndsWith($".{Permissions.View}", StringComparison.OrdinalIgnoreCase)).ToArray();
+                : allPermissions.Where(n => n.EndsWith($".{Permissions.View}", StringComparison.OrdinalIgnoreCase))
+                    .Concat(new[] { Permissions.LeaveRequests.Create, Permissions.LeaveRequests.Cancel })
+                    .ToArray();
 
             foreach (var permission in desired)
             {

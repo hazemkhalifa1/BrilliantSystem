@@ -81,8 +81,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
                 .Select(d =>
                 {
                     var timeOut = TimeOnly.FromDateTime(d.TimeOut.Value);
-                    return timeOut < shift.End
-                        ? (shift.End - timeOut)
+                    return timeOut > shift.End
+                        ? (timeOut - shift.End)
                         : TimeSpan.Zero;
                 })
                 .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);

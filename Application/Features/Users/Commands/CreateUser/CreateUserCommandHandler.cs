@@ -37,6 +37,7 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
             PhoneNumber = request.PhoneNumber?.Trim(),
+            EmployeeId = request.EmployeeId,
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
         };
@@ -47,10 +48,7 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
             throw new ConflictException(string.Join("; ", createResult.Errors.Select(e => e.Description)));
         }
 
-        foreach (var roleName in await RequestedExistingRoles(request.Roles))
-        {
-            await _userManager.AddToRoleAsync(user, roleName);
-        }
+        await _userManager.AddToRolesAsync(user, request.Roles);
 
         var roles = await _userManager.GetRolesAsync(user);
         return GetUsersQueryHandler.ToDto(user, roles);

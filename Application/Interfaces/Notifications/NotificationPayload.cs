@@ -6,7 +6,7 @@ namespace BrilliantSystem.Application.Interfaces.Notifications;
 /// </summary>
 public class NotificationPayload
 {
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; } = Guid.Empty;
 
     public string Title { get; set; } = string.Empty;
 

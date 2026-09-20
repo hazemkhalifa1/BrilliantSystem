@@ -2,6 +2,7 @@
 @attribute [Authorize]
 @inject UserService Api
 @inject RoleService RoleApi
+@inject EmployeeService EmployeeApi
 @inject CustomAuthStateProvider AuthState
 
 <PageTitle>Users // Brilliant System</PageTitle>
@@ -51,6 +52,16 @@
                             <div class="field">
                                 <label class="label">PHONE</label>
                                 <InputText @bind-Value="editForm.PhoneNumber" class="input" />
+                            </div>
+                            <div class="field">
+                                <label class="label">EMPLOYEE</label>
+                                <InputSelect @bind-Value="editForm.EmployeeId" class="input mono">
+                                    <option value="">-- NONE --</option>
+                                    @foreach (var e in employeeOptions)
+                                    {
+                                        <option value="@e.Id">@($"{e.Name} [{e.EmployeeCode}]")</option>
+                                    }
+                                </InputSelect>
                             </div>
                             @if (!isEdit)
                             {
@@ -140,7 +151,7 @@
         else
         {
             <table class="table table--expand">
-                <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLES</th><th>STATUS</th><th>CREATED</th><th class="align-r">ACTIONS</th></tr></thead>
+                <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLES</th><th>EMPLOYEE</th><th>STATUS</th><th>CREATED</th><th class="align-r">ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var u in users.Items)
                     {
@@ -159,6 +170,16 @@
                                     {
                                         <span class="chip mono">@r</span>
                                     }
+                                }
+                            </td>
+                            <td class="mono muted">
+                                @if (u.EmployeeId.HasValue)
+                                {
+                                    <span>@u.EmployeeName</span>
+                                }
+                                else
+                                {
+                                    <span>-</span>
                                 }
                             </td>
                             <td>
@@ -206,6 +227,7 @@
 
     private PagedDto<UserDto> users = new();
     private List<RoleDto> roles = new();
+    private List<EmployeeDto> employeeOptions = new();
     private bool loading = true;
     private string? search;
 
@@ -233,7 +255,11 @@
     private async Task Load(int page = 1)
     {
         loading = true;
-        try { users = (await Api.GetAllAsync(search, page, 20)) ?? new(); }
+        try
+        {
+            users = (await Api.GetAllAsync(search, page, 20)) ?? new();
+            employeeOptions = (await EmployeeApi.GetAllAsync(pageSize: 1000))?.Items ?? new();
+        }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
@@ -276,7 +302,8 @@
             LastName = u.LastName,
             Email = u.Email,
             PhoneNumber = u.PhoneNumber,
-            IsActive = u.IsActive
+            IsActive = u.IsActive,
+            EmployeeId = u.EmployeeId?.ToString() ?? ""
         };
         StateHasChanged();
     }
@@ -310,6 +337,7 @@
                 PhoneNumber = editForm.PhoneNumber?.Trim(),
                 Password = editForm.Password,
                 IsActive = editForm.IsActive,
+                EmployeeId = string.IsNullOrEmpty(editForm.EmployeeId) ? (Guid?)null : Guid.Parse(editForm.EmployeeId),
                 Roles = selectedRoles.OrderBy(r => r).ToList()
             };
 
@@ -379,6 +407,7 @@
         public string? PhoneNumber { get; set; }
         public string Password { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
+        public string EmployeeId { get; set; } = string.Empty;
     }
 
     private sealed class ResetForm

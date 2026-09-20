@@ -1,6 +1,7 @@
 @page "/hr/departments"
 @attribute [Authorize]
 @inject DepartmentService Api
+@inject EmployeeService EmployeeApi
 
 <PageTitle>Departments // Brilliant System</PageTitle>
 
@@ -31,6 +32,19 @@
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
+                        @if (isEdit && departmentEmployees.Count > 0)
+                        {
+                            <div class="field field--wide">
+                                <label class="label">MANAGER</label>
+                                <InputSelect @bind-Value="managerIdString" class="input">
+                                    <option value="">-- NONE --</option>
+                                    @foreach (var e in departmentEmployees)
+                                    {
+                                        <option value="@e.Id">@e.Name (@e.EmployeeCode)</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        }
                         <div class="form__actions field--wide">
                             <button type="submit" class="btn btn--primary">SAVE</button>
                             <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
@@ -55,12 +69,13 @@
         else
         {
             <table class="table">
-                <thead><tr><th>NAME</th><th>ACTIONS</th></tr></thead>
+                <thead><tr><th>NAME</th><th>MANAGER</th><th>ACTIONS</th></tr></thead>
                 <tbody>
                     @foreach (var d in items)
                     {
                         <tr>
                             <td>@d.Name</td>
+                            <td>@(d.ManagerId.HasValue ? employeeNames.GetValueOrDefault(d.ManagerId.Value, "—") : "—")</td>
                             <td class="actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">EDIT</button>
                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">DEL</button>
@@ -83,6 +98,10 @@
     private bool loading = true;
     private DepartmentForm? editing;
     private bool isEdit;
+    private string managerIdString = "";
+
+    private List<EmployeeDto> departmentEmployees = new();
+    private Dictionary<Guid, string> employeeNames = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -93,22 +112,60 @@
     private async Task Load()
     {
         loading = true;
-        try { items = (await Api.GetAllAsync(pageSize: 200))?.Items ?? new(); }
+        try
+        {
+            var result = await Api.GetAllAsync(pageSize: 200);
+            items = result?.Items ?? new();
+
+            var empResult = await EmployeeApi.GetAllAsync(pageSize: 500);
+            var allEmployees = empResult?.Items ?? new();
+            employeeNames = allEmployees.ToDictionary(e => e.Id, e => e.Name);
+
+            foreach (var d in items.Where(d => d.ManagerId.HasValue && !employeeNames.ContainsKey(d.ManagerId.Value)))
+            {
+                employeeNames[d.ManagerId.Value] = d.ManagerId.Value.ToString();
+            }
+        }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
 
-    private void OpenCreate() { isEdit = false; editing = new DepartmentForm(); }
+    private async Task OpenCreate()
+    {
+        isEdit = false;
+        editing = new DepartmentForm();
+        departmentEmployees = new();
+        managerIdString = "";
+    }
+
     private void CloseEditor() => editing = null;
-    private void OpenEdit(DepartmentDto d) { isEdit = true; editing = new DepartmentForm { Id = d.Id, Name = d.Name }; }
+
+    private async Task OpenEdit(DepartmentDto d)
+    {
+        isEdit = true;
+        editing = new DepartmentForm { Id = d.Id, Name = d.Name };
+        managerIdString = d.ManagerId?.ToString() ?? "";
+
+        try
+        {
+            var result = await EmployeeApi.GetByDepartmentAsync(d.Id);
+            departmentEmployees = result?.Items ?? new();
+        }
+        catch { departmentEmployees = new(); }
+
+        StateHasChanged();
+    }
 
     private async Task Save()
     {
         if (editing is null) return;
         try
         {
-            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
-            else await Api.CreateAsync(editing.Name);
+            var managerId = string.IsNullOrEmpty(managerIdString)
+                ? (Guid?)null
+                : Guid.TryParse(managerIdString, out var g) ? g : null;
+            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name, managerId);
+            else await Api.CreateAsync(editing.Name, managerId);
             status.Success(isEdit ? "Department updated." : "Department created.");
             editing = null;
             await Load();

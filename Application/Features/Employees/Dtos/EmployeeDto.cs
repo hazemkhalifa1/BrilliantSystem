@@ -8,6 +8,8 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public string GraduationUniversity { get; set; } = string.Empty;
+        public string CompanyPhoneNumber { get; set; } = null!;
+        public string PersonalPhoneNumber { get; set; } = null!;
         public string TitleSpec { get; set; } = string.Empty;
         public string Level { get; set; } = string.Empty;
         public int Age { get; set; }
@@ -42,6 +44,8 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 Id = e.Id,
                 Name = e.Name,
                 GraduationUniversity = e.GraduationUniversity,
+                CompanyPhoneNumber = e.CompanyPhoneNumber,
+                PersonalPhoneNumber = e.PersonalPhoneNumber,
                 TitleSpec = e.TitleSpec,
                 Level = e.Level.ToString(),
                 Age = e.Age,
@@ -68,6 +72,8 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             Id = e.Id,
             Name = e.Name,
             GraduationUniversity = e.GraduationUniversity,
+            CompanyPhoneNumber = e.CompanyPhoneNumber,
+            PersonalPhoneNumber = e.PersonalPhoneNumber,
             TitleSpec = e.TitleSpec,
             Level = e.Level.ToString(),
             Email = e.Email,

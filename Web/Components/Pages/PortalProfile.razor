@@ -8,7 +8,7 @@
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">PERSONNEL FILE // READ-ONLY</div>
+            <div class="mono page__kicker">PERSONNEL FILE // SELF-SERVICE</div>
             <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
         </div>
     </header>
@@ -60,6 +60,8 @@
                         <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
                         <tr><td class="mono muted">EMAIL</td><td>@employee.Email</td></tr>
                         <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">COMPANY PHONE</td><td>@employee.CompanyPhoneNumber</td></tr>
+                        <tr><td class="mono muted">PERSONAL PHONE</td><td>@employee.PersonalPhoneNumber</td></tr>
                         <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
                         <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
                         <tr><td class="mono muted">DISABILITY</td><td>@(employee.IsDisability ? "YES" : "NO")</td></tr>
@@ -75,7 +77,7 @@
                 <table class="table table--kv">
                     <tbody>
                         <tr><td class="mono muted">SHIFT</td><td class="mono">@employee.ShiftName</td></tr>
-                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Sum(l=>l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
                         <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaves.Count</td></tr>
                         <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
@@ -165,7 +167,10 @@
         </section>
 
         <section class="panel">
-            <div class="panel__head"><span class="mono">// RECENT LEAVE RECORDS (@leaves.Count)</span></div>
+            <div class="panel__head">
+                <span class="mono">// RECENT LEAVE RECORDS (@leaves.Count)</span>
+                <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreateLeave">+ REQUEST LEAVE</button>
+            </div>
             @if (leaves.Count == 0)
             {
                 <div class="empty mono">NO LEAVE RECORDS.</div>
@@ -173,15 +178,24 @@
             else
             {
                 <table class="table">
-                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th></tr></thead>
+                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th><th>STATUS</th><th></th></tr></thead>
                     <tbody>
                         @foreach (var l in leaves)
                         {
                             <tr>
                                 <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
                                 <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
-                                <td class=" mono">@l.Days</td>
+                                <td class="mono">@l.Days</td>
                                 <td>@l.Notes</td>
+                                <td><RequestStatusBadge Status="l.Stutas" /></td>
+                                <td>
+                                    @if (l.Stutas == 0 && l.RequestId.HasValue)
+                                    {
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskCancelLeave(l)" disabled="@(cancelling == l.Id)">
+                                            @(cancelling == l.Id ? "CANCELLING…" : "CANCEL")
+                                        </button>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -204,11 +218,60 @@
     </div>
 }
 
+@if (createForm is not null)
+{
+    <div class="modal-backdrop">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">REQUEST LEAVE</span>
+                <button type="button" class="modal__close mono" @onclick="CancelCreate" title="CLOSE">&times;</button>
+            </div>
+            <div class="modal__body">
+                <EditForm Model="createForm" OnValidSubmit="SubmitCreateLeave" class="form form--grid">
+                    <DataAnnotationsValidator />
+                    <div class="field">
+                        <label class="label">DATE</label>
+                        <InputDate Type="InputDateType.Date" @bind-Value="createForm.LeaveDate" class="input mono" />
+                    </div>
+                    <div class="field">
+                        <label class="label">REASON</label>
+                        <InputSelect TValue="int" @bind-Value="createForm.Reason" class="input mono">
+                            @foreach (var r in LeaveReasons)
+                            {
+                                <option value="@r.Value">@r.Label</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="field">
+                        <label class="label">DAYS</label>
+                        <InputNumber @bind-Value="createForm.Days" class="input mono" />
+                        <ValidationMessage For="() => createForm.Days" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">NOTES</label>
+                        <InputText @bind-Value="createForm.Notes" class="input" />
+                    </div>
+                    <div class="form__actions field--wide">
+                        <button type="submit" class="btn btn--primary" disabled="@submitting">@(submitting ? "SUBMITTING…" : "SUBMIT REQUEST")</button>
+                        <button type="button" class="btn btn--ghost" @onclick="CancelCreate">CANCEL</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+<ConfirmDialog @ref="confirm" />
+
 @code {
     public StatusBar status = default!;
 
     private EmployeeDto? employee;
     private List<LeaveRecordDto> leaves = new();
+    private CreateLeaveForm? createForm;
+    private bool submitting;
+    private Guid? cancelling;
+    private ConfirmDialog confirm = default!;
     private bool loading = true;
     private int MonthOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 30));
     private int YearsOfService => employee is null ? 0 : Math.Max(0, MonthOfService / 12);
@@ -227,12 +290,7 @@
         try { employee = await Api.GetMyProfileAsync(); }
         catch (ApiException ex) { status.Error(ex.Message); }
 
-        try
-        {
-            var all = await Api.GetMyLeavesAsync();
-            leaves = all?.Items ?? new();
-        }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        await ReloadLeavesAsync();
 
         if (employee is not null) await LoadDocsAsync();
 
@@ -286,6 +344,81 @@
             ".jpg" or ".jpeg" => "image/jpeg",
             _ => "application/octet-stream"
         };
+
+    private static readonly (int Value, string Label)[] LeaveReasons =
+    {
+        (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
+        (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
+        (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
+        (10, "MILITARY"), (11, "HAJ")
+    };
+
+    private void OpenCreateLeave() => createForm = new CreateLeaveForm();
+
+    private void CancelCreate()
+    {
+        if (!submitting) createForm = null;
+    }
+
+    private async Task SubmitCreateLeave()
+    {
+        if (createForm is null || submitting) return;
+        submitting = true;
+        StateHasChanged();
+        try
+        {
+            await Api.CreateLeaveRequestAsync(new CreateLeaveRequestDto
+            {
+                LeaveDate = createForm.LeaveDate,
+                Reason = createForm.Reason,
+                Days = createForm.Days,
+                Notes = createForm.Notes
+            });
+            status.Success("Leave request submitted.");
+            createForm = null;
+            await ReloadLeavesAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { submitting = false; StateHasChanged(); }
+    }
+
+    private Task AskCancelLeave(LeaveRecordDto l) =>
+        InvokeAsync(() => confirm.Show(
+            "CANCEL LEAVE REQUEST",
+            $"Cancel the pending '{l.Reason.ToUpper()}' request from {l.LeaveDate:yyyy-MM-dd} ({l.Days} day(s))?",
+            async () =>
+            {
+                if (!l.RequestId.HasValue) return;
+                cancelling = l.Id;
+                StateHasChanged();
+                try
+                {
+                    await Api.CancelLeaveRequestAsync(new CancelLeaveRequestDto { RequestId = l.RequestId.Value });
+                    status.Success("Leave request cancelled.");
+                    await ReloadLeavesAsync();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+                finally { cancelling = null; StateHasChanged(); }
+            }));
+
+    private async Task ReloadLeavesAsync()
+    {
+        try
+        {
+            var all = await Api.GetMyLeavesAsync();
+            leaves = all?.Items ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private sealed class CreateLeaveForm
+    {
+        public DateOnly LeaveDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+        public int Reason { get; set; } = 0;
+        [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
+        public int Days { get; set; } = 1;
+        public string Notes { get; set; } = string.Empty;
+    }
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
 }

@@ -201,12 +201,14 @@ public sealed class JwtTokenService : IJwtTokenService
     {
         var now = DateTime.UtcNow;
 
-        var claims = new List<Claim>
+var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, employee.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, employee.Email ?? string.Empty),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(ClaimTypes.NameIdentifier, employee.Id.ToString()),
+            new(Permissions.ClaimType, Permissions.LeaveRequests.Create),
+            new(Permissions.ClaimType, Permissions.LeaveRequests.Cancel),
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret));

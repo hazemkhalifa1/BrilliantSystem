@@ -63,6 +63,8 @@
                         <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
                         <tr><td class="mono muted">EMAIL</td><td>@employee.Email</td></tr>
                         <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">COMPANY PHONE</td><td>@employee.CompanyPhoneNumber</td></tr>
+                        <tr><td class="mono muted">PERSONAL PHONE</td><td>@employee.PersonalPhoneNumber</td></tr>
                         <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
                         <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
                         <tr><td class="mono muted">DISABILITY</td><td>@(employee.IsDisability ? "YES" : "NO")</td></tr>
@@ -78,7 +80,7 @@
                 <table class="table table--kv">
                     <tbody>
                         <tr><td class="mono muted">SHIFT</td><td class="mono">@employee.ShiftName</td></tr>
-                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Sum(l=>l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
                         <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaveCount</td></tr>
                         <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
@@ -184,7 +186,7 @@
             else
             {
                 <table class="table">
-                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th></tr></thead>
+                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th><th>STATUS</th></tr></thead>
                     <tbody>
                         @foreach (var l in leaves)
                         {
@@ -193,6 +195,7 @@
                                 <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
                                 <td class=" mono">@l.Days</td>
                                 <td>@l.Notes</td>
+                                <td><RequestStatusBadge Status="l.Stutas" /></td>
                             </tr>
                         }
                     </tbody>

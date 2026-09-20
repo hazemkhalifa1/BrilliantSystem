@@ -2,7 +2,6 @@ using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Users.Dtos;
 using BrilliantSystem.Application.Features.Users.Queries.GetUsers;
-using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -48,6 +47,7 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
 
         user.FirstName = request.FirstName.Trim();
         user.LastName = request.LastName.Trim();
+        user.EmployeeId = request.EmployeeId;
         user.PhoneNumber = request.PhoneNumber?.Trim();
         user.IsActive = request.IsActive;
 

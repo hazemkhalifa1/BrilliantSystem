@@ -1,0 +1,435 @@
+@page "/administration/requests/{Id:guid}"
+@attribute [Authorize]
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+
+<PageTitle>@(displayTitle) // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">ADMINISTRATION // REQUEST DETAILS</div>
+            <h1 class="page__title">@displayTitle</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">&larr; BACK TO LIST</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">LOADING REQUEST...</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">NO ACCESS // YOU DO NOT HAVE REQUESTS.VIEW</div>
+    }
+    else if (request is null)
+    {
+        <div class="empty mono">REQUEST NOT FOUND.</div>
+    }
+    else
+    {
+        @* ── Request summary — NO IDs ── *@
+        <section class="spec-grid">
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">TYPE</span>
+                <span class="spec-box__value">@RequestTypeLabel(request.RequestType)</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">STATUS</span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@EffectiveStatus" /></span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">REQUESTER</span>
+                <span class="spec-box__value">@request.RequestedByName</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">SUBMITTED</span>
+                <span class="spec-box__value mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm")</span>
+            </div>
+        </section>
+
+        @* ── Type-based data — IDs removed ── *@
+        @if (request.RequestType == (int)RequestType.LeaveRequest)
+        {
+            @if (loadingLeave)
+            {
+                <section class="panel">
+                    <div class="panel__head"><span class="mono">// LEAVE RECORD</span></div>
+                    <div class="empty mono">LOADING LEAVE DETAILS...</div>
+                </section>
+            }
+            else if (leaveDetails is null)
+            {
+                <section class="panel">
+                    <div class="panel__head"><span class="mono">// LEAVE RECORD</span></div>
+                    <div class="empty mono">LEAVE DETAILS NOT FOUND OR FAILED TO LOAD.</div>
+                </section>
+            }
+            else
+            {
+                var lr = leaveDetails.LeaveRecordDto;
+                <section class="panel">
+                    <div class="panel__head"><span class="mono">// LEAVE RECORD</span><span class="mono muted">REQUEST // LEAVE DATA</span></div>
+                    <table class="table table--kv">
+                        <tbody>
+                            <tr><td class="mono muted">EMPLOYEE</td><td>@lr.EmployeeName</td></tr>
+                            <tr><td class="mono muted">LEAVE DATE</td><td class="mono">@lr.LeaveDate.ToString("dd MMM yyyy")</td></tr>
+                            <tr><td class="mono muted">DAYS</td><td class="mono">@lr.Days</td></tr>
+                            <tr><td class="mono muted">REASON</td><td><span class="badge badge--blue mono">@LeaveReasonLabel(lr.Reason)</span></td></tr>
+                            <tr><td class="mono muted">NOTES</td><td>@(string.IsNullOrWhiteSpace(lr.Notes) ? "—" : lr.Notes)</td></tr>
+                            <tr><td class="mono muted">LEAVE STATUS</td><td><span class="badge badge--@(LeaveStatusCss((int)lr.Stutas)) mono">@LeaveStatusLabel((int)lr.Stutas)</span></td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                @if (leaveDetails.RequestDto.WorkflowInstance is not null)
+                {
+                    <section class="panel">
+                        <div class="panel__head"><span class="mono">// LEAVE WORKFLOW</span></div>
+                        <table class="table table--kv">
+                            <tbody>
+                                <tr><td class="mono muted">WORKFLOW</td><td>@leaveDetails.RequestDto.WorkflowInstance.WorkflowName</td></tr>
+                                <tr><td class="mono muted">INSTANCE STATUS</td><td>@WorkflowInstanceStatusLabel(leaveDetails.RequestDto.WorkflowInstance.Status)</td></tr>
+                                <tr><td class="mono muted">STARTED</td><td class="mono">@leaveDetails.RequestDto.WorkflowInstance.StartedAt.ToString("dd MMM yyyy HH:mm")</td></tr>
+                                <tr><td class="mono muted">COMPLETED</td><td class="mono">@(leaveDetails.RequestDto.WorkflowInstance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</td></tr>
+                            </tbody>
+                        </table>
+                    </section>
+                }
+            }
+        }
+        else if (request.RequestType == (int)RequestType.ExpenseRequest)
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// EXPENSE REQUEST</span></div>
+                <div class="empty mono">
+                    NO DEDICATED ENDPOINT YET // CREATE <span class="mono">GET api/ExpenseRequest/{requestId}</span> FOLLOWING THE LEAVE PATTERN
+                    <br />FALLBACK: SHOWING GENERIC WORKFLOW INSTANCE BELOW UNTIL ENDPOINT IS ADDED.
+                </div>
+            </section>
+            @RenderWorkflow(request.WorkflowInstance)
+        }
+        else if (request.RequestType == (int)RequestType.PurchaseRequest)
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// PURCHASE REQUEST</span></div>
+                <div class="empty mono">
+                    NO DEDICATED ENDPOINT YET // CREATE <span class="mono">GET api/PurchaseRequest/{requestId}</span> FOLLOWING THE LEAVE PATTERN
+                    <br />FALLBACK: SHOWING GENERIC WORKFLOW INSTANCE BELOW UNTIL ENDPOINT IS ADDED.
+                </div>
+            </section>
+            @RenderWorkflow(request.WorkflowInstance)
+        }
+        else
+        {
+            @RenderWorkflow(request.WorkflowInstance)
+        }
+
+        @* ── Accept / Reject actions ── *@
+        @if (EffectiveStatus == 0)
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// DECISION</span></div>
+                <div style="display:flex; gap:12px; justify-content:flex-end; padding:16px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? "PROCESSING..." : "Reject")
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                        @(acting ? "PROCESSING..." : "Accept")
+                    </button>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="panel">
+                <div class="empty mono">REQUEST IS ALREADY @RequestStatusLabel(EffectiveStatus) — NO FURTHER ACTION.</div>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private RequestDto? request;
+    private LeaveRecordRequestDetailsDto? leaveDetails;
+    private bool loading = true;
+    private bool loadingLeave = false;
+    private bool acting = false;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private string displayTitle
+    {
+        get
+        {
+            if (leaveDetails?.LeaveRecordDto.EmployeeName is { Length: > 0 } n) return n.ToUpper();
+            if (!string.IsNullOrEmpty(request?.RequestedByName)) return request!.RequestedByName.ToUpper();
+            return "REQUEST";
+        }
+    }
+
+    private int EffectiveStatus => leaveDetails?.RequestDto.Status ?? request?.Status ?? 0;
+
+    private enum RequestType { LeaveRequest = 0, ExpenseRequest = 1, PurchaseRequest = 2 }
+
+    private static string RequestTypeLabel(int value) => value switch
+    {
+        0 => "LEAVE REQUEST",
+        1 => "EXPENSE REQUEST",
+        2 => "PURCHASE REQUEST",
+        _ => value.ToString()
+    };
+
+    private static string RequestStatusLabel(int value) => value switch
+    {
+        0 => "IN PROGRESS",
+        1 => "APPROVED",
+        2 => "REJECTED",
+        3 => "CANCELLED",
+        _ => value.ToString()
+    };
+
+    private static string LeaveReasonLabel(string reason) => string.IsNullOrWhiteSpace(reason) ? "—" : reason.ToUpper();
+
+    private static string LeaveStatusLabel(int value) => value switch
+    {
+        0 => "PENDING",
+        1 => "APPROVED",
+        2 => "REJECTED",
+        3 => "CANCELLED",
+        _ => value.ToString()
+    };
+
+    private static string LeaveStatusCss(int value) => value switch
+    {
+        0 => "amber",
+        1 => "blue",
+        2 => "red",
+        3 => "black",
+        _ => "black"
+    };
+
+    private static string WorkflowInstanceStatusLabel(int value) => value switch
+    {
+        0 => "IN PROGRESS",
+        1 => "COMPLETED",
+        2 => "REJECTED",
+        3 => "CANCELLED",
+        _ => value.ToString()
+    };
+
+    private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __builder =>
+    {
+        __builder.OpenElement(0, "section");
+        __builder.AddAttribute(1, "class", "panel");
+        __builder.OpenElement(2, "div");
+        __builder.AddAttribute(3, "class", "panel__head");
+        __builder.OpenElement(4, "span");
+        __builder.AddAttribute(5, "class", "mono");
+        __builder.AddContent(6, instance is null ? "// WORKFLOW INSTANCE" : $"// WORKFLOW INSTANCE ({instance.Steps.Count} STEPS)");
+        __builder.CloseElement();
+        __builder.CloseElement();
+        if (instance is null)
+        {
+            __builder.OpenElement(7, "div");
+            __builder.AddAttribute(8, "class", "empty mono");
+            __builder.AddContent(9, "NO WORKFLOW INSTANCE ATTACHED.");
+            __builder.CloseElement();
+        }
+        else
+        {
+            __builder.OpenElement(10, "table");
+            __builder.AddAttribute(11, "class", "table table--kv");
+            __builder.OpenElement(12, "tbody");
+            void Row(string label, string val)
+            {
+                __builder.OpenElement(13, "tr");
+                __builder.OpenElement(14, "td");
+                __builder.AddAttribute(15, "class", "mono muted");
+                __builder.AddContent(16, label);
+                __builder.CloseElement();
+                __builder.OpenElement(17, "td");
+                __builder.AddAttribute(18, "class", label == "INSTANCE STATUS" ? "" : "mono");
+                __builder.AddContent(19, val);
+                __builder.CloseElement();
+                __builder.CloseElement();
+            }
+            Row("WORKFLOW NAME", instance.WorkflowName);
+            __builder.OpenElement(20, "tr");
+            __builder.OpenElement(21, "td");
+            __builder.AddAttribute(22, "class", "mono muted");
+            __builder.AddContent(23, "INSTANCE STATUS");
+            __builder.CloseElement();
+            __builder.OpenElement(24, "td");
+            __builder.AddContent(25, WorkflowInstanceStatusLabel(instance.Status));
+            __builder.CloseElement();
+            __builder.CloseElement();
+            Row("STARTED", instance.StartedAt.ToString("dd MMM yyyy HH:mm"));
+            Row("COMPLETED", instance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—");
+            __builder.CloseElement();
+            __builder.CloseElement();
+
+            if (instance.Steps.Count == 0)
+            {
+                __builder.OpenElement(26, "div");
+                __builder.AddAttribute(27, "class", "empty mono");
+                __builder.AddContent(28, "NO STEPS.");
+                __builder.CloseElement();
+            }
+            else
+            {
+                __builder.OpenElement(29, "table");
+                __builder.AddAttribute(30, "class", "table");
+                __builder.OpenElement(31, "thead");
+                __builder.OpenElement(32, "tr");
+                foreach (var h in new[] { "ORDER", "TARGET", "ASSIGNEE", "STATUS", "STARTED", "ACTIONED", "COMMENT" })
+                {
+                    __builder.OpenElement(33, "th");
+                    __builder.AddContent(34, h);
+                    __builder.CloseElement();
+                }
+                __builder.CloseElement();
+                __builder.CloseElement();
+                __builder.OpenElement(35, "tbody");
+                foreach (var s in instance.Steps.OrderBy(s => s.Order))
+                {
+                    __builder.OpenElement(36, "tr");
+                    void Td(string? c, string css = "mono")
+                    {
+                        __builder.OpenElement(37, "td");
+                        if (!string.IsNullOrEmpty(css)) __builder.AddAttribute(38, "class", css);
+                        __builder.AddContent(39, c ?? "—");
+                        __builder.CloseElement();
+                    }
+                    Td(s.Order.ToString());
+                    Td(TargetTypeLabel(s.TargetType), "mono muted");
+                    Td(s.AssignedUserName ?? "—");
+                    __builder.OpenElement(40, "td");
+                    __builder.OpenElement(41, "span");
+                    __builder.AddAttribute(42, "class", $"badge badge--{StepCss(s.Status)} mono");
+                    __builder.AddContent(43, StepLabel(s.Status));
+                    __builder.CloseElement();
+                    __builder.CloseElement();
+                    Td(s.StartedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
+                    Td(s.ActionedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
+                    Td(s.Comment ?? "—");
+                    __builder.CloseElement();
+                }
+                __builder.CloseElement();
+                __builder.CloseElement();
+            }
+        }
+        __builder.CloseElement();
+    };
+
+    private static string TargetTypeLabel(int value) => value switch
+    {
+        0 => "USER",
+        1 => "DEPARTMENT",
+        2 => "ROLE",
+        _ => value.ToString()
+    };
+
+    private static string StepLabel(int value) => value switch
+    {
+        0 => "WAITING",
+        1 => "IN PROGRESS",
+        2 => "APPROVED",
+        3 => "REJECTED",
+        4 => "CANCELLED",
+        _ => value.ToString()
+    };
+
+    private static string StepCss(int value) => value switch
+    {
+        0 => "black",
+        1 => "amber",
+        2 => "blue",
+        3 => "red",
+        4 => "black",
+        _ => "black"
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        loadingLeave = false;
+        leaveDetails = null;
+        try
+        {
+            request = await Api.GetByIdAsync(Id);
+            if (request is not null && request.RequestType == (int)RequestType.LeaveRequest)
+            {
+                loadingLeave = true;
+                StateHasChanged();
+                try
+                {
+                    leaveDetails = await Api.GetLeaveRequestAsync(Id);
+                    if (leaveDetails?.RequestDto is not null)
+                        request = leaveDetails.RequestDto;
+                }
+                catch (ApiException ex)
+                {
+                    status.Error($"Leave details: {ex.Message}");
+                }
+                finally
+                {
+                    loadingLeave = false;
+                }
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnAccept()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.AcceptAsync(Id);
+            if (ok)
+            {
+                Nav.NavigateTo("/administration/requests", forceLoad: false);
+                return;
+            }
+            else status.Error("Accept failed.");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private async Task OnReject()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.RejectAsync(Id);
+            if (ok == true)
+            {
+                status.Success("Request rejected.");
+                await Load();
+            }
+            else status.Error("Reject failed.");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/administration/requests");
+}

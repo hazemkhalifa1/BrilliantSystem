@@ -1,13 +1,16 @@
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.LeaveRecords.Dtos
 {
     public class LeaveRecordDto
     {
-        public Guid Id { get; set; }
+public Guid Id { get; set; }
+        public Guid? RequestId { get; set; }
         public DateOnly LeaveDate { get; set; }
         public string Reason { get; set; } = string.Empty;
+        public RequestStatus Stutas { get; set; }
         public int Days { get; set; }
         public string Notes { get; set; } = string.Empty;
         public string EmployeeName { get; set; } = string.Empty;
@@ -16,10 +19,12 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Dtos
             lr => new LeaveRecordDto
             {
                 Id = lr.Id,
+                RequestId = lr.RequestId,
                 LeaveDate = lr.LeaveDate,
                 Reason = lr.Reason.ToString(),
                 Days = lr.Days,
                 Notes = lr.Notes,
+                Stutas = lr.Request == null ? RequestStatus.Approved : lr.Request.Status,
                 EmployeeName = lr.Employee.Name
             };
 
@@ -27,8 +32,10 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Dtos
              new LeaveRecordDto
              {
                  Id = lr.Id,
+                 RequestId = lr.RequestId,
                  LeaveDate = lr.LeaveDate,
                  Reason = lr.Reason.ToString(),
+                 Stutas = lr.Request == null ? RequestStatus.Approved : lr.Request.Status,
                  Days = lr.Days,
                  Notes = lr.Notes,
              };
