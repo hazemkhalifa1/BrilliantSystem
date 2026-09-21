@@ -19,7 +19,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Common\Dtos\" />
 		<Folder Include="Features\Products\Commands\UpdateProduct\" />
 		<Folder Include="Features\Transactions\Commands\CreateTransaction\" />
 	</ItemGroup>

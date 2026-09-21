@@ -2,6 +2,8 @@
 @layout PortalLayout
 @attribute [Authorize]
 @inject PortalService Api
+@inject NavigationManager Nav
+@inject CustomAuthStateProvider AuthStateProvider
 
 <PageTitle>@(employee?.Name ?? "Employee") // Brilliant System Portal</PageTitle>
 
@@ -288,7 +290,11 @@
     {
         if (!firstRender) return;
         try { employee = await Api.GetMyProfileAsync(); }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            if (await HandleSessionExpiredAsync(ex)) return;
+            status.Error(ex.Message);
+        }
 
         await ReloadLeavesAsync();
 
@@ -296,6 +302,15 @@
 
         loading = false;
         StateHasChanged();
+    }
+
+    private async Task<bool> HandleSessionExpiredAsync(ApiException ex)
+    {
+        if (ex.StatusCode != 401) return false;
+        try { await AuthStateProvider.NotifySignOutAsync(); } catch { }
+        try { await JS.InvokeVoidAsync("brilliant.logout"); } catch { }
+        Nav.NavigateTo($"/portal/login?returnUrl={Uri.EscapeDataString("/portal")}", forceLoad: true);
+        return true;
     }
 
     private async Task LoadDocsAsync()
@@ -307,7 +322,11 @@
                 docType = await Api.GetMyDocTypeAsync(employee.HiringDocTypeId);
             uploadedDocs = (await Api.GetMyDocsAsync())?.Items ?? new();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            if (await HandleSessionExpiredAsync(ex)) return;
+            status.Error(ex.Message);
+        }
         finally { docLoading = false; StateHasChanged(); }
     }
 
@@ -324,7 +343,11 @@
             previewTitle = $"{up.HiringDocName} // {FileNameOf(up.FilePath)}";
             previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(up.FilePath));
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            if (await HandleSessionExpiredAsync(ex)) return;
+            status.Error(ex.Message);
+        }
         finally { previewing = null; StateHasChanged(); }
     }
 
@@ -378,7 +401,11 @@
             createForm = null;
             await ReloadLeavesAsync();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            if (await HandleSessionExpiredAsync(ex)) return;
+            status.Error(ex.Message);
+        }
         finally { submitting = false; StateHasChanged(); }
     }
 
@@ -397,7 +424,11 @@
                     status.Success("Leave request cancelled.");
                     await ReloadLeavesAsync();
                 }
-                catch (ApiException ex) { status.Error(ex.Message); }
+                catch (ApiException ex)
+                {
+                    if (await HandleSessionExpiredAsync(ex)) return;
+                    status.Error(ex.Message);
+                }
                 finally { cancelling = null; StateHasChanged(); }
             }));
 
@@ -408,7 +439,11 @@
             var all = await Api.GetMyLeavesAsync();
             leaves = all?.Items ?? new();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            if (await HandleSessionExpiredAsync(ex)) return;
+            status.Error(ex.Message);
+        }
     }
 
     private sealed class CreateLeaveForm
