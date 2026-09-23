@@ -1,5 +1,6 @@
 ﻿@page "/hr/employees"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject EmployeeService Api
 @inject DepartmentService Departments
 @inject HiringDocTypeService DocTypes
@@ -413,7 +414,14 @@
         public decimal Salary { get; set; }
         public decimal Imprest { get; set; }
     }
+
+    private bool CanView => Easy("Hr.Employees.View");
+    private bool CanCreate => Easy("Hr.Employees.Create");
+    private bool CanUpdate => Easy("Hr.Employees.Update");
+    private bool CanDelete => Easy("Hr.Employees.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 
 
 

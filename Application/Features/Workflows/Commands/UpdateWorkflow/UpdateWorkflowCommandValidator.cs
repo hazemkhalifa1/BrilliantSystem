@@ -26,8 +26,6 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
                 .GreaterThan(0).WithMessage("Order must be greater than 0.");
             RuleFor(x => x.TargetType)
                 .IsInEnum().WithMessage("TargetType is required.");
-            RuleFor(x => x.DepartmentId)
-                .NotEmpty().When(x => x.TargetType == ApprovalTargetType.Department).WithMessage("DepartmentId is required when TargetType is Department.");
             RuleFor(x => x.RoleId)
                 .NotEmpty().When(x => x.TargetType == ApprovalTargetType.Role).WithMessage("RoleId is required when TargetType is Role.");
             RuleFor(x => x.UserId)

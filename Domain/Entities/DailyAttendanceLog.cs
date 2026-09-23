@@ -8,7 +8,7 @@ namespace BrilliantSystem.Domain.Entities
         public DateOnly Date { get; set; }
         public DateTime? TimeIn { get; set; }
         public DateTime? TimeOut { get; set; }
-
+        public TimeSpan TotalLate { get; set; }
         public Guid? EmployeeId { get; set; }
         public Employee? Employee { get; set; }
 

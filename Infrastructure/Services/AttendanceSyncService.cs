@@ -78,9 +78,11 @@ namespace BrilliantSystem.Infrastructure.Services
             if (logs.Count == 0)
                 return 0;
 
+            var Shifts = await _unitOfWork.Repository<Shift>().Query().Include(s => s.ShiftPolicyies).ToListAsync(cancellationToken);
+
             var EmployeeMap = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.EmployeeCode != null)
-                .ToDictionaryAsync(e => e.Id, e => e.EmployeeCode!, cancellationToken);
+                .ToDictionaryAsync(e => e.Id, e => new { employeecode = e.EmployeeCode!, shiftId = e.ShiftId }, cancellationToken);
             // Group by (EmployeeCode, Date-only).
             var grouped = logs
                 .Where(l => l.EmployeeCode != null)
@@ -93,7 +95,6 @@ namespace BrilliantSystem.Infrastructure.Services
             var existing = await _unitOfWork.Repository<DailyAttendanceLog>()
                 .Query(x => x.Date >= minDate && x.Date <= maxDate)
                 .ToListAsync(cancellationToken);
-
             var existingMap = existing
                 .ToDictionary(e => (e.EmployeeCode, e.Date));
 
@@ -121,13 +122,40 @@ namespace BrilliantSystem.Infrastructure.Services
                 }
                 else
                 {
+                    var employee = EmployeeMap.FirstOrDefault(kv => kv.Value.employeecode == grp.Key.EmployeeCode);
+                    var shift = Shifts?.FirstOrDefault(s => s.Id == employee.Value?.shiftId);
+
+                    if (shift is null)
+                    {
+                        _logger.LogError("Employee With code {employeecode} doesn't have Shift", employee.Value?.employeecode);
+                        shift = Shifts.First();
+                    }
+
+                    TimeSpan lateTime = TimeSpan.Zero;
+                    var timeInTimeOnly = TimeOnly.FromDateTime(timeIn.Value);
+                    var ti = timeInTimeOnly.Add(TimeSpan.FromSeconds(-timeInTimeOnly.Second));
+                    if (ti > shift.Start.AddMinutes(shift.LateGracePeriod))
+                    {
+                        foreach (var policy in shift.ShiftPolicyies)
+                        {
+                            if (timeInTimeOnly > policy.StartedFrom.AddMinutes(policy.PeriodInMinutes))
+                            {
+                                continue;
+                            }
+                            else if (timeInTimeOnly > policy.StartedFrom)
+                            {
+                                lateTime += TimeSpan.FromMinutes(policy.ValueInMinutes);
+                            }
+                        }
+                    }
                     await _unitOfWork.Repository<DailyAttendanceLog>().AddAsync(new DailyAttendanceLog
                     {
                         EmployeeCode = grp.Key.EmployeeCode,
-                        EmployeeId = EmployeeMap.FirstOrDefault(kv => kv.Value == grp.Key.EmployeeCode).Key == Guid.Empty ? null : EmployeeMap.FirstOrDefault(kv => kv.Value == grp.Key.EmployeeCode).Key,
+                        EmployeeId = employee.Key == Guid.Empty ? null : employee.Key,
                         Date = date,
                         TimeIn = timeIn,
                         TimeOut = timeOut,
+                        TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero,
                         Status = status,
                         CreatedAt = DateTime.Now
                     }, cancellationToken);
@@ -135,7 +163,7 @@ namespace BrilliantSystem.Infrastructure.Services
             }
 
             var saved = await _unitOfWork.CompleteAsync(cancellationToken);
-_logger.LogInformation("Attendance sync complete. {Saved} row(s) updated/added, {Records} employee-days.", saved, grouped.Count);
+            _logger.LogInformation("Attendance sync complete. {Saved} row(s) updated/added, {Records} employee-days.", saved, grouped.Count);
             return saved;
         }
 

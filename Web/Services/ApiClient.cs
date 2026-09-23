@@ -208,9 +208,62 @@ public class ApiClient
         List<string> errors = new();
         try
         {
-            var env = System.Text.Json.JsonSerializer.Deserialize<ApiEnvelope<object>>(raw, JsonOpts);
-            message = env?.Message ?? $"HTTP {status}";
-            if (env?.Errors is { Count: > 0 }) errors = env.Errors;
+            using var doc = System.Text.Json.JsonDocument.Parse(raw);
+            var root = doc.RootElement;
+
+            // 1) Our ApiEnvelope shape: { success, message, errors: [string] }
+            if (root.TryGetProperty("message", out var msgProp) && msgProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                message = msgProp.GetString() ?? $"HTTP {status}";
+            else if (root.TryGetProperty("title", out var titleProp) && titleProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                message = titleProp.GetString() ?? $"HTTP {status}";
+            else
+                message = $"HTTP {status}";
+
+            // ApiEnvelope errors: array of strings
+            if (root.TryGetProperty("errors", out var errorsProp))
+            {
+                if (errorsProp.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    foreach (var e in errorsProp.EnumerateArray())
+                        if (e.ValueKind == System.Text.Json.JsonValueKind.String && e.GetString() is { } s)
+                            errors.Add(s);
+                }
+                else if (errorsProp.ValueKind == System.Text.Json.JsonValueKind.Object)
+                {
+                    // ProblemDetails shape: { errors: { "PhoneNumber": ["msg"] } }
+                    foreach (var field in errorsProp.EnumerateObject())
+                    {
+                        if (field.Value.ValueKind == System.Text.Json.JsonValueKind.Array)
+                        {
+                            foreach (var m in field.Value.EnumerateArray())
+                                if (m.ValueKind == System.Text.Json.JsonValueKind.String && m.GetString() is { } s)
+                                    errors.Add($"{field.Name}: {s}");
+                        }
+                        else if (field.Value.ValueKind == System.Text.Json.JsonValueKind.String && field.Value.GetString() is { } s)
+                        {
+                            errors.Add($"{field.Name}: {s}");
+                        }
+                    }
+                    // If we extracted ProblemDetails errors, use title as base only
+                    // Compose will append them.
+                }
+            }
+
+            // Fallback: if still no message and no errors, try full ApiEnvelope deserialization
+            if (errors.Count == 0 && string.IsNullOrWhiteSpace(message))
+            {
+                var env = System.Text.Json.JsonSerializer.Deserialize<ApiEnvelope<object>>(raw, JsonOpts);
+                message = env?.Message ?? message;
+                if (env?.Errors is { Count: > 0 }) errors = env.Errors;
+            }
+
+            // If ProblemDetails with no top-level message but field errors exist, build readable title
+            if (errors.Count > 0 && (message == $"HTTP {status}" || string.IsNullOrWhiteSpace(message)))
+            {
+                // Prefer the most useful field error as leading message
+                message = errors[0].Contains(":") ? errors[0].Split(":", 2)[1].Trim() : errors[0];
+                // Keep full list in Errors; message will be composed below
+            }
         }
         catch
         {

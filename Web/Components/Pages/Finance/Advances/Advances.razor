@@ -1,32 +1,43 @@
-@page "/finance/advances"
+﻿w@page "/finance/advances"
 @attribute [Authorize]
 @inject AdvanceService Api
 @inject NavigationManager Navigation
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Advances // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // ADVANCES</div>
-            <h1 class="page__title">ADVANCE INDEX</h1>
+            <div class="mono page__kicker">@Loc.T("advances.kicker")</div>
+            <h1 class="page__title">@Loc.T("advances.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW ADVANCE</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("advances.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("advances.noAccess")</div>
+    }
+    else
+    {
 
     <section class="kpis">
         <div class="kpi kpi--ink">
-            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__label mono">@Loc.T("advances.showing")</span>
             <span class="kpi__value">@items.Count</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__label mono">@Loc.T("advances.page")</span>
             <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(hasMore ? "…" : pageNumber)</span></span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PER PAGE</span>
+            <span class="kpi__label mono">@Loc.T("advances.perPage")</span>
             <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -37,19 +48,27 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT ADVANCE" : "NEW ADVANCE")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("advances.editTitle") : @Loc.T("advances.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">CASH *</label>
+                            <label class="label">@Loc.T("advances.cash") *</label>
                             <select class="input" value="@(editing.CashId?.ToString() ?? "")" @onchange="OnCashChanged">
-                                <option value="">-- SELECT CASH --</option>
+                                <option value="">@Loc.T("advances.selectCash")</option>
                                 @foreach (var c in cashes)
                                 {
                                     <option value="@c.Id">@c.Name</option>
@@ -58,39 +77,39 @@
                             <ValidationMessage For="() => editing.CashId" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">EMPLOYEE NAME *</label>
+                            <label class="label">@Loc.T("advances.employeeName") *</label>
                             <InputText @bind-Value="editing.EmployeeName" class="input" placeholder="e.g. Ahmed Salah" />
                             <ValidationMessage For="() => editing.EmployeeName" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">DATE *</label>
+                            <label class="label">@Loc.T("advances.date") *</label>
                             <InputDate @bind-Value="editing.Date" class="input" />
                             <ValidationMessage For="() => editing.Date" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">AMOUNT *</label>
+                            <label class="label">@Loc.T("advances.amount") *</label>
                             <InputNumber @bind-Value="editing.Amount" class="input" />
                             <ValidationMessage For="() => editing.Amount" class="field__error" />
                         </div>
                         <div class="field">
                             <label class="label" style="display:flex; align-items:center; gap:8px; cursor:pointer">
-                                <input type="checkbox" @bind="editing.ManualDocNum" /> MANUAL DOC NUM
+                                <input type="checkbox" @bind="editing.ManualDocNum" /> @Loc.T("advances.manualDocNum")
                             </label>
                         </div>
                         @if (editing.ManualDocNum)
                         {
                             <div class="field">
-                                <label class="label">DOC NUM</label>
+                                <label class="label">@Loc.T("advances.docNum")</label>
                                 <InputNumber @bind-Value="editing.DocNum" class="input" placeholder="e.g. 1001" />
                             </div>
                         }
                         <div class="field field--wide">
-                            <label class="label">DESCRIPTION</label>
+                            <label class="label">@Loc.T("advances.description")</label>
                             <InputText @bind-Value="editing.Description" class="input" placeholder="Optional notes" />
                         </div>
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -100,16 +119,16 @@
 
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <span class="mono">@($"{items.Count} RECORDS")</span>
+            <span class="mono">@Loc.T("advances.records", items.Count)</span>
             <div class="toolbar">
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">@Loc.T("advances.clear")</button>
                 }
                 <div class="searchbox">
-                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH EMPLOYEE / CASH..."
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("advances.search")"
                                @onkeydown="OnSearchKey" />
-                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("advances.go")</button>
                 </div>
             </div>
         </div>
@@ -122,27 +141,27 @@
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">[]</div>
-                <div class="empty__title">NO ADVANCES FOUND</div>
+                <div class="empty__title">@Loc.T("advances.noAdvances")</div>
                 <div class="empty__hint">
                     @(string.IsNullOrWhiteSpace(search)
-                        ? "No advance records yet. Create the first one."
-                        : $"Nothing matches \"{search}\".")
+                        ? Loc.T("advances.noRecords")
+                        : Loc.T("advances.noMatch", search))
                 </div>
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">@Loc.T("advances.clearFilter")</button>
                 }
-                else
+                else if (CanCreate)
                 {
-                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW ADVANCE</button>
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("advances.new")</button>
                 }
             </div>
         }
         else
         {
             <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th style="width:80px">NUM</th><th style="width:80px">DOC#</th><th>EMPLOYEE</th><th style="width:120px">DATE</th><th style="width:130px">AMOUNT</th><th>CASH</th><th style="width:110px">STATUS</th><th style="width:200px">ACTIONS</th></tr></thead>
+            <table class="table table--center">
+                <thead><tr><th style="width:80px">@Loc.T("advances.thNum")</th><th style="width:80px">@Loc.T("advances.thDoc")</th><th>@Loc.T("advances.thEmployee")</th><th style="width:120px">@Loc.T("advances.thDate")</th><th style="width:130px">@Loc.T("advances.thAmount")</th><th>@Loc.T("advances.thCash")</th><th style="width:110px">@Loc.T("advances.thStatus")</th>@if (CanUpdate || CanDelete){<th style="width:200px">@Loc.T("advances.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var a in items)
                     {
@@ -156,18 +175,21 @@
                             <td>
                                 @if (a.AdvanceStutas == 1)
                                 {
-                                    <span class="badge badge--black">COMPLETED</span>
+                                    <span class="badge badge--black">@Loc.T("advances.completed")</span>
                                 }
                                 else
                                 {
-                                    <span class="badge badge--blue">PENDING</span>
+                                    <span class="badge badge--blue">@Loc.T("advances.pending")</span>
                                 }
                             </td>
-                            <td class="actions">
-                                @if(a.AdvanceStutas == 0){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">EDIT</button>}
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(a.Id)">DETAILS</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">DEL</button>
-                            </td>
+                            @if (CanUpdate || CanDelete)
+                            {
+                                <td class="actions">
+                                    @if(a.AdvanceStutas == 0 && CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">@Loc.T("common.edit")</button>}
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(a.Id)">@Loc.T("common.details")</button>
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">@Loc.T("common.delete")</button>}
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -177,18 +199,20 @@
             @if (pageNumber > 1 || hasMore)
             {
                 <div class="form__actions" style="justify-content:center; padding:16px">
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
-                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">@Loc.T("advances.prev")</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">@Loc.T("advances.page") @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">@Loc.T("advances.next")</button>
                 </div>
             }
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -261,7 +285,14 @@
         await LoadAsync();
     }
 
-    private void CloseEditor() => editing = null;
+    private string? formError;
+    private bool CanView => Easy("Finance.Advances.View");
+    private bool CanCreate => Easy("Finance.Advances.Create");
+    private bool CanUpdate => Easy("Finance.Advances.Update");
+    private bool CanDelete => Easy("Finance.Advances.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    private void CloseEditor() { editing = null; formError = null; }
 
 
     private void OnCashChanged(ChangeEventArgs e)
@@ -273,14 +304,16 @@
 
     private void OpenCreate()
     {
-        isEdit = false;
+        if (!CanCreate) return;
+        isEdit = false; formError = null;
         editing = new AdvanceForm();
         StateHasChanged();
     }
 
     private void OpenEdit(AdvanceDto a)
     {
-        isEdit = true;
+        if (!CanUpdate) return;
+        isEdit = true; formError = null;
         editing = new AdvanceForm
         {
             Id = a.Id,
@@ -295,6 +328,7 @@
     private async Task Save()
     {
         if (editing is null) return;
+        formError = null;
 
         try
         {
@@ -310,14 +344,16 @@
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
             status.Success(isEdit ? "Advance updated." : "Advance created.");
-            editing = null;
+            editing = null; formError = null;
             await LoadAsync();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private Task AskDelete(AdvanceDto a) =>
-        InvokeAsync(() => confirm.Show("DELETE ADVANCE", $"Delete advance #{a.AdvanceNum} for '{a.EmployeeName}'?", async () =>
+    private Task AskDelete(AdvanceDto a)
+    {
+        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE ADVANCE", $"Delete advance #{a.AdvanceNum} for '{a.EmployeeName}'?", async () =>
         {
             try
             {
@@ -328,6 +364,7 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private void NavigateToDetails(Guid id) => Navigation.NavigateTo($"/finance/advances/{id}");
 
@@ -354,3 +391,4 @@
         public string Description { get; set; } = string.Empty;
     }
 }
+

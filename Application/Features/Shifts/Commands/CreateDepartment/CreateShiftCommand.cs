@@ -10,6 +10,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
         public TimeOnly Start { get; set; }
         public TimeOnly End { get; set; }
         public int LateGracePeriod { get; set; }
+        public List<CreateShiftPolicyCommand> ShiftPolicyCommands { get; set; } = new List<CreateShiftPolicyCommand>();
 
         public static Shift ToEntity(CreateShiftCommand command)
         {
@@ -18,7 +19,13 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
                 Name = command.Name,
                 Start = command.Start,
                 End = command.End,
-                LateGracePeriod = command.LateGracePeriod
+                LateGracePeriod = command.LateGracePeriod,
+                ShiftPolicyies = command.ShiftPolicyCommands.Select(sp => new ShiftPolicy
+                {
+                    PeriodInMinutes = sp.PeriodInMinutes,
+                    ValueInMinutes = sp.ValueInMinutes,
+                    StartedFrom = sp.StartedFrom,
+                }).ToList()
             };
         }
     }

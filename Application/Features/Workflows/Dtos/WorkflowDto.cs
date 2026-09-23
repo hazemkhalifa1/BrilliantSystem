@@ -29,10 +29,8 @@ namespace BrilliantSystem.Application.Features.Workflows.Dtos
                         Id = step.Id,
                         Order = step.Order,
                         TargetType = step.TargetType,
-                        DepartmentId = step.DepartmentId,
                         RoleId = step.RoleId,
                         UserId = step.UserId,
-                        DepartmentName = step.Department != null ? step.Department.Name : null,
                         RoleName = step.Role != null ? step.Role.Name : null,
                         UserName = step.User != null ? step.User.UserName : null
                     })

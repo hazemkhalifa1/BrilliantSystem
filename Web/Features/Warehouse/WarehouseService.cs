@@ -4,6 +4,9 @@ namespace BrilliantSystem.Web.Services;
 
 public class WarehouseService(ApiClient api)
 {
+    public async Task<int> GetCountAsync(CancellationToken ct = default)
+        => await api.GetAsync<int?>("Warehouses/count", ct) ?? 0;
+
     public Task<List<WarehouseDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<List<WarehouseDto>>($"Warehouses?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 

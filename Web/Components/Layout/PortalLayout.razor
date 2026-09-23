@@ -1,20 +1,21 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Navigation
 @inject IJSRuntime Js
+@inject LocalizationService Loc
 
 <div class="portal-shell">
     <header class="portal-head">
         <div class="portal-head__brand">
             <img src="logo_GOey.png" alt="Brilliant System" class="portal-head__logo" />
             <div class="portal-head__titles">
-                <span class="mono portal-head__tag">EMPLOYEE PORTAL</span>
-                <span class="mono portal-head__env">SELF-SERVICE // READ ONLY</span>
+                <span class="mono portal-head__tag">@Loc.T("portal.tag")</span>
+                <span class="mono portal-head__env">@Loc.T("portal.env")</span>
             </div>
         </div>
         <div class="portal-head__user">
             <span class="mono portal-head__email">@UserEmail</span>
-            <button type="button" class="btn btn--sm btn--danger-ghost" @onclick="Logout">LOG OUT</button>
+            <button type="button" class="btn btn--sm btn--danger-ghost" @onclick="Logout">@Loc.T("portal.logout")</button>
         </div>
     </header>
     <main class="portal-body">
@@ -26,7 +27,7 @@
     private string UserEmail { get; set; } = "EMPLOYEE";
 
     protected override void OnInitialized()
-    {
+    { Loc.OnLanguageChanged += StateHasChanged; 
         var email = AuthState.CurrentUser?.FindFirst("email")?.Value
                  ?? AuthState.CurrentUser?.Identity?.Name;
         UserEmail = string.IsNullOrEmpty(email) ? "EMPLOYEE" : email.ToUpperInvariant();

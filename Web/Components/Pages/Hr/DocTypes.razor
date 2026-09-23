@@ -1,5 +1,6 @@
-@page "/hr/doctypes"
+﻿@page "/hr/doctypes"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject HiringDocTypeService Api
 
 <PageTitle>Hiring Doc Types // Brilliant System</PageTitle>
@@ -195,4 +196,11 @@
         public string Name { get; set; } = string.Empty;
         public List<HiringDocItem> Docs { get; set; } = new();
     }
+
+    private bool CanView => Easy("Hr.DocTypes.View");
+    private bool CanCreate => Easy("Hr.DocTypes.Create");
+    private bool CanUpdate => Easy("Hr.DocTypes.Update");
+    private bool CanDelete => Easy("Hr.DocTypes.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+

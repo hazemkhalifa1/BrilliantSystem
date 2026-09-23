@@ -1,32 +1,43 @@
-@page "/finance/cash"
+﻿@page "/finance/cash"
 @attribute [Authorize]
 @inject CashService Api
 @inject NavigationManager Navigation
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Cash // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // CASH</div>
-            <h1 class="page__title">CASH INDEX</h1>
+            <div class="mono page__kicker">@Loc.T("cash.kicker")</div>
+            <h1 class="page__title">@Loc.T("cash.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW CASH</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("cash.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("cash.noAccess")</div>
+    }
+    else
+    {
 
     <section class="kpis">
         <div class="kpi kpi--ink">
-            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__label mono">@Loc.T("cash.showing")</span>
             <span class="kpi__value">@items.Count</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__label mono">@Loc.T("cash.page")</span>
             <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(hasMore ? "…" : pageNumber)</span></span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PER PAGE</span>
+            <span class="kpi__label mono">@Loc.T("cash.perPage")</span>
             <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -37,26 +48,34 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT CASH" : "NEW CASH")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("cash.editTitle") : @Loc.T("cash.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">NAME *</label>
+                            <label class="label">@Loc.T("cash.name") *</label>
                             <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. Main Cash Desk" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">OPENING BALANCE</label>
+                            <label class="label">@Loc.T("cash.openingBalance")</label>
                             @if(!isEdit)
                             {
                             <InputNumber @bind-Value="editing.Balance" class="input" />
-                            <span class="field__hint mono">Must equal the sum of categories below (denomination × count).</span>
+                            <span class="field__hint mono">@Loc.T("cash.mustEqual")</span>
                             }
                             else
                             {
@@ -65,23 +84,23 @@
                         </div>
 
                         <div class="field">
-                            <label class="label">MONETARY CATEGORIES</label>
+                            <label class="label">@Loc.T("cash.monetaryCategories")</label>
                             <div class="mc-editor">
                                 @for (var i = 0; i < editing.MonetaryCategories.Count; i++)
                                 {
                                     var idx = i;
                                     <div class="mc-row">
-                                        <InputNumber @bind-Value="(editing.MonetaryCategories[idx].Category)" class="input input--sm mono" placeholder="Denomination" />
+                                        <InputNumber @bind-Value="(editing.MonetaryCategories[idx].Category)" class="input input--sm mono" placeholder="@Loc.T("cash.denomination")" />
                                         <span class="mc-x">×</span>
-                                        <InputNumber @bind-Value="editing.MonetaryCategories[idx].Balance" class="input input--sm mono" placeholder="Count" />
+                                        <InputNumber @bind-Value="editing.MonetaryCategories[idx].Balance" class="input input--sm mono" placeholder="@Loc.T("cash.count")" />
                                         <span class="mc-x mono">= @((editing.MonetaryCategories[idx].Category * editing.MonetaryCategories[idx].Balance).ToString("N2"))</span>
                                         <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveCategory(idx)">&times;</button>
                                     </div>
                                     <br />
                                 }
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">+ ADD CATEGORY</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">@Loc.T("cash.addCategory")</button>
                             </div>
-                            <div class="mono field__hint" style="margin-top:8px">TOTAL: @(CategoriesTotal.ToString("N2"))</div>
+                            <div class="mono field__hint" style="margin-top:8px">@Loc.T("cash.total", CategoriesTotal.ToString("N2"))</div>
                         </div>
 
                         @if (!string.IsNullOrWhiteSpace(balanceError))
@@ -90,8 +109,8 @@
                         }
 
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -101,16 +120,16 @@
 
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <span class="mono">@($"{items.Count} RECORDS")</span>
+            <span class="mono">@Loc.T("cash.records", items.Count)</span>
             <div class="toolbar">
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">@Loc.T("cash.clear")</button>
                 }
                 <div class="searchbox">
-                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH NAME..."
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("cash.search")"
                                @onkeydown="OnSearchKey" />
-                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("cash.go")</button>
                 </div>
             </div>
         </div>
@@ -136,26 +155,26 @@
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">[]</div>
-                <div class="empty__title">NO CASH FOUND</div>
+                <div class="empty__title">@Loc.T("cash.noCash")</div>
                 <div class="empty__hint">
                     @(string.IsNullOrWhiteSpace(search)
-                        ? "No cash desks registered yet. Create the first one."
-                        : $"Nothing matches \"{search}\".")
+                        ? Loc.T("cash.noDesks")
+                        : Loc.T("cash.noMatch", search))
                 </div>
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">@Loc.T("cash.clearFilter")</button>
                 }
-                else
+                else if (CanCreate)
                 {
-                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW CASH</button>
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("cash.new")</button>
                 }
             </div>
         }
         else
         {
-            <table class="table">
-                <thead><tr><th style="width:90px">ID</th><th>NAME</th><th style="width:140px">BALANCE</th><th style="width:200px">ACTIONS</th></tr></thead>
+            <table class="table table--center">
+                <thead><tr><th style="width:90px">@Loc.T("cash.thId")</th><th>@Loc.T("cash.thName")</th><th style="width:140px">@Loc.T("cash.thBalance")</th>@if (CanUpdate || CanDelete){<th style="width:200px">@Loc.T("cash.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var (c, idx) in items.Select((x, i) => (x, i)))
                     {
@@ -166,11 +185,14 @@
                                 <div class="cust-cell"><b>@c.Name</b></div>
                             </td>
                             <td class="mono">@c.Balance.ToString("N2")</td>
-                            <td class="actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">EDIT</button>
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(c.Id)">DETAILS</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">DEL</button>
-                            </td>
+                            @if (CanUpdate || CanDelete)
+                            {
+                                <td class="actions">
+                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">@Loc.T("cash.edit")</button>}
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(c.Id)">@Loc.T("cash.details")</button>
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">@Loc.T("cash.del")</button>}
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -179,18 +201,20 @@
             @if (pageNumber > 1 || hasMore)
             {
                 <div class="form__actions" style="justify-content:center; padding:16px">
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
-                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">@Loc.T("cash.prev")</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">@Loc.T("cash.page") @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">@Loc.T("cash.next")</button>
                 </div>
             }
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -260,12 +284,20 @@
         await LoadAsync();
     }
 
-    private void CloseEditor() { editing = null; balanceError = string.Empty; }
+    private string? formError;
+    private bool CanView => Easy("Finance.Cash.View");
+    private bool CanCreate => Easy("Finance.Cash.Create");
+    private bool CanUpdate => Easy("Finance.Cash.Update");
+    private bool CanDelete => Easy("Finance.Cash.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 
-    private void OpenCreate() { isEdit = false; editing = new CashForm(); balanceError = string.Empty; }
+    private void CloseEditor() { editing = null; balanceError = string.Empty; formError = null; }
+
+    private void OpenCreate() { if (!CanCreate) return; isEdit = false; editing = new CashForm(); balanceError = string.Empty; formError = null; }
     private void OpenEdit(CashDto c)
     {
-        isEdit = true;
+        if (!CanUpdate) return;
+        isEdit = true; formError = null;
         editing = new CashForm
         {
             Id = c.Id,
@@ -295,7 +327,7 @@
     {
         if (editing is null) return;
 
-        balanceError = string.Empty;
+        balanceError = string.Empty; formError = null;
         if (editing.Balance != CategoriesTotal)
         {
             balanceError = $"Opening balance ({editing.Balance.ToString("N2")}) must equal the sum of categories ({CategoriesTotal.ToString("N2")}).";
@@ -315,14 +347,16 @@
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
             status.Success(isEdit ? "Cash updated." : "Cash created.");
-            editing = null;
+            editing = null; formError = null;
             await LoadAsync();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private Task AskDelete(CashDto c) =>
-        InvokeAsync(() => confirm.Show("DELETE CASH", $"Delete '{c.Name}'?", async () =>
+    private Task AskDelete(CashDto c)
+    {
+        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE CASH", $"Delete '{c.Name}'?", async () =>
         {
             try
             {
@@ -333,6 +367,7 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private void NavigateToDetails(Guid id) => Navigation.NavigateTo($"/finance/cash/{id}");
 
@@ -345,3 +380,4 @@
         public List<MonetaryCategoryDto> MonetaryCategories { get; set; } = new();
     }
 }
+

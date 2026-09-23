@@ -62,6 +62,7 @@
                         <th>DATE</th>
                         <th>TIME IN</th>
                         <th>TIME OUT</th>
+                        <th>TotalLate</th>
                         <th>STATUS</th>
                     </tr>
                 </thead>
@@ -72,8 +73,9 @@
                             <td class="mono">@log.EmployeeName</td>
                             <td class="mono">@log.EmployeeCode</td>
                             <td class="mono">@log.Date.ToString("yyyy-MM-dd")</td>
-                            <td class="mono">@(log.TimeIn?.ToString("HH:mm:ss") ?? "--")</td>
-                            <td class="mono">@(log.TimeOut?.ToString("HH:mm:ss") ?? "--")</td>
+                            <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
+                            <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
+                            <td class="mono">@(TimeSpan.Parse(log.TotalLate.ToString()).ToString(@"hh\:mm\:ss"))</td>
                             <td>
                                 <span class="badge @BadgeClass(log.Status) mono">@StatusText(log.Status)</span>
                             </td>

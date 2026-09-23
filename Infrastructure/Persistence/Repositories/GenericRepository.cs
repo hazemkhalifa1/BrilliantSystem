@@ -1,7 +1,7 @@
-using System.Linq.Expressions;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BrilliantSystem.Infrastructure.Persistence.Repositories;
 
@@ -55,4 +55,7 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
 
     public void Delete(TEntity entity)
         => _dbSet.Remove(entity);
+
+    public async Task<int> GetCountAsync()
+        => await _dbSet.CountAsync();
 }

@@ -493,6 +493,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("TimeOut")
                         .HasColumnType("datetime2");
 
+                    b.Property<TimeSpan>("TotalLate")
+                        .HasColumnType("time");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1395,6 +1398,37 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("Shifts");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ShiftPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PeriodInMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ShiftId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeOnly>("StartedFrom")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ValueInMinutes")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("ShiftPolicy");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Supplier", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1560,6 +1594,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ActionedUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("AssignedDepartmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("AssignedUserId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1594,6 +1631,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ActionedUserId");
 
+                    b.HasIndex("AssignedDepartmentId");
+
                     b.HasIndex("AssignedUserId");
 
                     b.HasIndex("WorkflowInstanceId");
@@ -1611,9 +1650,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("DepartmentId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Order")
                         .HasColumnType("int");
@@ -1634,8 +1670,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DepartmentId");
 
                     b.HasIndex("RoleId");
 
@@ -2367,6 +2401,15 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("TechEngineer");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ShiftPolicy", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Shift", "Shift")
+                        .WithMany("ShiftPolicyies")
+                        .HasForeignKey("ShiftId");
+
+                    b.Navigation("Shift");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.UserDeviceToken", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "User")
@@ -2404,6 +2447,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ActionedUserId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("BrilliantSystem.Domain.Entities.Department", "AssignedDepartment")
+                        .WithMany()
+                        .HasForeignKey("AssignedDepartmentId");
+
                     b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", "AssignedUser")
                         .WithMany()
                         .HasForeignKey("AssignedUserId")
@@ -2423,6 +2470,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Navigation("ActionedUser");
 
+                    b.Navigation("AssignedDepartment");
+
                     b.Navigation("AssignedUser");
 
                     b.Navigation("WorkflowInstance");
@@ -2432,11 +2481,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.WorkflowStep", b =>
                 {
-                    b.HasOne("BrilliantSystem.Domain.Entities.Department", "Department")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
@@ -2452,8 +2496,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WorkflowId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Department");
 
                     b.Navigation("Role");
 
@@ -2629,6 +2671,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Shift", b =>
                 {
                     b.Navigation("Employees");
+
+                    b.Navigation("ShiftPolicyies");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Supplier", b =>

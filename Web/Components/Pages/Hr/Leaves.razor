@@ -1,5 +1,6 @@
 ﻿@page "/hr/leaves"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject LeaveService Api
 @inject EmployeeService Employees
 
@@ -244,7 +245,14 @@
         public int Days { get; set; }
         public string Notes { get; set; } = string.Empty;
     }
+
+    private bool CanView => Easy("Hr.Leaves.View");
+    private bool CanCreate => Easy("Hr.Leaves.Create");
+    private bool CanUpdate => Easy("Hr.Leaves.Update");
+    private bool CanDelete => Easy("Hr.Leaves.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 
 
 

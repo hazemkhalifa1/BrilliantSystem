@@ -10,6 +10,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Dtos
         public TimeOnly Start { get; set; }
         public TimeOnly End { get; set; }
         public int LateGracePeriod { get; set; }
+        public List<ShiftPolicyDto> ShiftPolicyiesDto { get; set; } = new List<ShiftPolicyDto>();
 
         public static Expression<Func<Shift, ShiftDto>> ToDto =>
 
@@ -19,7 +20,14 @@ namespace BrilliantSystem.Application.Features.Shifts.Dtos
                 Name = s.Name,
                 Start = s.Start,
                 End = s.End,
-                LateGracePeriod = s.LateGracePeriod
+                LateGracePeriod = s.LateGracePeriod,
+                ShiftPolicyiesDto = s.ShiftPolicyies.Select(sp => new ShiftPolicyDto
+                {
+                    Id = sp.Id,
+                    PeriodInMinutes = sp.PeriodInMinutes,
+                    StartedFrom = sp.StartedFrom,
+                    ValueInMinutes = sp.ValueInMinutes
+                }).ToList()
             };
 
     }

@@ -1,31 +1,41 @@
-@page "/finance/bank-accounts"
+﻿@page "/finance/bank-accounts"
 @attribute [Authorize]
 @inject BankAccountService Api
 @inject BankService Banks
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Bank Accounts // Brilliant System</PageTitle>
 
 <div class="page">
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT BANK ACCOUNT" : "NEW BANK ACCOUNT")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("bankAccounts.editTitle") : @Loc.T("bankAccounts.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
                         <DataAnnotationsValidator />
                         <div class="field field--grow">
-                            <label class="label">ACCOUNT NAME *</label>
+                            <label class="label">@Loc.T("bankAccounts.accountName") *</label>
                             <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. NBE - Operating Account" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">BANK *</label>
+                            <label class="label">@Loc.T("bankAccounts.bank") *</label>
                             <InputSelect @bind-Value="editing.BankId" class="input">
-                                <option value="">-- SELECT BANK --</option>
+                                <option value="">@Loc.T("bankAccounts.selectBank")</option>
                                 @foreach (var b in banks)
                                 {
                                     <option value="@b.Id">@b.Name (@b.Code)</option>
@@ -34,13 +44,13 @@
                             <ValidationMessage For="() => editing.BankId" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">OPENING BALANCE</label>
+                            <label class="label">@Loc.T("bankAccounts.openingBalance")</label>
                             <InputNumber @bind-Value="editing.Balance" class="input mono" />
                             <ValidationMessage For="() => editing.Balance" class="field__error" />
                         </div>
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -50,28 +60,37 @@
     <header class="page__head">
         <div>
             <div class="mono page__kicker">FINANCE // TREASURY</div>
-            <h1 class="page__title">BANK ACCOUNTS</h1>
+            <h1 class="page__title">@Loc.T("bankAccounts.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW ACCOUNT</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("bankAccounts.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("bankAccounts.noAccess")</div>
+    }
+    else
+    {
 
     <section class="kpis">
         <div class="kpi kpi--ink">
-            <span class="kpi__label mono">TOTAL ACCOUNTS</span>
+            <span class="kpi__label mono">@Loc.T("bankAccounts.totalAccounts")</span>
             <span class="kpi__value">@(loading && total == 0 ? "…" : total.ToString("N0"))</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__label mono">@Loc.T("bankAccounts.showing")</span>
             <span class="kpi__value">@(total == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__label mono">@Loc.T("bankAccounts.page")</span>
             <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(totalPages == 0 ? 1 : totalPages)</span></span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PER PAGE</span>
+            <span class="kpi__label mono">@Loc.T("bankAccounts.perPage")</span>
             <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -86,7 +105,7 @@
             <span class="mono">@SearchCaption</span>
             <div class="toolbar">
                 <select class="input input--sm" @bind="filterBankId" @bind:after="OnFilterChanged">
-                    <option value="">ALL BANKS</option>
+                    <option value="">@Loc.T("bankAccounts.allBanks")</option>
                     @foreach (var b in banks)
                     {
                         <option value="@b.Id">@b.Name</option>
@@ -94,12 +113,12 @@
                 </select>
                 @if (!string.IsNullOrWhiteSpace(search) || filterBankId is not null)
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("bankAccounts.clear")</button>
                 }
                 <div class="searchbox">
-                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH..."
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("bankAccounts.search")"
                                @onkeydown="OnSearchKey" />
-                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("bankAccounts.go")</button>
                 </div>
             </div>
         </div>
@@ -107,7 +126,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:52px"></th><th>BANK</th><th>ACCOUNT</th><th>LEDGER CODE</th><th>BALANCE</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:52px"></th><th>@Loc.T("bankAccounts.thBank")</th><th>@Loc.T("bankAccounts.thAccount")</th><th>@Loc.T("bankAccounts.thLedgerCode")</th><th>@Loc.T("bankAccounts.thBalance")</th><th style="width:130px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 10); i++)
                     {
@@ -127,42 +146,42 @@
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">[]</div>
-                <div class="empty__title">NO ACCOUNTS FOUND</div>
+                <div class="empty__title">@Loc.T("bankAccounts.noAccounts")</div>
                 <div class="empty__hint">
                     @if (filterBankId is not null)
                     {
-                        <text>No accounts for this bank. Clear the filter or create a new account.</text>
+                        <text>@Loc.T("bankAccounts.noForBank")</text>
                     }
                     else if (!string.IsNullOrWhiteSpace(search))
                     {
-                        <text>Nothing matches "@search". Try a different term or clear the filters.</text>
+                        <text>@Loc.T("bankAccounts.noMatch", search)</text>
                     }
                     else
                     {
-                        <text>No treasury accounts yet. Create the first one.</text>
+                        <text>@Loc.T("bankAccounts.noYet")</text>
                     }
                 </div>
                 @if (filterBankId is not null || !string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--sm" @onclick="ClearFilters">CLEAR FILTERS</button>
+                    <button type="button" class="btn btn--sm" @onclick="ClearFilters">@Loc.T("bankAccounts.clearFilters")</button>
                 }
-                else
+                else if (CanCreate)
                 {
-                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW ACCOUNT</button>
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("bankAccounts.new")</button>
                 }
             </div>
         }
         else
         {
-            <table class="table table--bankaccounts">
+            <table class="table table--bankaccounts table--center">
                 <thead>
                     <tr>
                         <th style="width:52px">#</th>
-                        <th>BANK</th>
-                        <th>ACCOUNT</th>
-                        <th>LEDGER CODE</th>
-                        <th>BALANCE</th>
-                        <th style="width:130px">ACTIONS</th>
+                        <th>@Loc.T("bankAccounts.thBank")</th>
+                        <th>@Loc.T("bankAccounts.thAccount")</th>
+                        <th>@Loc.T("bankAccounts.thLedgerCode")</th>
+                        <th>@Loc.T("bankAccounts.thBalance")</th>
+                        @if (CanUpdate || CanDelete){<th style="width:130px">@Loc.T("bankAccounts.thActions")</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -175,10 +194,13 @@
                             <td><b>@a.Name</b></td>
                             <td><span class="badge badge--blue mono">@(a.AccountCode != 0 ? a.AccountCode.ToString() : "-") @(string.IsNullOrEmpty(a.AccountName) ? "" : $"· {a.AccountName}")</span></td>
                             <td><span class="mono"><b>@a.Balance.ToString("N2")</b></span></td>
-                            <td class=" actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">DEL</button>
-                            </td>
+                            @if (CanUpdate || CanDelete)
+                            {
+                                <td class="actions">
+                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">@Loc.T("common.edit")</button>}
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">@Loc.T("common.delete")</button>}
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -188,13 +210,14 @@
                    OnPageChanged="GoToAsync" />
         }
     </section>
-
+    }
     
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -219,9 +242,9 @@
     {
         get
         {
-            if (total == 0 && !loading) return "NO RECORDS";
-            var bankPart = filterBankId is not null ? " (FILTERED)" : "";
-            return $"{total:N0} RECORDS{bankPart}";
+            if (total == 0 && !loading) return Loc.T("bankAccounts.noRecords");
+            var bankPart = filterBankId is not null ? Loc.T("bankAccounts.filtered") : "";
+            return $"{Loc.T("bankAccounts.records", total)}{bankPart}";
         }
     }
 
@@ -271,7 +294,14 @@
         await LoadAsync();
     }
 
-    private void CloseEditor() => editing = null;
+    private string? formError;
+    private bool CanView => Easy("Finance.BankAccounts.View");
+    private bool CanCreate => Easy("Finance.BankAccounts.Create");
+    private bool CanUpdate => Easy("Finance.BankAccounts.Update");
+    private bool CanDelete => Easy("Finance.BankAccounts.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    private void CloseEditor() { editing = null; formError = null; }
 
     private async Task OnFilterChanged()
     {
@@ -294,20 +324,23 @@
 
     private void OpenCreate()
     {
+        if (!CanCreate) return;
         if (banks.Count == 0) { status.Error("Create a bank first."); return; }
-        isEdit = false;
+        isEdit = false; formError = null;
         editing = new AccountForm();
     }
 
     private void OpenEdit(BankAccountDto a)
     {
-        isEdit = true;
+        if (!CanUpdate) return;
+        isEdit = true; formError = null;
         editing = new AccountForm { Id = a.Id, Name = a.Name, Balance = a.Balance, BankId = a.BankId };
     }
 
     private async Task Save()
     {
         if (editing is null) return;
+        formError = null;
         if (editing.BankId == Guid.Empty)
         {
             status.Error("Select a bank.");
@@ -319,14 +352,16 @@
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
             status.Success(isEdit ? "Account updated." : "Account created.");
-            editing = null;
+            editing = null; formError = null;
             await LoadAsync();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private Task AskDelete(BankAccountDto a) =>
-        InvokeAsync(() => confirm.Show("DELETE ACCOUNT", $"Delete account '{a.Name}' @ {a.BankName}?", async () =>
+    private Task AskDelete(BankAccountDto a)
+    {
+        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE ACCOUNT", $"Delete account '{a.Name}' @ {a.BankName}?", async () =>
         {
             try
             {
@@ -338,6 +373,7 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private sealed class AccountForm
     {
@@ -349,3 +385,4 @@
         public Guid BankId { get; set; }
     }
 }
+

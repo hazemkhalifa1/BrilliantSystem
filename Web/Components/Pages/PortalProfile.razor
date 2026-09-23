@@ -4,13 +4,14 @@
 @inject PortalService Api
 @inject NavigationManager Nav
 @inject CustomAuthStateProvider AuthStateProvider
+@inject LocalizationService Loc
 
 <PageTitle>@(employee?.Name ?? "Employee") // Brilliant System Portal</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">PERSONNEL FILE // SELF-SERVICE</div>
+            <div class="mono page__kicker">@Loc.T("portalProfile.kicker")</div>
             <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
         </div>
     </header>
@@ -19,73 +20,72 @@
 
     @if (loading)
     {
-        <div class="empty mono">LOADING FILE...</div>
+        <div class="empty mono">@Loc.T("portalProfile.loading")</div>
     }
     else if (employee is null)
     {
-        <div class="empty mono">RECORD NOT FOUND.</div>
+        <div class="empty mono">@Loc.T("portalProfile.notFound")</div>
     }
     else
     {
         <section class="spec-grid">
             <div class="spec-box spec-box--blue">
-                <span class="spec-box__label mono">DEPARTMENT</span>
+                <span class="spec-box__label mono">@Loc.T("portalProfile.department")</span>
                 <span class="spec-box__value">@employee.DepartmentName.ToUpper()</span>
             </div>
             <div class="spec-box spec-box--black">
-                <span class="spec-box__label mono">LEVEL / CONTRACT</span>
+                <span class="spec-box__label mono">@Loc.T("portalProfile.levelContract")</span>
                 <span class="spec-box__value">@($"{employee.Level.ToUpper()} // {employee.ContractType.ToUpper()}")</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">STATUS</span>
+                <span class="spec-box__label mono">@Loc.T("portalProfile.status")</span>
                 <span class="spec-box__value">@employee.Status.ToUpper()</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">HIRING DATE</span>
+                <span class="spec-box__label mono">@Loc.T("portalProfile.hiringDate")</span>
                 <span class="spec-box__value mono">@employee.HiringDate.ToString("yyyy-MM-dd")</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">SERVICE TIME</span>
-                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} YRS // " : "")@MonthOfService MONTH</span>
+                <span class="spec-box__label mono">@Loc.T("portalProfile.serviceTime")</span>
+                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} {Loc.T("portalProfile.yrs")} // " : "")@MonthOfService @Loc.T("portalProfile.month")</span>
             </div>
             <div class="spec-box spec-box--red">
-                <span class="spec-box__label mono">SALARY</span>
+                <span class="spec-box__label mono">@Loc.T("portalProfile.salary")</span>
                 <span class="spec-box__value mono">@employee.Salary.ToString("N2")</span>
             </div>
         </section>
 
         <div class="two-col">
             <section class="panel">
-                <div class="panel__head"><span class="mono">// EMPLOYMENT DATA</span></div>
-                <table class="table table--kv">
+                <div class="panel__head"><span class="mono">@Loc.T("portalProfile.employmentData")</span></div>
+                <table class="table table--kv table--center">
                     <tbody>
-                        <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
-                        <tr><td class="mono muted">EMAIL</td><td>@employee.Email</td></tr>
-                        <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
-                        <tr><td class="mono muted">COMPANY PHONE</td><td>@employee.CompanyPhoneNumber</td></tr>
-                        <tr><td class="mono muted">PERSONAL PHONE</td><td>@employee.PersonalPhoneNumber</td></tr>
-                        <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
-                        <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
-                        <tr><td class="mono muted">DISABILITY</td><td>@(employee.IsDisability ? "YES" : "NO")</td></tr>
-                        <tr><td class="mono muted">SOCIAL INSURANCE</td><td>@(employee.SocialInsurance ? "YES" : "NO")</td></tr>
-                        <tr><td class="mono muted">MEDICAL INSURANCE</td><td>@(employee.MedicalGovInsurance ? "YES" : "NO")</td></tr>
-                        <tr><td class="mono muted">DOC TYPE (HIRING)</td><td>@employee.HiringDocTypeName</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.title")</td><td>@employee.TitleSpec</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.email")</td><td>@employee.Email</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.university")</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.companyPhone")</td><td>@employee.CompanyPhoneNumber</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.personalPhone")</td><td>@employee.PersonalPhoneNumber</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.age")</td><td class="mono">@employee.Age</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.experience")</td><td class="mono">@employee.YearsOfExperience @Loc.T("portalProfile.yrs")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.disability")</td><td>@(employee.IsDisability ? Loc.T("portalProfile.yes") : Loc.T("portalProfile.no"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.socialInsurance")</td><td>@(employee.SocialInsurance ? Loc.T("portalProfile.yes") : Loc.T("portalProfile.no"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.medicalInsurance")</td><td>@(employee.MedicalGovInsurance ? Loc.T("portalProfile.yes") : Loc.T("portalProfile.no"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.docType")</td><td>@employee.HiringDocTypeName</td></tr>
                     </tbody>
                 </table>
             </section>
 
             <section class="panel">
-                <div class="panel__head"><span class="mono">// LEAVE BALANCES</span></div>
-                <table class="table table--kv">
+                <div class="panel__head"><span class="mono">@Loc.T("portalProfile.leaveBalances")</span></div>
+                <table class="table table--kv table--center">
                     <tbody>
-                        <tr><td class="mono muted">SHIFT</td><td class="mono">@employee.ShiftName</td></tr>
-                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
-                        <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
-                        <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaves.Count</td></tr>
-                        <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
-                        <tr><td class="mono muted">TOTAL LATE</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
-                        <tr><td class="mono muted">TOTAL LATE GRACE</td><td class="mono">@employee.TotalLateGrace.ToString("c")</td></tr>
-                        <tr><td class="mono muted">TOTAL OVERTIME</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.shift")</td><td class="mono">@employee.ShiftName</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.annualBalance")</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.leaveRecords")</td><td class="mono">@leaves.Count</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.totalAttendance")</td><td class="mono">@employee.TotalAttendance</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.totalLate")</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("portalProfile.totalOvertime")</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -93,30 +93,30 @@
 
         <section class="panel">
             <div class="panel__head">
-                <span class="mono">// REQUIRED HIRING DOCUMENTS</span>
-                <span class="mono">@uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId)) / @requiredDocs.Count ON FILE</span>
+                <span class="mono">@Loc.T("portalProfile.requiredDocs")</span>
+                <span class="mono">@Loc.T("portalProfile.onFileCount", uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId)), requiredDocs.Count)</span>
             </div>
 
             @if (docLoading)
             {
-                <div class="empty mono">LOADING DOCUMENTS...</div>
+                <div class="empty mono">@Loc.T("portalProfile.docLoading")</div>
             }
             else if (requiredDocs.Count == 0)
             {
                 <div class="empty mono">
-                    NO REQUIRED DOCS CONFIGURED.<br />
-                    <span class="muted">CONTACT HR IF YOU BELIEVE THIS IS AN ERROR.</span>
+                    @Loc.T("portalProfile.noRequiredDocs")<br />
+                    <span class="muted">@Loc.T("portalProfile.noRequiredDocsHint")</span>
                 </div>
             }
             else
             {
-                <table class="table">
+                <table class="table table--center">
                     <thead>
                         <tr>
-                            <th>DOCUMENT</th>
-                            <th>STATUS</th>
-                            <th>FILE NAME</th>
-                            <th>PREVIEW</th>
+                            <th>@Loc.T("portalProfile.thDocument")</th>
+                            <th>@Loc.T("portalProfile.thStatus")</th>
+                            <th>@Loc.T("portalProfile.thFileName")</th>
+                            <th>@Loc.T("portalProfile.thPreview")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -128,11 +128,11 @@
                                 <td>
                                     @if (up is null)
                                     {
-                                        <span class="badge badge--red mono">MISSING</span>
+                                        <span class="badge badge--red mono">@Loc.T("portalProfile.missing")</span>
                                     }
                                     else
                                     {
-                                        <span class="badge badge--blue mono">ON FILE</span>
+                                        <span class="badge badge--blue mono">@Loc.T("portalProfile.onFile")</span>
                                     }
                                 </td>
                                 <td class="mono">
@@ -153,7 +153,7 @@
                                     @if (up is not null)
                                     {
                                         <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
-                                            @(previewing == up.Id ? "OPENING…" : "PREVIEW")
+                                            @(previewing == up.Id ? Loc.T("portalProfile.opening") : Loc.T("portalProfile.preview"))
                                         </button>
                                     }
                                     else
@@ -170,17 +170,17 @@
 
         <section class="panel">
             <div class="panel__head">
-                <span class="mono">// RECENT LEAVE RECORDS (@leaves.Count)</span>
-                <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreateLeave">+ REQUEST LEAVE</button>
+                <span class="mono">@Loc.T("portalProfile.recentLeaves", leaves.Count)</span>
+                <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreateLeave">@Loc.T("portalProfile.requestLeave")</button>
             </div>
             @if (leaves.Count == 0)
             {
-                <div class="empty mono">NO LEAVE RECORDS.</div>
+                <div class="empty mono">@Loc.T("portalProfile.noLeaves")</div>
             }
             else
             {
-                <table class="table">
-                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th><th>STATUS</th><th></th></tr></thead>
+                <table class="table table--center">
+                    <thead><tr><th>@Loc.T("portalProfile.thDate")</th><th>@Loc.T("portalProfile.thReason")</th><th>@Loc.T("portalProfile.thDays")</th><th>@Loc.T("portalProfile.thNotes")</th><th>@Loc.T("portalProfile.thStatus")</th><th></th></tr></thead>
                     <tbody>
                         @foreach (var l in leaves)
                         {
@@ -194,7 +194,7 @@
                                     @if (l.Stutas == 0 && l.RequestId.HasValue)
                                     {
                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskCancelLeave(l)" disabled="@(cancelling == l.Id)">
-                                            @(cancelling == l.Id ? "CANCELLING…" : "CANCEL")
+                                            @(cancelling == l.Id ? Loc.T("portalProfile.cancelling") : Loc.T("portalProfile.cancel"))
                                         </button>
                                     }
                                 </td>
@@ -225,18 +225,18 @@
     <div class="modal-backdrop">
         <div class="modal modal--wide" @onclick:stopPropagation="true">
             <div class="modal__head">
-                <span class="modal__title">REQUEST LEAVE</span>
+                <span class="modal__title">@Loc.T("portalProfile.requestLeaveTitle")</span>
                 <button type="button" class="modal__close mono" @onclick="CancelCreate" title="CLOSE">&times;</button>
             </div>
             <div class="modal__body">
                 <EditForm Model="createForm" OnValidSubmit="SubmitCreateLeave" class="form form--grid">
                     <DataAnnotationsValidator />
                     <div class="field">
-                        <label class="label">DATE</label>
+                        <label class="label">@Loc.T("portalProfile.date")</label>
                         <InputDate Type="InputDateType.Date" @bind-Value="createForm.LeaveDate" class="input mono" />
                     </div>
                     <div class="field">
-                        <label class="label">REASON</label>
+                        <label class="label">@Loc.T("portalProfile.reason")</label>
                         <InputSelect TValue="int" @bind-Value="createForm.Reason" class="input mono">
                             @foreach (var r in LeaveReasons)
                             {
@@ -245,17 +245,17 @@
                         </InputSelect>
                     </div>
                     <div class="field">
-                        <label class="label">DAYS</label>
+                        <label class="label">@Loc.T("portalProfile.days")</label>
                         <InputNumber @bind-Value="createForm.Days" class="input mono" />
                         <ValidationMessage For="() => createForm.Days" />
                     </div>
                     <div class="field field--wide">
-                        <label class="label">NOTES</label>
+                        <label class="label">@Loc.T("portalProfile.notes")</label>
                         <InputText @bind-Value="createForm.Notes" class="input" />
                     </div>
                     <div class="form__actions field--wide">
-                        <button type="submit" class="btn btn--primary" disabled="@submitting">@(submitting ? "SUBMITTING…" : "SUBMIT REQUEST")</button>
-                        <button type="button" class="btn btn--ghost" @onclick="CancelCreate">CANCEL</button>
+                        <button type="submit" class="btn btn--primary" disabled="@submitting">@(submitting ? Loc.T("portalProfile.submitting") : Loc.T("portalProfile.submitRequest"))</button>
+                        <button type="button" class="btn btn--ghost" @onclick="CancelCreate">@Loc.T("portalProfile.cancel")</button>
                     </div>
                 </EditForm>
             </div>
@@ -266,6 +266,7 @@
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
 
     private EmployeeDto? employee;

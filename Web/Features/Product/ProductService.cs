@@ -4,6 +4,9 @@ namespace BrilliantSystem.Web.Services;
 
 public class ProductService(ApiClient api)
 {
+    public async Task<int> GetCountAsync(CancellationToken ct = default)
+        => await api.GetAsync<int?>("Products/count", ct) ?? 0;
+
     public Task<PagedDto<ProductListItem>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<PagedDto<ProductListItem>>($"Products?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 

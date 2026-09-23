@@ -1,5 +1,4 @@
 using BrilliantSystem.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -23,11 +22,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<WorkflowStep> builder)
         {
             builder.ToTable("WorkflowSteps");
-
-            builder.HasOne(s => s.Department)
-                .WithMany()
-                .HasForeignKey(s => s.DepartmentId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(s => s.Role)
                 .WithMany()

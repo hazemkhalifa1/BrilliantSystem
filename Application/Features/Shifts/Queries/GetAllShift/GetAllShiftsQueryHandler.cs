@@ -30,6 +30,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Queries.GetAllShift
             var Shifts = await query.Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(ShiftDto.ToDto)
+                .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
             return new PagedResult<ShiftDto>

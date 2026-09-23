@@ -1,4 +1,4 @@
-@page "/administration/workflows/new"
+﻿@page "/administration/workflows/new"
 @page "/administration/workflows/{Id:guid?}"
 @attribute [Authorize]
 @inject WorkflowService Api
@@ -6,46 +6,48 @@
 @inject RoleService Roles
 @inject UserService Users
 @inject NavigationManager Nav
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
-<PageTitle>@(isEdit ? "Edit Workflow" : "New Workflow") // Brilliant System</PageTitle>
+<PageTitle>@(isEdit ? Loc.T("workflowEdit.pageTitleEdit") : Loc.T("workflowEdit.pageTitleNew")) // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">ADMINISTRATION // APPROVAL ROUTES</div>
-            <h1 class="page__title">@(isEdit ? $"WORKFLOW // {name.ToUpper()}" : "NEW WORKFLOW")</h1>
+            <div class="mono page__kicker">@Loc.T("workflowEdit.kicker")</div>
+            <h1 class="page__title">@(isEdit ? Loc.T("workflowEdit.editTitle", name.ToUpper()) : Loc.T("workflowEdit.newTitle"))</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; @Loc.T("workflowEdit.back")</button>
     </header>
 
     <StatusBar @ref="status" />
 
     @if (loading)
     {
-        <div class="empty mono">LOADING...</div>
+        <div class="empty mono">@Loc.T("workflowEdit.loading")</div>
     }
     else
     {
         <section class="editor">
             <EditForm Model="formModel" OnValidSubmit="Save" class="form form--grid">
                 <div class="field">
-                    <label class="label">WORKFLOW NAME *</label>
+                    <label class="label">@Loc.T("workflowEdit.workflowName")</label>
                     <InputText @bind-Value="name" class="input" />
                 </div>
                 <div class="field">
-                    <label class="label">REQUEST TYPE *</label>
+                    <label class="label">@Loc.T("workflowEdit.requestType")</label>
                     <InputSelect @bind-Value="requestType" class="input mono">
-                        <option value="">-- SELECT --</option>
-                        <option value="0">LEAVE REQUEST</option>
-                        <option value="1">EXPENSE REQUEST</option>
-                        <option value="2">PURCHASE REQUEST</option>
+                        <option value="">@Loc.T("workflowEdit.select")</option>
+                        <option value="0">@Loc.T("workflowEdit.leaveRequest")</option>
+                        <option value="1">@Loc.T("workflowEdit.expenseRequest")</option>
+                        <option value="2">@Loc.T("workflowEdit.purchaseRequest")</option>
                     </InputSelect>
                 </div>
 
                 <div class="field field--wide section-divider">
                     <div class="route-head">
-                        <span class="mono editor__subtitle">// APPROVAL ROUTE</span>
-                        <span class="route-head__count mono">@steps.Count STEP@(steps.Count == 1 ? "" : "S")</span>
+                        <span class="mono editor__subtitle">@Loc.T("workflowEdit.approvalRoute")</span>
+                        <span class="route-head__count mono">@steps.Count @Loc.T(steps.Count == 1 ? "workflowEdit.step" : "workflowEdit.steps")</span>
                     </div>
                 </div>
 
@@ -60,21 +62,21 @@
 
                                 <div class="route-step__body">
                                     <div class="field">
-                                        <label class="label">APPROVER TARGET</label>
+                                        <label class="label">@Loc.T("workflowEdit.approverTarget")</label>
                                         <InputSelect @bind-Value="step.TargetType" class="input mono">
-                                            <option value="">-- SELECT --</option>
-                                            <option value="0">USER</option>
-                                            <option value="1">DEPARTMENT</option>
-                                            <option value="2">ROLE</option>
+                                            <option value="">@Loc.T("workflowEdit.select")</option>
+                                            <option value="0">@Loc.T("workflowEdit.user")</option>
+                                            <option value="1">@Loc.T("workflowEdit.department")</option>
+                                            <option value="2">@Loc.T("workflowEdit.role")</option>
                                         </InputSelect>
                                     </div>
 
                                     @if (step.TargetType == "0")
                                     {
                                         <div class="field">
-                                            <label class="label">APPROVER USER</label>
+                                            <label class="label">@Loc.T("workflowEdit.approverUser")</label>
                                             <InputSelect @bind-Value="step.UserId" class="input mono">
-                                                <option value="">-- SELECT USER --</option>
+                                                <option value="">@Loc.T("workflowEdit.selectUser")</option>
                                                 @foreach (var u in userOptions)
                                                 {
                                                     <option value="@u.Id">@u.FirstName @u.LastName</option>
@@ -85,9 +87,9 @@
                                     else if (step.TargetType == "1")
                                     {
                                         <div class="field">
-                                            <label class="label">APPROVER DEPARTMENT</label>
+                                            <label class="label">@Loc.T("workflowEdit.approverDepartment")</label>
                                             <InputSelect @bind-Value="step.DepartmentId" class="input mono">
-                                                <option value="">-- SELECT DEPARTMENT --</option>
+                                                <option value="">@Loc.T("workflowEdit.selectDepartment")</option>
                                                 @foreach (var d in departmentOptions)
                                                 {
                                                     <option value="@d.Id">@d.Name</option>
@@ -98,9 +100,9 @@
                                     else if (step.TargetType == "2")
                                     {
                                         <div class="field">
-                                            <label class="label">APPROVER ROLE</label>
+                                            <label class="label">@Loc.T("workflowEdit.approverRole")</label>
                                             <InputSelect @bind-Value="step.RoleId" class="input mono">
-                                                <option value="">-- SELECT ROLE --</option>
+                                                <option value="">@Loc.T("workflowEdit.selectRole")</option>
                                                 @foreach (var r in roleOptions)
                                                 {
                                                     <option value="@r.Id">@r.Name</option>
@@ -111,8 +113,8 @@
                                     else
                                     {
                                         <div class="field">
-                                            <label class="label">TARGET SELECTION</label>
-                                            <div class="route-step__ph mono">SELECT A TARGET ABOVE</div>
+                                            <label class="label">@Loc.T("workflowEdit.targetSelection")</label>
+                                            <div class="route-step__ph mono">@Loc.T("workflowEdit.selectTargetAbove")</div>
                                         </div>
                                     }
                                 </div>
@@ -124,17 +126,17 @@
 
                     @if (steps.Count == 0)
                     {
-                        <div class="route-empty mono">NO APPROVAL STEPS YET — BUILD THE ROUTE</div>
+                        <div class="route-empty mono">@Loc.T("workflowEdit.noSteps")</div>
                     }
 
                     <button type="button" class="route-add" @onclick="AddStep">
-                        <span class="route-add__plus">+</span> ADD APPROVAL STEP
+                        <span class="route-add__plus">+</span> @Loc.T("workflowEdit.addStep")
                     </button>
                 </div>
 
                 <div class="form__actions field--wide">
-                    <button type="submit" class="btn btn--primary">@(isEdit ? "UPDATE WORKFLOW" : "CREATE WORKFLOW")</button>
-                    <button type="button" class="btn btn--ghost" @onclick="Back">CANCEL</button>
+                    <button type="submit" class="btn btn--primary">@(isEdit ? Loc.T("workflowEdit.updateWorkflow") : Loc.T("workflowEdit.createWorkflow"))</button>
+                    <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("workflowEdit.cancel")</button>
                 </div>
             </EditForm>
         </section>
@@ -142,6 +144,7 @@
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     [Parameter] public Guid? Id { get; set; }
 
     public StatusBar status = default!;
@@ -334,4 +337,11 @@
         public Guid? RoleId { get; set; }
         public Guid? UserId { get; set; }
     }
+
+    private bool CanView => Easy("Workflows.View");
+    private bool CanCreate => Easy("Workflows.Create");
+    private bool CanUpdate => Easy("Workflows.Update");
+    private bool CanDelete => Easy("Workflows.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+

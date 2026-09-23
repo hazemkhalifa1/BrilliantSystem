@@ -1,5 +1,6 @@
 ﻿@page "/warehouses"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject WarehouseService Api
 @inject ProductService Products
 
@@ -281,5 +282,12 @@
         public string ProductId { get; set; } = string.Empty;
         public decimal Stock { get; set; }
     }
+
+    private bool CanView => Easy("Inventory.Warehouses.View");
+    private bool CanCreate => Easy("Inventory.Warehouses.Create");
+    private bool CanUpdate => Easy("Inventory.Warehouses.Update");
+    private bool CanDelete => Easy("Inventory.Warehouses.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 

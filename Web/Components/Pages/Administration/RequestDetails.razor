@@ -1,53 +1,54 @@
-@page "/administration/requests/{Id:guid}"
+﻿@page "/administration/requests/{Id:guid}"
 @attribute [Authorize]
 @inject RequestService Api
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
+@inject LocalizationService Loc
 
 <PageTitle>@(displayTitle) // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">ADMINISTRATION // REQUEST DETAILS</div>
+            <div class="mono page__kicker">@Loc.T("requestDetails.kicker")</div>
             <h1 class="page__title">@displayTitle</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="GoBack">&larr; BACK TO LIST</button>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("requestDetails.back")</button>
     </header>
 
     <StatusBar @ref="status" />
 
     @if (loading)
     {
-        <div class="empty mono">LOADING REQUEST...</div>
+        <div class="empty mono">@Loc.T("requestDetails.loading")</div>
     }
     else if (!CanView)
     {
-        <div class="empty mono">NO ACCESS // YOU DO NOT HAVE REQUESTS.VIEW</div>
+        <div class="empty mono">@Loc.T("requestDetails.noAccess")</div>
     }
     else if (request is null)
     {
-        <div class="empty mono">REQUEST NOT FOUND.</div>
+        <div class="empty mono">@Loc.T("requestDetails.notFound")</div>
     }
     else
     {
         @* ── Request summary — NO IDs ── *@
         <section class="spec-grid">
             <div class="spec-box spec-box--blue">
-                <span class="spec-box__label mono">TYPE</span>
+                <span class="spec-box__label mono">@Loc.T("requestDetails.type")</span>
                 <span class="spec-box__value">@RequestTypeLabel(request.RequestType)</span>
             </div>
             <div class="spec-box spec-box--black">
-                <span class="spec-box__label mono">STATUS</span>
+                <span class="spec-box__label mono">@Loc.T("requestDetails.status")</span>
                 <span class="spec-box__value"><RequestStatusBadge Status="@EffectiveStatus" /></span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">REQUESTER</span>
+                <span class="spec-box__label mono">@Loc.T("requestDetails.requester")</span>
                 <span class="spec-box__value">@request.RequestedByName</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">SUBMITTED</span>
-                <span class="spec-box__value mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm")</span>
+                <span class="spec-box__label mono">@Loc.T("requestDetails.submitted")</span>
+                <span class="spec-box__value mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm tt")</span>
             </div>
         </section>
 
@@ -57,22 +58,22 @@
             @if (loadingLeave)
             {
                 <section class="panel">
-                    <div class="panel__head"><span class="mono">// LEAVE RECORD</span></div>
-                    <div class="empty mono">LOADING LEAVE DETAILS...</div>
+                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveRecord")</span></div>
+                    <div class="empty mono">@Loc.T("requestDetails.loadingLeave")</div>
                 </section>
             }
             else if (leaveDetails is null)
             {
                 <section class="panel">
-                    <div class="panel__head"><span class="mono">// LEAVE RECORD</span></div>
-                    <div class="empty mono">LEAVE DETAILS NOT FOUND OR FAILED TO LOAD.</div>
+                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveRecord")</span></div>
+                    <div class="empty mono">@Loc.T("requestDetails.leaveNotFound")</div>
                 </section>
             }
             else
             {
                 var lr = leaveDetails.LeaveRecordDto;
                 <section class="panel">
-                    <div class="panel__head"><span class="mono">// LEAVE RECORD</span><span class="mono muted">REQUEST // LEAVE DATA</span></div>
+                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveRecord")</span><span class="mono muted">REQUEST // LEAVE DATA</span></div>
                     <table class="table table--kv">
                         <tbody>
                             <tr><td class="mono muted">EMPLOYEE</td><td>@lr.EmployeeName</td></tr>
@@ -88,13 +89,13 @@
                 @if (leaveDetails.RequestDto.WorkflowInstance is not null)
                 {
                     <section class="panel">
-                        <div class="panel__head"><span class="mono">// LEAVE WORKFLOW</span></div>
+                        <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveWorkflow")</span></div>
                         <table class="table table--kv">
                             <tbody>
                                 <tr><td class="mono muted">WORKFLOW</td><td>@leaveDetails.RequestDto.WorkflowInstance.WorkflowName</td></tr>
                                 <tr><td class="mono muted">INSTANCE STATUS</td><td>@WorkflowInstanceStatusLabel(leaveDetails.RequestDto.WorkflowInstance.Status)</td></tr>
-                                <tr><td class="mono muted">STARTED</td><td class="mono">@leaveDetails.RequestDto.WorkflowInstance.StartedAt.ToString("dd MMM yyyy HH:mm")</td></tr>
-                                <tr><td class="mono muted">COMPLETED</td><td class="mono">@(leaveDetails.RequestDto.WorkflowInstance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</td></tr>
+                                <tr><td class="mono muted">STARTED</td><td class="mono">@leaveDetails.RequestDto.WorkflowInstance.StartedAt.ToString("dd MMM yyyy HH:mm tt")</td></tr>
+                                <tr><td class="mono muted">COMPLETED</td><td class="mono">@(leaveDetails.RequestDto.WorkflowInstance.CompletedAt?.ToString("dd MMM yyyy HH:mm tt") ?? "—")</td></tr>
                             </tbody>
                         </table>
                     </section>
@@ -104,7 +105,7 @@
         else if (request.RequestType == (int)RequestType.ExpenseRequest)
         {
             <section class="panel">
-                <div class="panel__head"><span class="mono">// EXPENSE REQUEST</span></div>
+                <div class="panel__head"><span class="mono">@Loc.T("requestDetails.expense")</span></div>
                 <div class="empty mono">
                     NO DEDICATED ENDPOINT YET // CREATE <span class="mono">GET api/ExpenseRequest/{requestId}</span> FOLLOWING THE LEAVE PATTERN
                     <br />FALLBACK: SHOWING GENERIC WORKFLOW INSTANCE BELOW UNTIL ENDPOINT IS ADDED.
@@ -115,7 +116,7 @@
         else if (request.RequestType == (int)RequestType.PurchaseRequest)
         {
             <section class="panel">
-                <div class="panel__head"><span class="mono">// PURCHASE REQUEST</span></div>
+                <div class="panel__head"><span class="mono">@Loc.T("requestDetails.purchase")</span></div>
                 <div class="empty mono">
                     NO DEDICATED ENDPOINT YET // CREATE <span class="mono">GET api/PurchaseRequest/{requestId}</span> FOLLOWING THE LEAVE PATTERN
                     <br />FALLBACK: SHOWING GENERIC WORKFLOW INSTANCE BELOW UNTIL ENDPOINT IS ADDED.
@@ -132,7 +133,7 @@
         @if (EffectiveStatus == 0)
         {
             <section class="panel">
-                <div class="panel__head"><span class="mono">// DECISION</span></div>
+                <div class="panel__head"><span class="mono">@Loc.T("requestDetails.decision")</span></div>
                 <div style="display:flex; gap:12px; justify-content:flex-end; padding:16px; flex-wrap:wrap;">
                     <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
                         @(acting ? "PROCESSING..." : "Reject")
@@ -153,6 +154,7 @@
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
 
     [Parameter] public Guid Id { get; set; }

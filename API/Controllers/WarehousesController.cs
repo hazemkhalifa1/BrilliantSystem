@@ -2,6 +2,7 @@ using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Features.Warehouses.Commands;
 using BrilliantSystem.Application.Features.Warehouses.Dtos;
 using BrilliantSystem.Application.Features.Warehouses.Queries;
+using BrilliantSystem.Application.Features.Warehouses.Queries.GetWarehousesCount;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +22,15 @@ public class WarehousesController : BaseAPIController
         var request = new GetWarehouseByIdQuery { Id = id };
         var result = await Mediator.Send(request, cancellationToken);
         return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result));
+    }
+
+    [HttpGet("count")]
+    [Authorize(Policy = Permissions.Warehouses.View)]
+    [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<int>>> GetCount(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetWarehousesCountQuery(), cancellationToken);
+        return Ok(ApiResponse<int>.SuccessResult(result));
     }
 
     [HttpGet]

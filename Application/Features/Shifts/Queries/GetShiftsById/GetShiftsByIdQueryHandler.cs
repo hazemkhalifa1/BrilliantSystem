@@ -24,6 +24,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Queries.GetShiftsById
             var Shift = await _unitOfWork.Repository<Shift>()
                 .Query(d => d.Id == request.Id)
                 .Select(ShiftDto.ToDto)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (Shift is null)

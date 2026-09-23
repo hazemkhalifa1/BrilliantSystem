@@ -1,5 +1,5 @@
-using System.Linq.Expressions;
 using BrilliantSystem.Domain.Entities;
+using System.Linq.Expressions;
 
 namespace BrilliantSystem.Domain.Interfaces;
 
@@ -39,4 +39,6 @@ public interface IGenericRepository<TEntity> where TEntity : BaseEntity
 
     /// <summary>Marks an entity as deleted. Persisted on UnitOfWork.Complete().</summary>
     void Delete(TEntity entity);
+
+    Task<int> GetCountAsync();
 }

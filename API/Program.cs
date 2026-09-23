@@ -2,6 +2,7 @@ using BrilliantSystem.Api.Extensions;
 using BrilliantSystem.Application.Extensions;
 using BrilliantSystem.Infrastructure.Extensions;
 using BrilliantSystem.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Serilog;
@@ -25,6 +26,8 @@ Log.Logger = new LoggerConfiguration()
 // ---------------------------------------------------------------------------
 builder.Services.AddControllers();
 builder.Services.AddSerilog();
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(@"D:\Publish\BrilliantSystemAPI\DataProtection-Keys"));
 // Validation is handled by the async ValidationBehavior registered in
 // AddApplication(); the legacy synchronous RequestPipline duplicate was removed.
 builder.Services.AddEndpointsApiExplorer();
@@ -108,11 +111,9 @@ await DbInitializer.InitializeAsync(app.Services);
 // Global exception handling must run before everything else.
 app.HandelExceptions();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseCors("AllowAll");
 

@@ -11,8 +11,6 @@ namespace BrilliantSystem.Domain.Entities
 
         public ApprovalTargetType TargetType { get; set; }
 
-        public Guid? DepartmentId { get; set; }
-
         public Guid? RoleId { get; set; }
 
         public Guid? UserId { get; set; }
@@ -20,8 +18,6 @@ namespace BrilliantSystem.Domain.Entities
         public Workflow Workflow { get; set; } = null!;
 
         public IdentityRole<Guid>? Role { get; set; }
-
-        public Department? Department { get; set; }
 
         public ApplicationUser? User { get; set; }
     }

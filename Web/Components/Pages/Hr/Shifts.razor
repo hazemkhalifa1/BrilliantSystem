@@ -1,5 +1,6 @@
-@page "/hr/shifts"
+﻿@page "/hr/shifts"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject ShiftService Api
 
 <PageTitle>Shifts // Brilliant System</PageTitle>
@@ -10,20 +11,38 @@
             <div class="mono page__kicker">HR // ORG UNITS</div>
             <h1 class="page__title">ShiftS</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW Shift</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW Shift</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
 
+    @if (!CanView)
+    {
+        <div class="empty mono">You do not have permission to view shifts.</div>
+    }
+    else
+    {
+
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">@(isEdit ? "EDIT Shift" : "NEW Shift")</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field field--wide">
@@ -50,6 +69,57 @@
                             <ValidationMessage For="() => editing.End" class="field__error" />
                         </div>
 
+                        <div class="field field--wide section-divider" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                            <span class="mono editor__subtitle">SHIFT POLICIES (@editing.Policies.Count)</span>
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddPolicy">+ ADD POLICY</button>
+                        </div>
+
+                        @if (editing.Policies.Count == 0)
+                        {
+                            <div class="field field--wide mono muted" style="font-size:11px; border:1px dashed var(--outline-variant); padding:10px; text-align:center;">No policies yet. Add one to define absence calculation.</div>
+                        }
+                        else
+                        {
+                            @for (int pi = 0; pi < editing.Policies.Count; pi++)
+                            {
+                                var idx = pi;
+                                var pol = editing.Policies[idx];
+                                <div class="field field--wide" style="border:2px solid var(--primary); padding:12px; background:var(--container-low); display:grid; gap:10px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono" style="font-size:11px; font-weight:700;">POLICY #@(idx+1)</span>
+                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePolicy(idx)">× REMOVE</button>
+                                    </div>
+                                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                        <div class="field">
+                                            <label class="label">STARTED FROM * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">(التوقيت اللي بتبدأ فيه ال policy)</span></label>
+                                            <InputDate Type="InputDateType.Time" @bind-Value="pol.StartedFrom" class="input" />
+                                        </div>
+                                        <div class="field">
+                                            <label class="label">PERIOD * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">(فضل مفعله قد ايه)</span></label>
+                                            <div style="display:flex; gap:6px; align-items:center;">
+                                                <InputNumber @bind-Value="pol.PeriodHours" class="input" style="flex:1" placeholder="hrs" min="0" max="23" />
+                                                <span class="mono" style="font-size:11px;">h</span>
+                                                <InputNumber @bind-Value="pol.PeriodMinutes" class="input" style="flex:1" placeholder="mins" min="0" max="59" />
+                                                <span class="mono" style="font-size:11px;">m</span>
+                                                <span class="mono muted" style="font-size:10px; white-space:nowrap;">= @pol.PeriodInMinutes min</span>
+                                            </div>
+                                        </div>
+                                        <div class="field" style="grid-column:1/-1;">
+                                            <label class="label">VALUE (ABSENCE) * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">(بيتحسب قد ايه غياب)</span></label>
+                                            <div style="display:flex; gap:6px; align-items:center;">
+                                                <InputNumber @bind-Value="pol.ValueHours" class="input" style="flex:1" placeholder="hours" min="0" max="99" />
+                                                <span class="mono" style="font-size:11px;">h</span>
+                                                <InputNumber @bind-Value="pol.ValueMinutes" class="input" style="flex:1" placeholder="minutes" min="0" max="59" />
+                                                <span class="mono" style="font-size:11px;">m</span>
+                                                <span class="mono" style="font-size:11px; background:var(--primary); color:#fff; padding:2px 6px; white-space:nowrap;">= @pol.ValueInMinutes min</span>
+                                            </div>
+                                            <span class="muted" style="font-size:10px;">اختر بالساعة والدقيقة وهيتحول في الخلفية لـ Minutes</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+
                         <div class="form__actions field--wide">
                             <button type="submit" class="btn btn--primary">SAVE</button>
                             <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
@@ -73,26 +143,46 @@
         }
         else
         {
+            <div class="table-wrap">
             <table class="table">
-                <thead><tr><th>NAME</th><th>START TIME</th><th>Late Grace Period</th><th>END TIME</th><th>ACTIONS</th></tr></thead>
+                <thead><tr><th>NAME</th><th>START</th><th>END</th><th>GRACE</th><th>POLICIES</th>@if(CanUpdate||CanDelete){<th>ACTIONS</th>}</tr></thead>
                 <tbody>
                     @foreach (var d in items)
                     {
                         <tr>
-                            <td>@d.Name</td>
-                            <td>@d.Start.ToString("HH:mm")</td>
-                            <td>@d.LateGracePeriod min</td>
-                            <td>@d.End.ToString("HH:mm")</td>
-                            <td class="actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">DEL</button>
+                            <td><b>@d.Name</b></td>
+                            <td class="mono">@d.Start.ToString("HH:mm")</td>
+                            <td class="mono">@d.End.ToString("HH:mm")</td>
+                            <td class="mono">@d.LateGracePeriod min</td>
+                            <td>
+                                @if (d.ShiftPolicyiesDto.Count == 0)
+                                {
+                                    <span class="mono muted" style="font-size:11px;">—</span>
+                                }
+                                else
+                                {
+                                    @foreach (var p in d.ShiftPolicyiesDto)
+                                    {
+                                        <div class="mono" style="font-size:11px; border-left:2px solid var(--secondary); padding:2px 6px; margin:2px 0; background:var(--container-low);">
+                                            @p.StartedFrom.ToString("HH:mm") · @FormatMinutes(p.PeriodInMinutes) active → @FormatMinutes(p.ValueInMinutes) absence
+                                        </div>
+                                    }
+                                }
                             </td>
+                            @if(CanUpdate||CanDelete){
+                            <td class="actions">
+                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">EDIT</button>}
+                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">DEL</button>}
+                            </td>
+                            }
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
@@ -105,6 +195,7 @@
     private bool loading = true;
     private ShiftForm? editing;
     private bool isEdit;
+    private string? formError;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -120,31 +211,73 @@
         finally { loading = false; StateHasChanged(); }
     }
 
-    private void OpenCreate() { isEdit = false; editing = new ShiftForm(); }
-    private void CloseEditor() => editing = null;
-    private void OpenEdit(ShiftDto d) { isEdit = true; editing = new ShiftForm { Id = d.Id, Name = d.Name, Start = d.Start, End = d.End, LateGracePeriod = d.LateGracePeriod }; }
+    private void OpenCreate() { if (!CanCreate) return; isEdit = false; formError = null; editing = new ShiftForm(); }
+    private void CloseEditor() { editing = null; formError = null; }
+    private void OpenEdit(ShiftDto d)
+    {
+        if (!CanUpdate) return;
+        isEdit = true; formError = null;
+        editing = new ShiftForm
+        {
+            Id = d.Id, Name = d.Name, Start = d.Start, End = d.End, LateGracePeriod = d.LateGracePeriod,
+            Policies = d.ShiftPolicyiesDto.Select(p => new ShiftPolicyForm
+            {
+                Id = p.Id,
+                StartedFrom = p.StartedFrom,
+                PeriodHours = p.PeriodInMinutes / 60,
+                PeriodMinutes = p.PeriodInMinutes % 60,
+                ValueHours = p.ValueInMinutes / 60,
+                ValueMinutes = p.ValueInMinutes % 60
+            }).ToList()
+        };
+    }
+
+    private void AddPolicy() => editing?.Policies.Add(new ShiftPolicyForm { StartedFrom = new TimeOnly(8,0) });
+    private void RemovePolicy(int idx) { if (editing is not null && idx >=0 && idx < editing.Policies.Count) editing.Policies.RemoveAt(idx); }
+
+    private static string FormatMinutes(int mins) => mins >= 60 ? $"{mins/60}h {mins%60}m" : $"{mins}m";
 
     private async Task Save()
     {
         if (editing is null) return;
-        var req = new ShiftSaveRequest { Name = editing.Name, Start = editing.Start, End = editing.End, LateGracePeriod = editing.LateGracePeriod };
+        formError = null;
+        // validate policies
+        foreach (var p in editing.Policies)
+        {
+            if (p.PeriodInMinutes <= 0) { formError = "Period must be > 0."; return; }
+            if (p.ValueInMinutes <= 0) { formError = "Value (absence) must be > 0."; return; }
+        }
+        var req = new ShiftSaveRequest
+        {
+            Name = editing.Name, Start = editing.Start, End = editing.End, LateGracePeriod = editing.LateGracePeriod,
+            ShiftPolicyCommands = editing.Policies.Select(p => new ShiftPolicySaveRequest
+            {
+                Id = p.Id == Guid.Empty ? null : p.Id,
+                StartedFrom = p.StartedFrom,
+                PeriodInMinutes = p.PeriodInMinutes,
+                ValueInMinutes = p.ValueInMinutes
+            }).ToList()
+        };
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
             status.Success(isEdit ? "Shift updated." : "Shift created.");
-            editing = null;
+            editing = null; formError = null;
             await Load();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private Task AskDelete(ShiftDto d) =>
-    InvokeAsync(() => confirm.Show("DELETE Shift", $"Delete Shift '{d.Name}'?", async () =>
+    private Task AskDelete(ShiftDto d)
     {
-        try { await Api.DeleteAsync(d.Id); status.Success("Shift deleted."); await Load(); }
-        catch (ApiException ex) { status.Error(ex.Message); }
-    }));
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE Shift", $"Delete Shift '{d.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(d.Id); status.Success("Shift deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
 
     private sealed class ShiftForm
     {
@@ -158,5 +291,27 @@
 
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "End time is required.")]
         public TimeOnly End { get; set; }
+
+        public List<ShiftPolicyForm> Policies { get; set; } = new();
     }
+
+    private sealed class ShiftPolicyForm
+    {
+        public Guid Id { get; set; }
+        public TimeOnly StartedFrom { get; set; } = new TimeOnly(8, 0);
+        public int PeriodHours { get; set; }
+        public int PeriodMinutes { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(0, 23)] public int _ph => PeriodHours; // dummy for validation
+        public int PeriodInMinutes => PeriodHours * 60 + PeriodMinutes;
+        public int ValueHours { get; set; }
+        public int ValueMinutes { get; set; }
+        public int ValueInMinutes => ValueHours * 60 + ValueMinutes;
+    }
+
+    private bool CanView => Easy("Hr.Shifts.View");
+    private bool CanCreate => Easy("Hr.Shifts.Create");
+    private bool CanUpdate => Easy("Hr.Shifts.Update");
+    private bool CanDelete => Easy("Hr.Shifts.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+

@@ -1,5 +1,6 @@
-@page "/brands"
+﻿@page "/brands"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject BrandService Api
 
 <PageTitle>Brands // Brilliant System</PageTitle>
@@ -130,4 +131,11 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
     }
+
+    private bool CanView => Easy("Inventory.Brands.View");
+    private bool CanCreate => Easy("Inventory.Brands.Create");
+    private bool CanUpdate => Easy("Inventory.Brands.Update");
+    private bool CanDelete => Easy("Inventory.Brands.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+

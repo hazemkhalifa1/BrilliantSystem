@@ -1,5 +1,6 @@
 ﻿@page "/stock"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject StockService Api
 @inject ProductService Products
 @inject WarehouseService Warehouses
@@ -215,5 +216,12 @@
         public Guid Id { get; set; }
         public decimal Stock { get; set; }
     }
+
+    private bool CanView => Easy("Inventory.Stock.View");
+    private bool CanCreate => Easy("Inventory.Stock.Create");
+    private bool CanUpdate => Easy("Inventory.Stock.Update");
+    private bool CanDelete => Easy("Inventory.Stock.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 

@@ -101,6 +101,9 @@ builder.Services.AddScoped<JournalEntryService>();
 // ---- Employee Portal ----
 builder.Services.AddScoped<PortalService>();
 
+// ---- Localization ----
+builder.Services.AddScoped<LocalizationService>();
+
 // ---- Administration services ----
 builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<UserService>();

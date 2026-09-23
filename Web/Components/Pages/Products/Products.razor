@@ -1,5 +1,6 @@
 ﻿@page "/products"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject ProductService Api
 @inject StockService StockApi
 @inject BrandService Brands
@@ -310,5 +311,12 @@
         public Guid WarehouseId { get; set; }
         public decimal Stock { get; set; }
     }
+
+    private bool CanView => Easy("Inventory.Products.View");
+    private bool CanCreate => Easy("Inventory.Products.Create");
+    private bool CanUpdate => Easy("Inventory.Products.Update");
+    private bool CanDelete => Easy("Inventory.Products.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 

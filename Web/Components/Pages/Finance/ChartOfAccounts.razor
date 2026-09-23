@@ -1,45 +1,60 @@
-@page "/finance/chart-of-accounts"
+﻿@page "/finance/chart-of-accounts"
 @attribute [Authorize]
 @inject AccountsService Api
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Chart of Accounts // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // GENERAL LEDGER</div>
-            <h1 class="page__title">CHART OF ACCOUNTS</h1>
+            <div class="mono page__kicker">@Loc.T("chart.kicker")</div>
+            <h1 class="page__title">@Loc.T("chart.title")</h1>
         </div>
         <div class="coa-head-actions">
-            <button type="button" class="btn btn--ghost" @onclick="ExpandAll">EXPAND ALL</button>
-            <button type="button" class="btn btn--ghost" @onclick="CollapseAll">COLLAPSE ALL</button>
+            <button type="button" class="btn btn--ghost" @onclick="ExpandAll">@Loc.T("chart.expandAll")</button>
+            <button type="button" class="btn btn--ghost" @onclick="CollapseAll">@Loc.T("chart.collapseAll")</button>
         </div>
     </header>
 
     <StatusBar @ref="status" />
-
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("chart.noAccess")</div>
+    }
+    else
+    {
     @if (editingParent is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">NEW SUB-ACCOUNT</span>
+                    <span class="modal__title">@Loc.T("chart.newSub")</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="form" OnValidSubmit="SaveAccount" class="form">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">ACCOUNT NAME *</label>
+                            <label class="label">@Loc.T("chart.accountName") *</label>
                             <InputText @bind-Value="form.Name" class="input" placeholder="e.g. Commercial International Bank" />
                             <ValidationMessage For="() => form.Name" class="field__error" />
                         </div>
                         <div class="field coa-level-note mono">
-                            LEVEL @(editingParent.Level + 1) · CODE AUTO
+                            @Loc.T("chart.level", editingParent.Level + 1)
                         </div>
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">CREATE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("chart.create")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -49,25 +64,33 @@
 
     @if (renamingAccount is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseRename">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span>RENAME ACCOUNT</span>
+                    <span>@Loc.T("chart.rename")</span>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <div class="coa-parent mono" style="margin-bottom:12px">
                         ACCOUNT: @renamingAccount.Code · @renamingAccount.Name
                     </div>
                     <EditForm Model="renameForm" OnValidSubmit="SaveRename" class="form">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">NEW NAME *</label>
+                            <label class="label">@Loc.T("chart.newName") *</label>
                             <InputText @bind-Value="renameForm.Name" class="input" placeholder="Account name" />
                             <ValidationMessage For="() => renameForm.Name" class="field__error" />
                         </div>
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseRename">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseRename">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -77,40 +100,40 @@
 
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <input class="input input--sm mono coa-search" placeholder="SEARCH NAME OR CODE..." @bind="search"
+            <input class="input input--sm mono coa-search" placeholder="@Loc.T("chart.search")" @bind="search"
                    @bind:after="Rebuild" />
             <select class="input input--sm mono" @bind="typeFilter" @bind:after="Rebuild">
-                <option value="-1">ALL TYPES</option>
+                <option value="-1">@Loc.T("chart.allTypes")</option>
                 @foreach (var t in TypeOptions)
                 {
-                    <option value="@t.Key">@t.Value.ToUpper()</option>
+                    <option value="@t.Key">@TypeLabel(t.Key).ToUpper()</option>
                 }
             </select>
-            <span class="mono coa-count">@visibleRows.Count / @totalAccounts SHOWN</span>
+            <span class="mono coa-count">@Loc.T("chart.shown", visibleRows.Count, totalAccounts)</span>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING LEDGER...</div>
+            <div class="empty mono">@Loc.T("chart.loading")</div>
         }
         else if (tree.Count == 0)
         {
-            <div class="empty mono">CHART IS EMPTY. SEED THE ACCOUNTS FIRST.</div>
+            <div class="empty mono">@Loc.T("chart.empty")</div>
         }
         else if (visibleRows.Count == 0)
         {
-            <div class="empty mono">NO MATCHES FOR "@search".</div>
+            <div class="empty mono">@Loc.T("chart.noMatch", search)</div>
         }
         else
         {
-            <table class="table table--tree">
+            <table class="table table--tree table--center">
                 <thead>
                     <tr>
-                        <th style="width:110px">CODE</th>
-                        <th>ACCOUNT</th>
-                        <th style="width:130px">TYPE</th>
-                        <th style="width:90px">LEVEL</th>
-                        <th style="width:120px">ACTIONS</th>
+                        <th style="width:110px">@Loc.T("chart.thCode")</th>
+                        <th>@Loc.T("chart.thAccount")</th>
+                        <th style="width:130px">@Loc.T("chart.thType")</th>
+                        <th style="width:90px">@Loc.T("chart.thLevel")</th>
+                        @if (CanUpdate || CanCreate){@if (CanUpdate || CanDelete){<th class="align-r">@Loc.T("common.actions")</th>}}
                     </tr>
                 </thead>
                 <tbody>
@@ -144,28 +167,33 @@
                                     }
                                     else
                                     {
-                                        <span class="chip chip--outline mono">LEAF</span>
+                                        <span class="chip chip--outline mono">@Loc.T("chart.leaf")</span>
                                     }
                                 </div>
                             </td>
                             <td><span class="@TypeBadgeClass(r.Node.Type) mono">@TypeLabel(r.Node.Type)</span></td>
                             <td class="mono coa-level">L@r.Node.Level</td>
-                        <td class=" actions">
-                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenRename(r.Node)">RENAME</button>
-                            @if (row.Depth < 3)
-                            {
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenAddChild(r)">+ CHILD</button>
-                            }
-                        </td>
+                        @if (CanUpdate || CanCreate)
+                        {
+                            <td class="actions">
+                                @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenRename(r.Node)">@Loc.T("chart.renameBtn")</button>}
+                                @if (CanCreate && row.Depth < 3)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenAddChild(r)">@Loc.T("chart.addChild")</button>
+                                }
+                            </td>
+                        }
                         </tr>
                     }
                 </tbody>
             </table>
         }
     </section>
+    }
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
 
     private List<ChartAccountDto> tree = new();
@@ -367,35 +395,45 @@
         return false;
     }
 
+    private string? formError;
+    private bool CanView => Easy("Finance.ChartOfAccounts.View");
+    private bool CanCreate => Easy("Finance.ChartOfAccounts.Create");
+    private bool CanUpdate => Easy("Finance.ChartOfAccounts.Update");
+    private bool CanDelete => Easy("Finance.ChartOfAccounts.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
     private void OpenAddChild(Row row)
     {
+        if (!CanCreate) return;
         editingParent = row.Node;
         editingPath = new List<ChartAccountDto>(row.Path);
-        form = new AccountForm { Type = row.Node.Type };
+        form = new AccountForm { Type = row.Node.Type }; formError = null;
     }
 
     private void CloseEditor()
     {
         editingParent = null;
         editingPath = new();
-        form = new AccountForm();
+        form = new AccountForm(); formError = null;
     }
 
     private void OpenRename(ChartAccountDto node)
     {
+        if (!CanUpdate) return;
         renamingAccount = node;
-        renameForm = new RenameForm { Name = node.Name };
+        renameForm = new RenameForm { Name = node.Name }; formError = null;
     }
 
     private void CloseRename()
     {
         renamingAccount = null;
-        renameForm = new RenameForm();
+        renameForm = new RenameForm(); formError = null;
     }
 
     private async Task SaveRename()
     {
         if (renamingAccount is null) return;
+        formError = null;
         var id = renamingAccount.Id;
         try
         {
@@ -404,12 +442,13 @@
             CloseRename();
             await ReloadKeeping(id);
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
     private async Task SaveAccount()
     {
         if (editingParent is null) return;
+        formError = null;
         try
         {
             var newId = await Api.CreateAsync(editingParent.Code, form.Name, TypeOptions[form.Type]);
@@ -417,7 +456,7 @@
             status.Success("Account created under ledger.");
             await ReloadKeeping(newId);
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
     /// Reloads the chart then expands the ancestry of the given account id.
@@ -448,14 +487,14 @@
         return false;
     }
 
-    private static string TypeLabel(int t) => t switch
+    private string TypeLabel(int t) => t switch
     {
-        0 => "ASSETS",
-        1 => "EXPENSES",
-        2 => "LIABILITIES",
-        3 => "REVENUE",
-        4 => "EQUITY",
-        _ => "—"
+        0 => Loc.T("chart.assets"),
+        1 => Loc.T("chart.expenses"),
+        2 => Loc.T("chart.liabilities"),
+        3 => Loc.T("chart.revenue"),
+        4 => Loc.T("chart.equity"),
+        _ => Loc.T("common.none")
     };
 
     private static string TypeBadgeClass(int t) => t switch
@@ -468,3 +507,4 @@
         _ => "coa-type"
     };
 }
+

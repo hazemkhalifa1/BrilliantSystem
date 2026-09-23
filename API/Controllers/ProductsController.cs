@@ -4,6 +4,7 @@ using BrilliantSystem.Application.Features.Products.Commands;
 using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Application.Features.Products.Queries;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductCardById;
+using BrilliantSystem.Application.Features.Products.Queries.GetProductsCount;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -33,6 +34,15 @@ public class ProductsController : BaseAPIController
         var result = await Mediator.Send(new GetProductCardByIdQuery { Id = id }, cancellationToken);
         return Ok(ApiResponse<ProductCardDto>.SuccessResult(result));
     }
+
+        [HttpGet("count")]
+        [Authorize(Policy = Permissions.Products.View)]
+        [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<int>>> GetCount(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetProductsCountQuery(), cancellationToken);
+            return Ok(ApiResponse<int>.SuccessResult(result));
+        }
 
         [HttpGet]
         [Authorize(Policy = Permissions.Products.View)]

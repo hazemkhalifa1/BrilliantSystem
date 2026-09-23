@@ -36,8 +36,12 @@
                             <ValidationMessage For="() => editForm.Name" class="field__error" />
                         </div>
 
-                        <div class="field field--wide section-divider">
+                        <div class="field field--wide section-divider" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
                             <span class="mono editor__subtitle">// PERMISSIONS (@selectedPerms.Count SELECTED)</span>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="SelectAll">SELECT ALL</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="UnselectAll">UNSELECT ALL</button>
+                            </div>
                         </div>
 
                         @if (loadGroupsError)
@@ -49,14 +53,27 @@
                             <div class="perm-grid field--wide">
                                 @foreach (var group in allGroups)
                                 {
+                                    var allInGroup = group.Permissions.Count;
+                                    var checkedInGroup = group.Permissions.Count(p => IsChecked(p));
+                                    var isAll = checkedInGroup == allInGroup && allInGroup > 0;
+                                    var isNone = checkedInGroup == 0;
                                     <fieldset class="perm-group">
-                                        <legend class="mono perm-group__title">@group.DisplayName</legend>
+                                        <legend class="mono perm-group__title" style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
+                                            <span>@group.DisplayName <span class="muted" style="font-size:10px; font-weight:400;">(@checkedInGroup/@allInGroup)</span></span>
+                                            <span style="display:flex; gap:4px;">
+                                                @if (!isAll) { <button type="button" class="btn btn--ghost" style="padding:2px 6px; font-size:10px;" @onclick="() => SelectGroup(group)">SELECT ALL</button> }
+                                                @if (!isNone) { <button type="button" class="btn btn--ghost" style="padding:2px 6px; font-size:10px;" @onclick="() => UnselectGroup(group)">UNSELECT</button> }
+                                            </span>
+                                        </legend>
                                         <div class="perm-group__body">
                                             @foreach (var perm in group.Permissions)
                                             {
-                                                <label class="check">
-                                                    <input type="checkbox" checked="IsChecked(perm)" @onchange="e => OnToggle(perm, (bool?)e.Value)" />
-                                                    <span class="mono perm-group__label">@perm</span>
+                                                // Show short name: take last part after dot for cleaner UI, keep full on hover
+                                                var shortPerm = perm.Contains('.') ? perm.Split('.').Last() : perm;
+                                                var module = perm.Split('.')[0];
+                                                <label class="check" title="@perm">
+                                                    <input type="checkbox" checked="@IsChecked(perm)" @onchange="e => OnToggle(perm, e.Value is true)" />
+                                                    <span class="mono perm-group__label"><span class="muted" style="font-size:9px;">@module.</span>@shortPerm</span>
                                                 </label>
                                             }
                                         </div>
@@ -209,10 +226,34 @@
 
     private bool IsChecked(string permission) => selectedPerms.Contains(permission);
 
-    private void OnToggle(string permission, bool? on)
+    private void OnToggle(string permission, bool on)
     {
-        if (on == true) selectedPerms.Add(permission);
+        if (on) selectedPerms.Add(permission);
         else selectedPerms.Remove(permission);
+        StateHasChanged();
+    }
+
+    private void SelectGroup(PermissionGroupDto group)
+    {
+        foreach (var p in group.Permissions) selectedPerms.Add(p);
+        StateHasChanged();
+    }
+
+    private void UnselectGroup(PermissionGroupDto group)
+    {
+        foreach (var p in group.Permissions) selectedPerms.Remove(p);
+        StateHasChanged();
+    }
+
+    private void SelectAll()
+    {
+        foreach (var g in allGroups) foreach (var p in g.Permissions) selectedPerms.Add(p);
+        StateHasChanged();
+    }
+
+    private void UnselectAll()
+    {
+        selectedPerms.Clear();
         StateHasChanged();
     }
 

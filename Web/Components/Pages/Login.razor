@@ -1,10 +1,11 @@
-@page "/login"
+﻿@page "/login"
 @layout Layout.EmptyLayout
 @inject AuthApiService AuthApi
 @inject SessionState Session
 @inject CustomAuthStateProvider AuthStateProvider
 @inject NavigationManager Nav
 @inject IJSRuntime Js
+@inject LocalizationService Loc
 
 <div class="lgx">
     <!-- ============ HERO / BLUEPRINT PANEL ============ -->
@@ -13,38 +14,38 @@
 
         <header class="lgx-hero__top">
             <img src="logo_GOey.png" alt="Brilliant System" class="lgx-hero__logo" />
-            <span class="mono lgx-hero__ver">SYS.ACCESS // v0.1</span>
+            <span class="mono lgx-hero__ver">@Loc.T("login.ver")</span>
         </header>
 
         <div class="lgx-hero__mid">
             <h1 class="lgx-hero__title">BRILLIANT<br />SYSTEM</h1>
             <p class="mono lgx-hero__sub">
-                ENTERPRISE INFRASTRUCTURE CONTROL<br />
-                STRUCTURAL ENGINEERING SUITE
+                @Loc.T("login.subtitle1")<br />
+                @Loc.T("login.subtitle2")
             </p>
 
             <ul class="lgx-meta mono">
                 <li class="lgx-meta__row">
-                    <span>API GATEWAY</span>
-                    <span class="lgx-meta__val"><i class="lgx-dot"></i>:5027 ONLINE</span>
+                    <span>@Loc.T("login.apiGateway")</span>
+                    <span class="lgx-meta__val"><i class="lgx-dot"></i>@Loc.T("login.online")</span>
                 </li>
                 <li class="lgx-meta__row">
-                    <span>AUTH MODE</span>
-                    <span class="lgx-meta__val">JWT // BEARER</span>
+                    <span>@Loc.T("login.authMode")</span>
+                    <span class="lgx-meta__val">@Loc.T("login.jwt")</span>
                 </li>
                 <li class="lgx-meta__row">
                     <span>BUILD</span>
-                    <span class="lgx-meta__val">2026.08 // BS-001</span>
+                    <span class="lgx-meta__val">@Loc.T("login.buildVal")</span>
                 </li>
                 <li class="lgx-meta__row">
-                    <span>CLEARANCE</span>
-                    <span class="lgx-meta__val lgx-meta__val--red">OPERATORS ONLY</span>
+                    <span>@Loc.T("login.clearance")</span>
+                    <span class="lgx-meta__val lgx-meta__val--red">@Loc.T("login.operatorsOnly")</span>
                 </li>
             </ul>
         </div>
 
         <footer class="lgx-stamp mono">
-            SECURE GATEWAY<br />NO. BS-001 // EST. 2026
+            @Loc.T("login.stamp")
         </footer>
     </aside>
 
@@ -52,8 +53,8 @@
     <main class="lgx-pane">
         <div class="lgx-card">
             <div class="lgx-card__head">
-                <span class="lgx-card__head-title">OPERATOR LOGIN</span>
-                <span class="badge badge--red mono">RESTRICTED</span>
+                <span class="lgx-card__head-title">@Loc.T("login.operatorLogin")</span>
+                <span class="badge badge--red mono">@Loc.T("login.restricted")</span>
             </div>
 
             <div class="lgx-card__body">
@@ -61,15 +62,15 @@
 
                 <EditForm Model="form" OnValidSubmit="Submit" class="lgx-form">
                     <div class="field">
-                        <label class="label" for="email">EMAIL</label>
+                        <label class="label" for="email">@Loc.T("login.email")</label>
                         <InputText id="email" @bind-Value="form.Email" class="input mono" placeholder="admin@brilliant-eng.com" />
                     </div>
 
                     <div class="field">
-                        <label class="label" for="password">PASSWORD</label>
+                        <label class="label" for="password">@Loc.T("login.password")</label>
                         <div class="pw-field">
                             <InputText type="@(_showPassword ? "text" : "password")" id="password" @bind-Value="form.Password" class="input mono pw-input" placeholder="********" />
-                            <button type="button" class="pw-toggle" @onclick="TogglePassword" aria-label="Toggle password visibility" title="@(_showPassword ? "Hide password" : "Show password")">
+                            <button type="button" class="pw-toggle" @onclick="TogglePassword" aria-label="Toggle password visibility" title="@(_showPassword ? @Loc.T("login.hidePassword") : @Loc.T("login.showPassword"))">
                                 @if (_showPassword)
                                 {
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -89,12 +90,12 @@
                     </div>
 
                     <button type="submit" class="btn btn--danger btn--full btn--lg" disabled="@busy">
-                        @(busy ? "AUTHORIZING..." : "AUTHORIZE →")
+                        @(busy ? Loc.T("login.authorizing") : Loc.T("login.authorize"))
                     </button>
                 </EditForm>
 
                 <div class="lgx-foot mono">
-                    <span>GATEWAY // http://localhost:5027</span>
+                    <span>@Loc.T("login.gateway")</span>
                     <span>© BRILLIANT SYSTEM</span>
                 </div>
             </div>
@@ -103,6 +104,7 @@
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     private LoginModel form = new();
     private bool busy;
     private bool _showPassword;

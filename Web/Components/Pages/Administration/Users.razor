@@ -1,21 +1,22 @@
-@page "/admin/users"
+﻿@page "/admin/users"
 @attribute [Authorize]
 @inject UserService Api
 @inject RoleService RoleApi
 @inject EmployeeService EmployeeApi
 @inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Users // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">ADMIN // ACCOUNTS</div>
-            <h1 class="page__title">USERS</h1>
+            <div class="mono page__kicker">@Loc.T("users.kicker")</div>
+            <h1 class="page__title">@Loc.T("users.title")</h1>
         </div>
         @if (CanCreate)
         {
-            <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW USER</button>
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("users.new")</button>
         }
     </header>
 
@@ -23,40 +24,48 @@
 
     @if (editForm is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT USER" : "NEW USER")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("users.editTitle") : @Loc.T("users.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editForm" OnValidSubmit="Save" class="form">
                         <DataAnnotationsValidator />
 
                         <div class="form-grid">
                             <div class="field">
-                                <label class="label">FIRST NAME *</label>
+                                <label class="label">@Loc.T("users.firstName") *</label>
                                 <InputText @bind-Value="editForm.FirstName" class="input" />
                                 <ValidationMessage For="() => editForm.FirstName" class="field__error" />
                             </div>
                             <div class="field">
-                                <label class="label">LAST NAME *</label>
+                                <label class="label">@Loc.T("users.lastName") *</label>
                                 <InputText @bind-Value="editForm.LastName" class="input" />
                                 <ValidationMessage For="() => editForm.LastName" class="field__error" />
                             </div>
                             <div class="field">
-                                <label class="label">EMAIL *</label>
+                                <label class="label">@Loc.T("users.email") *</label>
                                 <InputText @bind-Value="editForm.Email" class="input" />
                                 <ValidationMessage For="() => editForm.Email" class="field__error" />
                             </div>
                             <div class="field">
-                                <label class="label">PHONE</label>
-                                <InputText @bind-Value="editForm.PhoneNumber" class="input" />
+                                <label class="label">@Loc.T("users.phone")</label>
+                                <InputText @bind-Value="editForm.PhoneNumber" class="input" placeholder="optional" />
                             </div>
                             <div class="field">
-                                <label class="label">EMPLOYEE</label>
+                                <label class="label">@Loc.T("users.employee")</label>
                                 <InputSelect @bind-Value="editForm.EmployeeId" class="input mono">
-                                    <option value="">-- NONE --</option>
+                                    <option value="">@Loc.T("users.none")</option>
                                     @foreach (var e in employeeOptions)
                                     {
                                         <option value="@e.Id">@($"{e.Name} [{e.EmployeeCode}]")</option>
@@ -66,30 +75,33 @@
                             @if (!isEdit)
                             {
                                 <div class="field">
-                                    <label class="label">PASSWORD *</label>
+                                    <label class="label">@Loc.T("users.password") *</label>
                                     <InputText type="password" @bind-Value="editForm.Password" class="input" />
                                     <ValidationMessage For="() => editForm.Password" class="field__error" />
                                 </div>
                             }
                         </div>
 
-                        <div class="field field--wide section-divider">
-                            <span class="mono editor__subtitle">// ROLES (@selectedRoles.Count SELECTED)</span>
-                        </div>
+                        @if (CanViewRoles && roles.Count > 0)
+                        {
+                            <div class="field field--wide section-divider">
+                                <span class="mono editor__subtitle">@Loc.T("users.roles", selectedRoles.Count)</span>
+                            </div>
 
-                        <div class="field field--wide">
-                            @foreach (var role in roles)
-                            {
-                                <label class="check">
-                                    <input type="checkbox" checked="IsRoleChecked(role.Name)" @onchange="e => OnRoleToggle(role.Name, (bool?)e.Value)" />
-                                    <span class="mono">@role.Name</span>
-                                </label>
-                            }
-                        </div>
+                            <div class="field field--wide">
+                                @foreach (var role in roles)
+                                {
+                                    <label class="check">
+                                        <input type="checkbox" checked="IsRoleChecked(role.Name)" @onchange="e => OnRoleToggle(role.Name, (bool?)e.Value)" />
+                                        <span class="mono">@role.Name</span>
+                                    </label>
+                                }
+                            </div>
+                        }
 
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE USER</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("users.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -99,28 +111,36 @@
 
     @if (resetUser is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseReset">
             <div class="modal" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">RESET PASSWORD</span>
+                    <span class="modal__title">@Loc.T("users.resetTitle")</span>
                     <button type="button" class="modal__close" @onclick="CloseReset">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(resetFormError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@resetFormError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => resetFormError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="resetForm" OnValidSubmit="DoReset" class="form">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">NEW PASSWORD *</label>
+                            <label class="label">@Loc.T("users.newPassword") *</label>
                             <InputText type="password" @bind-Value="resetForm.Password" class="input" />
                             <ValidationMessage For="() => resetForm.Password" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">CONFIRM PASSWORD *</label>
+                            <label class="label">@Loc.T("users.confirmPassword") *</label>
                             <InputText type="password" @bind-Value="resetForm.Confirm" class="input" />
                             <ValidationMessage For="() => resetForm.Confirm" class="field__error" />
                         </div>
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">RESET PASSWORD</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseReset">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("users.resetBtn")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseReset">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -130,28 +150,28 @@
 
     <section class="panel">
         <div class="panel__head">
-            <span class="mono">@users.Items.Count OF @users.TotalCount USERS</span>
+            <span class="mono">@Loc.T("users.count", users.Items.Count, users.TotalCount)</span>
             <div class="search">
-                <input type="text" class="input" placeholder="SEARCH EMAIL / NAME..." @bind="search" @onkeydown="OnSearchKey" />
+                <input type="text" class="input" placeholder="@Loc.T("users.search")" @bind="search" @onkeydown="OnSearchKey" />
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("users.loading")</div>
         }
         else if (!CanView)
         {
-            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE USERS.VIEW</div>
+            <div class="empty mono">@Loc.T("users.noAccess")</div>
         }
         else if (users.Items.Count == 0)
         {
-            <div class="empty mono">NO USERS FOUND.</div>
+            <div class="empty mono">@Loc.T("users.empty")</div>
         }
         else
         {
-            <table class="table table--expand">
-                <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLES</th><th>EMPLOYEE</th><th>STATUS</th><th>CREATED</th><th class="align-r">ACTIONS</th></tr></thead>
+            <table class="table table--expand table--center">
+                <thead><tr><th>@Loc.T("users.thName")</th><th>@Loc.T("users.thEmail")</th><th>@Loc.T("users.thRoles")</th><th>@Loc.T("users.thEmployee")</th><th>@Loc.T("users.thStatus")</th><th>@Loc.T("users.thCreated")</th>@if (CanUpdate || CanDelete){<th class="align-r">@Loc.T("users.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var u in users.Items)
                     {
@@ -185,25 +205,28 @@
                             <td>
                                 @if (u.IsActive)
                                 {
-                                    <span class="chip chip--ok mono">ACTIVE</span>
+                                    <span class="chip chip--ok mono">@Loc.T("users.active")</span>
                                 }
                                 else
                                 {
-                                    <span class="chip chip--off mono">DISABLED</span>
+                                    <span class="chip chip--off mono">@Loc.T("users.disabled")</span>
                                 }
                             </td>
                             <td class="mono muted">@u.CreatedAt.ToString("dd MMM yyyy")</td>
-                            <td class="actions align-r">
-                                @if (CanUpdate)
-                                {
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(u)">EDIT</button>
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenReset(u)">RESET PW</button>
-                                }
-                                @if (CanDelete)
-                                {
-                                    <button type="button" class="btn btn--danger btn--sm" disabled="@isSelf" title="@(isSelf ? "You cannot delete your own account." : "")" @onclick="() => AskDelete(u)">DEL</button>
-                                }
-                            </td>
+                            @if (CanUpdate || CanDelete)
+                            {
+                                <td class="actions align-r">
+                                    @if (CanUpdate)
+                                    {
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(u)">@Loc.T("users.edit")</button>
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenReset(u)">@Loc.T("users.resetPw")</button>
+                                    }
+                                    @if (CanDelete && !isSelf)
+                                    {
+                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(u)">@Loc.T("users.del")</button>
+                                    }
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -222,6 +245,7 @@
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -235,6 +259,8 @@
 
     private UserForm? editForm;
     private bool isEdit;
+    private string? formError;
+    private string? resetFormError;
 
     private UserDto? resetUser;
     private ResetForm? resetForm;
@@ -243,6 +269,7 @@
     private bool CanCreate => Easy("Administration.Users.Create");
     private bool CanUpdate => Easy("Administration.Users.Update");
     private bool CanDelete => Easy("Administration.Users.Delete");
+    private bool CanViewRoles => Easy("Administration.Roles.View");
 
     private bool Easy(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
 
@@ -282,17 +309,21 @@
 
     private async Task OpenCreate()
     {
+        if (!CanCreate) return;
         await EnsureRoles();
         isEdit = false;
         selectedRoles.Clear();
+        formError = null;
         editForm = new UserForm();
         StateHasChanged();
     }
 
     private async Task OpenEdit(UserDto u)
     {
+        if (!CanUpdate) return;
         await EnsureRoles();
         isEdit = true;
+        formError = null;
         selectedRoles.Clear();
         foreach (var r in u.Roles) selectedRoles.Add(r);
         editForm = new UserForm
@@ -311,6 +342,7 @@
     private void CloseEditor()
     {
         editForm = null;
+        formError = null;
         selectedRoles.Clear();
     }
 
@@ -326,6 +358,7 @@
     private async Task Save()
     {
         if (editForm is null) return;
+        formError = null;
 
         try
         {
@@ -334,7 +367,7 @@
                 FirstName = editForm.FirstName.Trim(),
                 LastName = editForm.LastName.Trim(),
                 Email = editForm.Email.Trim(),
-                PhoneNumber = editForm.PhoneNumber?.Trim(),
+                PhoneNumber = editForm.PhoneNumber?.Trim() ?? string.Empty,
                 Password = editForm.Password,
                 IsActive = editForm.IsActive,
                 EmployeeId = string.IsNullOrEmpty(editForm.EmployeeId) ? (Guid?)null : Guid.Parse(editForm.EmployeeId),
@@ -346,15 +379,23 @@
 
             status.Success(isEdit ? "User updated." : "User created.");
             editForm = null;
+            formError = null;
             selectedRoles.Clear();
             await Load(users.Page);
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            formError = ex.Message;
+            // also bubble to global status (now visible after modal closes)
+            status.Error(ex.Message);
+        }
     }
 
     private void OpenReset(UserDto u)
     {
+        if (!CanUpdate) return;
         resetUser = u;
+        resetFormError = null;
         resetForm = new ResetForm();
     }
 
@@ -362,15 +403,18 @@
     {
         resetUser = null;
         resetForm = null;
+        resetFormError = null;
     }
 
     private async Task DoReset()
     {
         if (resetUser is null || resetForm is null) return;
+        resetFormError = null;
 
         if (!string.Equals(resetForm.Password, resetForm.Confirm, StringComparison.Ordinal))
         {
-            status.Error("Passwords do not match.");
+            resetFormError = "Passwords do not match.";
+            status.Error(resetFormError);
             return;
         }
 
@@ -380,15 +424,23 @@
             status.Success($"Password reset for {resetUser.Email}.");
             CloseReset();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex)
+        {
+            resetFormError = ex.Message;
+            status.Error(ex.Message);
+        }
     }
 
-    private Task AskDelete(UserDto u) =>
-        InvokeAsync(() => confirm.Show("DELETE USER", $"Delete user '{u.FirstName} {u.LastName}' ({u.Email})?", async () =>
+    private Task AskDelete(UserDto u)
+    {
+        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        if (u.Email.Equals(AuthState.CurrentUser?.FindFirst("email")?.Value, StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE USER", $"Delete user '{u.FirstName} {u.LastName}' ({u.Email})?", async () =>
         {
             try { await Api.DeleteAsync(u.Id); status.Success("User deleted."); await Load(users.Page); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private sealed class UserForm
     {

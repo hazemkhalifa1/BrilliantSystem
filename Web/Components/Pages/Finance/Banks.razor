@@ -1,35 +1,46 @@
-@page "/finance/banks"
+﻿@page "/finance/banks"
 @attribute [Authorize]
 @inject BankService Api
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Banks // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // INSTITUTIONS</div>
-            <h1 class="page__title">BANKS</h1>
+            <div class="mono page__kicker">@Loc.T("banks.kicker")</div>
+            <h1 class="page__title">@Loc.T("banks.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW BANK</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("banks.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("banks.noAccess")</div>
+    }
+    else
+    {
 
     <section class="kpis">
         <div class="kpi kpi--ink">
-            <span class="kpi__label mono">TOTAL BANKS</span>
+            <span class="kpi__label mono">@Loc.T("banks.totalBanks")</span>
             <span class="kpi__value">@(loading && total == 0 ? "…" : total.ToString("N0"))</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__label mono">@Loc.T("banks.showing")</span>
             <span class="kpi__value">@(total == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__label mono">@Loc.T("banks.page")</span>
             <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(totalPages == 0 ? 1 : totalPages)</span></span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PER PAGE</span>
+            <span class="kpi__label mono">@Loc.T("banks.perPage")</span>
             <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -41,23 +52,31 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT BANK" : "NEW BANK")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("banks.editTitle") : @Loc.T("banks.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
                         <DataAnnotationsValidator />
                         <div class="field field--grow">
-                            <label class="label">NAME *</label>
+                            <label class="label">@Loc.T("banks.name") *</label>
                             <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. National Bank of Egypt" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -71,12 +90,12 @@
             <div class="toolbar">
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">@Loc.T("banks.clear")</button>
                 }
                 <div class="searchbox">
-                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH NAME..."
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("banks.search")"
                                @onkeydown="OnSearchKey" />
-                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("banks.go")</button>
                 </div>
             </div>
         </div>
@@ -84,7 +103,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:110px">CODE</th><th>NAME</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:110px">@Loc.T("banks.code")</th><th>@Loc.T("banks.nameTh")</th><th style="width:130px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 6); i++)
                     {
@@ -101,26 +120,26 @@
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">[]</div>
-                <div class="empty__title">NO BANKS FOUND</div>
+                <div class="empty__title">@Loc.T("banks.noBanks")</div>
                 <div class="empty__hint">
                     @(string.IsNullOrWhiteSpace(search)
-                        ? "No institutions registered yet. Create the first bank."
-                        : $"Nothing matches \"{search}\". Try a different term or clear the filter.")
+                        ? Loc.T("banks.noInstitutions")
+                        : Loc.T("banks.noMatch", search))
                 </div>
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">@Loc.T("banks.clearFilter")</button>
                 }
-                else
+                else if (CanCreate)
                 {
-                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW BANK</button>
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("banks.new")</button>
                 }
             </div>
         }
         else
         {
-            <table class="table table--banks">
-                <thead><tr><th style="width:110px">CODE</th><th>NAME</th><th  style="width:130px">ACTIONS</th></tr></thead>
+            <table class="table table--banks table--center">
+                <thead><tr><th style="width:110px">@Loc.T("banks.code")</th><th>@Loc.T("banks.nameTh")</th>@if (CanUpdate || CanDelete){<th style="width:130px">@Loc.T("banks.actions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var (b, idx) in items.Select((x, i) => (x, i)))
                     {
@@ -130,10 +149,13 @@
                             <td>
                                 <div class="cust-cell"><b>@rowNumber. @b.Name</b></div>
                             </td>
-                            <td class=" actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(b)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">DEL</button>
-                            </td>
+                            @if (CanUpdate || CanDelete)
+                            {
+                                <td class="actions">
+                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(b)">@Loc.T("common.edit")</button>}
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">@Loc.T("common.delete")</button>}
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -143,11 +165,13 @@
                    OnPageChanged="GoToAsync" />
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -166,8 +190,8 @@
     private int firstRow => total == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
     private int lastRow => Math.Min(pageNumber * pageSize, total);
     private string SearchCaption => string.IsNullOrWhiteSpace(search)
-        ? $"{total:N0} RECORDS"
-        : $"FILTER: \"{search.Trim()}\"";
+        ? Loc.T("common.totalCount", total)
+        : Loc.T("customers.filtered", search.Trim());
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -221,27 +245,37 @@
         await LoadAsync();
     }
 
-    private void CloseEditor() => editing = null;
+    private string? formError;
+    private bool CanView => Easy("Finance.Banks.View");
+    private bool CanCreate => Easy("Finance.Banks.Create");
+    private bool CanUpdate => Easy("Finance.Banks.Update");
+    private bool CanDelete => Easy("Finance.Banks.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 
-    private void OpenCreate() { isEdit = false; editing = new BankForm(); }
-    private void OpenEdit(BankDto b) { isEdit = true; editing = new BankForm { Id = b.Id, Name = b.Name }; }
+    private void CloseEditor() { editing = null; formError = null; }
+
+    private void OpenCreate() { if (!CanCreate) return; isEdit = false; formError = null; editing = new BankForm(); }
+    private void OpenEdit(BankDto b) { if (!CanUpdate) return; isEdit = true; formError = null; editing = new BankForm { Id = b.Id, Name = b.Name }; }
 
     private async Task Save()
     {
         if (editing is null) return;
+        formError = null;
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
             else await Api.CreateAsync(editing.Name);
             status.Success(isEdit ? "Bank updated." : "Bank created.");
-            editing = null;
+            editing = null; formError = null;
             await LoadAsync();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private Task AskDelete(BankDto b) =>
-        InvokeAsync(() => confirm.Show("DELETE BANK", $"Delete bank '{b.Name}'? Linked accounts may block this.", async () =>
+    private Task AskDelete(BankDto b)
+    {
+        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE BANK", $"Delete bank '{b.Name}'? Linked accounts may block this.", async () =>
         {
             try
             {
@@ -253,6 +287,7 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private sealed class BankForm
     {
@@ -261,3 +296,4 @@
         public string Name { get; set; } = string.Empty;
     }
 }
+

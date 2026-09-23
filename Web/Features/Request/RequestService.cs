@@ -2,8 +2,17 @@ using BrilliantSystem.Web.Models;
 
 namespace BrilliantSystem.Web.Services;
 
+public class RequestCountDto
+{
+    public int TotalRequest { get; set; }
+    public int TotalWaitingRequest { get; set; }
+}
+
 public class RequestService(ApiClient api)
 {
+    public Task<RequestCountDto?> GetCountAsync(CancellationToken ct = default)
+        => api.GetAsync<RequestCountDto>("Request/count", ct);
+
     public Task<PagedDto<RequestDto>?> GetAllAsync(string? search = null, int? requestType = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
     {
         var qs = new PagedQuery(search, page, pageSize).ToQueryString();

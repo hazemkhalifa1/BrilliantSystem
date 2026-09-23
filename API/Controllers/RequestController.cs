@@ -3,6 +3,7 @@ using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Requests.Queries.GetAllRequests;
 using BrilliantSystem.Application.Features.Requests.Queries.GetRequestById;
+using BrilliantSystem.Application.Features.Requests.Queries.GetRequestsCount;
 using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -13,6 +14,19 @@ namespace BrilliantSystem.Api.Controllers
 {
     public class RequestController : BaseAPIController
     {
+        [HttpGet("count")]
+        [Authorize(Policy = Permissions.Requests.View)]
+        [ProducesResponseType(typeof(ApiResponse<TotalRequestsDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<TotalRequestsDto>>> GetCount(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(
+                new GetRequestsCountQuery(
+                    Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
+                    User.FindAll(ClaimTypes.Role).Select(c => c.Value).FirstOrDefault() ?? string.Empty),
+                cancellationToken);
+            return Ok(ApiResponse<TotalRequestsDto>.SuccessResult(result));
+        }
+
         [HttpGet]
         [Authorize(Policy = Permissions.Requests.View)]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<RequestDto>>), StatusCodes.Status200OK)]

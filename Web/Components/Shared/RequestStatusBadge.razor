@@ -1,14 +1,17 @@
+@inject LocalizationService Loc
 <span class="badge badge--@CssClass mono">@Label</span>
 
 @code {
     [Parameter] public int Status { get; set; }
 
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     private string Label => Status switch
     {
-        0 => "IN PROGRESS",
-        1 => "APPROVED",
-        2 => "REJECTED",
-        3 => "CANCELLED",
+        0 => Loc.T("status.inProgress"),
+        1 => Loc.T("status.approved"),
+        2 => Loc.T("status.rejected"),
+        3 => Loc.T("status.cancelled"),
         _ => Status.ToString()
     };
 

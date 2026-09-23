@@ -1,35 +1,47 @@
-@page "/finance/customers"
+﻿@page "/finance/customers"
 @attribute [Authorize]
 @inject CustomerService Api
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 
 <PageTitle>Customers // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // CLIENTS LEDGER</div>
-            <h1 class="page__title">CUSTOMERS</h1>
+            <div class="mono page__kicker">@Loc.T("customers.kicker")</div>
+            <h1 class="page__title">@Loc.T("customers.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW CUSTOMER</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("customers.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
 
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("customers.noAccess")</div>
+    }
+    else
+    {
+
     <section class="kpis">
         <div class="kpi kpi--ink">
-            <span class="kpi__label mono">TOTAL CLIENTS</span>
+            <span class="kpi__label mono">@Loc.T("customers.totalClients")</span>
             <span class="kpi__value">@(loading && total == 0 ? "…" : total.ToString("N0"))</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__label mono">@Loc.T("customers.showing")</span>
             <span class="kpi__value">@(total == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__label mono">@Loc.T("customers.page")</span>
             <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(totalPages == 0 ? 1 : totalPages)</span></span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PER PAGE</span>
+            <span class="kpi__label mono">@Loc.T("customers.perPage")</span>
             <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -41,38 +53,46 @@
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT CUSTOMER" : "NEW CUSTOMER")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("customers.editTitle") : @Loc.T("customers.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
                         <DataAnnotationsValidator />
                         <div class="field field--grow">
-                            <label class="label">NAME *</label>
+                            <label class="label">@Loc.T("customers.name") *</label>
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field field--grow">
-                            <label class="label">EMAIL</label>
+                            <label class="label">@Loc.T("customers.email")</label>
                             <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
                             <ValidationMessage For="() => editing.Email" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">PHONE</label>
+                            <label class="label">@Loc.T("customers.phone")</label>
                             <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
                             <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
                         </div>
                         <div class="field field--wide">
-                            <label class="label">ADDRESS</label>
+                            <label class="label">@Loc.T("customers.address")</label>
                             <InputText @bind-Value="editing.Address" class="input" />
                             <ValidationMessage For="() => editing.Address" class="field__error" />
                         </div>
                         <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -86,12 +106,12 @@
             <div class="toolbar">
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">@Loc.T("customers.clear")</button>
                 }
                 <div class="searchbox">
-                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH NAME / EMAIL / PHONE..."
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("customers.search")"
                                @onkeydown="OnSearchKey" />
-                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("customers.go")</button>
                 </div>
             </div>
         </div>
@@ -119,33 +139,33 @@
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">[]</div>
-                <div class="empty__title">NO CUSTOMERS FOUND</div>
+                <div class="empty__title">@Loc.T("customers.noCustomers")</div>
                 <div class="empty__hint">
                     @(string.IsNullOrWhiteSpace(search)
-                        ? "The ledger is empty. Create the first client record."
-                        : $"Nothing matches \"{search}\". Try a different term or clear the filter.")
+                        ? Loc.T("customers.ledgerEmpty")
+                        : Loc.T("customers.noMatch", search))
                 </div>
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">CLEAR FILTER</button>
+                    <button type="button" class="btn btn--sm" @onclick="ClearSearch">@Loc.T("customers.clearFilter")</button>
                 }
-                else
+                else if (CanCreate)
                 {
-                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">+ NEW CUSTOMER</button>
+                    <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("customers.new")</button>
                 }
             </div>
         }
         else
         {
-            <table class="table table--customers">
+            <table class="table table--customers table--center">
                 <thead>
                     <tr>
                         <th style="width:52px">#</th>
-                        <th>CLIENT</th>
-                        <th>EMAIL</th>
-                        <th>PHONE</th>
-                        <th>ADDRESS</th>
-                        <th  style="width:130px">ACTIONS</th>
+                        <th>@Loc.T("customers.thClient")</th>
+                        <th>@Loc.T("customers.thEmail")</th>
+                        <th>@Loc.T("customers.thPhone")</th>
+                        <th>@Loc.T("customers.thAddress")</th>
+                        @if (CanUpdate || CanDelete){<th style="width:130px">@Loc.T("customers.thActions")</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -163,10 +183,13 @@
                             <td class="mono cell-trunc">@c.Email</td>
                             <td class="mono">@c.PhoneNumber</td>
                             <td class="cell-trunc" title="@c.Address">@c.Address</td>
-                            <td class=" actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">DEL</button>
-                            </td>
+                            @if (CanUpdate || CanDelete)
+                            {
+                                <td class="actions">
+                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">@Loc.T("common.edit")</button>}
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">@Loc.T("common.delete")</button>}
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>
@@ -176,11 +199,13 @@
                    OnPageChanged="GoToAsync" />
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -199,8 +224,8 @@
     private int firstRow => total == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
     private int lastRow => Math.Min(pageNumber * pageSize, total);
     private string SearchCaption => string.IsNullOrWhiteSpace(search)
-        ? $"{total:N0} RECORDS"
-        : $"FILTER: \"{search.Trim()}\"";
+        ? Loc.T("customers.records", total)
+        : Loc.T("customers.filtered", search.Trim());
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -254,17 +279,27 @@
         await LoadAsync();
     }
 
-    private void OpenCreate() { isEdit = false; editing = new CustomerForm(); }
+    private string? formError;
+
+    private bool CanView => Easy("Finance.Customers.View");
+    private bool CanCreate => Easy("Finance.Customers.Create");
+    private bool CanUpdate => Easy("Finance.Customers.Update");
+    private bool CanDelete => Easy("Finance.Customers.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    private void OpenCreate() { if (!CanCreate) return; isEdit = false; formError = null; editing = new CustomerForm(); }
 
     private void OpenEdit(CustomerDto c)
     {
-        isEdit = true;
+        if (!CanUpdate) return;
+        isEdit = true; formError = null;
         editing = new CustomerForm { Id = c.Id, Name = c.Name, Email = c.Email, PhoneNumber = c.PhoneNumber, Address = c.Address };
     }
 
     private async Task Save()
     {
         if (editing is null) return;
+        formError = null;
         var req = new CustomerSaveRequest
         {
             Name = editing.Name,
@@ -277,14 +312,16 @@
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
             status.Success(isEdit ? "Customer updated." : "Customer created.");
-            editing = null;
+            editing = null; formError = null;
             await LoadAsync();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private Task AskDelete(CustomerDto c) =>
-        InvokeAsync(() => confirm.Show("DELETE CUSTOMER", $"Delete customer '{c.Name}'?", async () =>
+    private Task AskDelete(CustomerDto c)
+    {
+        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE CUSTOMER", $"Delete customer '{c.Name}'?", async () =>
         {
             try
             {
@@ -296,8 +333,9 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
-    private void CloseEditor() => editing = null;
+    private void CloseEditor() { editing = null; formError = null; }
 
     private static string Initials(string name)
     {
@@ -330,3 +368,4 @@
         public string? Address { get; set; }
     }
 }
+

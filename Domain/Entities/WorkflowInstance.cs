@@ -10,7 +10,7 @@ namespace BrilliantSystem.Domain.Entities
 
         public WorkflowInstanceStatus Status { get; set; }
 
-        public DateTime StartedAt { get; set; }
+        public DateTime StartedAt { get; set; } = DateTime.Now;
 
         public DateTime? CompletedAt { get; set; }
 

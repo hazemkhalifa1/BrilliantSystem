@@ -5,6 +5,7 @@ using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee;
 using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees;
+using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
 using BrilliantSystem.Domain.Common;
 using MediatR;
@@ -25,6 +26,15 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
         }
 
+
+        [HttpGet("count")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<int>>> GetCount(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetEmployeesCountQuery(), cancellationToken);
+            return Ok(ApiResponse<int>.SuccessResult(result));
+        }
 
         [HttpGet]
         [Authorize(Policy = Permissions.Employees.View)]

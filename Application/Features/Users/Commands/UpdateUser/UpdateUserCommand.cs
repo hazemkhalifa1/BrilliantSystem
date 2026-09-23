@@ -12,7 +12,7 @@ public record UpdateUserCommand : ICommand<UserDto>
 
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
     public Guid? EmployeeId { get; set; }
     public bool IsActive { get; set; } = true;
     public List<string> Roles { get; set; } = [];

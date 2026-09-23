@@ -15,7 +15,6 @@ public class EmployeeDto
     public int Age { get; set; }
     public bool IsDisability { get; set; }
     public TimeSpan TotalLate { get; set; }
-    public TimeSpan TotalLateGrace { get; set; }
     public int TotalAttendance { get; set; }
     public TimeSpan TotalOvertime { get; set; }
     public int YearsOfExperience { get; set; }

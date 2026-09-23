@@ -1,5 +1,6 @@
-@page "/hr/departments"
+﻿@page "/hr/departments"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
 @inject DepartmentService Api
 @inject EmployeeService EmployeeApi
 
@@ -186,4 +187,11 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
     }
+
+    private bool CanView => Easy("Hr.Departments.View");
+    private bool CanCreate => Easy("Hr.Departments.Create");
+    private bool CanUpdate => Easy("Hr.Departments.Update");
+    private bool CanDelete => Easy("Hr.Departments.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+

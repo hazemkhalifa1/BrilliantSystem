@@ -283,15 +283,13 @@ public static class Permissions
 
         Group("Administration", "ADMINISTRATION",
             P(Roles.View), P(Roles.Create), P(Roles.Update), P(Roles.Delete),
-            P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete),
-            P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete),
+            P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete)),
+
+        Group("Requests", "REQUESTS",
             P(Requests.View)),
 
         Group("Workflows", "WORKFLOWS",
             P(Workflows.View), P(Workflows.Create), P(Workflows.Update), P(Workflows.Delete)),
-
-        Group("LeaveRequests", "LEAVE REQUESTS",
-            P(LeaveRequests.Create), P(LeaveRequests.Cancel)),
     ];
 
     /// <summary>Flat list of every module/action permission name.</summary>

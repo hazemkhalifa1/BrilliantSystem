@@ -48,6 +48,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs
                     EmployeeName = x.Employee.Name,
                     Date = x.Date,
                     TimeIn = x.TimeIn,
+                    TotalLate = x.TotalLate,
                     TimeOut = x.TimeOut,
                     Status = (int)x.Status
                 })

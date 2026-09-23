@@ -50,38 +50,45 @@ namespace BrilliantSystem.Application.Services
         {
 
             var roleId = await _roleManager.Roles.Where(r => r.Name == roleName).Select(r => r.Id).FirstOrDefaultAsync();
+            var query = _unitOfWork.Repository<Request>().Query();
 
-            var query = _unitOfWork.Repository<Request>()
-                .Query(r =>
-                    (
-                        r.RequestedById == employeeId &&
-                        (requestType != null && r.RequestType == requestType)
-                    )
-                    ||
-                    (
-                        r.WorkflowInstance != null &&
-                        r.WorkflowInstance.Steps.Any(step =>
-                            step.Status == WorkflowInstanceStepStatus.InProgress &&
-                            (
-                                (
-                                    step.WorkflowStep.TargetType == ApprovalTargetType.User &&
-                                    step.WorkflowStep.UserId == userId
-                                )
-                                ||
-                                (
-                                    step.WorkflowStep.TargetType == ApprovalTargetType.Role &&
-                                    step.WorkflowStep.RoleId.HasValue &&
-                                    step.WorkflowStep.RoleId == roleId
-                                )
-                                ||
-                                (
-                                    step.WorkflowStep.TargetType == ApprovalTargetType.Department &&
-                                    step.WorkflowStep.DepartmentId == departmentId
-                                )
-                            )
-                        )
-                    )
-                );
+            if (roleId != Guid.Empty && roleName == "Admin")
+            {
+
+            }
+            else
+            {
+                query = query.Where(r =>
+                                    (
+                                        r.RequestedById == employeeId &&
+                                        (requestType != null && r.RequestType == requestType)
+                                    )
+                                    ||
+                                    (
+                                        r.WorkflowInstance != null &&
+                                        r.WorkflowInstance.Steps.Any(step =>
+                                            step.Status == WorkflowInstanceStepStatus.InProgress &&
+                                            (
+                                                (
+                                                    step.WorkflowStep.TargetType == ApprovalTargetType.User &&
+                                                    step.WorkflowStep.UserId == userId
+                                                )
+                                                ||
+                                                (
+                                                    step.WorkflowStep.TargetType == ApprovalTargetType.Role &&
+                                                    step.WorkflowStep.RoleId.HasValue &&
+                                                    step.WorkflowStep.RoleId == roleId
+                                                )
+                                                ||
+                                                (
+                                                    step.WorkflowStep.TargetType == ApprovalTargetType.Department &&
+                                                    step.AssignedDepartmentId == departmentId
+                                                )
+                                            )
+                                        )
+                                    )
+                                );
+            }
 
             var total = await query.CountAsync();
 
@@ -224,8 +231,8 @@ namespace BrilliantSystem.Application.Services
                         await _notification.SendToUserAsync(workflowStep.UserId.Value, title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Department:
-                    if (workflowStep.DepartmentId.HasValue)
-                        await _notification.SendToDepartmentAsync(workflowStep.DepartmentId.Value, title, message, cancellationToken);
+                    if (step.AssignedDepartmentId.HasValue)
+                        await _notification.SendToDepartmentAsync(step.AssignedDepartmentId.Value, title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Role:
                     var role = await _roleManager.Roles.FirstOrDefaultAsync(r => r.Id == workflowStep.RoleId);
@@ -277,6 +284,8 @@ namespace BrilliantSystem.Application.Services
                 WorkflowId = workflow.Id,
                 Status = WorkflowInstanceStatus.InProgress,
                 RequestId = request.Id,
+                StartedAt = DateTime.Now,
+
             };
 
             // Create workflow instance steps based on the workflow steps
@@ -287,8 +296,9 @@ namespace BrilliantSystem.Application.Services
                 WorkflowStepId = s.Id,
                 WorkflowInstanceId = workflowInstance.Id,
                 AssignedUserId = s.TargetType == ApprovalTargetType.User ? s.UserId : null,
+                AssignedDepartmentId = s.TargetType == ApprovalTargetType.Department ? employee.DepartmentId : null,
                 TargetType = s.TargetType,
-                StartedAt = s.Order == 1 ? DateTime.UtcNow : null
+                StartedAt = s.Order == 1 ? DateTime.Now : null
             }).ToList();
 
             // Add the request, workflow instance, and steps to the unit of work.
@@ -317,7 +327,7 @@ namespace BrilliantSystem.Application.Services
                     await _notification.SendToUserAsync(firstStep.UserId.Value, Title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Department:
-                    await _notification.SendToDepartmentAsync(firstStep.DepartmentId.Value, Title, message, cancellationToken);
+                    await _notification.SendToDepartmentAsync(employee.DepartmentId, Title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Role:
                     var role = await _roleManager.Roles.FirstOrDefaultAsync(r => r.Id == firstStep.RoleId);
