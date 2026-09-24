@@ -3,20 +3,21 @@
 @inject AdvanceService Api
 @inject AccountsService Accounts
 @inject NavigationManager Navigation
+@inject LocalizationService Loc
 
-<PageTitle>Advance Details // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("advanceDetails.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // ADVANCES</div>
-            <h1 class="page__title">ADVANCE #@(advance is null ? "…" : advance.AdvanceNum)</h1>
+            <div class="mono page__kicker">@Loc.T("advanceDetails.kicker")</div>
+            <h1 class="page__title">@Loc.T("advanceDetails.title", advance is null ? "…" : advance.AdvanceNum)</h1>
         </div>
         <div class="coa-head-actions">
-            <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("advanceDetails.back")</button>
             @if (canComplete)
             {
-                <button type="button" class="btn btn--blue" @onclick="OpenComplete">+ COMPLETE</button>
+                <button type="button" class="btn btn--blue" @onclick="OpenComplete">@Loc.T("advanceDetails.completeBtn")</button>
             }
         </div>
     </header>
@@ -25,49 +26,49 @@
 
     @if (loading)
     {
-        <div class="empty mono">LOADING...</div>
+        <div class="empty mono">@Loc.T("advanceDetails.loading")</div>
     }
     else if (advance is null)
     {
         <div class="empty empty--rich">
-            <div class="empty__title">ADVANCE NOT FOUND</div>
-            <div class="empty__hint">This advance may have been deleted.</div>
-            <button type="button" class="btn btn--sm" @onclick="Back">BACK TO LIST</button>
+            <div class="empty__title">@Loc.T("advanceDetails.notFound")</div>
+            <div class="empty__hint">@Loc.T("advanceDetails.notFoundHint")</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">@Loc.T("advanceDetails.back")</button>
         </div>
     }
     else
     {
         <section class="kpis">
             <div class="kpi kpi--ink">
-                <span class="kpi__label mono">EMPLOYEE</span>
+                <span class="kpi__label mono">@Loc.T("advanceDetails.kpiEmployee")</span>
                 <span class="kpi__value" style="font-size:16px">@advance.EmployeeName</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">AMOUNT</span>
+                <span class="kpi__label mono">@Loc.T("advanceDetails.kpiAmount")</span>
                 <span class="kpi__value">@advance.Amount.ToString("N2")</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">DATE</span>
+                <span class="kpi__label mono">@Loc.T("advanceDetails.kpiDate")</span>
                 <span class="kpi__value">@advance.Date.ToString("dd/MM/yyyy")</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">CASH</span>
+                <span class="kpi__label mono">@Loc.T("advanceDetails.kpiCash")</span>
                 <span class="kpi__value" style="font-size:16px">@advance.CashName</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">DOC#</span>
+                <span class="kpi__label mono">@Loc.T("advanceDetails.kpiDoc")</span>
                 <span class="kpi__value">@advance.DocNum</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">STATUS</span>
+                <span class="kpi__label mono">@Loc.T("advanceDetails.kpiStatus")</span>
                 <span class="kpi__value" style="font-size:16px">
                     @if (advance.AdvanceStutas == 1)
                     {
-                        <span class="badge badge--black">COMPLETED</span>
+                        <span class="badge badge--black">@Loc.T("advanceDetails.completed")</span>
                     }
                     else
                     {
-                        <span class="badge badge--blue">PENDING</span>
+                        <span class="badge badge--blue">@Loc.T("advanceDetails.pending")</span>
                     }
                 </span>
             </div>
@@ -76,7 +77,7 @@
         @if (!string.IsNullOrWhiteSpace(advance.Description))
         {
             <section class="panel">
-                <div class="panel__head"><span class="mono">DESCRIPTION</span></div>
+                <div class="panel__head"><span class="mono">@Loc.T("advanceDetails.description")</span></div>
                 <div class="empty" style="padding:16px; text-align:left">@advance.Description</div>
             </section>
         }
@@ -84,15 +85,15 @@
         @if (advance.CashTransactions.Count > 0)
         {
             <section class="panel">
-                <div class="panel__head"><span class="mono">CASH TRANSACTIONS</span></div>
-                <table class="table">
+                <div class="panel__head"><span class="mono">@Loc.T("advanceDetails.cashTransactions")</span></div>
+                <div class="table-wrap"><table class="table table--center">
                     <thead>
                         <tr>
-                            <th style="width:80px">DOC#</th>
-                            <th style="width:120px">DATE</th>
-                            <th>DESCRIPTION</th>
-                            <th style="width:140px">TYPE</th>
-                            <th style="width:140px">AMOUNT</th>
+                            <th style="width:80px">@Loc.T("advanceDetails.thDoc")</th>
+                            <th style="width:120px">@Loc.T("advanceDetails.thDate")</th>
+                            <th>@Loc.T("advanceDetails.thDescription")</th>
+                            <th style="width:140px">@Loc.T("advanceDetails.thType")</th>
+                            <th style="width:140px">@Loc.T("advanceDetails.thAmount")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,12 +103,12 @@
                                 <td class="mono">@ct.DocNum</td>
                                 <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
                                 <td class="mono">@ct.Description</td>
-                                <td class="mono">@(ct.TransactionType == 0 ? "IN" : "OUT")</td>
+                                <td class="mono">@(ct.TransactionType == 0 ? @Loc.T("advanceDetails.in") : @Loc.T("advanceDetails.out"))</td>
                                 <td class="mono">@ct.Amount.ToString("N2")</td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </table></div>
             </section>
         }
     }
@@ -118,26 +119,26 @@
     <div class="modal-backdrop">
         <div class="modal modal--wide" @onclick:stopPropagation="true">
             <div class="modal__head">
-                <span class="modal__title">COMPLETE ADVANCE #@advance.AdvanceNum</span>
+                <span class="modal__title">@Loc.T("advanceDetails.completeTitle", advance.AdvanceNum)</span>
                 <button type="button" class="modal__close" @onclick="CloseComplete">×</button>
             </div>
             <div class="modal__body">
                 <div class="je-cashrow">
-                    <span class="mono je-cashrow__label">CASH CREDITED</span>
+                    <span class="mono je-cashrow__label">@Loc.T("advanceDetails.cashCredited")</span>
                     <span class="mono je-cashrow__name">@advance.CashName</span>
                     <span class="mono je-cashrow__amt">@advance.Amount.ToString("N2")</span>
                 </div>
 
                 <p class="mono field__hint" style="margin:12px 0 8px">
-                    DISTRIBUTE THE ADVANCE AS DEBIT LINES AGAINST LEDGER ACCOUNTS (TOTAL MUST EQUAL @advance.Amount.ToString("N2"))
+                    @Loc.T("advanceDetails.distributeHint", advance.Amount.ToString("N2"))
                 </p>
 
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>ACCOUNT</th>
-                            <th style="width:130px">AMOUNT</th>
-                            <th>NOTE</th>
+                            <th>@Loc.T("advanceDetails.thAccount")</th>
+                            <th style="width:130px">@Loc.T("advanceDetails.thAmount")</th>
+                            <th>@Loc.T("advanceDetails.thNote")</th>
                             <th style="width:50px"></th>
                         </tr>
                     </thead>
@@ -149,7 +150,7 @@
                             <tr class="@(invalidLines.Contains(i) ? "je-row--invalid" : null)">
                                 <td>
                                     <div class="account-picker">
-                                        <input class="input" placeholder="-- Type code or name --"
+                                        <input class="input" placeholder="@Loc.T("advanceDetails.typeCodeOrName")"
                                                @bind="line.Display"
                                                @bind:event="oninput"
                                                @bind:after="() => OnLineSearch(lineIdx)"
@@ -159,7 +160,7 @@
                                             <div class="account-picker__list">
                                                 @if (LineResults(lineIdx).Count == 0)
                                                 {
-                                                    <div class="account-suggest__empty mono">No matching accounts.</div>
+                                                    <div class="account-suggest__empty mono">@Loc.T("advanceDetails.noMatching")</div>
                                                 }
                                                 else
                                                 {
@@ -179,7 +180,7 @@
                                     </div>
                                 </td>
                                 <td><InputNumber @bind-Value="line.Amount" class="input input--sm mono" style="width:120px" /></td>
-                                <td><InputText @bind-Value="line.Note" class="input input--sm" placeholder="Note (optional)" /></td>
+                                <td><InputText @bind-Value="line.Note" class="input input--sm" placeholder="@Loc.T("advanceDetails.noteOptional")" /></td>
                                 <td><button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => RemoveLine(lineIdx)">&times;</button></td>
                             </tr>
                         }
@@ -187,9 +188,9 @@
                 </table>
 
                 <div class="je-tools">
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">+ ADD LINE</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">@Loc.T("advanceDetails.addLine")</button>
                     <span class="mono je-tools__total">
-                        TOTAL DEBITS: @(LinesTotal.ToString("N2"))
+                        @Loc.T("advanceDetails.totalDebits", LinesTotal.ToString("N2"))
                         @if (linesTotalError is not null)
                         {
                             <span class="field__error">— @linesTotalError</span>
@@ -199,9 +200,9 @@
 
                 <div class="form__actions" style="margin-top:16px">
                     <button type="button" class="btn btn--danger" @onclick="Complete" disabled="@(saving)">
-                        @(saving ? "POSTING..." : "POST JOURNAL & COMPLETE")
+                        @(saving ? @Loc.T("advanceDetails.posting") : @Loc.T("advanceDetails.postJournal"))
                     </button>
-                    <button type="button" class="btn btn--ghost" @onclick="CloseComplete">CANCEL</button>
+                    <button type="button" class="btn btn--ghost" @onclick="CloseComplete">@Loc.T("advanceDetails.cancel")</button>
                 </div>
             </div>
         </div>
@@ -209,6 +210,8 @@
 }
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     public StatusBar status = default!;
 
     [Parameter] public Guid Id { get; set; }
@@ -390,7 +393,7 @@
         var total = LinesTotal;
         if (total != advance!.Amount)
         {
-            linesTotalError = $"Total ({total.ToString("N2")}) must equal amount ({advance.Amount.ToString("N2")}).";
+            linesTotalError = Loc.T("advanceDetails.totalMustEqual", total.ToString("N2"), advance.Amount.ToString("N2"));
             return;
         }
 
@@ -413,7 +416,7 @@
         if (missing.Count > 0)
         {
             var n = missing.Select(x => x + 1).ToList();
-            linesTotalError = $"Line {(string.Join(", ", n))} needs an account and a positive amount.";
+            linesTotalError = Loc.T("advanceDetails.lineNeeds", string.Join(", ", n));
             return;
         }
 
@@ -434,7 +437,7 @@
             };
 
             await Api.CompleteAsync(advance.Id, request);
-            status.Success("Advance completed and journal entry posted.");
+            status.Success(Loc.T("advanceDetails.completedSuccess"));
             completing = false;
             await LoadAsync();
         }

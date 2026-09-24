@@ -1,23 +1,33 @@
 ﻿@page "/hr/employees"
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 @inject EmployeeService Api
 @inject DepartmentService Departments
 @inject HiringDocTypeService DocTypes
 @inject ShiftService Shifts
 
-<PageTitle>Employees // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("employees.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">HR // PERSONNEL REGISTRY</div>
-            <h1 class="page__title">EMPLOYEES</h1>
+            <div class="mono page__kicker">@Loc.T("employees.kicker")</div>
+            <h1 class="page__title">@Loc.T("employees.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW EMPLOYEE</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("employees.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("employees.empty")</div>
+    }
+    else
+    {
 
     @if (editing is not null)
     {
@@ -31,41 +41,41 @@
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">FULL NAME *</label>
+                            <label class="label">@Loc.T("employees.fullName") *</label>
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">TITLE / SPECIALIZATION</label>
+                            <label class="label">@Loc.T("employees.titleSpec")</label>
                             <InputText @bind-Value="editing.TitleSpec" class="input" />
                         </div>
                         <div class="field">
-                            <label class="label">PERSONAL PHONE NUMBER</label>
+                            <label class="label">@Loc.T("employees.personalPhone")</label>
                             <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
                         </div>
                         <div class="field">
-                            <label class="label">COMPANY PHONE NUMBER</label>
+                            <label class="label">@Loc.T("employees.companyPhone")</label>
                             <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
                         </div>
                         <div class="field">
-                            <label class="label">EMPLOYEE CODE *</label>
+                            <label class="label">@Loc.T("employees.employeeCode") *</label>
                             <InputText @bind-Value="editing.EmployeeCode" class="input" />
                             <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">EMAIL *</label>
+                            <label class="label">@Loc.T("employees.email") *</label>
                             <InputText @bind-Value="editing.Email" class="input" />
                             <ValidationMessage For="() => editing.Email" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">PASSWORD *</label>
+                            <label class="label">@Loc.T("employees.password") *</label>
                             <InputText @bind-Value="editing.Password" class="input" />
                             <ValidationMessage For="() => editing.Password" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">DEPARTMENT *</label>
+                            <label class="label">@Loc.T("employees.department") *</label>
                             <InputSelect @bind-Value="deptIdString" class="input mono">
-                                <option value="">-- DEPARTMENT --</option>
+                                <option value="">@Loc.T("employees.selectDepartment")</option>
                                 @foreach (var d in deptOptions)
                                 {
                                     <option value="@d.Id.ToString()">@d.Name</option>
@@ -73,9 +83,9 @@
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">HIRING DOC TYPE *</label>
+                            <label class="label">@Loc.T("employees.hiringDocType") *</label>
                             <InputSelect @bind-Value="docTypeIdString" class="input mono">
-                                <option value="">-- DOC TYPE --</option>
+                                <option value="">@Loc.T("employees.selectDocType")</option>
                                 @foreach (var t in docTypeOptions)
                                 {
                                     <option value="@t.Id.ToString()">@t.Name</option>
@@ -83,9 +93,9 @@
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">SHIFT *</label>
+                            <label class="label">@Loc.T("employees.shift") *</label>
                             <InputSelect @bind-Value="shiftIdString" class="input mono">
-                                <option value="">-- SHIFT --</option>
+                                <option value="">@Loc.T("employees.selectShift")</option>
                                 @foreach (var s in shiftOptions)
                                 {
                                     <option value="@s.Id.ToString()">@s.Name</option>
@@ -93,64 +103,64 @@
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">LEVEL *</label>
+                            <label class="label">@Loc.T("employees.level") *</label>
                             <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
-                                <option value="0">JUNIOR</option>
-                                <option value="1">MID</option>
-                                <option value="2">SENIOR</option>
-                                <option value="3">INTERIOR</option>
+                                <option value="0">@Loc.T("employees.junior")</option>
+                                <option value="1">@Loc.T("employees.mid")</option>
+                                <option value="2">@Loc.T("employees.senior")</option>
+                                <option value="3">@Loc.T("employees.interior")</option>
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">CONTRACT *</label>
+                            <label class="label">@Loc.T("employees.contract") *</label>
                             <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
-                                <option value="0">FULL TIME</option>
-                                <option value="1">REOMTE</option>
-                                <option value="2">PART TIME</option>
+                                <option value="0">@Loc.T("employees.fullTime")</option>
+                                <option value="1">@Loc.T("employees.remote")</option>
+                                <option value="2">@Loc.T("employees.partTime")</option>
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">STATUS *</label>
+                            <label class="label">@Loc.T("employees.status") *</label>
                             <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
-                                <option value="0">ACTIVE</option>
-                                <option value="1">INACTIVE</option>
-                                <option value="2">TERMINATED</option>
+                                <option value="0">@Loc.T("employees.active")</option>
+                                <option value="1">@Loc.T("employees.inactive")</option>
+                                <option value="2">@Loc.T("employees.terminated")</option>
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">HIRING DATE *</label>
+                            <label class="label">@Loc.T("employees.hiringDate") *</label>
                             <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">AGE</label>
+                            <label class="label">@Loc.T("employees.age")</label>
                             <InputNumber @bind-Value="editing.Age" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">EXPERIENCE (YEARS)</label>
+                            <label class="label">@Loc.T("employees.experience")</label>
                             <InputNumber @bind-Value="editing.YearsOfExperience" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">GRADUATION UNIVERSITY</label>
+                            <label class="label">@Loc.T("employees.graduation")</label>
                             <InputText @bind-Value="editing.GraduationUniversity" class="input" />
                         </div>
 
                         <div class="checks field--wide">
-                            <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> DISABILITY</label>
-                            <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> SOCIAL INSURANCE</label>
-                            <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> MEDICAL (GOV) INSURANCE</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> @Loc.T("employees.disability")</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> @Loc.T("employees.socialInsurance")</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> @Loc.T("employees.medicalGov")</label>
                         </div>
 
                         <div class="field field--wide section-divider">
-                            <span class="mono editor__subtitle">// FINANCIAL DATA</span>
+                            <span class="mono editor__subtitle">@Loc.T("employees.financialData")</span>
                         </div>
                         <div class="field">
-                            <label class="label">SALARY</label>
+                            <label class="label">@Loc.T("employees.salary")</label>
                             <InputNumber @bind-Value="editing.Salary" class="input mono" />
                         </div>
 
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE EMPLOYEE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("employees.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -160,37 +170,38 @@
 
     <section class="panel">
         <div class="panel__head">
-            <span class="mono">@items.Count RECORDS // PAGE @(page)</span>
+            <span class="mono">@Loc.T("employees.records", items.Count, page)</span>
             <div class="searchbox">
-                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+                <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("employees.loading")</div>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO EMPLOYEES FOUND.</div>
+            <div class="empty mono">@Loc.T("employees.empty")</div>
         }
         else
         {
-            <table class="table table--expand">
+            <div class="table-wrap">
+            <table class="table table--center">
                 <thead>
                     <tr>
-                        <th>NAME</th>
-                        <th>TITLE</th>
-                        <th>DEPT</th>
-                        <th>CODE</th>
-                        <th>LEVEL</th>
-                        <th>STATUS</th>
-                        <th>SALARY</th>
-                        <th>ACTIONS</th>
+                        <th>@Loc.T("employees.thName")</th>
+                        <th>@Loc.T("employees.thTitle")</th>
+                        <th>@Loc.T("employees.thDept")</th>
+                        <th>@Loc.T("employees.thCode")</th>
+                        <th>@Loc.T("employees.thLevel")</th>
+                        <th>@Loc.T("employees.thStatus")</th>
+                        <th>@Loc.T("employees.thSalary")</th>
+                        @if(CanUpdate||CanDelete){<th>@Loc.T("employees.thActions")</th>}
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var e in items)
+                    @foreach (var e in items.OrderBy(i=>int.Parse(i.EmployeeCode)))
                     {
                         <tr class="row--clickable" @onclick="() => NavTo(e)">
                             <td><NavLink href="@($"hr/employees/{e.Id}")" class="link" @onclick:stopPropagation="true">@e.Name</NavLink></td>
@@ -200,18 +211,22 @@
                             <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
                             <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
                             <td class=" mono">@e.Salary.ToString("N2")</td>
-                            <td class=" actions" @onclick:stopPropagation="true">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(e)">DEL</button>
+                            @if(CanUpdate||CanDelete){
+                            <td class="actions" @onclick:stopPropagation="true">
+                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">@Loc.T("common.edit")</button>}
+                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(e)">@Loc.T("common.delete")</button>}
                             </td>
+                            }
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         }
 
         <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" OnClosed="@((_) => InvokeAsync(StateHasChanged))" />
@@ -421,6 +436,7 @@
     private bool CanDelete => Easy("Hr.Employees.Delete");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 
 
 

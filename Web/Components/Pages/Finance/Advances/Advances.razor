@@ -1,11 +1,11 @@
-﻿w@page "/finance/advances"
+﻿@page "/finance/advances"
 @attribute [Authorize]
 @inject AdvanceService Api
 @inject NavigationManager Navigation
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Advances // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("advances.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -78,7 +78,7 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("advances.employeeName") *</label>
-                            <InputText @bind-Value="editing.EmployeeName" class="input" placeholder="e.g. Ahmed Salah" />
+                            <InputText @bind-Value="editing.EmployeeName" class="input" placeholder="@Loc.T("advances.employeePh")" />
                             <ValidationMessage For="() => editing.EmployeeName" class="field__error" />
                         </div>
                         <div class="field">
@@ -100,12 +100,12 @@
                         {
                             <div class="field">
                                 <label class="label">@Loc.T("advances.docNum")</label>
-                                <InputNumber @bind-Value="editing.DocNum" class="input" placeholder="e.g. 1001" />
+                                <InputNumber @bind-Value="editing.DocNum" class="input" placeholder="@Loc.T("advances.docPh")" />
                             </div>
                         }
                         <div class="field field--wide">
                             <label class="label">@Loc.T("advances.description")</label>
-                            <InputText @bind-Value="editing.Description" class="input" placeholder="Optional notes" />
+                            <InputText @bind-Value="editing.Description" class="input" placeholder="@Loc.T("advances.descPh")" />
                         </div>
                         <div class="form__actions field--wide">
                             <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
@@ -135,7 +135,7 @@
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("advances.loading")</div>
         }
         else if (items.Count == 0)
         {
@@ -343,7 +343,7 @@
             };
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
-            status.Success(isEdit ? "Advance updated." : "Advance created.");
+            status.Success(isEdit ? Loc.T("advances.updated") : Loc.T("advances.created"));
             editing = null; formError = null;
             await LoadAsync();
         }
@@ -352,13 +352,13 @@
 
     private Task AskDelete(AdvanceDto a)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE ADVANCE", $"Delete advance #{a.AdvanceNum} for '{a.EmployeeName}'?", async () =>
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("advances.deleteTitle"), Loc.T("advances.deleteConfirm", a.AdvanceNum, a.EmployeeName), async () =>
         {
             try
             {
                 await Api.DeleteAsync(a.Id);
-                status.Success("Advance deleted.");
+                status.Success(Loc.T("advances.deleted"));
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();
             }

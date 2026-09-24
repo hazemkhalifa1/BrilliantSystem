@@ -1,6 +1,7 @@
 ﻿@page "/hr/leaves"
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 @inject LeaveService Api
 @inject EmployeeService Employees
 
@@ -9,29 +10,37 @@
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">HR // TIME OFF LEDGER</div>
-            <h1 class="page__title">LEAVE RECORDS</h1>
+            <div class="mono page__kicker">@Loc.T("leaves.kicker")</div>
+            <h1 class="page__title">@Loc.T("leaves.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW LEAVE RECORD</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("leaves.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
-
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("leaves.empty")</div>
+    }
+    else
+    {
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT LEAVE RECORD" : "NEW LEAVE RECORD")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("leaves.editTitle") : @Loc.T("leaves.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">EMPLOYEE *</label>
+                            <label class="label">@Loc.T("leaves.employee") *</label>
                             <InputSelect @bind-Value="employeeIdString" class="input mono">
-                                <option value="">-- EMPLOYEE --</option>
+                                <option value="">@Loc.T("leaves.selectEmployee")</option>
                                 @foreach (var e in employeeOptions)
                                 {
                                     <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
@@ -39,11 +48,11 @@
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">DATE *</label>
+                            <label class="label">@Loc.T("leaves.date") *</label>
                             <InputDate Type="InputDateType.Date" @bind-Value="editing.LeaveDate" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">REASON *</label>
+                            <label class="label">@Loc.T("leaves.reason") *</label>
                             <InputSelect TValue="int" @bind-Value="editing.Reason" class="input mono">
                                 @foreach (var r in Reasons)
                                 {
@@ -52,16 +61,16 @@
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">DAYS *</label>
+                            <label class="label">@Loc.T("leaves.days") *</label>
                             <InputNumber @bind-Value="editing.Days" class="input mono" />
                         </div>
                         <div class="field field--grow field--wide">
-                            <label class="label">NOTES</label>
+                            <label class="label">@Loc.T("leaves.notes")</label>
                             <InputText @bind-Value="editing.Notes" class="input" />
                         </div>
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -71,24 +80,24 @@
 
     <section class="panel">
         <div class="panel__head">
-            <span class="mono">@items.Count RECORDS // PAGE @(page)</span>
+            <span class="mono">@Loc.T("leaves.records", items.Count, page)</span>
             <div class="searchbox">
-                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+                <input class="input input--sm mono" placeholder="@Loc.T("leaves.search")" value="@search" @oninput="OnSearchInput" />
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("leaves.loading")</div>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO LEAVE RECORDS FOUND.</div>
+            <div class="empty mono">@Loc.T("leaves.empty")</div>
         }
         else
         {
-            <table class="table">
-                <thead><tr><th>EMPLOYEE</th><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+            <div class="table-wrap"><table class="table table--center">
+                <thead><tr><th>@Loc.T("leaves.thEmployee")</th><th>@Loc.T("leaves.thDate")</th><th>@Loc.T("leaves.thReason")</th><th>@Loc.T("leaves.thDays")</th><th>@Loc.T("leaves.thNotes")</th><th>@Loc.T("leaves.thStatus")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("leaves.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var l in items)
                     {
@@ -99,18 +108,21 @@
                             <td class=" mono">@l.Days</td>
                             <td>@l.Notes</td>
                             <td><RequestStatusBadge Status="l.Stutas" /></td>
-                            <td class=" actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">DEL</button>
+                            @if(CanUpdate||CanDelete){
+                            <td class="actions">
+                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">@Loc.T("common.edit")</button>}
+                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">@Loc.T("common.delete")</button>}
                             </td>
+                            }
                         </tr>
                     }
                 </tbody>
-            </table>
+            </table></div>
         }
 
         <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
@@ -140,6 +152,7 @@
     private bool isEdit;
     private string employeeIdString = string.Empty;
 
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -165,6 +178,7 @@
 
     private void OpenCreate()
     {
+        if (!CanCreate) return;
         isEdit = false;
         editing = new LeaveForm();
         employeeIdString = string.Empty;
@@ -172,6 +186,7 @@
 
     private void OpenEdit(LeaveRecordDto l)
     {
+        if (!CanUpdate) return;
         isEdit = true;
         editing = new LeaveForm
         {
@@ -219,12 +234,15 @@
         catch (ApiException ex) { status.Error(ex.Message); }
     }
 
-    private Task AskDelete(LeaveRecordDto l) =>
-        InvokeAsync(() => confirm.Show("DELETE RECORD", $"Delete leave record of '{l.EmployeeName}' on {l.LeaveDate:yyyy-MM-dd}?", async () =>
+    private Task AskDelete(LeaveRecordDto l)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE RECORD", $"Delete leave record of '{l.EmployeeName}' on {l.LeaveDate:yyyy-MM-dd}?", async () =>
         {
             try { await Api.DeleteAsync(l.Id); status.Success("Record deleted."); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private async Task GoToPage(int p) { page = p; await Load(); }
 
@@ -252,6 +270,7 @@
     private bool CanDelete => Easy("Hr.Leaves.Delete");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 
 
 

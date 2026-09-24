@@ -3,42 +3,52 @@
 @inject CustomAuthStateProvider AuthState
 @inject DepartmentService Api
 @inject EmployeeService EmployeeApi
+@inject LocalizationService Loc
 
 <PageTitle>Departments // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">HR // ORG UNITS</div>
-            <h1 class="page__title">DEPARTMENTS</h1>
+            <div class="mono page__kicker">@Loc.T("departments.kicker")</div>
+            <h1 class="page__title">@Loc.T("departments.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW DEPARTMENT</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("departments.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("departments.loading")</div>
+    }
+    else
+    {
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT DEPARTMENT" : "NEW DEPARTMENT")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("departments.editTitle") : @Loc.T("departments.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field field--wide">
-                            <label class="label">NAME *</label>
+                            <label class="label">@Loc.T("departments.name") *</label>
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         @if (isEdit && departmentEmployees.Count > 0)
                         {
                             <div class="field field--wide">
-                                <label class="label">MANAGER</label>
+                                <label class="label">@Loc.T("departments.manager")</label>
                                 <InputSelect @bind-Value="managerIdString" class="input">
-                                    <option value="">-- NONE --</option>
+                                    <option value="">@Loc.T("departments.none")</option>
                                     @foreach (var e in departmentEmployees)
                                     {
                                         <option value="@e.Id">@e.Name (@e.EmployeeCode)</option>
@@ -47,8 +57,8 @@
                             </div>
                         }
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -57,41 +67,47 @@
     }
 
     <section class="panel">
-        <div class="panel__head"><span class="mono">@items.Count RECORDS</span></div>
+        <div class="panel__head"><span class="mono">@Loc.T("departments.records", items.Count)</span></div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("departments.loading")</div>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO DEPARTMENTS YET.</div>
+            <div class="empty mono">@Loc.T("departments.empty")</div>
         }
         else
         {
-            <table class="table">
-                <thead><tr><th>NAME</th><th>MANAGER</th><th>ACTIONS</th></tr></thead>
+            <div class="table-wrap">
+            <table class="table table--center">
+                <thead><tr><th>@Loc.T("departments.thName")</th><th>@Loc.T("departments.thManager")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("departments.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var d in items)
                     {
                         <tr>
                             <td>@d.Name</td>
-                            <td>@(d.ManagerId.HasValue ? employeeNames.GetValueOrDefault(d.ManagerId.Value, "—") : "—")</td>
+                            <td class="mono">@(d.ManagerId.HasValue ? employeeNames.GetValueOrDefault(d.ManagerId.Value, "—") : "—")</td>
+                            @if(CanUpdate||CanDelete){
                             <td class="actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">DEL</button>
+                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">@Loc.T("common.edit")</button>}
+                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">@Loc.T("common.delete")</button>}
                             </td>
+                            }
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -133,6 +149,7 @@
 
     private async Task OpenCreate()
     {
+        if (!CanCreate) return;
         isEdit = false;
         editing = new DepartmentForm();
         departmentEmployees = new();
@@ -143,6 +160,7 @@
 
     private async Task OpenEdit(DepartmentDto d)
     {
+        if (!CanUpdate) return;
         isEdit = true;
         editing = new DepartmentForm { Id = d.Id, Name = d.Name };
         managerIdString = d.ManagerId?.ToString() ?? "";
@@ -174,12 +192,15 @@
         catch (ApiException ex) { status.Error(ex.Message); }
     }
 
-    private Task AskDelete(DepartmentDto d) =>
-    InvokeAsync(() => confirm.Show("DELETE DEPARTMENT", $"Delete department '{d.Name}'?", async () =>
+    private Task AskDelete(DepartmentDto d)
     {
-        try { await Api.DeleteAsync(d.Id); status.Success("Department deleted."); await Load(); }
-        catch (ApiException ex) { status.Error(ex.Message); }
-    }));
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE DEPARTMENT", $"Delete department '{d.Name}'?", async () =>
+        {
+            try { await Api.DeleteAsync(d.Id); status.Success("Department deleted."); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
 
     private sealed class DepartmentForm
     {

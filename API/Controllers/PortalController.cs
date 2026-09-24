@@ -33,9 +33,9 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("employee")]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetMyEmployee(CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetMyEmployee([FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, CancellationToken cancellationToken = default)
         {
-            var result = await Mediator.Send(new GetEmployeeByIdQuery(CurrentEmployeeId), cancellationToken);
+            var result = await Mediator.Send(new GetEmployeeByIdQuery(CurrentEmployeeId, from ?? DateOnly.MinValue, to), cancellationToken);
             return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
         }
 

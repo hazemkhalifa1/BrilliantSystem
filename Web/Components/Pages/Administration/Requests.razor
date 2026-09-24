@@ -1,15 +1,16 @@
 @page "/administration/requests"
 @attribute [Authorize]
+@inject LocalizationService Loc
 @inject RequestService Api
 @inject CustomAuthStateProvider AuthState
 
-<PageTitle>Requests // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("requests.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">ADMINISTRATION // APPROVAL REQUESTS</div>
-            <h1 class="page__title">REQUESTS</h1>
+            <div class="mono page__kicker">@Loc.T("requests.kicker")</div>
+            <h1 class="page__title">@Loc.T("requests.title")</h1>
         </div>
     </header>
 
@@ -17,34 +18,34 @@
 
     <section class="panel">
         <div class="panel__head">
-            <span class="mono">@requests.Items.Count OF @requests.TotalCount REQUESTS</span>
+            <span class="mono">@Loc.T("requests.count", requests.Items.Count, requests.TotalCount)</span>
             <select class="input select--sm" @onchange="OnTypeChanged">
-                <option value="">ALL TYPES</option>
-                <option value="0">LEAVE REQUEST</option>
-                <option value="1">EXPENSE REQUEST</option>
-                <option value="2">PURCHASE REQUEST</option>
+                <option value="">@Loc.T("requests.allTypes")</option>
+                <option value="0">@Loc.T("requests.leaveRequest")</option>
+                <option value="1">@Loc.T("requests.expenseRequest")</option>
+                <option value="2">@Loc.T("requests.purchaseRequest")</option>
             </select>
             <div class="search">
-                <input type="text" class="input" placeholder="SEARCH REQUESTER / ID..." @bind="search" @onkeydown="OnSearchKey" />
+                <input type="text" class="input" placeholder="@Loc.T("requests.search")" @bind="search" @onkeydown="OnSearchKey" />
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("requests.loading")</div>
         }
         else if (!CanView)
         {
-            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE REQUESTS.VIEW</div>
+            <div class="empty mono">@Loc.T("requests.noAccess")</div>
         }
         else if (requests.Items.Count == 0)
         {
-            <div class="empty mono">NO REQUESTS FOUND.</div>
+            <div class="empty mono">@Loc.T("requests.empty")</div>
         }
         else
         {
-            <table class="table table--expand">
-                <thead><tr><th>REQUESTER</th><th>TYPE</th><th>STATUS</th><th>NEXT STEP</th><th>SUBMITTED</th><th class="align-r">ACTIONS</th></tr></thead>
+            <div class="table-wrap"><table class="table table--center table--expand">
+                <thead><tr><th>@Loc.T("requests.thRequester")</th><th>@Loc.T("requests.thType")</th><th>@Loc.T("requests.thStatus")</th><th>@Loc.T("requests.thNextStep")</th><th>@Loc.T("requests.thSubmitted")</th><th class="align-r">@Loc.T("requests.thActions")</th></tr></thead>
                 <tbody>
                     @foreach (var r in requests.Items)
                     {
@@ -55,12 +56,12 @@
                             <td class="mono">@NextStepOf(r)</td>
                             <td class="mono muted">@r.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
                             <td class="actions align-r">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(r.Id)">OPEN</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(r.Id)">@Loc.T("requests.open")</button>
                             </td>
                         </tr>
                     }
                 </tbody>
-            </table>
+            </table></div>
 
             <Pager Page="@requests.Page"
                    TotalCount="@requests.TotalCount"
@@ -73,6 +74,7 @@
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
 
     [Inject] private NavigationManager Nav { get; set; } = default!;
@@ -84,18 +86,18 @@
 
     private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
 
-    private static string RequestTypeLabel(int value) => value switch
+    private string RequestTypeLabel(int value) => value switch
     {
-        0 => "LEAVE REQUEST",
-        1 => "EXPENSE REQUEST",
-        2 => "PURCHASE REQUEST",
+        0 => Loc.T("requests.leaveRequest"),
+        1 => Loc.T("requests.expenseRequest"),
+        2 => Loc.T("requests.purchaseRequest"),
         _ => value.ToString()
     };
 
-    private static string NextStepOf(RequestDto r)
+    private string NextStepOf(RequestDto r)
     {
         var step = r.WorkflowInstance?.Steps.OrderBy(s => s.Order).FirstOrDefault(s => s.Status == 1);
-        return step is null ? "—" : $"STEP {step.Order}";
+        return step is null ? "—" : Loc.T("requests.step", step.Order);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

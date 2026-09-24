@@ -28,6 +28,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                 .HasForeignKey(s => s.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(s => s.Department)
+                .WithMany()
+                .HasForeignKey(s => s.DepartmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasOne(s => s.User)
                 .WithMany()
                 .HasForeignKey(s => s.UserId)

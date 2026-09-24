@@ -4,7 +4,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Customers // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("customers.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -77,12 +77,12 @@
                         </div>
                         <div class="field field--grow">
                             <label class="label">@Loc.T("customers.email")</label>
-                            <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
+                            <InputText @bind-Value="editing.Email" class="input mono" placeholder="@Loc.T("customers.emailPh")" />
                             <ValidationMessage For="() => editing.Email" class="field__error" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("customers.phone")</label>
-                            <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
+                            <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="@Loc.T("customers.phonePh")" />
                             <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
                         </div>
                         <div class="field field--wide">
@@ -119,7 +119,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:52px"></th><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>ADDRESS</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:52px"></th><th>@Loc.T("customers.thClient")</th><th>@Loc.T("customers.thEmail")</th><th>@Loc.T("customers.thPhone")</th><th>@Loc.T("customers.thAddress")</th><th style="width:130px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 12); i++)
                     {
@@ -311,7 +311,7 @@
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
-            status.Success(isEdit ? "Customer updated." : "Customer created.");
+            status.Success(isEdit ? Loc.T("customers.updated") : Loc.T("customers.created"));
             editing = null; formError = null;
             await LoadAsync();
         }
@@ -320,13 +320,13 @@
 
     private Task AskDelete(CustomerDto c)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE CUSTOMER", $"Delete customer '{c.Name}'?", async () =>
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("customers.deleteTitle"), Loc.T("customers.deleteConfirm", c.Name), async () =>
         {
             try
             {
                 await Api.DeleteAsync(c.Id);
-                status.Success("Customer deleted.");
+                status.Success(Loc.T("customers.deleted"));
 
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();

@@ -18,7 +18,7 @@
         </header>
 
         <div class="lgx-hero__mid">
-            <h1 class="lgx-hero__title">BRILLIANT<br />SYSTEM</h1>
+            <h1 class="lgx-hero__title">@Loc.T("login.title")</h1>
             <p class="mono lgx-hero__sub">
                 @Loc.T("login.subtitle1")<br />
                 @Loc.T("login.subtitle2")
@@ -34,7 +34,7 @@
                     <span class="lgx-meta__val">@Loc.T("login.jwt")</span>
                 </li>
                 <li class="lgx-meta__row">
-                    <span>BUILD</span>
+                    <span>@Loc.T("login.build")</span>
                     <span class="lgx-meta__val">@Loc.T("login.buildVal")</span>
                 </li>
                 <li class="lgx-meta__row">
@@ -63,14 +63,14 @@
                 <EditForm Model="form" OnValidSubmit="Submit" class="lgx-form">
                     <div class="field">
                         <label class="label" for="email">@Loc.T("login.email")</label>
-                        <InputText id="email" @bind-Value="form.Email" class="input mono" placeholder="admin@brilliant-eng.com" />
+                        <InputText id="email" @bind-Value="form.Email" class="input mono" placeholder="@Loc.T("login.emailPh")" />
                     </div>
 
                     <div class="field">
                         <label class="label" for="password">@Loc.T("login.password")</label>
                         <div class="pw-field">
-                            <InputText type="@(_showPassword ? "text" : "password")" id="password" @bind-Value="form.Password" class="input mono pw-input" placeholder="********" />
-                            <button type="button" class="pw-toggle" @onclick="TogglePassword" aria-label="Toggle password visibility" title="@(_showPassword ? @Loc.T("login.hidePassword") : @Loc.T("login.showPassword"))">
+<InputText type="@(_showPassword ? "text" : "password")" id="password" @bind-Value="form.Password" class="input mono pw-input" placeholder="@Loc.T("login.passwordPh")" />
+                            <button type="button" class="pw-toggle" @onclick="TogglePassword" aria-label="@Loc.T("login.togglePassword")" title="@(_showPassword ? @Loc.T("login.hidePassword") : @Loc.T("login.showPassword"))">
                                 @if (_showPassword)
                                 {
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -96,7 +96,7 @@
 
                 <div class="lgx-foot mono">
                     <span>@Loc.T("login.gateway")</span>
-                    <span>© BRILLIANT SYSTEM</span>
+                    <span>@Loc.T("login.copyright")</span>
                 </div>
             </div>
         </div>
@@ -125,7 +125,7 @@
         {
             var auth = await AuthApi.LoginAsync(form.Email, form.Password);
             if (auth is null || string.IsNullOrWhiteSpace(auth.AccessToken))
-                throw new ApiException("Invalid credentials.");
+                throw new ApiException(Loc.T("login.invalidCredentials"));
 
             Session.Set(auth);
             await Session.PersistAsync();
@@ -149,7 +149,7 @@
         }
         catch (Exception ex)
         {
-            status.Error($"Connection failed: {ex.Message}");
+            status.Error(Loc.T("login.connectionFailed", ex.Message));
         }
         finally
         {

@@ -13,6 +13,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         private readonly ILogger<UpdateEmployeeCommandHandler> _logger;
         private readonly IUnitOfWork _unitOfWork;
 
+
         public UpdateEmployeeCommandHandler(ILogger<UpdateEmployeeCommandHandler> logger, IUnitOfWork unitOfWork)
         {
             _logger = logger;
@@ -54,7 +55,11 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
-            if (result <= 0)
+            // SaveChanges returns the number of rows actually changed. For an
+            // update loaded through a tracked query, 0 rows means the submitted
+            // values are identical to the current record (idempotent save),
+            // which is a legitimate success, not a failure.
+            if (result < 0)
             {
                 _logger.LogError("Failed to Update Employee");
                 throw new Exception("Failed to Update Employee");

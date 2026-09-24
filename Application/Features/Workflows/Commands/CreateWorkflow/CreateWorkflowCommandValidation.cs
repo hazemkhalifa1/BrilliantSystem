@@ -28,6 +28,8 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.CreateWorkflow
                 .IsInEnum().WithMessage("TargetType is required.");
             RuleFor(x => x.RoleId)
                 .NotEmpty().When(x => x.TargetType == ApprovalTargetType.Role).WithMessage("RoleId is required when TargetType is Role.");
+            RuleFor(x => x.DepartmentId)
+                .NotEmpty().When(x => x.TargetType == ApprovalTargetType.Department).WithMessage("DepartmentId is required when TargetType is Department.");
             RuleFor(x => x.UserId)
                 .NotEmpty().When(x => x.TargetType == ApprovalTargetType.User).WithMessage("UserId is required when TargetType is User.");
         }

@@ -1,50 +1,52 @@
 ﻿@page "/bom"
 @attribute [Authorize]
 @inject BomService Api
+@inject NavigationManager Nav
+@inject LocalizationService Loc
 
-<PageTitle>BOM Lists // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("bom.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">MANUFACTURING // BILL OF MATERIALS</div>
-            <h1 class="page__title">BOM LISTS</h1>
+            <div class="mono page__kicker">@Loc.T("bom.kicker")</div>
+            <h1 class="page__title">@Loc.T("bom.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="CreateNew">+ NEW BOM LIST</button>
+        <button type="button" class="btn btn--blue" @onclick="CreateNew">@Loc.T("bom.new")</button>
     </header>
 
     <StatusBar @ref="status" />
 
     <section class="panel">
         <div class="panel__head">
-            <span class="mono">@items.Count LISTS // PAGE @(page)</span>
+            <span class="mono">@Loc.T("bom.lists", items.Count, page)</span>
             <div class="searchbox">
-                <input class="input input--sm mono" placeholder="SEARCH..." value="@search" @oninput="OnSearchInput" />
+                <input class="input input--sm mono" placeholder="@Loc.T("bom.search")" value="@search" @oninput="OnSearchInput" />
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("bom.loading")</div>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO BOM LISTS FOUND.</div>
+            <div class="empty mono">@Loc.T("bom.empty")</div>
         }
         else
         {
-            <table class="table table--expand">
-                <thead><tr><th>NAME</th><th>FINAL PRODUCT</th><th>COMPONENTS</th><th>ACTIONS</th></tr></thead>
+            <div class="table-wrap"><table class="table table--expand table--center">
+                <thead><tr><th>@Loc.T("bom.thName")</th><th>@Loc.T("bom.thFinalProduct")</th><th>@Loc.T("bom.thComponents")</th><th class="align-r">@Loc.T("bom.thActions")</th></tr></thead>
                 <tbody>
                     @foreach (var b in items)
                     {
                         <tr class="row--clickable" @onclick="() => Toggle(b.Id)">
                             <td><NavLink href="@($"bom/{b.Id}")" class="link" @onclick:stopPropagation="true">@b.Name</NavLink> <span class="mono muted">@(expanded == b.Id ? "[-]" : "[+]")</span></td>
                             <td><span class="badge badge--blue mono">@b.FinalProductName.ToUpper()</span></td>
-                            <td class=" mono">@b.BOMListItemDtos.Count</td>
-                            <td class=" actions" @onclick:stopPropagation="true">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(b.Id)">OPEN</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">DEL</button>
+                            <td class="mono">@b.BOMListItemDtos.Count</td>
+                            <td class="actions align-r" @onclick:stopPropagation="true">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(b.Id)">@Loc.T("bom.open")</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">@Loc.T("bom.del")</button>
                             </td>
                         </tr>
                         @if (expanded == b.Id)
@@ -52,7 +54,7 @@
                             <tr class="row--details">
                                 <td colspan="4">
                                     <table class="table table--nested">
-                                        <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th >QTY PER UNIT</th></tr></thead>
+                                        <thead><tr><th>#</th><th>@Loc.T("bom.componentProduct")</th><th>@Loc.T("bom.qtyPerUnit")</th></tr></thead>
                                         <tbody>
                                             @{ int i = 1; }
                                             @foreach (var item in b.BOMListItemDtos)
@@ -60,7 +62,7 @@
                                                 <tr>
                                                     <td class="mono muted">@i++</td>
                                                     <td>@item.ComponentProductName</td>
-                                                    <td class=" mono">@item.Quantity.ToString("N2")</td>
+                                                    <td class="mono">@item.Quantity.ToString("N2")</td>
                                                 </tr>
                                             }
                                         </tbody>
@@ -70,7 +72,7 @@
                         }
                     }
                 </tbody>
-            </table>
+            </table></div>
         }
 
         <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
@@ -80,7 +82,7 @@
 <ConfirmDialog @ref="confirm" />
 
 @code {
-    [Inject] private NavigationManager Nav { get; set; } = default!;
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
@@ -119,9 +121,9 @@
     }
 
     private Task AskDelete(BomListDto b) =>
-        InvokeAsync(() => confirm.Show("DELETE BOM", $"Delete BOM '{b.Name}'?", async () =>
+        InvokeAsync(() => confirm.Show(Loc.T("bom.deleteTitle"), Loc.T("bom.deleteConfirm", b.Name), async () =>
         {
-            try { await Api.DeleteAsync(b.Id); status.Success("BOM deleted."); await Load(); }
+            try { await Api.DeleteAsync(b.Id); status.Success(Loc.T("bom.deleted")); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
 

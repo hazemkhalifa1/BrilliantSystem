@@ -6,7 +6,7 @@
 @inject CustomAuthStateProvider AuthStateProvider
 @inject LocalizationService Loc
 
-<PageTitle>@(employee?.Name ?? "Employee") // Brilliant System Portal</PageTitle>
+<PageTitle>@(employee?.Name ?? Loc.T("portalProfile.employeeFallback")) // Brilliant System Portal</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -213,7 +213,7 @@
         <div class="modal modal--wide doc-preview">
             <div class="modal__head">
                 <span class="modal__title">@previewTitle</span>
-                <button type="button" class="modal__close mono" @onclick="ClosePreview" title="CLOSE">&times;</button>
+                <button type="button" class="modal__close mono" @onclick="ClosePreview" title="@Loc.T("common.close")">&times;</button>
             </div>
             <iframe src="@previewUrl" class="doc-preview__frame" title="@previewTitle"></iframe>
         </div>
@@ -226,7 +226,7 @@
         <div class="modal modal--wide" @onclick:stopPropagation="true">
             <div class="modal__head">
                 <span class="modal__title">@Loc.T("portalProfile.requestLeaveTitle")</span>
-                <button type="button" class="modal__close mono" @onclick="CancelCreate" title="CLOSE">&times;</button>
+                <button type="button" class="modal__close mono" @onclick="CancelCreate" title="@Loc.T("common.close")">&times;</button>
             </div>
             <div class="modal__body">
                 <EditForm Model="createForm" OnValidSubmit="SubmitCreateLeave" class="form form--grid">
@@ -369,13 +369,19 @@
             _ => "application/octet-stream"
         };
 
-    private static readonly (int Value, string Label)[] LeaveReasons =
+    private (int Value, string Label)[] LeaveReasons
     {
-        (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
-        (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
-        (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
-        (10, "MILITARY"), (11, "HAJ")
-    };
+        get
+        {
+            return new[]
+            {
+                (0, Loc.T("portalProfile.leaveReason0")), (1, Loc.T("portalProfile.leaveReason1")), (2, Loc.T("portalProfile.leaveReason2")), (3, Loc.T("portalProfile.leaveReason3")),
+                (4, Loc.T("portalProfile.leaveReason4")), (5, Loc.T("portalProfile.leaveReason5")), (6, Loc.T("portalProfile.leaveReason6")),
+                (7, Loc.T("portalProfile.leaveReason7")), (8, Loc.T("portalProfile.leaveReason8")), (9, Loc.T("portalProfile.leaveReason9")),
+                (10, Loc.T("portalProfile.leaveReason10")), (11, Loc.T("portalProfile.leaveReason11"))
+            };
+        }
+    }
 
     private void OpenCreateLeave() => createForm = new CreateLeaveForm();
 
@@ -398,7 +404,7 @@
                 Days = createForm.Days,
                 Notes = createForm.Notes
             });
-            status.Success("Leave request submitted.");
+            status.Success(Loc.T("portalProfile.submitted"));
             createForm = null;
             await ReloadLeavesAsync();
         }
@@ -412,8 +418,8 @@
 
     private Task AskCancelLeave(LeaveRecordDto l) =>
         InvokeAsync(() => confirm.Show(
-            "CANCEL LEAVE REQUEST",
-            $"Cancel the pending '{l.Reason.ToUpper()}' request from {l.LeaveDate:yyyy-MM-dd} ({l.Days} day(s))?",
+            Loc.T("portalProfile.cancelTitle"),
+            Loc.T("portalProfile.cancelConfirm", l.Reason.ToUpper(), l.LeaveDate, l.Days),
             async () =>
             {
                 if (!l.RequestId.HasValue) return;
@@ -422,7 +428,7 @@
                 try
                 {
                     await Api.CancelLeaveRequestAsync(new CancelLeaveRequestDto { RequestId = l.RequestId.Value });
-                    status.Success("Leave request cancelled.");
+                    status.Success(Loc.T("portalProfile.cancelled"));
                     await ReloadLeavesAsync();
                 }
                 catch (ApiException ex)

@@ -2,18 +2,18 @@
 @attribute [Authorize]
 @inject JournalEntryService Api
 @inject AccountsService Accounts
-@using BrilliantSystem.Web.Models
+@inject LocalizationService Loc
 
-<PageTitle>Journal Entries // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("journal.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // GENERAL LEDGER</div>
-            <h1 class="page__title">JOURNAL ENTRIES</h1>
+            <div class="mono page__kicker">@Loc.T("journal.kicker")</div>
+            <h1 class="page__title">@Loc.T("journal.title")</h1>
         </div>
         <div class="coa-head-actions">
-            <button type="button" class="btn btn--danger" @onclick="OpenCreate">+ NEW JOURNAL ENTRY</button>
+            <button type="button" class="btn btn--danger" @onclick="OpenCreate">@Loc.T("journal.new")</button>
         </div>
     </header>
 
@@ -21,15 +21,15 @@
 
     <section class="kpis">
         <div class="kpi kpi--ink">
-            <span class="kpi__label mono">SHOWING</span>
+            <span class="kpi__label mono">@Loc.T("journal.showing")</span>
             <span class="kpi__value">@(searchingLines ? lineItems.Count : items.Count)</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">TOTAL</span>
+            <span class="kpi__label mono">@Loc.T("journal.total")</span>
             <span class="kpi__value">@(searchingLines ? lineTotalCount : totalCount)</span>
         </div>
         <div class="kpi">
-            <span class="kpi__label mono">PAGE</span>
+            <span class="kpi__label mono">@Loc.T("journal.page")</span>
             <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(hasMore ? "…" : pageNumber)</span></span>
         </div>
     </section>
@@ -37,21 +37,21 @@
     @if (searchingLines)
     {
         <section class="je-summary">
-            <div class="je-summary__head mono">SEARCH SUMMARY</div>
+            <div class="je-summary__head mono">@Loc.T("journal.searchSummary")</div>
             <div class="je-totals">
                 <div class="je-total je-total--dr">
                     <span class="je-total__icon mono">DR</span>
-                    <span class="je-total__label mono">TOTAL DR</span>
+                    <span class="je-total__label mono">@Loc.T("journal.totalDr")</span>
                     <span class="je-total__value mono">@TotalDr.ToString("N2")</span>
                 </div>
                 <div class="je-total je-total--cr">
                     <span class="je-total__icon mono">CR</span>
-                    <span class="je-total__label mono">TOTAL CR</span>
+                    <span class="je-total__label mono">@Loc.T("journal.totalCr")</span>
                     <span class="je-total__value mono">@TotalCr.ToString("N2")</span>
                 </div>
                 <div class="je-total je-total--diff @(TotalDr == TotalCr ? "je-total--balanced" : "je-total--unbalanced")">
                     <span class="je-total__icon mono">&Delta;</span>
-                    <span class="je-total__label mono">DIFF</span>
+                    <span class="je-total__label mono">@Loc.T("journal.diff")</span>
                     <span class="je-total__value mono">@((TotalDr - TotalCr).ToString("N2"))</span>
                 </div>
             </div>
@@ -60,23 +60,23 @@
 
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <span class="mono">GL JOURNAL</span>
+            <span class="mono">@Loc.T("journal.glJournal")</span>
             <div class="toolbar">
                 @if (!string.IsNullOrWhiteSpace(search))
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">@Loc.T("journal.clear")</button>
                 }
                 <div class="searchbox">
-                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="SEARCH ACCOUNT / NOTE / POSTED BY..."
+                    <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("journal.search")"
                                @onkeydown="OnSearchKey" />
-                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">GO</button>
+                    <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("journal.go")</button>
                 </div>
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING LEDGER...</div>
+            <div class="empty mono">@Loc.T("journal.loading")</div>
         }
         else if (searchingLines)
         {
@@ -84,14 +84,14 @@
                 <table class="table je-lines-table">
                     <thead>
                         <tr>
-                            <th style="width:70px">JE#</th>
-                            <th style="width:80px">DOC#</th>
-                            <th style="width:100px">DATE</th>
-                            <th>ACCOUNT</th>
-                        <th style="width:140px">DR</th>
-                        <th style="width:140px">CR</th>
-                        <th>NOTE</th>
-                        <th style="width:110px">POSTED BY</th>
+                            <th style="width:70px">@Loc.T("journal.thJe")</th>
+                            <th style="width:80px">@Loc.T("journal.thDoc")</th>
+                            <th style="width:100px">@Loc.T("journal.thDate")</th>
+                            <th>@Loc.T("journal.thAccount")</th>
+                        <th style="width:140px">@Loc.T("journal.thDr")</th>
+                        <th style="width:140px">@Loc.T("journal.thCr")</th>
+                        <th>@Loc.T("journal.thNote")</th>
+                        <th style="width:110px">@Loc.T("journal.thPostedBy")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -118,7 +118,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="je-lines-foot @(TotalDr == TotalCr ? "je-lines-foot--ok" : "je-lines-foot--bad")">
-                        <td colspan="4" class="je-lines-foot__label mono" style="text-align:right">TOTAL</td>
+                        <td colspan="4" class="je-lines-foot__label mono" style="text-align:right">@Loc.T("journal.totalLabel")</td>
                         <td class="je-lines-foot__dr mono"><b>@TotalDr.ToString("N2")</b></td>
                         <td class="je-lines-foot__cr mono"><b>@TotalCr.ToString("N2")</b></td>
                         <td class="je-lines-foot__diff mono" colspan="2"><b>@((TotalDr - TotalCr).ToString("N2"))</b></td>
@@ -130,9 +130,9 @@
             @if (pageNumber > 1 || hasMore)
             {
                 <div class="form__actions" style="justify-content:center; padding:16px">
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
-                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">@Loc.T("journal.prev")</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">@Loc.T("journal.page") @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">@Loc.T("journal.next")</button>
                 </div>
             }
         }
@@ -140,11 +140,11 @@
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">JE</div>
-                <div class="empty__title">NO JOURNAL ENTRIES</div>
+                <div class="empty__title">@Loc.T("journal.noEntries")</div>
                 <div class="empty__hint">
                     @(string.IsNullOrWhiteSpace(search)
-                        ? "No journal entries yet. Completing an advance posts one."
-                        : $"Nothing matches \"{search}\".")
+                        ? @Loc.T("journal.noYet")
+                        : @Loc.T("journal.noMatch", search))
                 </div>
             </div>
         }
@@ -154,14 +154,14 @@
             <table class="table je-main-table">
                 <thead>
                     <tr>
-                        <th style="width:90px">NO.</th>
-                        <th style="width:80px">DOC#</th>
-                        <th style="width:120px">DATE</th>
-                        <th>DESCRIPTION</th>
-                        <th style="width:130px">SOURCE</th>
-                        <th style="width:150px">POSTED BY</th>
-                        <th style="width:110px">TOTAL</th>
-                        <th style="width:220px">ACTIONS</th>
+                        <th style="width:90px">@Loc.T("journal.thNo")</th>
+                        <th style="width:80px">@Loc.T("journal.thDoc")</th>
+                        <th style="width:120px">@Loc.T("journal.thDate")</th>
+                        <th>@Loc.T("journal.thDescription")</th>
+                        <th style="width:130px">@Loc.T("journal.thSource")</th>
+                        <th style="width:150px">@Loc.T("journal.thPostedBy")</th>
+                        <th style="width:110px">@Loc.T("journal.thTotal")</th>
+                        <th style="width:220px">@Loc.T("journal.thActions")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -185,12 +185,12 @@
                             <td class="mono">@j.Lines.Sum(l => l.DebitAmount).ToString("N2")</td>
                             <td class="actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(j)">
-                                    EDIT
+                                    @Loc.T("journal.edit")
                                 </button>
                                 <button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => Toggle(j.EntryNumber)">
-                                    @(open ? "HIDE" : "LINES")
+                                    @(open ? @Loc.T("journal.hide") : @Loc.T("journal.lines"))
                                 </button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(j)">DEL</button>
+                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(j)">@Loc.T("journal.del")</button>
                             </td>
                         </tr>
                         @if (open)
@@ -200,10 +200,10 @@
                                     <table class="table table--nested">
                                         <thead>
                                             <tr>
-                                                <th>ACCOUNT</th>
-                                                <th style="width:140px">DR</th>
-                                                <th style="width:140px">CR</th>
-                                                <th>NOTE</th>
+                                                <th>@Loc.T("journal.thAccount")</th>
+                                                <th style="width:140px">@Loc.T("journal.thDr")</th>
+                                                <th style="width:140px">@Loc.T("journal.thCr")</th>
+                                                <th>@Loc.T("journal.thNote")</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -229,9 +229,9 @@
             @if (pageNumber > 1 || hasMore)
             {
                 <div class="form__actions" style="justify-content:center; padding:16px">
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">&larr; PREV</button>
-                    <span class="mono" style="padding:0 12px; font-size:12px">PAGE @pageNumber</span>
-                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">NEXT &rarr;</button>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(pageNumber <= 1)" @onclick="() => GoToAsync(pageNumber - 1)">@Loc.T("journal.prev")</button>
+                    <span class="mono" style="padding:0 12px; font-size:12px">@Loc.T("journal.page") @pageNumber</span>
+                    <button type="button" class="btn btn--ghost btn--sm" disabled="@(hasMore is false)" @onclick="() => GoToAsync(pageNumber + 1)">@Loc.T("journal.next")</button>
                 </div>
             }
         }
@@ -243,47 +243,47 @@
     <div class="modal-backdrop">
         <div class="modal modal--wide" @onclick:stopPropagation="true">
             <div class="modal__head">
-                <span class="modal__title">@(editingId is null ? "NEW JOURNAL ENTRY" : "EDIT JOURNAL ENTRY")</span>
+                <span class="modal__title">@(editingId is null ? @Loc.T("journal.newTitle") : @Loc.T("journal.editTitle"))</span>
                 <button type="button" class="modal__close" @onclick="CloseCreate">×</button>
             </div>
             <div class="modal__body">
                 <div class="form form--grid">
                     <div class="field">
-                        <label class="label">DATE *</label>
+                        <label class="label">@Loc.T("journal.date") *</label>
                         <InputDate @bind-Value="form.Date" class="input" />
                     </div>
                     @if (editingId is null)
                     {
                         <div class="field">
                             <label class="label" style="display:flex; align-items:center; gap:8px; cursor:pointer">
-                                <input type="checkbox" @bind="form.ManualDocNum" /> MANUAL DOC NUM
+                                <input type="checkbox" @bind="form.ManualDocNum" /> @Loc.T("journal.manualDocNum")
                             </label>
                         </div>
                         @if (form.ManualDocNum)
                         {
                             <div class="field">
-                                <label class="label">DOC NUM</label>
-                                <InputNumber @bind-Value="form.DocNum" class="input" placeholder="e.g. 1001" />
+                                <label class="label">@Loc.T("journal.docNum")</label>
+                                <InputNumber @bind-Value="form.DocNum" class="input" placeholder="@Loc.T("journal.docPlaceholder")" />
                             </div>
                         }
                     }
                     <div class="field field--wide">
-                        <label class="label">DESCRIPTION *</label>
-                        <InputText @bind-Value="form.Description" class="input" placeholder="e.g. Opening balance adjustment" />
+                        <label class="label">@Loc.T("journal.description") *</label>
+                        <InputText @bind-Value="form.Description" class="input" placeholder="@Loc.T("journal.descPlaceholder")" />
                     </div>
                 </div>
 
                 <p class="mono field__hint" style="margin:12px 0 8px">
-                    DR LINES MUST EQUAL CR LINES
+                    @Loc.T("journal.drMustEqualCr")
                 </p>
 
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>ACCOUNT</th>
-                            <th style="width:130px">DR</th>
-                            <th style="width:130px">CR</th>
-                            <th>NOTE</th>
+                            <th>@Loc.T("journal.thAccount")</th>
+                            <th style="width:130px">@Loc.T("journal.thDr")</th>
+                            <th style="width:130px">@Loc.T("journal.thCr")</th>
+                            <th>@Loc.T("journal.thNote")</th>
                             <th style="width:50px"></th>
                         </tr>
                     </thead>
@@ -295,7 +295,7 @@
                             <tr class="@(invalidLines.Contains(i) ? "je-row--invalid" : null)">
                                 <td>
                                     <div class="account-picker">
-                                        <input class="input" placeholder="-- Type code or name --"
+                                        <input class="input" placeholder="@Loc.T("journal.typeCodeOrName")"
                                                @bind="line.Display"
                                                @bind:event="oninput"
                                                @bind:after="() => OnLineSearch(lineIdx)"
@@ -305,7 +305,7 @@
                                             <div class="account-picker__list">
                                                 @if (LineResults(lineIdx).Count == 0)
                                                 {
-                                                    <div class="account-suggest__empty mono">No matching accounts.</div>
+                                                    <div class="account-suggest__empty mono">@Loc.T("journal.noMatching")</div>
                                                 }
                                                 else
                                                 {
@@ -326,14 +326,14 @@
                                 </td>
                                 <td><InputNumber @bind-Value="line.Debit" class="input input--sm mono" style="width:120px" /></td>
                                 <td><InputNumber @bind-Value="line.Credit" class="input input--sm mono" style="width:120px" /></td>
-                                <td><InputText @bind-Value="line.Note" class="input input--sm" placeholder="Note (optional)" /></td>
+                                <td><InputText @bind-Value="line.Note" class="input input--sm" placeholder="@Loc.T("journal.noteOptional")" /></td>
                                 <td><button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => RemoveLine(lineIdx)">&times;</button></td>
                             </tr>
                         }
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td class="mono" style="padding:10px 12px"><b>TOTAL</b></td>
+                            <td class="mono" style="padding:10px 12px"><b>@Loc.T("journal.totalLabel")</b></td>
                             <td class="mono" style="padding:10px 12px"><b>@TotalDebits.ToString("N2")</b></td>
                             <td class="mono" style="padding:10px 12px"><b>@TotalCredits.ToString("N2")</b></td>
                             <td colspan="2"></td>
@@ -342,7 +342,7 @@
                 </table>
 
                 <div class="je-tools">
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">+ ADD LINE</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">@Loc.T("journal.addLine")</button>
                     @if (balanceError is not null)
                     {
                         <span class="field__error mono">@balanceError</span>
@@ -352,10 +352,10 @@
                 <div class="form__actions" style="margin-top:16px">
                     <button type="button" class="btn btn--danger" @onclick="Save" disabled="@(saving)">
                         @(saving
-                            ? (editingId is null ? "POSTING..." : "SAVING...")
-                            : (editingId is null ? "POST JOURNAL ENTRY" : "SAVE CHANGES"))
+                            ? (editingId is null ? @Loc.T("journal.posting") : @Loc.T("journal.saving"))
+                            : (editingId is null ? @Loc.T("journal.post") : @Loc.T("journal.saveChanges")))
                     </button>
-                    <button type="button" class="btn btn--ghost" @onclick="CloseCreate">CANCEL</button>
+                    <button type="button" class="btn btn--ghost" @onclick="CloseCreate">@Loc.T("journal.cancel")</button>
                 </div>
             </div>
         </div>
@@ -365,6 +365,8 @@
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -458,15 +460,15 @@
 
     private HashSet<int> expanded = new();
 
-    private static string SourceLabel(int s) => s switch
+    private string SourceLabel(int s) => s switch
     {
-        0 => "MANUAL",
-        1 => "PURCHASE ORDER",
-        2 => "ADD ORDER",
-        3 => "RELEASE ORDER",
-        4 => "SHEET OFFER",
-        5 => "MFG ORDER",
-        6 => "PAYROLL",
+        0 => Loc.T("journal.manual"),
+        1 => Loc.T("journal.sourcePo"),
+        2 => Loc.T("journal.sourceAdd"),
+        3 => Loc.T("journal.sourceRelease"),
+        4 => Loc.T("journal.sourceSheet"),
+        5 => Loc.T("journal.sourceMfg"),
+        6 => Loc.T("journal.sourcePayroll"),
         _ => "—"
     };
 
@@ -646,7 +648,7 @@
 
         if (string.IsNullOrWhiteSpace(form.Description))
         {
-            balanceError = "Description is required.";
+            balanceError = Loc.T("journal.descRequired");
             return;
         }
 
@@ -667,13 +669,13 @@
         if (posting.Count > 0)
         {
             var n = posting.Select(x => x + 1).ToList();
-            balanceError = $"Line {(string.Join(", ", n))} needs an account and exactly one amount (DR or CR).";
+            balanceError = Loc.T("journal.lineNeeds", string.Join(", ", n));
             return;
         }
 
         if (TotalDebits != TotalCredits)
         {
-            balanceError = $"Not balanced: DR {TotalDebits.ToString("N2")} vs CR {TotalCredits.ToString("N2")}.";
+            balanceError = Loc.T("journal.notBalanced", TotalDebits.ToString("N2"), TotalCredits.ToString("N2"));
             return;
         }
 
@@ -699,12 +701,12 @@
             if (editingId is null)
             {
                 await Api.CreateAsync(request);
-                status.Success("Journal entry posted.");
+                status.Success(Loc.T("journal.posted"));
             }
             else
             {
                 await Api.UpdateAsync(editingId.Value, request);
-                status.Success("Journal entry updated.");
+                status.Success(Loc.T("journal.updated"));
             }
             creating = false;
             editingId = null;
@@ -716,12 +718,12 @@
     }
 
     private Task AskDelete(JournalEntryDto j) =>
-        InvokeAsync(() => confirm.Show("DELETE JOURNAL ENTRY", $"Delete journal entry #{j.EntryNumber} '{j.Description}'? Account balances will be restored.", async () =>
+        InvokeAsync(() => confirm.Show(Loc.T("journal.deleteTitle"), Loc.T("journal.deleteConfirm", j.EntryNumber, j.Description), async () =>
         {
             try
             {
                 await Api.DeleteAsync(j.Id);
-                status.Success($"Journal entry #{j.EntryNumber} deleted.");
+                status.Success(Loc.T("journal.deleted", j.EntryNumber));
 
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 pageNumber = 1;

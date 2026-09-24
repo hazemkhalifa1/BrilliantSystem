@@ -20,9 +20,9 @@ namespace BrilliantSystem.Api.Controllers
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetById(Guid id, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetById(Guid id, [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, CancellationToken cancellationToken = default)
         {
-            var result = await Mediator.Send(new GetEmployeeByIdQuery(id), cancellationToken);
+            var result = await Mediator.Send(new GetEmployeeByIdQuery(id, from ?? DateOnly.MinValue, to), cancellationToken);
             return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
         }
 

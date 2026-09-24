@@ -42,11 +42,11 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
                 throw new NotFoundException("Shift Not Found");
             }
 
-            var DalyAttendance = await _unitOfWork.Repository<DailyAttendanceLog>()
+var DalyAttendance = await _unitOfWork.Repository<DailyAttendanceLog>()
                 .GetAsync(d =>
-                d.EmployeeId == request.Id &&
-                d.Date.Month == DateTime.Today.Month &&
-                d.Date.Year == DateTime.Today.Year);
+                    d.EmployeeId == request.Id &&
+                    d.Date >= request.from &&
+                    (!request.to.HasValue || d.Date <= request.to.Value));
 
             employee.TotalAttendance = DalyAttendance.Count();
 

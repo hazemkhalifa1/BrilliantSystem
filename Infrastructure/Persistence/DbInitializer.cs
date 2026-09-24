@@ -35,8 +35,9 @@ public static class DbInitializer
         }
 
         // Seed permissions. Admin owns every permission; the default User role
-        // is read-only (View only). Runs on every startup so newly added
-        // permissions are picked up without a manual migration.
+        // is read-only (View only). Baseline seeding is applied only while a
+        // role has no permission claims yet, so manual permission edits made
+        // from the UI are preserved across subsequent publishes/startups.
         await SeedPermissionsAsync(roleManager);
 
         // Seed a default administrator (change the password in production!).
@@ -81,6 +82,9 @@ public static class DbInitializer
     /// <summary>
     /// Ensures the known Admin/User roles carry the intended permission claims.
     /// Admin gets everything; the default User role only gets View access.
+    /// Baseline seeding runs only while a role has NO permission claims yet,
+    /// so later manual edits (granting/removing individual permissions from the
+    /// UI) are never overwritten on the next publish/startup.
     /// </summary>
     private static async Task SeedPermissionsAsync(RoleManager<IdentityRole<Guid>> roleManager)
     {
@@ -95,6 +99,10 @@ public static class DbInitializer
                 .Where(c => c.Type == Permissions.ClaimType)
                 .Select(c => c.Value)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // A role that already has permission claims has been customized
+            // (by the UI or a previous baseline run). Never touch it again.
+            if (existing.Count > 0) continue;
 
             var desired = roleName == Roles.Admin
                 ? allPermissions

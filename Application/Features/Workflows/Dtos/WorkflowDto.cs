@@ -30,8 +30,10 @@ namespace BrilliantSystem.Application.Features.Workflows.Dtos
                         Order = step.Order,
                         TargetType = step.TargetType,
                         RoleId = step.RoleId,
+                        DepartmentId = step.DepartmentId,
                         UserId = step.UserId,
                         RoleName = step.Role != null ? step.Role.Name : null,
+                        DepartmentName = step.Department != null ? step.Department.Name : null,
                         UserName = step.User != null ? step.User.UserName : null
                     })
                     .ToList()

@@ -18,6 +18,7 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
         public Guid Id { get; set; }
         public int Order { get; set; }
         public ApprovalTargetType TargetType { get; set; }
+        public Guid? DepartmentId { get; set; }
         public Guid? RoleId { get; set; }
         public Guid? UserId { get; set; }
     }

@@ -82,7 +82,7 @@ namespace BrilliantSystem.Application.Services
                                                 ||
                                                 (
                                                     step.WorkflowStep.TargetType == ApprovalTargetType.Department &&
-                                                    step.AssignedDepartmentId == departmentId
+                                                    (step.AssignedDepartmentId == departmentId || step.WorkflowStep.DepartmentId == departmentId)
                                                 )
                                             )
                                         )
@@ -231,8 +231,9 @@ namespace BrilliantSystem.Application.Services
                         await _notification.SendToUserAsync(workflowStep.UserId.Value, title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Department:
-                    if (step.AssignedDepartmentId.HasValue)
-                        await _notification.SendToDepartmentAsync(step.AssignedDepartmentId.Value, title, message, cancellationToken);
+                    var departmentId = request.RequestType == RequestType.LeaveRequest ? step.AssignedDepartmentId : step.WorkflowStep.DepartmentId;
+                    if (departmentId.HasValue)
+                        await _notification.SendToDepartmentAsync(departmentId.Value, title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Role:
                     var role = await _roleManager.Roles.FirstOrDefaultAsync(r => r.Id == workflowStep.RoleId);
@@ -296,7 +297,7 @@ namespace BrilliantSystem.Application.Services
                 WorkflowStepId = s.Id,
                 WorkflowInstanceId = workflowInstance.Id,
                 AssignedUserId = s.TargetType == ApprovalTargetType.User ? s.UserId : null,
-                AssignedDepartmentId = s.TargetType == ApprovalTargetType.Department ? employee.DepartmentId : null,
+                AssignedDepartmentId = (s.TargetType == ApprovalTargetType.Department && requestType == RequestType.LeaveRequest) ? employee.DepartmentId : s.DepartmentId,
                 TargetType = s.TargetType,
                 StartedAt = s.Order == 1 ? DateTime.Now : null
             }).ToList();

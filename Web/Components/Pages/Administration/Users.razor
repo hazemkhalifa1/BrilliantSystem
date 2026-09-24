@@ -6,7 +6,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Users // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("users.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -60,7 +60,7 @@
                             </div>
                             <div class="field">
                                 <label class="label">@Loc.T("users.phone")</label>
-                                <InputText @bind-Value="editForm.PhoneNumber" class="input" placeholder="optional" />
+                                <InputText @bind-Value="editForm.PhoneNumber" class="input" placeholder="@Loc.T("users.phonePh")" />
                             </div>
                             <div class="field">
                                 <label class="label">@Loc.T("users.employee")</label>
@@ -85,16 +85,20 @@
                         @if (CanViewRoles && roles.Count > 0)
                         {
                             <div class="field field--wide section-divider">
-                                <span class="mono editor__subtitle">@Loc.T("users.roles", selectedRoles.Count)</span>
+                                <span class="mono editor__subtitle">@Loc.T("users.roleSection")</span>
                             </div>
 
                             <div class="field field--wide">
-                                @foreach (var role in roles)
+                                <InputSelect @bind-Value="selectedRole" class="input mono">
+                                    <option value="">@Loc.T("users.selectRole")</option>
+                                    @foreach (var role in roles)
+                                    {
+                                        <option value="@role.Name">@role.Name</option>
+                                    }
+                                </InputSelect>
+                                @if (!string.IsNullOrEmpty(selectedRole))
                                 {
-                                    <label class="check">
-                                        <input type="checkbox" checked="IsRoleChecked(role.Name)" @onchange="e => OnRoleToggle(role.Name, (bool?)e.Value)" />
-                                        <span class="mono">@role.Name</span>
-                                    </label>
+                                    <span class="mono muted" style="font-size:11px;">@Loc.T("users.selectedRole", selectedRole)</span>
                                 }
                             </div>
                         }
@@ -255,7 +259,7 @@
     private bool loading = true;
     private string? search;
 
-    private readonly HashSet<string> selectedRoles = new(StringComparer.OrdinalIgnoreCase);
+    private string selectedRole = string.Empty;
 
     private UserForm? editForm;
     private bool isEdit;
@@ -312,7 +316,7 @@
         if (!CanCreate) return;
         await EnsureRoles();
         isEdit = false;
-        selectedRoles.Clear();
+        selectedRole = string.Empty;
         formError = null;
         editForm = new UserForm();
         StateHasChanged();
@@ -324,8 +328,7 @@
         await EnsureRoles();
         isEdit = true;
         formError = null;
-        selectedRoles.Clear();
-        foreach (var r in u.Roles) selectedRoles.Add(r);
+        selectedRole = u.Roles.FirstOrDefault() ?? string.Empty;
         editForm = new UserForm
         {
             Id = u.Id,
@@ -343,16 +346,7 @@
     {
         editForm = null;
         formError = null;
-        selectedRoles.Clear();
-    }
-
-    private bool IsRoleChecked(string roleName) => selectedRoles.Contains(roleName);
-
-    private void OnRoleToggle(string roleName, bool? on)
-    {
-        if (on == true) selectedRoles.Add(roleName);
-        else selectedRoles.Remove(roleName);
-        StateHasChanged();
+        selectedRole = string.Empty;
     }
 
     private async Task Save()
@@ -371,16 +365,16 @@
                 Password = editForm.Password,
                 IsActive = editForm.IsActive,
                 EmployeeId = string.IsNullOrEmpty(editForm.EmployeeId) ? (Guid?)null : Guid.Parse(editForm.EmployeeId),
-                Roles = selectedRoles.OrderBy(r => r).ToList()
+                Roles = string.IsNullOrWhiteSpace(selectedRole) ? new List<string>() : new List<string> { selectedRole }
             };
 
             if (isEdit) await Api.UpdateAsync(editForm.Id, req);
             else await Api.CreateAsync(req);
 
-            status.Success(isEdit ? "User updated." : "User created.");
+            status.Success(isEdit ? Loc.T("users.updated") : Loc.T("users.created"));
             editForm = null;
             formError = null;
-            selectedRoles.Clear();
+            selectedRole = string.Empty;
             await Load(users.Page);
         }
         catch (ApiException ex)
@@ -413,7 +407,7 @@
 
         if (!string.Equals(resetForm.Password, resetForm.Confirm, StringComparison.Ordinal))
         {
-            resetFormError = "Passwords do not match.";
+            resetFormError = Loc.T("users.passwordMismatch");
             status.Error(resetFormError);
             return;
         }
@@ -421,7 +415,7 @@
         try
         {
             await Api.ResetPasswordAsync(resetUser.Id, resetForm.Password);
-            status.Success($"Password reset for {resetUser.Email}.");
+            status.Success(Loc.T("users.passwordReset", resetUser.Email));
             CloseReset();
         }
         catch (ApiException ex)
@@ -433,11 +427,11 @@
 
     private Task AskDelete(UserDto u)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
+        if (!CanDelete) return Task.CompletedTask;
         if (u.Email.Equals(AuthState.CurrentUser?.FindFirst("email")?.Value, StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE USER", $"Delete user '{u.FirstName} {u.LastName}' ({u.Email})?", async () =>
+        return InvokeAsync(() => confirm.Show(Loc.T("users.deleteTitle"), Loc.T("users.deleteConfirm", $"{u.FirstName} {u.LastName}", u.Email), async () =>
         {
-            try { await Api.DeleteAsync(u.Id); status.Success("User deleted."); await Load(users.Page); }
+            try { await Api.DeleteAsync(u.Id); status.Success(Loc.T("users.deleted")); await Load(users.Page); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
     }

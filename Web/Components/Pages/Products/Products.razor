@@ -1,44 +1,54 @@
 ﻿@page "/products"
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 @inject ProductService Api
 @inject StockService StockApi
 @inject BrandService Brands
 @inject WarehouseService Warehouses
 
-<PageTitle>Products // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("products.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">INVENTORY // CATALOG</div>
-            <h1 class="page__title">PRODUCTS</h1>
+            <div class="mono page__kicker">@Loc.T("products.kicker")</div>
+            <h1 class="page__title">@Loc.T("products.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW PRODUCT</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("products.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
 
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("products.noProducts")</div>
+    }
+    else
+    {
     @if (editing is not null)
     {
         <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT PRODUCT" : "NEW PRODUCT")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("products.editTitle") : @Loc.T("products.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field">
-                            <label class="label">NAME *</label>
+                            <label class="label">@Loc.T("products.name") *</label>
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field">
-                            <label class="label">BRAND *</label>
+                            <label class="label">@Loc.T("products.brand") *</label>
                             <InputSelect @bind-Value="editing.BrandId" class="input mono">
-                                <option value="">-- SELECT BRAND --</option>
+                                <option value="">@Loc.T("products.selectBrand")</option>
                                 @foreach (var b in brandOptions)
                                 {
                                     <option value="@b.Id">@b.Name</option>
@@ -46,36 +56,36 @@
                             </InputSelect>
                         </div>
                         <div class="field">
-                            <label class="label">EXTERNAL CODE</label>
+                            <label class="label">@Loc.T("products.externalCode")</label>
                             <InputText @bind-Value="editing.ExternalCode" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">INTERNAL CODE</label>
+                            <label class="label">@Loc.T("products.internalCode")</label>
                             <InputText @bind-Value="editing.InternalCode" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">PRICE *</label>
+                            <label class="label">@Loc.T("products.price") *</label>
                             <InputNumber @bind-Value="editing.Price" class="input mono" />
                         </div>
                         <div class="field">
-                            <label class="label">TYPE *</label>
+                            <label class="label">@Loc.T("products.type") *</label>
                             <InputSelect @bind-Value="editing.ProductType" class="input mono">
-                                <option value="FinalProduct">FINAL PRODUCT</option>
-                                <option value="SparePart">SPARE PART</option>
+                                <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
+                                <option value="SparePart">@Loc.T("products.sparePart")</option>
                             </InputSelect>
                         </div>
 
                         <div class="field field--wide">
-                            <label class="label">INITIAL STOCK PER WAREHOUSE</label>
+                            <label class="label">@Loc.T("products.initialStock")</label>
                             @if (editing.StockRows.Count == 0)
                             {
-                                <p class="mono muted">// NO STOCK ROWS - ADD ONE OR LEAVE EMPTY</p>
+                                <p class="mono muted">@Loc.T("products.noStockRows")</p>
                             }
                             @foreach (var row in editing.StockRows)
                             {
                                 <div class="stock-row">
                                     <InputSelect @bind-Value="row.WarehouseId" class="input mono stock-row__wh">
-                                        <option value="">-- WAREHOUSE --</option>
+                                        <option value="">@Loc.T("products.selectWarehouse")</option>
                                         @foreach (var w in warehouseOptions)
                                         {
                                             <option value="@w.Id">@w.Name</option>
@@ -85,12 +95,12 @@
                                     <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.StockRows.Remove(row)">X</button>
                                 </div>
                             }
-                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">+ ADD STOCK ROW</button>
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">@Loc.T("products.addStockRow")</button>
                         </div>
 
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("products.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("products.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -100,33 +110,33 @@
 
     <section class="panel">
         <div class="panel__head">
-            <span class="mono">@items.Count RESULTS // PAGE @(page)</span>
+            <span class="mono">@Loc.T("products.results", items.Count, page)</span>
             <div class="searchbox">
-                <input class="input input--sm mono" placeholder="SEARCH..." value="@search"
+                <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
                        @oninput="OnSearchInput" />
             </div>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("products.loading")</div>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO PRODUCTS FOUND.</div>
+            <div class="empty mono">@Loc.T("products.noProducts")</div>
         }
         else
         {
-            <table class="table">
+            <div class="table-wrap"><table class="table table--center">
                 <thead>
                     <tr>
-                        <th>NAME</th>
-                        <th>INTERNAL CODE</th>
-                        <th>BRAND</th>
-                        <th>TYPE</th>
-                        <th>PRICE</th>
-                        <th>STOCK</th>
-                        <th>ACTIONS</th>
+                        <th>@Loc.T("products.thName")</th>
+                        <th>@Loc.T("products.thInternalCode")</th>
+                        <th>@Loc.T("products.thBrand")</th>
+                        <th>@Loc.T("products.thType")</th>
+                        <th>@Loc.T("products.thPrice")</th>
+                        <th>@Loc.T("products.thStock")</th>
+                        @if(CanUpdate||CanDelete){<th>@Loc.T("products.thActions")</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -139,23 +149,27 @@
                             <td><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
                             <td class=" mono">@p.Price.ToString("N2")</td>
                             <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
-                            <td actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)">DEL</button>
+                            @if(CanUpdate||CanDelete){
+                            <td class="actions">
+                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)">@Loc.T("products.edit")</button>}
+                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)">@Loc.T("products.del")</button>}
                             </td>
+                            }
                         </tr>
                     }
                 </tbody>
-            </table>
+            </table></div>
         }
 
         <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -199,12 +213,14 @@
 
     private void OpenCreate()
     {
+        if (!CanCreate) return;
         isEdit = false;
         editing = new ProductForm();
     }
 
     private async Task OpenEdit(ProductListItem p)
     {
+        if (!CanUpdate) return;
         isEdit = true;
         editing = new ProductForm
         {
@@ -239,7 +255,7 @@
         try
         {
             if (editing.BrandId == Guid.Empty)
-                throw new ApiException("Brand is required.");
+                throw new ApiException(Loc.T("products.brandRequired"));
 
             var req = new ProductSaveRequest
             {
@@ -258,22 +274,25 @@
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
 
-            status.Success(isEdit ? "Product updated." : "Product created.");
+            status.Success(isEdit ? Loc.T("products.updated") : Loc.T("products.created"));
             editing = null;
             await Load();
         }
         catch (ApiException ex) { status.Error(ex.Message + FormatErrors(ex)); }
-        catch (FormatException) { status.Error("Invalid GUID in one of the fields."); }
+        catch (FormatException) { status.Error(Loc.T("products.invalidGuid")); }
     }
 
     private void CloseEditor() => editing = null;
 
-    private Task AskDelete(ProductListItem p) =>
-        InvokeAsync(() => confirm.Show("DELETE PRODUCT", $"Delete '{p.Name}'? This cannot be undone.", async () =>
+    private Task AskDelete(ProductListItem p)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("products.deleteTitle"), Loc.T("products.deleteConfirm", p.Name), async () =>
         {
-            try { await Api.DeleteAsync(p.Id); status.Success("Product deleted."); await Load(); }
+            try { await Api.DeleteAsync(p.Id); status.Success(Loc.T("products.deleted")); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private async Task GoToPage(int p) { page = p; await Load(); }
 

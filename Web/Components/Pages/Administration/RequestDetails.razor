@@ -72,16 +72,16 @@
             else
             {
                 var lr = leaveDetails.LeaveRecordDto;
-                <section class="panel">
-                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveRecord")</span><span class="mono muted">REQUEST // LEAVE DATA</span></div>
+<section class="panel">
+                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveRecord")</span><span class="mono muted">@Loc.T("requestDetails.leaveData")</span></div>
                     <table class="table table--kv">
                         <tbody>
-                            <tr><td class="mono muted">EMPLOYEE</td><td>@lr.EmployeeName</td></tr>
-                            <tr><td class="mono muted">LEAVE DATE</td><td class="mono">@lr.LeaveDate.ToString("dd MMM yyyy")</td></tr>
-                            <tr><td class="mono muted">DAYS</td><td class="mono">@lr.Days</td></tr>
-                            <tr><td class="mono muted">REASON</td><td><span class="badge badge--blue mono">@LeaveReasonLabel(lr.Reason)</span></td></tr>
-                            <tr><td class="mono muted">NOTES</td><td>@(string.IsNullOrWhiteSpace(lr.Notes) ? "—" : lr.Notes)</td></tr>
-                            <tr><td class="mono muted">LEAVE STATUS</td><td><span class="badge badge--@(LeaveStatusCss((int)lr.Stutas)) mono">@LeaveStatusLabel((int)lr.Stutas)</span></td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.employee")</td><td>@lr.EmployeeName</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.leaveDate")</td><td class="mono">@lr.LeaveDate.ToString("dd MMM yyyy")</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.days")</td><td class="mono">@lr.Days</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.reason")</td><td><span class="badge badge--blue mono">@LeaveReasonLabel(lr.Reason)</span></td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.notes")</td><td>@(string.IsNullOrWhiteSpace(lr.Notes) ? "—" : lr.Notes)</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.leaveStatus")</td><td><span class="badge badge--@(LeaveStatusCss((int)lr.Stutas)) mono">@LeaveStatusLabel((int)lr.Stutas)</span></td></tr>
                         </tbody>
                     </table>
                 </section>
@@ -90,12 +90,12 @@
                 {
                     <section class="panel">
                         <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveWorkflow")</span></div>
-                        <table class="table table--kv">
+<table class="table table--kv">
                             <tbody>
-                                <tr><td class="mono muted">WORKFLOW</td><td>@leaveDetails.RequestDto.WorkflowInstance.WorkflowName</td></tr>
-                                <tr><td class="mono muted">INSTANCE STATUS</td><td>@WorkflowInstanceStatusLabel(leaveDetails.RequestDto.WorkflowInstance.Status)</td></tr>
-                                <tr><td class="mono muted">STARTED</td><td class="mono">@leaveDetails.RequestDto.WorkflowInstance.StartedAt.ToString("dd MMM yyyy HH:mm tt")</td></tr>
-                                <tr><td class="mono muted">COMPLETED</td><td class="mono">@(leaveDetails.RequestDto.WorkflowInstance.CompletedAt?.ToString("dd MMM yyyy HH:mm tt") ?? "—")</td></tr>
+                                <tr><td class="mono muted">@Loc.T("requestDetails.workflow")</td><td>@leaveDetails.RequestDto.WorkflowInstance.WorkflowName</td></tr>
+                                <tr><td class="mono muted">@Loc.T("requestDetails.instanceStatus")</td><td>@WorkflowInstanceStatusLabel(leaveDetails.RequestDto.WorkflowInstance.Status)</td></tr>
+                                <tr><td class="mono muted">@Loc.T("requestDetails.started")</td><td class="mono">@leaveDetails.RequestDto.WorkflowInstance.StartedAt.ToString("dd MMM yyyy HH:mm tt")</td></tr>
+                                <tr><td class="mono muted">@Loc.T("requestDetails.completed")</td><td class="mono">@(leaveDetails.RequestDto.WorkflowInstance.CompletedAt?.ToString("dd MMM yyyy HH:mm tt") ?? "—")</td></tr>
                             </tbody>
                         </table>
                     </section>
@@ -106,9 +106,9 @@
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.expense")</span></div>
-                <div class="empty mono">
-                    NO DEDICATED ENDPOINT YET // CREATE <span class="mono">GET api/ExpenseRequest/{requestId}</span> FOLLOWING THE LEAVE PATTERN
-                    <br />FALLBACK: SHOWING GENERIC WORKFLOW INSTANCE BELOW UNTIL ENDPOINT IS ADDED.
+<div class="empty mono">
+                    @Loc.T("requestDetails.expenseHint")
+                    <br /><span class="muted">@Loc.T("requestDetails.expenseFallback")</span>
                 </div>
             </section>
             @RenderWorkflow(request.WorkflowInstance)
@@ -117,9 +117,9 @@
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.purchase")</span></div>
-                <div class="empty mono">
-                    NO DEDICATED ENDPOINT YET // CREATE <span class="mono">GET api/PurchaseRequest/{requestId}</span> FOLLOWING THE LEAVE PATTERN
-                    <br />FALLBACK: SHOWING GENERIC WORKFLOW INSTANCE BELOW UNTIL ENDPOINT IS ADDED.
+<div class="empty mono">
+                    @Loc.T("requestDetails.purchaseHint")
+                    <br /><span class="muted">@Loc.T("requestDetails.purchaseFallback")</span>
                 </div>
             </section>
             @RenderWorkflow(request.WorkflowInstance)
@@ -135,19 +135,19 @@
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.decision")</span></div>
                 <div style="display:flex; gap:12px; justify-content:flex-end; padding:16px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
-                        @(acting ? "PROCESSING..." : "Reject")
+<button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.reject"))
                     </button>
                     <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
-                        @(acting ? "PROCESSING..." : "Accept")
+                        @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.accept"))
                     </button>
                 </div>
             </section>
         }
         else
         {
-            <section class="panel">
-                <div class="empty mono">REQUEST IS ALREADY @RequestStatusLabel(EffectiveStatus) — NO FURTHER ACTION.</div>
+<section class="panel">
+                <div class="empty mono">@Loc.T("requestDetails.already", RequestStatusLabel(EffectiveStatus))</div>
             </section>
         }
     }
@@ -171,9 +171,9 @@
     {
         get
         {
-            if (leaveDetails?.LeaveRecordDto.EmployeeName is { Length: > 0 } n) return n.ToUpper();
+if (leaveDetails?.LeaveRecordDto.EmployeeName is { Length: > 0 } n) return n.ToUpper();
             if (!string.IsNullOrEmpty(request?.RequestedByName)) return request!.RequestedByName.ToUpper();
-            return "REQUEST";
+            return Loc.T("requestDetails.defaultTitle");
         }
     }
 
@@ -181,31 +181,31 @@
 
     private enum RequestType { LeaveRequest = 0, ExpenseRequest = 1, PurchaseRequest = 2 }
 
-    private static string RequestTypeLabel(int value) => value switch
+    private string RequestTypeLabel(int value) => value switch
     {
-        0 => "LEAVE REQUEST",
-        1 => "EXPENSE REQUEST",
-        2 => "PURCHASE REQUEST",
+        0 => Loc.T("requestDetails.leaveRequest"),
+        1 => Loc.T("requestDetails.expenseRequest"),
+        2 => Loc.T("requestDetails.purchaseRequest"),
         _ => value.ToString()
     };
 
-    private static string RequestStatusLabel(int value) => value switch
+    private string RequestStatusLabel(int value) => value switch
     {
-        0 => "IN PROGRESS",
-        1 => "APPROVED",
-        2 => "REJECTED",
-        3 => "CANCELLED",
+        0 => Loc.T("requestDetails.inProgress"),
+        1 => Loc.T("requestDetails.approved"),
+        2 => Loc.T("requestDetails.rejected"),
+        3 => Loc.T("requestDetails.cancelled"),
         _ => value.ToString()
     };
 
-    private static string LeaveReasonLabel(string reason) => string.IsNullOrWhiteSpace(reason) ? "—" : reason.ToUpper();
+private static string LeaveReasonLabel(string reason) => string.IsNullOrWhiteSpace(reason) ? "—" : reason.ToUpper();
 
-    private static string LeaveStatusLabel(int value) => value switch
+    private string LeaveStatusLabel(int value) => value switch
     {
-        0 => "PENDING",
-        1 => "APPROVED",
-        2 => "REJECTED",
-        3 => "CANCELLED",
+        0 => Loc.T("requestDetails.stepWaiting"),
+        1 => Loc.T("requestDetails.approved"),
+        2 => Loc.T("requestDetails.rejected"),
+        3 => Loc.T("requestDetails.cancelled"),
         _ => value.ToString()
     };
 
@@ -218,16 +218,16 @@
         _ => "black"
     };
 
-    private static string WorkflowInstanceStatusLabel(int value) => value switch
+private string WorkflowInstanceStatusLabel(int value) => value switch
     {
-        0 => "IN PROGRESS",
-        1 => "COMPLETED",
-        2 => "REJECTED",
-        3 => "CANCELLED",
+        0 => Loc.T("requestDetails.inProgress"),
+        1 => Loc.T("requestDetails.approved"),
+        2 => Loc.T("requestDetails.rejected"),
+        3 => Loc.T("requestDetails.cancelled"),
         _ => value.ToString()
     };
 
-    private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __builder =>
+private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __builder =>
     {
         __builder.OpenElement(0, "section");
         __builder.AddAttribute(1, "class", "panel");
@@ -235,14 +235,14 @@
         __builder.AddAttribute(3, "class", "panel__head");
         __builder.OpenElement(4, "span");
         __builder.AddAttribute(5, "class", "mono");
-        __builder.AddContent(6, instance is null ? "// WORKFLOW INSTANCE" : $"// WORKFLOW INSTANCE ({instance.Steps.Count} STEPS)");
+        __builder.AddContent(6, instance is null ? Loc.T("requestDetails.workflowInstance") : Loc.T("requestDetails.workflowInstanceSteps", instance.Steps.Count));
         __builder.CloseElement();
         __builder.CloseElement();
         if (instance is null)
         {
             __builder.OpenElement(7, "div");
             __builder.AddAttribute(8, "class", "empty mono");
-            __builder.AddContent(9, "NO WORKFLOW INSTANCE ATTACHED.");
+            __builder.AddContent(9, Loc.T("requestDetails.noWorkflowInstance"));
             __builder.CloseElement();
         }
         else
@@ -258,23 +258,23 @@
                 __builder.AddContent(16, label);
                 __builder.CloseElement();
                 __builder.OpenElement(17, "td");
-                __builder.AddAttribute(18, "class", label == "INSTANCE STATUS" ? "" : "mono");
+                __builder.AddAttribute(18, "class", label == Loc.T("requestDetails.instanceStatus") ? "" : "mono");
                 __builder.AddContent(19, val);
                 __builder.CloseElement();
                 __builder.CloseElement();
             }
-            Row("WORKFLOW NAME", instance.WorkflowName);
+            Row(Loc.T("requestDetails.workflowName"), instance.WorkflowName);
             __builder.OpenElement(20, "tr");
             __builder.OpenElement(21, "td");
             __builder.AddAttribute(22, "class", "mono muted");
-            __builder.AddContent(23, "INSTANCE STATUS");
+            __builder.AddContent(23, Loc.T("requestDetails.instanceStatus"));
             __builder.CloseElement();
             __builder.OpenElement(24, "td");
             __builder.AddContent(25, WorkflowInstanceStatusLabel(instance.Status));
             __builder.CloseElement();
             __builder.CloseElement();
-            Row("STARTED", instance.StartedAt.ToString("dd MMM yyyy HH:mm"));
-            Row("COMPLETED", instance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—");
+            Row(Loc.T("requestDetails.started"), instance.StartedAt.ToString("dd MMM yyyy HH:mm"));
+            Row(Loc.T("requestDetails.completed"), instance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—");
             __builder.CloseElement();
             __builder.CloseElement();
 
@@ -282,7 +282,7 @@
             {
                 __builder.OpenElement(26, "div");
                 __builder.AddAttribute(27, "class", "empty mono");
-                __builder.AddContent(28, "NO STEPS.");
+                __builder.AddContent(28, Loc.T("requestDetails.noSteps"));
                 __builder.CloseElement();
             }
             else
@@ -291,7 +291,7 @@
                 __builder.AddAttribute(30, "class", "table");
                 __builder.OpenElement(31, "thead");
                 __builder.OpenElement(32, "tr");
-                foreach (var h in new[] { "ORDER", "TARGET", "ASSIGNEE", "STATUS", "STARTED", "ACTIONED", "COMMENT" })
+                foreach (var h in new[] { Loc.T("requestDetails.thOrder"), Loc.T("requestDetails.thTarget"), Loc.T("requestDetails.thAssignee"), Loc.T("requestDetails.thStatus"), Loc.T("requestDetails.thStarted"), Loc.T("requestDetails.thActioned"), Loc.T("requestDetails.thComment") })
                 {
                     __builder.OpenElement(33, "th");
                     __builder.AddContent(34, h);
@@ -331,21 +331,21 @@
         __builder.CloseElement();
     };
 
-    private static string TargetTypeLabel(int value) => value switch
+    private string TargetTypeLabel(int value) => value switch
     {
-        0 => "USER",
-        1 => "DEPARTMENT",
-        2 => "ROLE",
+        0 => Loc.T("requestDetails.targetUser"),
+        1 => Loc.T("requestDetails.targetDepartment"),
+        2 => Loc.T("requestDetails.targetRole"),
         _ => value.ToString()
     };
 
-    private static string StepLabel(int value) => value switch
+    private string StepLabel(int value) => value switch
     {
-        0 => "WAITING",
-        1 => "IN PROGRESS",
-        2 => "APPROVED",
-        3 => "REJECTED",
-        4 => "CANCELLED",
+        0 => Loc.T("requestDetails.stepWaiting"),
+        1 => Loc.T("requestDetails.inProgress"),
+        2 => Loc.T("requestDetails.approved"),
+        3 => Loc.T("requestDetails.rejected"),
+        4 => Loc.T("requestDetails.cancelled"),
         _ => value.ToString()
     };
 
@@ -383,9 +383,9 @@
                     if (leaveDetails?.RequestDto is not null)
                         request = leaveDetails.RequestDto;
                 }
-                catch (ApiException ex)
+catch (ApiException ex)
                 {
-                    status.Error($"Leave details: {ex.Message}");
+                    status.Error(Loc.T("requestDetails.leaveLoadFailed", ex.Message));
                 }
                 finally
                 {
@@ -409,7 +409,7 @@
                 Nav.NavigateTo("/administration/requests", forceLoad: false);
                 return;
             }
-            else status.Error("Accept failed.");
+else status.Error(Loc.T("requestDetails.acceptFailed"));
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { acting = false; StateHasChanged(); }
@@ -424,10 +424,10 @@
             var ok = await Api.RejectAsync(Id);
             if (ok == true)
             {
-                status.Success("Request rejected.");
+                status.Success(Loc.T("requestDetails.rejectedSuccess"));
                 await Load();
             }
-            else status.Error("Reject failed.");
+            else status.Error(Loc.T("requestDetails.rejectFailed"));
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { acting = false; }

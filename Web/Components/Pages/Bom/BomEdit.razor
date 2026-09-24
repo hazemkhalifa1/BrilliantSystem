@@ -4,36 +4,37 @@
 @inject BomService Api
 @inject ProductService Products
 @inject NavigationManager Nav
+@inject LocalizationService Loc
 
-<PageTitle>@(isEdit ? "Edit BOM" : "New BOM") // Brilliant System</PageTitle>
+<PageTitle>@(isEdit ? Loc.T("bomEdit.editBom") : Loc.T("bomEdit.newTitle")) // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">MANUFACTURING // @(isEdit ? "EDIT RECIPE" : "NEW RECIPE")</div>
-            <h1 class="page__title">@(isEdit ? $"BOM // {name.ToUpper()}" : "NEW BOM LIST")</h1>
+            <div class="mono page__kicker">@Loc.T("bomEdit.kicker") // @(isEdit ? @Loc.T("bomEdit.editRecipe") : @Loc.T("bomEdit.newRecipe"))</div>
+            <h1 class="page__title">@(isEdit ? @Loc.T("bomEdit.editTitle", name.ToUpper()) : @Loc.T("bomEdit.newTitle"))</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; @Loc.T("bomEdit.back")</button>
     </header>
 
     <StatusBar @ref="status" />
 
     @if (loading)
     {
-        <div class="empty mono">LOADING...</div>
+        <div class="empty mono">@Loc.T("bomEdit.loading")</div>
     }
     else
     {
         <section class="editor">
             <EditForm Model="formModel" OnValidSubmit="Save" class="form form--grid">
                 <div class="field">
-                    <label class="label">BOM NAME *</label>
+                    <label class="label">@Loc.T("bomEdit.name") *</label>
                     <InputText @bind-Value="name" class="input" />
                 </div>
                 <div class="field">
-                    <label class="label">FINAL PRODUCT *</label>
+                    <label class="label">@Loc.T("bomEdit.finalProduct") *</label>
                     <InputSelect @bind-Value="finalProductIdString" class="input mono">
-                        <option value="">-- FINAL PRODUCT --</option>
+                        <option value="">@Loc.T("bomEdit.selectFinal")</option>
                         @foreach (var p in productOptions)
                         {
                             <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
@@ -42,7 +43,7 @@
                 </div>
 
                 <div class="field field--wide section-divider">
-                    <span class="mono editor__subtitle">// COMPONENTS (QTY PER 1 FINAL UNIT)</span>
+                    <span class="mono editor__subtitle">@Loc.T("bomEdit.components")</span>
                 </div>
 
                 <div class="field field--wide">
@@ -50,7 +51,7 @@
                     {
                         <div class="stock-row">
                             <InputSelect @bind-Value="item.ComponentProductId" class="input mono stock-row__wh">
-                                <option value="">-- COMPONENT --</option>
+                                <option value="">@Loc.T("bomEdit.selectComponent")</option>
                                 @foreach (var p in productOptions)
                                 {
                                     <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
@@ -60,12 +61,12 @@
                             <button type="button" class="btn btn--danger btn--sm" @onclick="() => items.Remove(item)">X</button>
                         </div>
                     }
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddItem">+ ADD COMPONENT</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddItem">@Loc.T("bomEdit.addComponent")</button>
                 </div>
 
                 <div class="form__actions field--wide">
-                    <button type="submit" class="btn btn--primary">SAVE BOM</button>
-                    <button type="button" class="btn btn--ghost" @onclick="Back">CANCEL</button>
+                    <button type="submit" class="btn btn--primary">@Loc.T("bomEdit.save")</button>
+                    <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("bomEdit.cancel")</button>
                 </div>
             </EditForm>
         </section>
@@ -73,9 +74,9 @@
         @if (isEdit && savedItems.Count > 0)
         {
             <section class="panel">
-                <div class="panel__head"><span class="mono">// SAVED COMPONENTS (@savedItems.Count)</span></div>
-                <table class="table">
-                    <thead><tr><th>#</th><th>COMPONENT PRODUCT</th><th >QTY PER UNIT</th></tr></thead>
+                <div class="panel__head"><span class="mono">@Loc.T("bomEdit.savedComponents", savedItems.Count)</span></div>
+                <div class="table-wrap"><table class="table table--center">
+                    <thead><tr><th>@Loc.T("bomEdit.thIndex")</th><th>@Loc.T("bomEdit.thComponent")</th><th>@Loc.T("bomEdit.thQty")</th></tr></thead>
                     <tbody>
                         @{ int i = 1; }
                         @foreach (var s in savedItems)
@@ -83,17 +84,19 @@
                             <tr>
                                 <td class="mono muted">@i++</td>
                                 <td>@s.ComponentProductName</td>
-                                <td class=" mono">@s.Quantity.ToString("N2")</td>
+                                <td class="mono">@s.Quantity.ToString("N2")</td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </table></div>
             </section>
         }
     }
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     [Parameter] public Guid? Id { get; set; }
 
     public StatusBar status = default!;
@@ -142,16 +145,16 @@
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(name)) throw new ApiException("BOM name is required.");
-            if (!Guid.TryParse(finalProductIdString, out var finalId)) throw new ApiException("Final product is required.");
+            if (string.IsNullOrWhiteSpace(name)) throw new ApiException(Loc.T("bomEdit.nameRequired"));
+            if (!Guid.TryParse(finalProductIdString, out var finalId)) throw new ApiException(Loc.T("bomEdit.finalRequired"));
 
             var components = new List<BomItemInput>();
             for (int i = 0; i < items.Count; i++)
             {
                 if (!Guid.TryParse(items[i].ComponentProductId, out var comp))
-                    throw new ApiException($"Component #{i + 1}: select a product.");
+                    throw new ApiException(Loc.T("bomEdit.componentRequired", i + 1));
                 if (items[i].Quantity <= 0)
-                    throw new ApiException($"Component #{i + 1}: quantity must be > 0.");
+                    throw new ApiException(Loc.T("bomEdit.qtyMustBePositive", i + 1));
                 components.Add(new BomItemInput { ComponentProductId = comp, Quantity = items[i].Quantity });
             }
 
@@ -169,7 +172,7 @@
                 }
             }
 
-            status.Success("BOM saved.");
+            status.Success(Loc.T("bomEdit.saved"));
             Nav.NavigateTo("/bom");
         }
         catch (ApiException ex) { status.Error(ex.Message); }

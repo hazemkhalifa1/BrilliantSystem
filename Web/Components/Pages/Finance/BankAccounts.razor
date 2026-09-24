@@ -5,7 +5,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Bank Accounts // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("bankAccounts.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     @if (editing is not null)
@@ -29,7 +29,7 @@
                         <DataAnnotationsValidator />
                         <div class="field field--grow">
                             <label class="label">@Loc.T("bankAccounts.accountName") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. NBE - Operating Account" />
+                            <InputText @bind-Value="editing.Name" class="input" placeholder="@Loc.T("bankAccounts.accountPh")" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field">
@@ -59,7 +59,7 @@
     }
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // TREASURY</div>
+            <div class="mono page__kicker">@Loc.T("bankAccounts.kicker")</div>
             <h1 class="page__title">@Loc.T("bankAccounts.title")</h1>
         </div>
         @if (CanCreate)
@@ -325,7 +325,7 @@
     private void OpenCreate()
     {
         if (!CanCreate) return;
-        if (banks.Count == 0) { status.Error("Create a bank first."); return; }
+        if (banks.Count == 0) { status.Error(Loc.T("bankAccounts.createBankFirst")); return; }
         isEdit = false; formError = null;
         editing = new AccountForm();
     }
@@ -343,7 +343,7 @@
         formError = null;
         if (editing.BankId == Guid.Empty)
         {
-            status.Error("Select a bank.");
+            status.Error(Loc.T("bankAccounts.selectBankReq"));
             return;
         }
         var req = new BankAccountSaveRequest { Name = editing.Name, Balance = editing.Balance, BankId = editing.BankId };
@@ -351,7 +351,7 @@
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
-            status.Success(isEdit ? "Account updated." : "Account created.");
+            status.Success(isEdit ? Loc.T("bankAccounts.updated") : Loc.T("bankAccounts.created"));
             editing = null; formError = null;
             await LoadAsync();
         }
@@ -360,13 +360,13 @@
 
     private Task AskDelete(BankAccountDto a)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE ACCOUNT", $"Delete account '{a.Name}' @ {a.BankName}?", async () =>
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("bankAccounts.deleteTitle"), Loc.T("bankAccounts.deleteConfirm", a.Name, a.BankName), async () =>
         {
             try
             {
                 await Api.DeleteAsync(a.Id);
-                status.Success("Account deleted.");
+                status.Success(Loc.T("bankAccounts.deleted"));
 
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();

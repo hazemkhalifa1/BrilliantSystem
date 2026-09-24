@@ -1,39 +1,46 @@
-@page "/hr/attendance"
+﻿@page "/hr/attendance"
 @attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 @inject AttendanceService Api
 
-<PageTitle>Attendance // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("attendance.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">HR // ATTENDANCE</div>
-            <h1 class="page__title">DAILY ATTENDANCE</h1>
+            <div class="mono page__kicker">@Loc.T("attendance.kicker")</div>
+            <h1 class="page__title">@Loc.T("attendance.title")</h1>
         </div>
     </header>
 
     <StatusBar @ref="status" />
-
+    @if (!Has("Hr.Attendance.View"))
+    {
+        <div class="empty mono">@Loc.T("attendance.empty")</div>
+    }
+    else
+    {
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <span class="mono">@totalCount RECORDS // PAGE @(pageNumber)</span>
+            <span class="mono">@Loc.T("attendance.records", totalCount, pageNumber)</span>
             <div class="toolbar">
                 @if (!string.IsNullOrWhiteSpace(employeeCode) || fromDate is not null || toDate is not null)
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">&times; CLEAR</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("attendance.clear")</button>
                 }
                 <div class="field field--inline">
-                    <label class="label mono">EMPLOYEE CODE</label>
-                    <input class="input input--sm mono" placeholder="EMPLOYEE CODE..."
+                    <label class="label mono">@Loc.T("attendance.employeeCode")</label>
+                    <input class="input input--sm mono" placeholder="@Loc.T("attendance.employeeCodePh")"
                            value="@employeeCode" @oninput="OnEmployeeCodeInput" />
                 </div>
                 <div class="field field--inline">
-                    <label class="label mono">FROM</label>
+                    <label class="label mono">@Loc.T("attendance.from")</label>
                     <input type="date" class="input input--sm mono"
                            value="@fromDateStr" @onchange="OnFromDateChange" />
                 </div>
                 <div class="field field--inline">
-                    <label class="label mono">TO</label>
+                    <label class="label mono">@Loc.T("attendance.to")</label>
                     <input type="date" class="input input--sm mono"
                            value="@toDateStr" @onchange="OnToDateChange" />
                 </div>
@@ -42,28 +49,28 @@
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("attendance.loading")</div>
         }
         else if (items.Count == 0)
         {
             <div class="empty empty--rich">
                 <div class="empty__icon mono">[]</div>
-                <div class="empty__title">NO ATTENDANCE RECORDS FOUND</div>
-                <div class="empty__hint">Try adjusting your search filters.</div>
+                <div class="empty__title">@Loc.T("attendance.emptyTitle")</div>
+                <div class="empty__hint">@Loc.T("attendance.emptyHint")</div>
             </div>
         }
         else
         {
-            <table class="table">
+            <div class="table-wrap"><table class="table table--center">
                 <thead>
                     <tr>
-                        <th>EMPLOYEE NAME</th>
-                        <th>EMPLOYEE CODE</th>
-                        <th>DATE</th>
-                        <th>TIME IN</th>
-                        <th>TIME OUT</th>
-                        <th>TotalLate</th>
-                        <th>STATUS</th>
+                        <th>@Loc.T("attendance.thEmployeeName")</th>
+                        <th>@Loc.T("attendance.thEmployeeCode")</th>
+                        <th>@Loc.T("attendance.thDate")</th>
+                        <th>@Loc.T("attendance.thTimeIn")</th>
+                        <th>@Loc.T("attendance.thTimeOut")</th>
+                        <th>@Loc.T("attendance.thLate")</th>
+                        <th>@Loc.T("attendance.thStatus")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -82,16 +89,19 @@
                         </tr>
                     }
                 </tbody>
-            </table>
+            </table></div>
         }
 
         <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@totalCount"
                TotalPages="@totalPages" OnPageChanged="GoToPage" />
     </section>
+    }
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
+    private bool Has(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
 
     private List<DailyAttendanceDto> items = new();
     private bool loading = true;
@@ -210,10 +220,10 @@
         _ => "badge--red"
     };
 
-    private static string StatusText(int status) => status switch
+    private string StatusText(int status) => status switch
     {
-        1 => "Present",
-        2 => "Missing Punch",
-        _ => "Absent"
+        1 => Loc.T("attendance.present"),
+        2 => Loc.T("attendance.missing"),
+        _ => Loc.T("attendance.absent")
     };
 }

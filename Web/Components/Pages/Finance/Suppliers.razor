@@ -4,7 +4,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Suppliers // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("suppliers.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -76,12 +76,12 @@
                         </div>
                         <div class="field field--grow">
                             <label class="label">@Loc.T("suppliers.email")</label>
-                            <InputText @bind-Value="editing.Email" class="input mono" placeholder="name@company.com" />
+                            <InputText @bind-Value="editing.Email" class="input mono" placeholder="@Loc.T("suppliers.emailPh")" />
                             <ValidationMessage For="() => editing.Email" class="field__error" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("suppliers.phone")</label>
-                            <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="+20 1XX XXX XXXX" />
+                            <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="@Loc.T("suppliers.phonePh")" />
                             <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
                         </div>
                         <div class="field">
@@ -146,7 +146,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:52px"></th><th>NAME</th><th>EMAIL</th><th>PHONE</th><th >AMOUNT</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:52px"></th><th>@Loc.T("suppliers.thVendor")</th><th>@Loc.T("suppliers.thEmail")</th><th>@Loc.T("suppliers.thPhone")</th><th >@Loc.T("suppliers.thAmount")</th><th style="width:130px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 12); i++)
                     {
@@ -329,7 +329,7 @@
         try
         {
             details = await Api.GetDetailsAsync(id);
-            if (details is null) status.Error("Supplier not found.");
+            if (details is null) status.Error(Loc.T("suppliers.notFound"));
         }
         catch (ApiException ex) { status.Error(ex.Message); }
     }
@@ -349,7 +349,7 @@
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
-            status.Success(isEdit ? "Supplier updated." : "Supplier created.");
+            status.Success(isEdit ? Loc.T("suppliers.updated") : Loc.T("suppliers.created"));
             editing = null; formError = null;
             await LoadAsync();
         }
@@ -358,13 +358,13 @@
 
     private Task AskDelete(SupplierDto s)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE SUPPLIER", $"Delete supplier '{s.Name}'?", async () =>
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("suppliers.deleteTitle"), Loc.T("suppliers.deleteConfirm", s.Name), async () =>
         {
             try
             {
                 await Api.DeleteAsync(s.Id);
-                status.Success("Supplier deleted.");
+                status.Success(Loc.T("suppliers.deleted"));
 
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();

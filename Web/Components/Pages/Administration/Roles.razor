@@ -1,52 +1,59 @@
 @page "/admin/roles"
 @attribute [Authorize]
+@inject LocalizationService Loc
 @inject RoleService Api
 @inject CustomAuthStateProvider AuthState
 
-<PageTitle>Roles &amp; Permissions // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("roles.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">ADMIN // ACCESS CONTROL</div>
-            <h1 class="page__title">ROLES &amp; PERMISSIONS</h1>
+            <div class="mono page__kicker">@Loc.T("roles.kicker")</div>
+            <h1 class="page__title">@Loc.T("roles.title")</h1>
         </div>
         @if (CanCreate)
         {
-            <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW ROLE</button>
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("roles.new")</button>
         }
     </header>
 
     <StatusBar @ref="status" />
 
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("roles.noAccess")</div>
+    }
+    else
+    {
     @if (editForm is not null)
     {
         <div class="modal-backdrop">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT ROLE" : "NEW ROLE")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("roles.editTitle") : @Loc.T("roles.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
                     <EditForm Model="editForm" OnValidSubmit="Save" class="form">
                         <DataAnnotationsValidator />
                         <div class="field field--wide">
-                            <label class="label">ROLE NAME *</label>
+                            <label class="label">@Loc.T("roles.roleName") *</label>
                             <InputText @bind-Value="editForm.Name" class="input" />
                             <ValidationMessage For="() => editForm.Name" class="field__error" />
                         </div>
 
                         <div class="field field--wide section-divider" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-                            <span class="mono editor__subtitle">// PERMISSIONS (@selectedPerms.Count SELECTED)</span>
+                            <span class="mono editor__subtitle">@Loc.T("roles.permissions", selectedPerms.Count)</span>
                             <div style="display:flex; gap:6px;">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="SelectAll">SELECT ALL</button>
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="UnselectAll">UNSELECT ALL</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="SelectAll">@Loc.T("roles.selectAll")</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="UnselectAll">@Loc.T("roles.unselectAll")</button>
                             </div>
                         </div>
 
                         @if (loadGroupsError)
                         {
-                            <div class="field--wide mono muted">// COULD NOT LOAD PERMISSION CATALOG. RETRY.</div>
+                            <div class="field--wide mono muted">@Loc.T("roles.couldNotLoad")</div>
                         }
                         else
                         {
@@ -61,14 +68,13 @@
                                         <legend class="mono perm-group__title" style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;">
                                             <span>@group.DisplayName <span class="muted" style="font-size:10px; font-weight:400;">(@checkedInGroup/@allInGroup)</span></span>
                                             <span style="display:flex; gap:4px;">
-                                                @if (!isAll) { <button type="button" class="btn btn--ghost" style="padding:2px 6px; font-size:10px;" @onclick="() => SelectGroup(group)">SELECT ALL</button> }
-                                                @if (!isNone) { <button type="button" class="btn btn--ghost" style="padding:2px 6px; font-size:10px;" @onclick="() => UnselectGroup(group)">UNSELECT</button> }
+                                                @if (!isAll) { <button type="button" class="btn btn--ghost" style="padding:2px 6px; font-size:10px;" @onclick="() => SelectGroup(group)">@Loc.T("roles.selectAll")</button> }
+                                                @if (!isNone) { <button type="button" class="btn btn--ghost" style="padding:2px 6px; font-size:10px;" @onclick="() => UnselectGroup(group)">@Loc.T("roles.unselect")</button> }
                                             </span>
                                         </legend>
                                         <div class="perm-group__body">
                                             @foreach (var perm in group.Permissions)
                                             {
-                                                // Show short name: take last part after dot for cleaner UI, keep full on hover
                                                 var shortPerm = perm.Contains('.') ? perm.Split('.').Last() : perm;
                                                 var module = perm.Split('.')[0];
                                                 <label class="check" title="@perm">
@@ -83,8 +89,8 @@
                         }
 
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE ROLE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("roles.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("roles.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -93,24 +99,20 @@
     }
 
     <section class="panel">
-        <div class="panel__head"><span class="mono">@roles.Count ROLES</span></div>
+        <div class="panel__head"><span class="mono">@Loc.T("roles.roles", roles.Count)</span></div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
-        }
-        else if (!CanView)
-        {
-            <div class="empty mono">NO ACCESS // YOU DO NOT HAVE ROLES.VIEW</div>
+            <div class="empty mono">@Loc.T("roles.loading")</div>
         }
         else if (roles.Count == 0)
         {
-            <div class="empty mono">NO ROLES YET.</div>
+            <div class="empty mono">@Loc.T("roles.empty")</div>
         }
         else
         {
-            <table class="table table--expand">
-                <thead><tr><th>ROLE NAME</th><th>TYPE</th><th>USERS</th><th class="align-r">ACTIONS</th></tr></thead>
+            <div class="table-wrap"><table class="table table--center table--expand">
+                <thead><tr><th>@Loc.T("roles.thRoleName")</th><th>@Loc.T("roles.thType")</th><th>@Loc.T("roles.thUsers")</th>@if(CanUpdate||CanDelete){<th class="align-r">@Loc.T("roles.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var r in roles)
                     {
@@ -119,35 +121,39 @@
                             <td>
                                 @if (r.IsSystem)
                                 {
-                                    <span class="chip chip--sys mono">SYSTEM</span>
+                                    <span class="chip chip--sys mono">@Loc.T("roles.system")</span>
                                 }
                                 else
                                 {
-                                    <span class="mono muted">CUSTOM</span>
+                                    <span class="mono muted">@Loc.T("roles.custom")</span>
                                 }
                             </td>
                             <td>@r.UserCount</td>
+                            @if(CanUpdate||CanDelete){
                             <td class="actions align-r">
                                 @if (CanUpdate)
                                 {
-                                    <button type="button" class="btn btn--ghost btn--sm" disabled="@r.IsSystem" title="@(r.IsSystem ? "Admin role is system-protected." : "")" @onclick="() => OpenEdit(r)">EDIT</button>
+                                    <button type="button" class="btn btn--ghost btn--sm" disabled="@r.IsSystem" title="@(r.IsSystem ? Loc.T("roles.systemProtected") : "")" @onclick="() => OpenEdit(r)">@Loc.T("roles.edit")</button>
                                 }
                                 @if (CanDelete)
                                 {
-                                    <button type="button" class="btn btn--danger btn--sm" disabled="@r.IsSystem" title="@(r.IsSystem ? "Admin role is system-protected." : "")" @onclick="() => AskDelete(r)">DEL</button>
+                                    <button type="button" class="btn btn--danger btn--sm" disabled="@r.IsSystem" title="@(r.IsSystem ? Loc.T("roles.systemProtected") : "")" @onclick="() => AskDelete(r)">@Loc.T("roles.del")</button>
                                 }
                             </td>
+                            }
                         </tr>
                     }
                 </tbody>
-            </table>
+            </table></div>
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -193,6 +199,7 @@
 
     private async Task OpenCreate()
     {
+        if (!CanCreate) return;
         await EnsureGroups();
         isEdit = false;
         selectedPerms.Clear();
@@ -202,6 +209,7 @@
 
     private async Task OpenEdit(RoleDto r)
     {
+        if (!CanUpdate) return;
         await EnsureGroups();
         isEdit = true;
         selectedPerms.Clear();
@@ -262,7 +270,7 @@
         if (editForm is null) return;
         if (string.IsNullOrWhiteSpace(editForm.Name))
         {
-            status.Error("Role name is required.");
+            status.Error(Loc.T("roles.nameRequired"));
             return;
         }
 
@@ -277,7 +285,7 @@
             if (isEdit) await Api.UpdateAsync(editForm.Id, req);
             else await Api.CreateAsync(req);
 
-            status.Success(isEdit ? "Role updated." : "Role created.");
+            status.Success(isEdit ? Loc.T("roles.updated") : Loc.T("roles.created"));
             editForm = null;
             selectedPerms.Clear();
             await Load();
@@ -285,12 +293,15 @@
         catch (ApiException ex) { status.Error(ex.Message); }
     }
 
-    private Task AskDelete(RoleDto r) =>
-        InvokeAsync(() => confirm.Show("DELETE ROLE", $"Delete role '{r.Name}'? Users assigned to it will lose its permissions.", async () =>
+    private Task AskDelete(RoleDto r)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("roles.deleteTitle"), Loc.T("roles.deleteConfirm", r.Name), async () =>
         {
-            try { await Api.DeleteAsync(r.Id); status.Success("Role deleted."); await Load(); }
+            try { await Api.DeleteAsync(r.Id); status.Success(Loc.T("roles.deleted")); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private sealed class RoleForm
     {

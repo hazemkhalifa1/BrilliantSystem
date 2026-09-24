@@ -1,18 +1,19 @@
 @page "/finance/trial-balance"
 @attribute [Authorize]
 @inject AccountsService Api
+@inject LocalizationService Loc
 
-<PageTitle>Trial Balance // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("trial.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // GENERAL LEDGER</div>
-            <h1 class="page__title">TRIAL BALANCE</h1>
+            <div class="mono page__kicker">@Loc.T("trial.kicker")</div>
+            <h1 class="page__title">@Loc.T("trial.title")</h1>
         </div>
         <div class="coa-head-actions">
-            <button type="button" class="btn btn--ghost" @onclick="ExpandAll">EXPAND ALL</button>
-            <button type="button" class="btn btn--ghost" @onclick="CollapseAll">COLLAPSE ALL</button>
+            <button type="button" class="btn btn--ghost" @onclick="ExpandAll">@Loc.T("trial.expandAll")</button>
+            <button type="button" class="btn btn--ghost" @onclick="CollapseAll">@Loc.T("trial.collapseAll")</button>
         </div>
     </header>
 
@@ -20,16 +21,16 @@
 
     <section class="panel">
         <div class="panel__head panel__head--filters">
-            <span class="mono coa-count">@visibleRows.Count ACCOUNTS</span>
+            <span class="mono coa-count">@Loc.T("trial.accounts", visibleRows.Count)</span>
         </div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING LEDGER...</div>
+            <div class="empty mono">@Loc.T("trial.loading")</div>
         }
         else if (tree.Count == 0)
         {
-            <div class="empty mono">CHART IS EMPTY. SEED THE ACCOUNTS FIRST.</div>
+            <div class="empty mono">@Loc.T("trial.empty")</div>
         }
         else
         {
@@ -37,12 +38,12 @@
                 <table class="table je-main-table tb-table">
                     <thead>
                         <tr>
-                            <th style="width:110px">CODE</th>
-                            <th>ACCOUNT</th>
-                            <th style="width:150px">TYPE</th>
-                            <th style="width:150px" class="tb-num">DR</th>
-                            <th style="width:150px" class="tb-num">CR</th>
-                            <th style="width:160px" class="tb-num">BALANCE</th>
+                            <th style="width:110px">@Loc.T("trial.thCode")</th>
+                            <th>@Loc.T("trial.thAccount")</th>
+                            <th style="width:150px">@Loc.T("trial.thType")</th>
+                            <th style="width:150px" class="tb-num">@Loc.T("trial.thDr")</th>
+                            <th style="width:150px" class="tb-num">@Loc.T("trial.thCr")</th>
+                            <th style="width:160px" class="tb-num">@Loc.T("trial.thBalance")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -76,7 +77,7 @@
                                         }
                                         else
                                         {
-                                            <span class="chip chip--outline mono">LEAF</span>
+                                            <span class="chip chip--outline mono">@Loc.T("trial.leaf")</span>
                                         }
                                     </div>
                                 </td>
@@ -102,7 +103,7 @@
                     </tbody>
                     <tfoot>
                         <tr class="je-lines-foot @(Math.Abs(TotalBalance) < 0.005m ? "je-lines-foot--ok" : "je-lines-foot--bad")">
-                            <td colspan="3" class="je-lines-foot__label mono">TOTAL</td>
+                            <td colspan="3" class="je-lines-foot__label mono">@Loc.T("trial.total")</td>
                             <td class="tb-num mono"><b>@TotalDr.ToString("N2")</b></td>
                             <td class="tb-num mono"><b>@TotalCr.ToString("N2")</b></td>
                             <td class="tb-num mono"><b>@TotalBalance.ToString("N2")</b></td>
@@ -115,6 +116,8 @@
 </div>
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     public StatusBar status = default!;
 
     private List<ChartAccountDto> tree = new();
@@ -199,13 +202,13 @@
         public int Depth;
     }
 
-    private static string TypeLabel(int t) => t switch
+    private string TypeLabel(int t) => t switch
     {
-        0 => "ASSETS",
-        1 => "EXPENSES",
-        2 => "LIABILITIES",
-        3 => "REVENUE",
-        4 => "EQUITY",
+        0 => Loc.T("trial.typeAssets"),
+        1 => Loc.T("trial.typeExpenses"),
+        2 => Loc.T("trial.typeLiabilities"),
+        3 => Loc.T("trial.typeRevenue"),
+        4 => Loc.T("trial.typeEquity"),
         _ => "—"
     };
 

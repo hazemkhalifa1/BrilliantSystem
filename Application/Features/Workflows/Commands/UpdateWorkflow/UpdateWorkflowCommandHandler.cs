@@ -51,6 +51,7 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
                         WorkflowId = request.Id,
                         Order = item.Order,
                         TargetType = item.TargetType,
+                        DepartmentId = item.DepartmentId,
                         RoleId = item.RoleId,
                         UserId = item.UserId
                     };
@@ -68,6 +69,7 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
                         stepToUpdate.Order = item.Order;
                         stepToUpdate.TargetType = item.TargetType;
                         stepToUpdate.RoleId = item.RoleId;
+                        stepToUpdate.DepartmentId = item.DepartmentId;
                         stepToUpdate.UserId = item.UserId;
                         _unitOfWork.Repository<WorkflowStep>().Update(stepToUpdate);
                     }

@@ -36,6 +36,7 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.CreateWorkflow
                         WorkflowId = workflow.Id,
                         Order = command.Order,
                         TargetType = command.TargetType,
+                        DepartmentId = command.DepartmentId,
                         RoleId = command.RoleId,
                         UserId = command.UserId
                     });

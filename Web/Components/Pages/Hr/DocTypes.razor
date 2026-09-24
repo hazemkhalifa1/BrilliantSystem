@@ -1,56 +1,66 @@
 ﻿@page "/hr/doctypes"
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
 @inject HiringDocTypeService Api
 
-<PageTitle>Hiring Doc Types // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("doctypes.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">HR // DOCUMENT SCHEMAS</div>
-            <h1 class="page__title">HIRING DOC TYPES</h1>
+            <div class="mono page__kicker">@Loc.T("doctypes.kicker")</div>
+            <h1 class="page__title">@Loc.T("doctypes.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="OpenCreate">+ NEW DOC TYPE</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("doctypes.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("doctypes.empty")</div>
+    }
+    else
+    {
 
     @if (editing is not null)
     {
-        <div class="modal-backdrop">
+        <div class="modal-backdrop" @onclick="CloseEditor">
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT DOC TYPE" : "NEW DOC TYPE")</span>
+                    <span class="modal__title">@(isEdit ? @Loc.T("doctypes.editTitle") : @Loc.T("doctypes.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form">
                         <DataAnnotationsValidator />
                         <div class="field field--wide">
-                            <label class="label">TYPE NAME *</label>
+                            <label class="label">@Loc.T("doctypes.typeName") *</label>
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
 
                         <div class="field field--wide section-divider">
-                            <span class="mono editor__subtitle">// REQUIRED DOCUMENTS</span>
+                            <span class="mono editor__subtitle">@Loc.T("doctypes.requiredDocs")</span>
                         </div>
 
                         <div class="field field--wide">
                             @foreach (var doc in editing.Docs)
                             {
                                 <div class="stock-row">
-                                    <InputText placeholder="DOCUMENT NAME" @bind-Value="doc.Name" class="input" />
+                                    <InputText placeholder="@Loc.T("doctypes.documentName")" @bind-Value="doc.Name" class="input" />
                                     <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.Docs.Remove(doc)">X</button>
                                 </div>
                             }
-                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => editing.Docs.Add(new HiringDocItem())">+ ADD DOCUMENT</button>
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => editing.Docs.Add(new HiringDocItem())">@Loc.T("doctypes.addDocument")</button>
                         </div>
 
                         <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">SAVE DOC TYPE</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">CANCEL</button>
+                            <button type="submit" class="btn btn--primary">@Loc.T("doctypes.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
                         </div>
                     </EditForm>
                 </div>
@@ -59,30 +69,32 @@
     }
 
     <section class="panel">
-        <div class="panel__head"><span class="mono">@items.Count TYPES</span></div>
+        <div class="panel__head"><span class="mono">@Loc.T("doctypes.types", items.Count)</span></div>
 
         @if (loading)
         {
-            <div class="empty mono">LOADING...</div>
+            <div class="empty mono">@Loc.T("doctypes.loading")</div>
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">NO DOC TYPES YET. CREATE ONE (E.G. "STANDARD EMPLOYMENT").</div>
+            <div class="empty mono">@Loc.T("doctypes.empty")</div>
         }
         else
         {
-            <table class="table table--expand">
-                <thead><tr><th>TYPE NAME</th><th>DOCS REQUIRED</th><th >ACTIONS</th></tr></thead>
+            <div class="table-wrap"><table class="table table--center">
+                <thead><tr><th>@Loc.T("doctypes.thTypeName")</th><th>@Loc.T("doctypes.thDocsRequired")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("doctypes.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var t in items)
                     {
                         <tr class="row--clickable" @onclick="() => Toggle(t.Id)">
                             <td>@t.Name <span class="mono muted">@(expanded == t.Id ? "[-]" : "[+]")</span></td>
-                            <td>@(t.HiringDocDtos.Count == 0 ? "-" : $"{t.HiringDocDtos.Count} DOCS")</td>
-                            <td class=" actions" @onclick:stopPropagation="true">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(t)">EDIT</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(t)">DEL</button>
+                            <td>@(t.HiringDocDtos.Count == 0 ? "-" : t.HiringDocDtos.Count + " " + Loc.T("doctypes.docs"))</td>
+                            @if(CanUpdate||CanDelete){
+                            <td class="actions" @onclick:stopPropagation="true">
+                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(t)">@Loc.T("common.edit")</button>}
+                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(t)">@Loc.T("common.delete")</button>}
                             </td>
+                            }
                         </tr>
                         @if (expanded == t.Id)
                         {
@@ -114,13 +126,16 @@
                     }
                 </tbody>
             </table>
+            </div>
         }
     </section>
+    }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -147,12 +162,13 @@
         finally { loading = false; StateHasChanged(); }
     }
 
-    private void OpenCreate() { isEdit = false; editing = new DocTypeForm(); }
+    private void OpenCreate() { if (!CanCreate) return; isEdit = false; editing = new DocTypeForm(); }
 
     private void CloseEditor() => editing = null;
 
     private void OpenEdit(HiringDocTypeDto t)
     {
+        if (!CanUpdate) return;
         isEdit = true;
         editing = new DocTypeForm
         {
@@ -182,12 +198,15 @@
         catch (ApiException ex) { status.Error(ex.Message); }
     }
 
-    private Task AskDelete(HiringDocTypeDto t) =>
-        InvokeAsync(() => confirm.Show("DELETE DOC TYPE", $"Delete '{t.Name}'? Employees referencing it will block deletion.", async () =>
+    private Task AskDelete(HiringDocTypeDto t)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show("DELETE DOC TYPE", $"Delete '{t.Name}'? Employees referencing it will block deletion.", async () =>
         {
             try { await Api.DeleteAsync(t.Id); status.Success("Deleted."); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
 
     private sealed class DocTypeForm
     {
@@ -203,4 +222,5 @@
     private bool CanDelete => Easy("Hr.DocTypes.Delete");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+
 

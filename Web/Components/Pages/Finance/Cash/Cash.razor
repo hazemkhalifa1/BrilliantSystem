@@ -5,7 +5,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Cash // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("cash.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -67,7 +67,7 @@
                         <DataAnnotationsValidator />
                         <div class="field">
                             <label class="label">@Loc.T("cash.name") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. Main Cash Desk" />
+                            <InputText @bind-Value="editing.Name" class="input" placeholder="@Loc.T("cash.namePh")" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="field">
@@ -137,7 +137,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:110px">ID</th><th>NAME</th><th style="width:140px">BALANCE</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:110px">@Loc.T("cash.thId")</th><th>@Loc.T("cash.thName")</th><th style="width:140px">@Loc.T("cash.thBalance")</th><th style="width:130px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 6); i++)
                     {
@@ -330,7 +330,7 @@
         balanceError = string.Empty; formError = null;
         if (editing.Balance != CategoriesTotal)
         {
-            balanceError = $"Opening balance ({editing.Balance.ToString("N2")}) must equal the sum of categories ({CategoriesTotal.ToString("N2")}).";
+            balanceError = Loc.T("cash.mismatch", editing.Balance.ToString("N2"), CategoriesTotal.ToString("N2"));
             return;
         }
 
@@ -346,7 +346,7 @@
             };
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
-            status.Success(isEdit ? "Cash updated." : "Cash created.");
+            status.Success(isEdit ? Loc.T("cash.updated") : Loc.T("cash.created"));
             editing = null; formError = null;
             await LoadAsync();
         }
@@ -355,13 +355,13 @@
 
     private Task AskDelete(CashDto c)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE CASH", $"Delete '{c.Name}'?", async () =>
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("cash.deleteTitle"), Loc.T("cash.deleteConfirm", c.Name), async () =>
         {
             try
             {
                 await Api.DeleteAsync(c.Id);
-                status.Success("Cash deleted.");
+                status.Success(Loc.T("cash.deleted"));
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();
             }

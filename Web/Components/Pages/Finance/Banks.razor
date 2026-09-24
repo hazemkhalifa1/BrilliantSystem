@@ -4,7 +4,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 
-<PageTitle>Banks // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("banks.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -71,7 +71,7 @@
                         <DataAnnotationsValidator />
                         <div class="field field--grow">
                             <label class="label">@Loc.T("banks.name") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" placeholder="e.g. National Bank of Egypt" />
+                            <InputText @bind-Value="editing.Name" class="input" placeholder="@Loc.T("banks.namePh")" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
                         <div class="form__actions">
@@ -265,7 +265,7 @@
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
             else await Api.CreateAsync(editing.Name);
-            status.Success(isEdit ? "Bank updated." : "Bank created.");
+            status.Success(isEdit ? Loc.T("banks.updated") : Loc.T("banks.created"));
             editing = null; formError = null;
             await LoadAsync();
         }
@@ -274,13 +274,13 @@
 
     private Task AskDelete(BankDto b)
     {
-        if (!CanDelete) return Task.CompletedTask; if (!CanDelete) return Task.CompletedTask;
-        return InvokeAsync(() => confirm.Show("DELETE BANK", $"Delete bank '{b.Name}'? Linked accounts may block this.", async () =>
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("banks.deleteTitle"), Loc.T("banks.deleteConfirm", b.Name), async () =>
         {
             try
             {
                 await Api.DeleteAsync(b.Id);
-                status.Success("Bank deleted.");
+                status.Success(Loc.T("banks.deleted"));
 
                 if (items.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();

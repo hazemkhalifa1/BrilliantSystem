@@ -1,91 +1,98 @@
-@page "/hr/employees/{Id:guid}"
+﻿@page "/hr/employees/{Id:guid}"
 @attribute [Authorize]
+@inject LocalizationService Loc
+@inject CustomAuthStateProvider AuthState
 @inject EmployeeService Api
 @inject LeaveService Leaves
 @inject HiringDocTypeService DocTypes
 @inject EmployeeDocService EmpDocs
+@inject AttendanceService Attendance
 
-<PageTitle>@(employee?.Name ?? "Employee") // Brilliant System</PageTitle>
+<PageTitle>@(employee?.Name ?? Loc.T("employeeDetails.fallback")) // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">HR // PERSONNEL FILE</div>
+            <div class="mono page__kicker">@Loc.T("employeeDetails.kicker")</div>
             <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO REGISTRY</button>
+        <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("employeeDetails.back")</button>
     </header>
 
     <StatusBar @ref="status" />
 
-    @if (loading)
+    @if (!CanView)
     {
-        <div class="empty mono">LOADING FILE...</div>
+        <div class="empty mono">@Loc.T("employeeDetails.noAccess")</div>
+    }
+    else if (loading)
+    {
+        <div class="empty mono">@Loc.T("employeeDetails.loading")</div>
     }
     else if (employee is null)
     {
-        <div class="empty mono">EMPLOYEE NOT FOUND.</div>
+        <div class="empty mono">@Loc.T("employeeDetails.notFound")</div>
     }
     else
     {
         <section class="spec-grid">
             <div class="spec-box spec-box--blue">
-                <span class="spec-box__label mono">DEPARTMENT</span>
+                <span class="spec-box__label mono">@Loc.T("employeeDetails.department")</span>
                 <span class="spec-box__value">@employee.DepartmentName.ToUpper()</span>
             </div>
             <div class="spec-box spec-box--black">
-                <span class="spec-box__label mono">LEVEL / CONTRACT</span>
+                <span class="spec-box__label mono">@Loc.T("employeeDetails.levelContract")</span>
                 <span class="spec-box__value">@($"{employee.Level.ToUpper()} // {employee.ContractType.ToUpper()}")</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">STATUS</span>
+                <span class="spec-box__label mono">@Loc.T("employeeDetails.status")</span>
                 <span class="spec-box__value">@employee.Status.ToUpper()</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">HIRING DATE</span>
+                <span class="spec-box__label mono">@Loc.T("employeeDetails.hiringDate")</span>
                 <span class="spec-box__value mono">@employee.HiringDate.ToString("yyyy-MM-dd")</span>
             </div>
             <div class="spec-box">
-                <span class="spec-box__label mono">SERVICE TIME</span>
-                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} YRS // " : "")@MonthOfService MONTH</span>
+                <span class="spec-box__label mono">@Loc.T("employeeDetails.serviceTime")</span>
+                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} {Loc.T("employeeDetails.years")} // " : "")@MonthOfService @Loc.T("employeeDetails.month")</span>
             </div>
             <div class="spec-box spec-box--red">
-                <span class="spec-box__label mono">SALARY</span>
+                <span class="spec-box__label mono">@Loc.T("employeeDetails.salary")</span>
                 <span class="spec-box__value mono">@employee.Salary.ToString("N2")</span>
             </div>
         </section>
 
         <div class="two-col">
             <section class="panel">
-                <div class="panel__head"><span class="mono">// EMPLOYMENT DATA</span></div>
+                <div class="panel__head"><span class="mono">// @Loc.T("employeeDetails.employmentData")</span></div>
                 <table class="table table--kv">
                     <tbody>
-                        <tr><td class="mono muted">TITLE</td><td>@employee.TitleSpec</td></tr>
-                        <tr><td class="mono muted">EMAIL</td><td>@employee.Email</td></tr>
-                        <tr><td class="mono muted">UNIVERSITY</td><td>@employee.GraduationUniversity</td></tr>
-                        <tr><td class="mono muted">COMPANY PHONE</td><td>@employee.CompanyPhoneNumber</td></tr>
-                        <tr><td class="mono muted">PERSONAL PHONE</td><td>@employee.PersonalPhoneNumber</td></tr>
-                        <tr><td class="mono muted">AGE</td><td class="mono">@employee.Age</td></tr>
-                        <tr><td class="mono muted">EXPERIENCE</td><td class="mono">@employee.YearsOfExperience YRS</td></tr>
-                        <tr><td class="mono muted">DISABILITY</td><td>@(employee.IsDisability ? "YES" : "NO")</td></tr>
-                        <tr><td class="mono muted">SOCIAL INSURANCE</td><td>@(employee.SocialInsurance ? "YES" : "NO")</td></tr>
-                        <tr><td class="mono muted">MEDICAL INSURANCE</td><td>@(employee.MedicalGovInsurance ? "YES" : "NO")</td></tr>
-                        <tr><td class="mono muted">DOC TYPE (HIRING)</td><td>@employee.HiringDocTypeName</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.title")</td><td>@employee.TitleSpec</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.email")</td><td>@employee.Email</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.university")</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.companyPhone")</td><td>@employee.CompanyPhoneNumber</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.personalPhone")</td><td>@employee.PersonalPhoneNumber</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.age")</td><td class="mono">@employee.Age</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.experience")</td><td class="mono">@employee.YearsOfExperience @Loc.T("employeeDetails.years")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.disability")</td><td>@(employee.IsDisability ? Loc.T("employeeDetails.yes") : Loc.T("employeeDetails.no"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.socialInsurance")</td><td>@(employee.SocialInsurance ? Loc.T("employeeDetails.yes") : Loc.T("employeeDetails.no"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.medicalInsurance")</td><td>@(employee.MedicalGovInsurance ? Loc.T("employeeDetails.yes") : Loc.T("employeeDetails.no"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.docType")</td><td>@employee.HiringDocTypeName</td></tr>
                     </tbody>
                 </table>
             </section>
 
             <section class="panel">
-                <div class="panel__head"><span class="mono">// LEAVE BALANCES</span></div>
+                <div class="panel__head"><span class="mono">// @Loc.T("employeeDetails.leaveBalances")</span></div>
                 <table class="table table--kv">
                     <tbody>
-                        <tr><td class="mono muted">SHIFT</td><td class="mono">@employee.ShiftName</td></tr>
-                        <tr><td class="mono muted">ANNUAL BALANCE</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
-                        <tr><td class="mono muted">IMPREST</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
-                        <tr><td class="mono muted">LEAVE RECORDS</td><td class="mono">@leaveCount</td></tr>
-                        <tr><td class="mono muted">TOTAL ATTENDANCE</td><td class="mono">@employee.TotalAttendance</td></tr>
-                        <tr><td class="mono muted">TOTAL LATE</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
-                        <tr><td class="mono muted">TOTAL OVERTIME</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.shift")</td><td class="mono">@employee.ShiftName</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.annualBalance")</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.leaveRecords")</td><td class="mono">@leaveCount</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.totalAttendance")</td><td class="mono">@employee.TotalAttendance</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.totalLate")</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.totalOvertime")</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
                 </table>
             </section>
@@ -93,31 +100,31 @@
 
         <section class="panel">
             <div class="panel__head">
-                <span class="mono">// REQUIRED HIRING DOCUMENTS</span>
-                <span class="mono">@uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId)) / @requiredDocs.Count ON FILE</span>
+                <span class="mono">// @Loc.T("employeeDetails.requiredDocs")</span>
+                <span class="mono">@uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId)) / @requiredDocs.Count @Loc.T("employeeDetails.onFile")</span>
             </div>
 
             @if (docLoading)
             {
-                <div class="empty mono">LOADING DOCUMENTS...</div>
+                <div class="empty mono">@Loc.T("employeeDetails.docsLoading")</div>
             }
             else if (requiredDocs.Count == 0)
             {
                 <div class="empty mono">
-                    NO REQUIRED DOCS CONFIGURED.<br />
-                    <span class="muted">ASSIGN A HIRING DOC TYPE WITH DOCUMENTS (SEE "DOC TYPES" PAGE).</span>
+                    @Loc.T("employeeDetails.noRequiredDocs")<br />
+                    <span class="muted">@Loc.T("employeeDetails.noRequiredDocsHint")</span>
                 </div>
             }
             else
             {
-                <table class="table">
+                <div class="table-wrap"><table class="table table--center">
                     <thead>
                         <tr>
-                            <th>DOCUMENT</th>
-                            <th>STATUS</th>
-                            <th>FILE NAME</th>
-                            <th>PREVIEW</th>
-                            <th>UPLOAD</th>
+                            <th>@Loc.T("employeeDetails.document")</th>
+                            <th>@Loc.T("common.status")</th>
+                            <th>@Loc.T("employeeDetails.fileName")</th>
+                            <th>@Loc.T("employeeDetails.preview")</th>
+                            <th>@Loc.T("employeeDetails.upload")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -129,11 +136,11 @@
                                 <td>
                                     @if (up is null)
                                     {
-                                        <span class="badge badge--red mono">MISSING</span>
+                                        <span class="badge badge--red mono">@Loc.T("employeeDetails.missing")</span>
                                     }
                                     else
                                     {
-                                        <span class="badge badge--blue mono">ON FILE</span>
+                                        <span class="badge badge--blue mono">@Loc.T("employeeDetails.onFile")</span>
                                     }
                                 </td>
                                 <td class="mono">
@@ -154,7 +161,7 @@
                                     @if (up is not null)
                                     {
                                         <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
-                                            @(previewing == up.Id ? "OPENING…" : "PREVIEW")
+                                            @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
                                         </button>
                                     }
                                     else
@@ -166,40 +173,102 @@
                                     <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
                                     @if (uploading == doc.Id)
                                     {
-                                        <span class="mono muted">UPLOADING…</span>
+                                        <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
                                     }
                                 </td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </table></div>
             }
         </section>
 
         <section class="panel">
-            <div class="panel__head"><span class="mono">// RECENT LEAVE RECORDS (@leaves.Count)</span></div>
+            <div class="panel__head"><span class="mono">// @Loc.T("employeeDetails.recentLeaves", leaves.Count)</span></div>
             @if (leaves.Count == 0)
             {
-                <div class="empty mono">NO LEAVE RECORDS.</div>
+                <div class="empty mono">@Loc.T("employeeDetails.noLeaves")</div>
+            }
+            else
+                {
+                    <div class="table-wrap"><table class="table table--center">
+                        <thead><tr><th>@Loc.T("employeeDetails.date")</th><th>@Loc.T("employeeDetails.reason")</th><th>@Loc.T("employeeDetails.days")</th><th>@Loc.T("employeeDetails.notes")</th><th>@Loc.T("common.status")</th></tr></thead>
+                        <tbody>
+                            @foreach (var l in leaves)
+                            {
+                                <tr>
+                                    <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
+                                    <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
+                                    <td class=" mono">@l.Days</td>
+                                    <td>@l.Notes</td>
+                                    <td><RequestStatusBadge Status="l.Stutas" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table></div>
+                }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">// @Loc.T("employeeDetails.dailyLog", dailyTotal)</span>
+                <div class="toolbar">
+                    @if (fromDate is not null || toDate is not null)
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearDailyFilters">@Loc.T("attendance.clear")</button>
+                    }
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("attendance.from")</label>
+                        <input type="date" class="input input--sm mono"
+                               value="@fromDateStr" @onchange="OnDailyFromChange" />
+                    </div>
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("attendance.to")</label>
+                        <input type="date" class="input input--sm mono"
+                               value="@toDateStr" @onchange="OnDailyToChange" />
+                    </div>
+                </div>
+            </div>
+
+            @if (dailyLoading)
+            {
+                <div class="empty mono">@Loc.T("attendance.loading")</div>
+            }
+            else if (dailyItems.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("employeeDetails.dailyLogEmpty")</div>
             }
             else
             {
-                <table class="table">
-                    <thead><tr><th>DATE</th><th>REASON</th><th>DAYS</th><th>NOTES</th><th>STATUS</th></tr></thead>
+                <div class="table-wrap"><table class="table table--center">
+                    <thead>
+                        <tr>
+                            <th>@Loc.T("attendance.thDate")</th>
+                            <th>@Loc.T("attendance.thTimeIn")</th>
+                            <th>@Loc.T("attendance.thTimeOut")</th>
+                            <th>@Loc.T("attendance.thLate")</th>
+                            <th>@Loc.T("attendance.thStatus")</th>
+                        </tr>
+                    </thead>
                     <tbody>
-                        @foreach (var l in leaves)
+                        @foreach (var log in dailyItems)
                         {
                             <tr>
-                                <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
-                                <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
-                                <td class=" mono">@l.Days</td>
-                                <td>@l.Notes</td>
-                                <td><RequestStatusBadge Status="l.Stutas" /></td>
+                                <td class="mono">@log.Date.ToString("yyyy-MM-dd")</td>
+                                <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
+                                <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
+                                <td class="mono">@(log.TotalLate.ToString(@"hh\:mm\:ss"))</td>
+                                <td>
+                                    <span class="badge @DailyBadgeClass(log.Status) mono">@DailyStatusText(log.Status)</span>
+                                </td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </table></div>
             }
+
+            <Pager Page="@dailyPage" PageSize="@dailyPageSize" TotalCount="@dailyTotal"
+                   TotalPages="@dailyTotalPages" OnPageChanged="OnDailyPageChanged" />
         </section>
     }
 </div>
@@ -210,7 +279,7 @@
         <div class="modal modal--wide doc-preview">
             <div class="modal__head">
                 <span class="modal__title">@previewTitle</span>
-                <button type="button" class="modal__close mono" @onclick="ClosePreview" title="CLOSE">&times;</button>
+                <button type="button" class="modal__close mono" @onclick="ClosePreview" title="@Loc.T("common.close")">&times;</button>
             </div>
             <iframe src="@previewUrl" class="doc-preview__frame" title="@previewTitle"></iframe>
         </div>
@@ -218,6 +287,8 @@
 }
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     [Parameter] public Guid Id { get; set; }
 
     public StatusBar status = default!;
@@ -238,6 +309,17 @@
     private string? previewUrl;
     private string previewTitle = string.Empty;
 
+    private List<DailyAttendanceDto> dailyItems = new();
+    private bool dailyLoading;
+    private int dailyPage = 1;
+    private int dailyPageSize = 10;
+    private int dailyTotal;
+    private int dailyTotalPages;
+    private string? fromDateStr;
+    private string? toDateStr;
+    private DateOnly? fromDate;
+    private DateOnly? toDate;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -252,6 +334,8 @@
         catch { }
 
         if (employee is not null) await LoadDocsAsync();
+
+        if (employee is not null) await LoadDailyAsync();
 
         loading = false;
         StateHasChanged();
@@ -269,6 +353,88 @@
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { docLoading = false; StateHasChanged(); }
     }
+
+    private async Task LoadDailyAsync()
+    {
+        if (employee is null) return;
+        dailyLoading = true;
+        try
+        {
+            var result = await Attendance.GetDailyAsync(
+                employeeCode: employee.EmployeeCode,
+                fromDate: fromDateStr,
+                toDate: toDateStr,
+                page: dailyPage,
+                pageSize: dailyPageSize);
+            dailyItems = result?.Items ?? new();
+            dailyTotal = result?.TotalCount ?? 0;
+            dailyTotalPages = result?.TotalPages ?? 0;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { dailyLoading = false; StateHasChanged(); }
+    }
+
+    private async Task ApplyDailyFilter()
+    {
+        dailyPage = 1;
+        await ReloadEmployeeAsync();
+        await LoadDailyAsync();
+    }
+
+    private async Task ReloadEmployeeAsync()
+    {
+        if (!CanView) return;
+        try
+        {
+            employee = await Api.GetByIdAsync(Id, fromDate, toDate);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private async Task OnDailyPageChanged(int p)
+    {
+        dailyPage = p;
+        await LoadDailyAsync();
+    }
+
+    private async Task OnDailyFromChange(ChangeEventArgs ev)
+    {
+        var val = ev.Value?.ToString();
+        fromDateStr = string.IsNullOrWhiteSpace(val) ? null : val;
+        fromDate = DateOnly.TryParse(val, out var d) ? d : null;
+        await ApplyDailyFilter();
+    }
+
+    private async Task OnDailyToChange(ChangeEventArgs ev)
+    {
+        var val = ev.Value?.ToString();
+        toDateStr = string.IsNullOrWhiteSpace(val) ? null : val;
+        toDate = DateOnly.TryParse(val, out var d) ? d : null;
+        await ApplyDailyFilter();
+    }
+
+    private async Task ClearDailyFilters()
+    {
+        fromDateStr = null;
+        toDateStr = null;
+        fromDate = null;
+        toDate = null;
+        await ApplyDailyFilter();
+    }
+
+    private static string DailyBadgeClass(int status) => status switch
+    {
+        1 => "badge--blue",
+        2 => "badge--amber",
+        _ => "badge--red"
+    };
+
+    private string DailyStatusText(int status) => status switch
+    {
+        1 => Loc.T("attendance.present"),
+        2 => Loc.T("attendance.missing"),
+        _ => Loc.T("attendance.absent")
+    };
 
     private async Task OnDocFileSelected(InputFileChangeEventArgs e, Guid hiringDocId)
     {
@@ -334,4 +500,8 @@
 
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private bool CanView => Easy("Hr.Employees.View");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
+

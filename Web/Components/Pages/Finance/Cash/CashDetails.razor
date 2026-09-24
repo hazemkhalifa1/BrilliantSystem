@@ -3,45 +3,46 @@
 @inject CashService Api
 @inject AccountsService Accounts
 @inject NavigationManager Navigation
+@inject LocalizationService Loc
 
-<PageTitle>Cash Details // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("cashDetails.pageTitle") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
         <div>
-            <div class="mono page__kicker">FINANCE // CASH</div>
-            <h1 class="page__title">CASH // @(cash is null ? "…" : cash.Name.ToUpper())</h1>
+            <div class="mono page__kicker">@Loc.T("cashDetails.kicker")</div>
+            <h1 class="page__title">@Loc.T("cashDetails.title", cash is null ? "…" : cash.Name.ToUpper())</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; BACK TO LIST</button>
+        <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("cashDetails.back")</button>
     </header>
 
     <StatusBar @ref="status" />
 
     @if (loading)
     {
-        <div class="empty mono">LOADING...</div>
+        <div class="empty mono">@Loc.T("cashDetails.loading")</div>
     }
     else if (cash is null)
     {
         <div class="empty empty--rich">
-            <div class="empty__title">CASH NOT FOUND</div>
-            <div class="empty__hint">This cash desk may have been deleted.</div>
-            <button type="button" class="btn btn--sm" @onclick="Back">BACK TO LIST</button>
+            <div class="empty__title">@Loc.T("cashDetails.notFound")</div>
+            <div class="empty__hint">@Loc.T("cashDetails.notFoundHint")</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">@Loc.T("cashDetails.back")</button>
         </div>
     }
     else
     {
         <section class="kpis">
             <div class="kpi kpi--ink">
-                <span class="kpi__label mono">NAME</span>
+                <span class="kpi__label mono">@Loc.T("cashDetails.name")</span>
                 <span class="kpi__value" style="font-size:16px">@cash.Name</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">BALANCE</span>
+                <span class="kpi__label mono">@Loc.T("cashDetails.balance")</span>
                 <span class="kpi__value">@cash.Balance.ToString("N2")</span>
             </div>
             <div class="kpi">
-                <span class="kpi__label mono">CATEGORIES</span>
+                <span class="kpi__label mono">@Loc.T("cashDetails.categories")</span>
                 <span class="kpi__value">@cash.MonetaryCategories.Count</span>
             </div>
         </section>
@@ -49,17 +50,17 @@
         <div class="kpis-grid">
             <section class="panel panel--accent">
                 <div class="panel__head">
-                    <span class="mono">PENDING ADVANCES</span>
+                    <span class="mono">@Loc.T("cashDetails.pendingAdvances")</span>
                 </div>
                 @if (cash.Advances.Count > 0)
                 {
-                    <table class="table table--accent">
+                    <div class="table-wrap"><table class="table table--accent table--center">
                         <thead>
                             <tr>
-                                <th style="width:60px">#</th>
-                                <th>#DOC</th>
-                                <th>EMPLOYEE</th>
-                                <th style="width:130px">AMOUNT</th>
+                                <th style="width:60px">@Loc.T("cashDetails.thNum")</th>
+                                <th>@Loc.T("cashDetails.thDoc")</th>
+                                <th>@Loc.T("cashDetails.thEmployee")</th>
+                                <th style="width:130px">@Loc.T("cashDetails.thAmount")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -73,26 +74,26 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </table></div>
                 }
                 else
                 {
-                    <div class="empty mono empty--accent" style="padding:24px">No pending advances.</div>
+                    <div class="empty mono empty--accent" style="padding:24px">@Loc.T("cashDetails.noPending")</div>
                 }
             </section>
 
             <section class="panel panel--accent">
                 <div class="panel__head">
-                    <span class="mono">MONETARY CATEGORIES</span>
+                    <span class="mono">@Loc.T("cashDetails.monetaryCategories")</span>
                 </div>
                 @if (cash.MonetaryCategories.Count > 0)
                 {
-                    <table class="table table--accent">
+                    <div class="table-wrap"><table class="table table--accent table--center">
                         <thead>
                             <tr>
-                                <th style="width:60px">#</th>
-                                <th>CATEGORY</th>
-                                <th style="width:140px">BALANCE</th>
+                                <th style="width:60px">@Loc.T("cashDetails.thNum")</th>
+                                <th>@Loc.T("cashDetails.thCategory")</th>
+                                <th style="width:140px">@Loc.T("cashDetails.thBalance")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -105,30 +106,30 @@
                                 </tr>
                             }
                         </tbody>
-                    </table>
+                    </table></div>
                 }
                 else
                 {
-                    <div class="empty mono empty--accent" style="padding:24px">No monetary categories.</div>
+                    <div class="empty mono empty--accent" style="padding:24px">@Loc.T("cashDetails.noMonetary")</div>
                 }
             </section>
         </div>
 
         <section class="panel">
             <div class="panel__head">
-                <span class="mono">CASH TRANSACTIONS</span>
-                <button type="button" class="btn btn--danger btn--sm" @onclick="OpenTransactionModal">+ ADD TRANSACTION</button>
+                <span class="mono">@Loc.T("cashDetails.cashTransactions")</span>
+                <button type="button" class="btn btn--danger btn--sm" @onclick="OpenTransactionModal">@Loc.T("cashDetails.addTransaction")</button>
             </div>
             @if (cash.CashTransactions.Count > 0)
             {
-                <table class="table table--accent">
+                <div class="table-wrap"><table class="table table--accent table--center">
                     <thead>
                         <tr>
-                            <th style="width:120px">DATE</th>
-                            <th style="width:80px">DOC#</th>
-                            <th>DESCRIPTION</th>
-                            <th style="width:120px">TYPE</th>
-                            <th style="width:140px">AMOUNT</th>
+                            <th style="width:120px">@Loc.T("cashDetails.thDate")</th>
+                            <th style="width:80px">@Loc.T("cashDetails.thDoc")</th>
+                            <th>@Loc.T("cashDetails.thDescription")</th>
+                            <th style="width:120px">@Loc.T("cashDetails.thType")</th>
+                            <th style="width:140px">@Loc.T("cashDetails.thAmount")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -138,16 +139,16 @@
                                 <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
                                 <td class="mono">@ct.DocNum</td>
                                 <td class="mono">@ct.Description</td>
-                                <td class="mono">@((int)ct.TransactionType == 0 ? "IN" : "OUT")</td>
+                                <td class="mono">@((int)ct.TransactionType == 0 ? @Loc.T("cashDetails.in") : @Loc.T("cashDetails.out"))</td>
                                 <td class="mono">@ct.Amount.ToString("N2")</td>
                             </tr>
                         }
                     </tbody>
-                </table>
+                </table></div>
             }
             else
             {
-                <div class="empty mono empty--accent" style="padding:24px">No cash transactions yet.</div>
+                <div class="empty mono empty--accent" style="padding:24px">@Loc.T("cashDetails.noTransactions")</div>
             }
         </section>
     }
@@ -158,40 +159,40 @@
     <div class="modal-backdrop">
         <div class="modal" @onclick:stopPropagation="true">
             <div class="modal__head">
-                <span class="modal__title">ADD CASH TRANSACTION</span>
+                <span class="modal__title">@Loc.T("cashDetails.addCashTransaction")</span>
                 <button type="button" class="modal__close" @onclick="CloseTransactionModal">×</button>
             </div>
             <div class="modal__body">
                 <EditForm Model="txForm" OnValidSubmit="SaveTransaction" class="form form--grid">
                     <DataAnnotationsValidator />
                     <div class="field">
-                        <label class="label">TYPE *</label>
+                        <label class="label">@Loc.T("cashDetails.type") *</label>
                         <select class="input" @bind="txForm.TransactionType">
-                            <option value="0">IN</option>
-                            <option value="1">OUT</option>
+                            <option value="0">@Loc.T("cashDetails.in")</option>
+                            <option value="1">@Loc.T("cashDetails.out")</option>
                         </select>
                     </div>
                     <div class="field">
-                        <label class="label">DATE *</label>
+                        <label class="label">@Loc.T("cashDetails.date") *</label>
                         <InputDate @bind-Value="txForm.Date" class="input" />
                         <ValidationMessage For="() => txForm.Date" class="field__error" />
                     </div>
                     <div class="field">
                         <label class="label" style="display:flex; align-items:center; gap:8px; cursor:pointer">
-                            <input type="checkbox" @bind="txForm.ManualDocNum" /> MANUAL DOC NUM
+                            <input type="checkbox" @bind="txForm.ManualDocNum" /> @Loc.T("cashDetails.manualDocNum")
                         </label>
                     </div>
                     @if (txForm.ManualDocNum)
                     {
                         <div class="field">
-                            <label class="label">DOC NUM</label>
-                            <InputNumber @bind-Value="txForm.DocNum" class="input" placeholder="e.g. 1001" />
+                            <label class="label">@Loc.T("cashDetails.docNum")</label>
+                            <InputNumber @bind-Value="txForm.DocNum" class="input" placeholder="@Loc.T("cashDetails.docPlaceholder")" />
                         </div>
                     }
                     <div class="field">
-                        <label class="label">ACCOUNT *</label>
+                        <label class="label">@Loc.T("cashDetails.account") *</label>
                         <div class="account-picker">
-                            <input class="input mono" placeholder="Search account by code or name..."
+                            <input class="input mono" placeholder="@Loc.T("cashDetails.accountPh")"
                                    @bind="accountInputText" @bind:event="oninput"
                                    @bind:after="OnAccountQueryChanged"
                                    @onkeydown="OnAccountKeyDown" />
@@ -201,7 +202,7 @@
                                 <div class="account-suggest">
                                     @if (filteredLeafAccounts.Count == 0)
                                     {
-                                        <div class="account-suggest__empty mono">No matching accounts.</div>
+                                        <div class="account-suggest__empty mono">@Loc.T("cashDetails.noMatching")</div>
                                     }
                                     else
                                     {
@@ -222,18 +223,18 @@
                         <ValidationMessage For="() => txForm.AccountId" class="field__error" />
                     </div>
                     <div class="field field--wide">
-                        <label class="label">AMOUNT *</label>
+                        <label class="label">@Loc.T("cashDetails.amount") *</label>
                         <InputNumber @bind-Value="txForm.Amount" class="input" />
                         <ValidationMessage For="() => txForm.Amount" class="field__error" />
                     </div>
                     <div class="field field--wide">
-                        <label class="label">DESCRIPTION *</label>
-                        <InputText @bind-Value="txForm.Description" class="input" placeholder="e.g. Office supplies" />
+                        <label class="label">@Loc.T("cashDetails.description") *</label>
+                        <InputText @bind-Value="txForm.Description" class="input" placeholder="@Loc.T("cashDetails.descriptionPh")" />
                         <ValidationMessage For="() => txForm.Description" class="field__error" />
                     </div>
                     <div class="form__actions field--wide">
-                        <button type="submit" class="btn btn--danger">SAVE</button>
-                        <button type="button" class="btn btn--ghost" @onclick="CloseTransactionModal">CANCEL</button>
+                        <button type="submit" class="btn btn--danger">@Loc.T("cashDetails.save")</button>
+                        <button type="button" class="btn btn--ghost" @onclick="CloseTransactionModal">@Loc.T("cashDetails.cancel")</button>
                     </div>
                 </EditForm>
             </div>
@@ -242,6 +243,8 @@
 }
 
 @code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
     public StatusBar status = default!;
 
     [Parameter] public Guid Id { get; set; }
@@ -397,7 +400,7 @@
                 TransactionType = txForm.TransactionType,
             };
             await Api.AddTransactionAsync(cash.Id, req);
-            status.Success("Cash transaction created.");
+            status.Success(Loc.T("cashDetails.transactionCreated"));
             showTransactionModal = false;
             await LoadAsync();
         }
