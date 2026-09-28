@@ -37,6 +37,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                 .Select(EmployeeDto.ToDto)
                 .ToListAsync(cancellationToken);
 
+            await ApplyAttendanceAsync(employees, request, cancellationToken);
+
             return new PagedResult<EmployeeDto>
             {
                 Items = employees,
@@ -44,6 +46,31 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                 PageSize = request.PageSize,
                 TotalCount = totalCount
             };
+        }
+
+        private async Task ApplyAttendanceAsync(List<EmployeeDto> employees, GetAllEmployeesQuery request, CancellationToken cancellationToken)
+        {
+            if (employees.Count == 0) return;
+
+            var employeeIds = employees.Select(e => e.Id).ToArray();
+
+            var logs = await _unitOfWork.Repository<DailyAttendanceLog>()
+                .Query(d => d.EmployeeId.HasValue &&
+                            employeeIds.Contains(d.EmployeeId.Value) &&
+                            d.Date >= request.from &&
+                            (!request.to.HasValue || d.Date <= request.to.Value))
+                .Select(d => new { d.EmployeeId, d.Date, d.TimeIn, d.TotalLate })
+                .ToListAsync(cancellationToken);
+
+            foreach (var employee in employees)
+            {
+                var employeeLogs = logs.Where(l => l.EmployeeId == employee.Id).ToList();
+
+                employee.TotalAttendance = employeeLogs.Count;
+                employee.TotalLate = employeeLogs
+                    .Where(l => l.TotalLate != TimeSpan.Zero)
+                    .Aggregate(TimeSpan.Zero, (acc, l) => acc + l.TotalLate);
+            }
         }
     }
 }

@@ -27,162 +27,242 @@
     else
     {
 
-    @if (editing is not null)
-    {
-        <div class="modal-backdrop" @onclick="CloseEditor">
-            <div class="modal modal--wide" @onclick:stopPropagation="true">
-                <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? @Loc.T("shifts.editTitle") : @Loc.T("shifts.newTitle"))</span>
-                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
-                </div>
-                <div class="modal__body">
-                    @if (!string.IsNullOrWhiteSpace(formError))
-                    {
-                        <div class="form__alert form__alert--error">
-                            <span class="form__alert-icon">!</span>
-                            <span class="form__alert-msg">@formError</span>
-                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
-                        </div>
-                    }
-                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                        <DataAnnotationsValidator />
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("shifts.name") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" />
-                            <ValidationMessage For="() => editing.Name" class="field__error" />
-                        </div>
-
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("shifts.startTime") *</label>
-                            <InputDate Type="InputDateType.Time" @bind-Value="editing.Start" class="input" />
-                            <ValidationMessage For="() => editing.Start" class="field__error" />
-                        </div>
-
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("shifts.lateGrace") *</label>
-                            <InputNumber @bind-Value="editing.LateGracePeriod" class="input" />
-                            <ValidationMessage For="() => editing.LateGracePeriod" class="field__error" />
-                        </div>
-
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("shifts.endTime") *</label>
-                            <InputDate Type="InputDateType.Time" @bind-Value="editing.End" class="input" />
-                            <ValidationMessage For="() => editing.End" class="field__error" />
-                        </div>
-
-                        <div class="field field--wide section-divider" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                            <span class="mono editor__subtitle">@Loc.T("shifts.policiesTitle", editing.Policies.Count)</span>
-                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddPolicy">@Loc.T("shifts.addPolicy")</button>
-                        </div>
-
-                        @if (editing.Policies.Count == 0)
+        @if (editing is not null)
+        {
+            <div class="modal-backdrop" @onclick="CloseEditor">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? @Loc.T("shifts.editTitle") : @Loc.T("shifts.newTitle"))</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <div class="modal__body">
+                        @if (!string.IsNullOrWhiteSpace(formError))
                         {
-                            <div class="field field--wide mono muted" style="font-size:11px; border:1px dashed var(--outline-variant); padding:10px; text-align:center;">@Loc.T("shifts.noPolicies")</div>
+                            <div class="form__alert form__alert--error">
+                                <span class="form__alert-icon">!</span>
+                                <span class="form__alert-msg">@formError</span>
+                                <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                            </div>
                         }
-                        else
-                        {
-                            @editing.Policies.OrderBy(p=>p.StartedFrom);
-                            @for (int pi = 0; pi < editing.Policies.Count; pi++)
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("shifts.name") *</label>
+                                <InputText @bind-Value="editing.Name" class="input" />
+                                <ValidationMessage For="() => editing.Name" class="field__error" />
+                            </div>
+
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("shifts.startTime") *</label>
+                                <InputDate Type="InputDateType.Time" @bind-Value="editing.Start" class="input" />
+                                <ValidationMessage For="() => editing.Start" class="field__error" />
+                            </div>
+
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("shifts.lateGrace") *</label>
+                                <InputNumber @bind-Value="editing.LateGracePeriod" class="input" />
+                                <ValidationMessage For="() => editing.LateGracePeriod" class="field__error" />
+                            </div>
+
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("shifts.endTime") *</label>
+                                <InputDate Type="InputDateType.Time" @bind-Value="editing.End" class="input" />
+                                <ValidationMessage For="() => editing.End" class="field__error" />
+                            </div>
+
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("shifts.earlyGrace") *</label>
+                                <InputNumber @bind-Value="editing.EarlyGracePeriod" class="input" />
+                                <ValidationMessage For="() => editing.EarlyGracePeriod" class="field__error" />
+                            </div>
+
+                            <div class="field field--wide section-divider" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                <span class="mono editor__subtitle">@Loc.T("shifts.policiesTitle", editing.Policies.Count)</span>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddPolicy">@Loc.T("shifts.addPolicy")</button>
+                            </div>
+
+                            @if (editing.Policies.Count == 0)
                             {
-                                var idx = pi;
-                                var pol = editing.Policies[idx];
-                                <div class="field field--wide" style="border:2px solid var(--primary); padding:12px; background:var(--container-low); display:grid; gap:10px;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                                        <span class="mono" style="font-size:11px; font-weight:700;">@Loc.T("shifts.policyNumber", idx + 1)</span>
-                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePolicy(idx)">@Loc.T("shifts.removePolicy")</button>
-                                    </div>
-                                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
-                                        <div class="field">
-                                            <label class="label">@Loc.T("shifts.startedFrom") * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">@Loc.T("shifts.startedFromHint")</span></label>
-                                            <InputDate Type="InputDateType.Time" @bind-Value="pol.StartedFrom" class="input" />
-                                        </div>
-                                        <div class="field">
-                                            <label class="label">@Loc.T("shifts.period") * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">@Loc.T("shifts.periodHint")</span></label>
-                                            <div style="display:flex; gap:6px; align-items:center;">
-                                                <InputNumber @bind-Value="pol.PeriodHours" class="input" style="flex:1" placeholder="@Loc.T("shifts.hoursAbbr")" min="0" max="23" />
-                                                <span class="mono" style="font-size:11px;">@Loc.T("shifts.hoursAbbr")</span>
-                                                <InputNumber @bind-Value="pol.PeriodMinutes" class="input" style="flex:1" placeholder="@Loc.T("shifts.minsAbbr")" min="0" max="59" />
-                                                <span class="mono" style="font-size:11px;">@Loc.T("shifts.minsAbbr")</span>
-                                                <span class="mono muted" style="font-size:10px; white-space:nowrap;">= @pol.PeriodInMinutes @Loc.T("shifts.min")</span>
-                                            </div>
-                                        </div>
-                                        <div class="field" style="grid-column:1/-1;">
-                                            <label class="label">@Loc.T("shifts.valueAbsence") * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">@Loc.T("shifts.valueAbsenceHint")</span></label>
-                                            <div style="display:flex; gap:6px; align-items:center;">
-                                                <InputNumber @bind-Value="pol.ValueHours" class="input" style="flex:1" placeholder="@Loc.T("shifts.hoursAbbr")" min="0" max="99" />
-                                                <span class="mono" style="font-size:11px;">@Loc.T("shifts.hoursAbbr")</span>
-                                                <InputNumber @bind-Value="pol.ValueMinutes" class="input" style="flex:1" placeholder="@Loc.T("shifts.minsAbbr")" min="0" max="59" />
-                                                <span class="mono" style="font-size:11px;">@Loc.T("shifts.minsAbbr")</span>
-                                                <span class="mono" style="font-size:11px; background:var(--primary); color:#fff; padding:2px 6px; white-space:nowrap;">= @pol.ValueInMinutes @Loc.T("shifts.min")</span>
-                                            </div>
-                                            <span class="muted" style="font-size:10px;">@Loc.T("shifts.convertHint")</span>
-                                        </div>
-                                    </div>
-                                </div>
+                                <div class="field field--wide mono muted" style="font-size:11px; border:1px dashed var(--outline-variant); padding:10px; text-align:center;">@Loc.T("shifts.noPolicies")</div>
                             }
-                        }
+                            else
+                            {
+                                @for (int pi = 0; pi < editing.Policies.Count; pi++)
+                                {
+                                    var idx = pi;
+                                    var pol = editing.Policies[idx];
+                                    <div class="field field--wide" style="border:2px solid var(--primary); padding:12px; background:var(--container-low); display:grid; gap:10px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span class="mono" style="font-size:11px; font-weight:700;">@Loc.T("shifts.policyNumber", idx + 1)</span>
+                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePolicy(idx)">@Loc.T("shifts.removePolicy")</button>
+                                        </div>
+                                        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                            <div class="field">
+                                                <label class="label">@Loc.T("shifts.startedFrom") * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">@Loc.T("shifts.startedFromHint")</span></label>
+                                                <InputDate Type="InputDateType.Time" @bind-Value="pol.StartedFrom" class="input" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("shifts.period") * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">@Loc.T("shifts.periodHint")</span></label>
+                                                <div style="display:flex; gap:6px; align-items:center;">
+                                                    <InputNumber @bind-Value="pol.PeriodHours" class="input" style="flex:1" placeholder="@Loc.T("shifts.hoursAbbr")" min="0" max="23" />
+                                                    <span class="mono" style="font-size:11px;">@Loc.T("shifts.hoursAbbr")</span>
+                                                    <InputNumber @bind-Value="pol.PeriodMinutes" class="input" style="flex:1" placeholder="@Loc.T("shifts.minsAbbr")" min="0" max="59" />
+                                                    <span class="mono" style="font-size:11px;">@Loc.T("shifts.minsAbbr")</span>
+                                                    <span class="mono muted" style="font-size:10px; white-space:nowrap;">= @pol.PeriodInMinutes @Loc.T("shifts.min")</span>
+                                                </div>
+                                            </div>
+                                            <div class="field" style="grid-column:1/-1;">
+                                                <label class="label">@Loc.T("shifts.valueAbsence") * <span class="muted" style="font-size:10px; font-weight:400; text-transform:none;">@Loc.T("shifts.valueAbsenceHint")</span></label>
+                                                <div style="display:flex; gap:6px; align-items:center;">
+                                                    <InputNumber @bind-Value="pol.ValueHours" class="input" style="flex:1" placeholder="@Loc.T("shifts.hoursAbbr")" min="0" max="99" />
+                                                    <span class="mono" style="font-size:11px;">@Loc.T("shifts.hoursAbbr")</span>
+                                                    <InputNumber @bind-Value="pol.ValueMinutes" class="input" style="flex:1" placeholder="@Loc.T("shifts.minsAbbr")" min="0" max="59" />
+                                                    <span class="mono" style="font-size:11px;">@Loc.T("shifts.minsAbbr")</span>
+                                                    <span class="mono" style="font-size:11px; background:var(--primary); color:#fff; padding:2px 6px; white-space:nowrap;">= @pol.ValueInMinutes @Loc.T("shifts.min")</span>
+                                                </div>
+                                                <span class="muted" style="font-size:10px;">@Loc.T("shifts.convertHint")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
 
-                        <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
-                        </div>
-                    </EditForm>
+                            <div class="field field--wide section-divider" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                <span class="mono editor__subtitle">@Loc.T("shifts.exceptionDaysTitle", editing.ExtensionDays.Count)</span>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddExceptionDay">@Loc.T("shifts.addExceptionDay")</button>
+                            </div>
+
+                            @if (editing.ExtensionDays.Count == 0)
+                            {
+                                <div class="field field--wide mono muted" style="font-size:11px; border:1px dashed var(--outline-variant); padding:10px; text-align:center;">@Loc.T("shifts.noExceptionDays")</div>
+                            }
+                            else
+                            {
+                                @for (int ei = 0; ei < editing.ExtensionDays.Count; ei++)
+                                {
+                                    var eidx = ei;
+                                    var exc = editing.ExtensionDays[eidx];
+                                    <div class="field field--wide" style="border:2px solid var(--secondary); padding:12px; background:var(--container-low); display:grid; gap:10px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                                            <span class="mono" style="font-size:11px; font-weight:700;">@Loc.T("shifts.exceptionDayNumber", eidx + 1)</span>
+                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveExceptionDay(eidx)">@Loc.T("shifts.removeExceptionDay")</button>
+                                        </div>
+                                        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                            <div class="field">
+                                                <label class="label">@Loc.T("shifts.excDay") *</label>
+                                                <InputSelect @bind-Value="exc.DayIndex" class="input">
+                                                    @foreach (var day in AllDays)
+                                                    {
+                                                        <option value="@((int)day)">@DayName(day)</option>
+                                                    }
+                                                </InputSelect>
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("shifts.excEnd") *</label>
+                                                <InputDate Type="InputDateType.Time" @bind-Value="exc.End" class="input" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
                 </div>
             </div>
-        </div>
-    }
-
-    <section class="panel">
-        <div class="panel__head"><span class="mono">@Loc.T("shifts.records", items.Count)</span></div>
-
-        @if (loading)
-        {
-            <div class="empty mono">@Loc.T("shifts.loading")</div>
         }
-        else if (items.Count == 0)
-        {
-            <div class="empty mono">@Loc.T("shifts.empty")</div>
-        }
-        else
-        {
-            <div class="table-wrap"><table class="table table--center">
-                <thead><tr><th>@Loc.T("shifts.thName")</th><th>@Loc.T("shifts.thStart")</th><th>@Loc.T("shifts.thEnd")</th><th>@Loc.T("shifts.thLate")</th><th>@Loc.T("shifts.thPolicies")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("shifts.thActions")</th>}</tr></thead>
-                <tbody>
-                    @foreach (var d in items)
-                    {
-                        <tr>
-                            <td><b>@d.Name</b></td>
-                            <td class="mono">@d.Start.ToString("HH:mm")</td>
-                            <td class="mono">@d.End.ToString("HH:mm")</td>
-                            <td class="mono">@d.LateGracePeriod @Loc.T("shifts.min")</td>
-                            <td>
-                                @if (d.ShiftPolicyiesDto.Count == 0)
-                                {
-                                    <span class="mono muted" style="font-size:11px;">—</span>
-                                }
-                                else
-                                {
-                                    @foreach (var p in d.ShiftPolicyiesDto.OrderBy(p=>p.StartedFrom))
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("shifts.records", items.Count)</span></div>
+
+            @if (loading)
+            {
+                <div class="empty mono">@Loc.T("shifts.loading")</div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("shifts.empty")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("shifts.thName")</th>
+                                <th>@Loc.T("shifts.thStart")</th>
+                                <th>@Loc.T("shifts.thLate")</th>
+                                <th>@Loc.T("shifts.thEnd")</th>
+                                <th>@Loc.T("shifts.thEarly")</th>
+                                <th>@Loc.T("shifts.thPolicies")</th>
+                                <th>@Loc.T("shifts.thExceptions")</th>@if(CanUpdate||CanDelete){
+                            <th>@Loc.T("shifts.thActions")</th>
+                        }
+                    </tr></thead>
+                    <tbody>
+                        @foreach (var d in items)
+                        {
+                            <tr>
+                                <td><b>@d.Name</b></td>
+                                <td class="mono">@d.Start.ToString("hh:mm tt")</td>
+                                <td class="mono">@d.LateGracePeriod @Loc.T("shifts.min")</td>
+                                <td class="mono">@d.End.ToString("hh:mm tt")</td>
+                                <td class="mono">@d.EarlyGracePeriod @Loc.T("shifts.min")</td>
+                                <td>
+                                    @if (d.ShiftPolicyiesDto.Count == 0)
                                     {
-                                        <div class="mono" style="font-size:11px; border-left:2px solid var(--secondary); padding:2px 6px; margin:2px 0; background:var(--container-low);">
-                                            @p.StartedFrom.ToString("HH:mm") · @FormatMinutes(p.PeriodInMinutes) @Loc.T("shifts.active") → @FormatMinutes(p.ValueInMinutes) @Loc.T("shifts.absence")
-                                        </div>
+                                        <span class="mono muted" style="font-size:11px;">—</span>
                                     }
+                                    else
+                                    {
+                                        @foreach (var p in d.ShiftPolicyiesDto.OrderBy(p => p.StartedFrom))
+                                        {
+                                            <div class="mono" style="font-size:11px; border-left:2px solid var(--secondary); padding:2px 6px; margin:2px 0; background:var(--container-low);">
+                                                @p.StartedFrom.ToString("hh:mm tt") · @FormatMinutes(p.PeriodInMinutes) @Loc.T("shifts.active") → @FormatMinutes(p.ValueInMinutes) @Loc.T("shifts.absence")
+                                            </div>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @if (d.ExceptionDaysDto.Count == 0)
+                                    {
+                                        <span class="mono muted" style="font-size:11px;">—</span>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var e in d.ExceptionDaysDto.OrderBy(e => (int)e.Day))
+                                        {
+                                            <div class="mono" style="font-size:11px; border-left:2px solid var(--primary); padding:2px 6px; margin:2px 0; background:var(--container-low);">
+                                                @DayName(e.Day) → @e.End.ToString("hh:mm tt")
+                                            </div>
+                                        }
+                                    }
+                                </td>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <td class="actions">
+                                        @if (CanUpdate)
+                                        {
+                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">@Loc.T("common.edit")</button>
+                                        }
+                                        @if (CanDelete)
+                                        {
+                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">@Loc.T("common.delete")</button>
+                                        }
+                                    </td>
                                 }
-                            </td>
-                            @if(CanUpdate||CanDelete){
-                            <td class="actions">
-                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">@Loc.T("common.edit")</button>}
-                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(d)">@Loc.T("common.delete")</button>}
-                            </td>
-                            }
-                        </tr>
-                    }
-                </tbody>
-            </table></div>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </section>
-    }
+}
 </div>
 
 <ConfirmDialog @ref="confirm" />
@@ -220,7 +300,12 @@
         isEdit = true; formError = null;
         editing = new ShiftForm
         {
-            Id = d.Id, Name = d.Name, Start = d.Start, End = d.End, LateGracePeriod = d.LateGracePeriod,
+            Id = d.Id,
+            Name = d.Name,
+            Start = d.Start,
+            End = d.End,
+            LateGracePeriod = d.LateGracePeriod,
+            EarlyGracePeriod = d.EarlyGracePeriod,
             Policies = d.ShiftPolicyiesDto.Select(p => new ShiftPolicyForm
             {
                 Id = p.Id,
@@ -229,14 +314,39 @@
                 PeriodMinutes = p.PeriodInMinutes % 60,
                 ValueHours = p.ValueInMinutes / 60,
                 ValueMinutes = p.ValueInMinutes % 60
+            }).ToList(),
+            ExtensionDays = d.ExceptionDaysDto.Select(e => new ExceptionDayForm
+            {
+                DayIndex = (int)e.Day,
+                End = e.End
             }).ToList()
         };
     }
 
-    private void AddPolicy() => editing?.Policies.Add(new ShiftPolicyForm { StartedFrom = new TimeOnly(8,0) });
-    private void RemovePolicy(int idx) { if (editing is not null && idx >=0 && idx < editing.Policies.Count) editing.Policies.RemoveAt(idx); }
+    private void AddPolicy() => editing?.Policies.Add(new ShiftPolicyForm { StartedFrom = new TimeOnly(8, 0) });
+    private void RemovePolicy(int idx) { if (editing is not null && idx >= 0 && idx < editing.Policies.Count) editing.Policies.RemoveAt(idx); }
 
-    private string FormatMinutes(int mins) => mins >= 60 ? $"{mins/60}{Loc.T("shifts.hoursAbbr")} {mins%60}{Loc.T("shifts.minsAbbr")}" : $"{mins}{Loc.T("shifts.min")}";
+    private void AddExceptionDay() => editing?.ExtensionDays.Add(new ExceptionDayForm { DayIndex = 5, End = new TimeOnly(12, 0) });
+    private void RemoveExceptionDay(int idx) { if (editing is not null && idx >= 0 && idx < editing.ExtensionDays.Count) editing.ExtensionDays.RemoveAt(idx); }
+
+    private static readonly DayOfWeek[] AllDays =
+    {
+        DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday
+    };
+
+    private string DayName(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Saturday => Loc.T("shifts.saturday"),
+        DayOfWeek.Sunday => Loc.T("shifts.sunday"),
+        DayOfWeek.Monday => Loc.T("shifts.monday"),
+        DayOfWeek.Tuesday => Loc.T("shifts.tuesday"),
+        DayOfWeek.Wednesday => Loc.T("shifts.wednesday"),
+        DayOfWeek.Thursday => Loc.T("shifts.thursday"),
+        _ => Loc.T("shifts.friday")
+    };
+
+    private string FormatMinutes(int mins) => mins >= 60 ? $"{mins / 60}{Loc.T("shifts.hoursAbbr")} {mins % 60}{Loc.T("shifts.minsAbbr")}" : $"{mins}{Loc.T("shifts.min")}";
 
     private async Task Save()
     {
@@ -250,14 +360,32 @@
         }
         var req = new ShiftSaveRequest
         {
-            Name = editing.Name, Start = editing.Start, End = editing.End, LateGracePeriod = editing.LateGracePeriod,
+            Name = editing.Name,
+            Start = editing.Start,
+            End = editing.End,
+            LateGracePeriod = editing.LateGracePeriod,
+            EarlyGracePeriod = editing.EarlyGracePeriod,
             ShiftPolicyCommands = editing.Policies.Select(p => new ShiftPolicySaveRequest
             {
                 Id = p.Id == Guid.Empty ? null : p.Id,
                 StartedFrom = p.StartedFrom,
                 PeriodInMinutes = p.PeriodInMinutes,
                 ValueInMinutes = p.ValueInMinutes
-            }).ToList()
+            }).ToList(),
+            CreateExceptionDayCommands = isEdit
+                ? new List<CreateExceptionDaySaveRequest>()
+                : editing.ExtensionDays.Select(e => new CreateExceptionDaySaveRequest
+                {
+                    Day = (DayOfWeek)e.DayIndex,
+                    End = e.End
+                }).ToList(),
+            UpdateExceptionDayCommands = isEdit
+                ? editing.ExtensionDays.Select(e => new UpdateExceptionDaySaveRequest
+                {
+                    Day = (DayOfWeek)e.DayIndex,
+                    End = e.End
+                }).ToList()
+                : new List<UpdateExceptionDaySaveRequest>()
         };
         try
         {
@@ -289,11 +417,13 @@
         public TimeOnly Start { get; set; }
 
         public int LateGracePeriod { get; set; }
+        public int EarlyGracePeriod { get; set; }
 
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "End time is required.")]
         public TimeOnly End { get; set; }
 
         public List<ShiftPolicyForm> Policies { get; set; } = new();
+        public List<ExceptionDayForm> ExtensionDays { get; set; } = new();
     }
 
     private sealed class ShiftPolicyForm
@@ -307,6 +437,12 @@
         public int ValueHours { get; set; }
         public int ValueMinutes { get; set; }
         public int ValueInMinutes => ValueHours * 60 + ValueMinutes;
+    }
+
+    private sealed class ExceptionDayForm
+    {
+        public int DayIndex { get; set; } = (int)DayOfWeek.Saturday;
+        public TimeOnly End { get; set; } = new TimeOnly(12, 0);
     }
 
     private bool CanView => Easy("Hr.Shifts.View");

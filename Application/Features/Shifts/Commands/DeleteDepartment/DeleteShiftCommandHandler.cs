@@ -21,6 +21,8 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.DeleteShift
         {
             var Shift = await _unitOfWork.Repository<Shift>()
                 .Query(d => d.Id == request.Id)
+                .Include(d => d.ShiftPolicyies)
+                .Include(d => d.ExceptionDays)
                 .FirstAsync(cancellationToken);
 
             _unitOfWork.Repository<Shift>().Delete(Shift);

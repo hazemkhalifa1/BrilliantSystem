@@ -116,6 +116,14 @@ public static class Permissions
         public const string Update = "Hr.Shifts.Update";
         public const string Delete = "Hr.Shifts.Delete";
     }
+
+    public static class ExitPermits
+    {
+        public const string View = "Hr.ExitPermits.View";
+        public const string Create = "Hr.ExitPermits.Create";
+        public const string Update = "Hr.ExitPermits.Update";
+        public const string Delete = "Hr.ExitPermits.Delete";
+    }
     public static class Workflows
     {
         public const string View = "Workflows.View";
@@ -265,7 +273,8 @@ public static class Permissions
             P(DocTypes.View), P(DocTypes.Create), P(DocTypes.Update), P(DocTypes.Delete),
             P(Leaves.View), P(Leaves.Create), P(Leaves.Update), P(Leaves.Delete),
             P(Attendance.View), P(Attendance.Create), P(Attendance.Update), P(Attendance.Delete),
-            P(Shifts.View), P(Shifts.Create), P(Shifts.Update), P(Shifts.Delete)),
+            P(Shifts.View), P(Shifts.Create), P(Shifts.Update), P(Shifts.Delete),
+            P(ExitPermits.View), P(ExitPermits.Create), P(ExitPermits.Update), P(ExitPermits.Delete)),
 
         Group("Manufacturing", "MANUFACTURING",
             P(Bom.View), P(Bom.Create), P(Bom.Update), P(Bom.Delete)),

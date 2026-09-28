@@ -78,11 +78,12 @@ namespace BrilliantSystem.Infrastructure.Services
             if (logs.Count == 0)
                 return 0;
 
-            var Shifts = await _unitOfWork.Repository<Shift>().Query().Include(s => s.ShiftPolicyies).ToListAsync(cancellationToken);
+            var Shifts = await _unitOfWork.Repository<Shift>().Query().Include(s => s.ShiftPolicyies).Include(s => s.ExceptionDays).ToListAsync(cancellationToken);
 
-            var EmployeeMap = await _unitOfWork.Repository<Employee>()
+            var Employees = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.EmployeeCode != null)
-                .ToDictionaryAsync(e => e.Id, e => new { employeecode = e.EmployeeCode!, shiftId = e.ShiftId }, cancellationToken);
+                .Include(e => e.ExitPermits)
+                .ToListAsync(cancellationToken);
             // Group by (EmployeeCode, Date-only).
             var grouped = logs
                 .Where(l => l.EmployeeCode != null)
@@ -100,58 +101,86 @@ namespace BrilliantSystem.Infrastructure.Services
 
             foreach (var grp in grouped)
             {
-                var times = grp
-                    .Select(l => l.DateTime)
-                    .OrderBy(t => t)
-                    .ToList();
+                var times = grp.Select(l => l.DateTime).OrderBy(t => t).ToList();
 
-                DateTime? timeIn = times.First();
+                DateTime timeIn = times.First();
                 DateTime? timeOut = times.Count > 1 ? times.Last() : null;
-
-                AttendanceDailyStatus status = timeOut.HasValue
-                    ? AttendanceDailyStatus.Present
-                    : AttendanceDailyStatus.MissingPunch;
 
                 var date = DateOnly.FromDateTime(grp.Key.Date.Date);
 
+                // ===== 1) هات الموظف والشيفت =====
+                var employee = Employees.FirstOrDefault(kv => kv.EmployeeCode == grp.Key.EmployeeCode);
+                var shift = Shifts?.FirstOrDefault(s => s.Id == employee?.ShiftId);
+
+                if (shift is null)
+                {
+                    _logger.LogError("Employee With code {employeecode} doesn't have Shift", employee?.EmployeeCode);
+                    shift = Shifts?.First();
+                }
+
+                // ===== 2) احسب Late =====
+                TimeSpan lateTime = TimeSpan.Zero;
+                var timeInTimeOnly = TimeOnly.FromDateTime(timeIn.AddSeconds(-timeIn.Second));
+                var exitPermit = employee?.ExitPermits.FirstOrDefault(e => e.ExitPermitDate == date);
+
+                if (exitPermit is not null)
+                {
+                    if (exitPermit.Type == ExitPermitType.In)
+                        timeInTimeOnly = timeInTimeOnly.AddHours(-exitPermit.Houers);
+                    else if (exitPermit.Type == ExitPermitType.Out && timeOut.HasValue)
+                        timeOut = timeOut.Value.AddHours(-exitPermit.Houers);
+                }
+
+
+                if (timeInTimeOnly > shift.Start.AddMinutes(shift.LateGracePeriod))
+                {
+                    foreach (var policy in shift.ShiftPolicyies)
+                    {
+                        if (timeInTimeOnly > policy.StartedFrom.AddMinutes(policy.PeriodInMinutes))
+                            continue;
+                        else if (timeInTimeOnly > policy.StartedFrom)
+                            lateTime += TimeSpan.FromMinutes(policy.ValueInMinutes);
+                    }
+                }
+
+                // ===== 3) احسب Status =====
+                AttendanceDailyStatus status;
+                if (!timeOut.HasValue)
+                {
+                    status = AttendanceDailyStatus.MissingPunch;
+                }
+                else
+                {
+                    var shiftEndTime = shift.ExceptionDays
+                        .Where(e => timeOut.Value.DayOfWeek == e.Day)
+                        .Select(e => (TimeOnly?)e.End)
+                        .FirstOrDefault();
+
+                    var endTime = shiftEndTime ?? shift.End;
+
+                    status = TimeOnly.FromDateTime(timeOut.Value) < endTime.AddMinutes(-shift.EarlyGracePeriod)
+                        ? lateTime > TimeSpan.Zero ?
+                            AttendanceDailyStatus.LateAndEarlyOut :
+                            AttendanceDailyStatus.EarlyOut
+                        : lateTime > TimeSpan.Zero ?
+                        AttendanceDailyStatus.Late :
+                        AttendanceDailyStatus.Present;
+                }
+
+                // ===== 4) Update أو Insert =====
                 if (existingMap.TryGetValue((grp.Key.EmployeeCode, date), out var row))
                 {
                     row.TimeIn = timeIn;
                     row.TimeOut = timeOut;
                     row.Status = status;
+                    row.TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero;
                 }
                 else
                 {
-                    var employee = EmployeeMap.FirstOrDefault(kv => kv.Value.employeecode == grp.Key.EmployeeCode);
-                    var shift = Shifts?.FirstOrDefault(s => s.Id == employee.Value?.shiftId);
-
-                    if (shift is null)
-                    {
-                        _logger.LogError("Employee With code {employeecode} doesn't have Shift", employee.Value?.employeecode);
-                        shift = Shifts.First();
-                    }
-
-                    TimeSpan lateTime = TimeSpan.Zero;
-                    var timeInTimeOnly = TimeOnly.FromDateTime(timeIn.Value);
-                    var ti = timeInTimeOnly.Add(TimeSpan.FromSeconds(-timeInTimeOnly.Second));
-                    if (ti > shift.Start.AddMinutes(shift.LateGracePeriod))
-                    {
-                        foreach (var policy in shift.ShiftPolicyies)
-                        {
-                            if (timeInTimeOnly > policy.StartedFrom.AddMinutes(policy.PeriodInMinutes))
-                            {
-                                continue;
-                            }
-                            else if (timeInTimeOnly > policy.StartedFrom)
-                            {
-                                lateTime += TimeSpan.FromMinutes(policy.ValueInMinutes);
-                            }
-                        }
-                    }
                     await _unitOfWork.Repository<DailyAttendanceLog>().AddAsync(new DailyAttendanceLog
                     {
                         EmployeeCode = grp.Key.EmployeeCode,
-                        EmployeeId = employee.Key == Guid.Empty ? null : employee.Key,
+                        EmployeeId = employee?.Id == Guid.Empty ? null : employee?.Id,
                         Date = date,
                         TimeIn = timeIn,
                         TimeOut = timeOut,

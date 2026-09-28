@@ -1,10 +1,11 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Common.Dtos;
+using BrilliantSystem.Application.Features.Requests.Commands.AcceptRequest;
+using BrilliantSystem.Application.Features.Requests.Commands.RejectRequest;
 using BrilliantSystem.Application.Features.Requests.Queries.GetAllRequests;
 using BrilliantSystem.Application.Features.Requests.Queries.GetRequestById;
 using BrilliantSystem.Application.Features.Requests.Queries.GetRequestsCount;
-using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -69,13 +70,13 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<bool>>> Accept(
             [FromRoute] Guid id,
-            [FromServices] IRequestService requestService,
             CancellationToken cancellationToken)
         {
             var approverId = CurrentUserId;
             if (approverId == Guid.Empty)
                 return BadRequest(ApiResponse<bool>.FailureResult("Unable to resolve approver identity."));
-            var result = await requestService.AcceptRequestAsync(id, approverId, cancellationToken);
+            var roleName = User.FindAll(ClaimTypes.Role).Select(c => c.Value).FirstOrDefault();
+            var result = await Mediator.Send(new AcceptRequestCommand(id, approverId, roleName), cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Request accepted."));
         }
 
@@ -86,13 +87,13 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<bool>>> Reject(
             [FromRoute] Guid id,
-            [FromServices] IRequestService requestService,
             CancellationToken cancellationToken)
         {
             var approverId = CurrentUserId;
             if (approverId == Guid.Empty)
                 return BadRequest(ApiResponse<bool>.FailureResult("Unable to resolve approver identity."));
-            var result = await requestService.RejectRequestAsync(id, approverId, cancellationToken);
+            var roleName = User.FindAll(ClaimTypes.Role).Select(c => c.Value).FirstOrDefault();
+            var result = await Mediator.Send(new RejectRequestCommand(id, approverId, roleName), cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Request rejected."));
         }
     }

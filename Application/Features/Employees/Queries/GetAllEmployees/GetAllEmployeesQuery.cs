@@ -6,6 +6,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
     public record GetAllEmployeesQuery : IQuery<PagedResult<EmployeeDto>>
     {
         public string? Search { get; set; }
+        public DateOnly from { get; set; }
+        public DateOnly? to { get; set; }
         public Guid? DepartmentId { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 20;

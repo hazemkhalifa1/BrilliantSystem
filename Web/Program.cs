@@ -83,6 +83,7 @@ builder.Services.AddScoped<HiringDocTypeService>();
 builder.Services.AddScoped<HiringDocService>();
 builder.Services.AddScoped<EmployeeDocService>();
 builder.Services.AddScoped<LeaveService>();
+builder.Services.AddScoped<ExitPermitService>();
 builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
 builder.Services.AddScoped<AttendanceService>();

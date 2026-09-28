@@ -42,25 +42,13 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
                 throw new NotFoundException("Shift Not Found");
             }
 
-var DalyAttendance = await _unitOfWork.Repository<DailyAttendanceLog>()
-                .GetAsync(d =>
-                    d.EmployeeId == request.Id &&
-                    d.Date >= request.from &&
-                    (!request.to.HasValue || d.Date <= request.to.Value));
+            var DalyAttendance = await _unitOfWork.Repository<DailyAttendanceLog>()
+                            .GetAsync(d =>
+                                d.EmployeeId == request.Id &&
+                                d.Date >= request.from &&
+                                (!request.to.HasValue || d.Date <= request.to.Value));
 
             employee.TotalAttendance = DalyAttendance.Count();
-
-            employee.TotalLate = DalyAttendance
-                .Where(d => d.TimeIn.HasValue)
-                .Select(d =>
-                {
-                    var timeIn = TimeOnly.FromDateTime(d.TimeIn.Value);
-                    var graceEnd = shift.Start.AddMinutes(shift.LateGracePeriod);
-                    return timeIn > graceEnd
-                        ? (timeIn - graceEnd)
-                        : TimeSpan.Zero;
-                })
-                .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
 
             employee.TotalLate = DalyAttendance
                 .Where(d => d.TotalLate != TimeSpan.Zero).Aggregate(TimeSpan.Zero, (acc, t) => acc + t.TotalLate);

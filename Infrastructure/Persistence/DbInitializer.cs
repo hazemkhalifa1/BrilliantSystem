@@ -100,22 +100,19 @@ public static class DbInitializer
                 .Select(c => c.Value)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            // A role that already has permission claims has been customized
-            // (by the UI or a previous baseline run). Never touch it again.
-            if (existing.Count > 0) continue;
-
             var desired = roleName == Roles.Admin
                 ? allPermissions
                 : allPermissions.Where(n => n.EndsWith($".{Permissions.View}", StringComparison.OrdinalIgnoreCase))
                     .Concat(new[] { Permissions.LeaveRequests.Create, Permissions.LeaveRequests.Cancel })
                     .ToArray();
 
-            foreach (var permission in desired)
+            // Seed full baseline when role has no claims yet.
+            // When role already customized, only add *missing* permissions (e.g. new ExitPermits)
+            // so manual edits are preserved but new features are auto-granted.
+            var missing = desired.Where(p => !existing.Contains(p)).ToArray();
+            foreach (var permission in missing)
             {
-                if (!existing.Contains(permission))
-                {
-                    await roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, permission));
-                }
+                await roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, permission));
             }
         }
     }

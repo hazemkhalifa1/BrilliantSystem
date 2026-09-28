@@ -35,20 +35,32 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
             oldEntity.Start = request.Start;
             oldEntity.End = request.End;
             oldEntity.LateGracePeriod = request.LateGracePeriod;
+            oldEntity.EarlyGracePeriod = request.EarlyGracePeriod;
 
             // Load existing policies for this shift (tracked)
             var existingPolicies = await _unitOfWork.Repository<ShiftPolicy>()
                 .Query(p => p.ShiftId == oldEntity.Id)
                 .ToListAsync(cancellationToken);
+            var existingExceptionDay = await _unitOfWork.Repository<ExceptionDay>()
+                .Query(p => p.ShiftId == oldEntity.Id)
+                .ToListAsync(cancellationToken);
+
 
             var incoming = request.ShiftPolicyCommands ?? new List<UpdateShiftPolicyCommand>();
+            var incomingExceptionDay = request.UpdateExceptionDayCommands ?? new List<UpdateExceptionDayCommand>();
             var incomingIds = incoming.Where(p => p.Id.HasValue).Select(p => p.Id!.Value).ToHashSet();
+            var incomingExceptionDayIds = incomingExceptionDay.Where(p => p.Id.HasValue).Select(p => p.Id!.Value).ToHashSet();
             var existingIds = existingPolicies.Select(p => p.Id).ToHashSet();
+            var existingExceptionDayIds = existingExceptionDay.Select(p => p.Id).ToHashSet();
 
             // 1) Ids to remove: existing not in incoming
             var idsToRemove = existingPolicies.Where(p => !incomingIds.Contains(p.Id)).ToList();
             foreach (var r in idsToRemove)
                 _unitOfWork.Repository<ShiftPolicy>().Delete(r);
+
+            var ExceptionDayIdsToRemove = existingExceptionDay.Where(p => !incomingIds.Contains(p.Id)).ToList();
+            foreach (var r in ExceptionDayIdsToRemove)
+                _unitOfWork.Repository<ExceptionDay>().Delete(r);
 
             // 2) Ids to update: incoming that matches existing
             var toUpdate = incoming.Where(p => p.Id.HasValue && existingIds.Contains(p.Id.Value)).ToList();
@@ -61,6 +73,15 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
                 _unitOfWork.Repository<ShiftPolicy>().Update(entity);
             }
 
+            var ExceptionDayToUpdate = incomingExceptionDay.Where(p => p.Id.HasValue && existingExceptionDayIds.Contains(p.Id.Value)).ToList();
+            foreach (var upd in ExceptionDayToUpdate)
+            {
+                var entity = existingExceptionDay.First(p => p.Id == upd.Id!.Value);
+                entity.End = upd.End;
+                entity.Day = upd.Day;
+                _unitOfWork.Repository<ExceptionDay>().Update(entity);
+            }
+
             // 3) To add: incoming without Id or Id not in existing (new)
             var toAdd = incoming.Where(p => !p.Id.HasValue || !existingIds.Contains(p.Id.Value)).ToList();
             foreach (var add in toAdd)
@@ -71,6 +92,17 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
                     StartedFrom = add.StartedFrom,
                     PeriodInMinutes = add.PeriodInMinutes,
                     ValueInMinutes = add.ValueInMinutes
+                }, cancellationToken);
+            }
+
+            var ExceptionDayToAdd = incomingExceptionDay.Where(p => !p.Id.HasValue || !existingExceptionDayIds.Contains(p.Id.Value)).ToList();
+            foreach (var add in ExceptionDayToAdd)
+            {
+                await _unitOfWork.Repository<ExceptionDay>().AddAsync(new ExceptionDay
+                {
+                    ShiftId = oldEntity.Id,
+                    End = add.End,
+                    Day = add.Day,
                 }, cancellationToken);
             }
 

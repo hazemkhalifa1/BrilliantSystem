@@ -705,6 +705,74 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("EmployeeHiringDoc");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ExceptionDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("End")
+                        .HasColumnType("time");
+
+                    b.Property<Guid>("ShiftId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("ExceptionDay");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ExitPermit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("ExitPermitDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Houers")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("RequestId");
+
+                    b.ToTable("ExitPermit");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.HiringDoc", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1376,6 +1444,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("EarlyGracePeriod")
+                        .HasColumnType("int");
 
                     b.Property<TimeOnly>("End")
                         .HasColumnType("time");
@@ -2056,6 +2127,34 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("HiringDoc");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ExceptionDay", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Shift", "Shift")
+                        .WithMany("ExceptionDays")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ExitPermit", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Employee", "Employee")
+                        .WithMany("ExitPermits")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Request", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Request");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.HiringDoc", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.HiringDocType", "HiringDocType")
@@ -2632,6 +2731,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Navigation("EmployeeHiringDocs");
 
+                    b.Navigation("ExitPermits");
+
                     b.Navigation("LeaveRecords");
                 });
 
@@ -2683,6 +2784,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Shift", b =>
                 {
                     b.Navigation("Employees");
+
+                    b.Navigation("ExceptionDays");
 
                     b.Navigation("ShiftPolicyies");
                 });

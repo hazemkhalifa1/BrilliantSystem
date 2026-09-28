@@ -52,6 +52,7 @@ namespace BrilliantSystem.Domain.Entities
         public ApplicationUser ApplicationUser { get; set; } = null!;
 
         public List<LeaveRecord> LeaveRecords { get; set; } = null!;
+        public List<ExitPermit> ExitPermits { get; set; } = null!;
         public List<DailyAttendanceLog> DailyAttendanceLogs { get; set; } = null!;
 
         // Additional Properties

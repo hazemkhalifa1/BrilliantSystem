@@ -75,11 +75,13 @@
                                         <div class="perm-group__body">
                                             @foreach (var perm in group.Permissions)
                                             {
-                                                var shortPerm = perm.Contains('.') ? perm.Split('.').Last() : perm;
-                                                var module = perm.Split('.')[0];
+                                                var parts = perm.Split('.');
+                                                var action = parts.Last();
+                                                var subModule = parts.Length >= 3 ? string.Join(".", parts[1..^1]) : (parts.Length == 2 ? parts[0] : "");
+                                                var displaySub = string.IsNullOrEmpty(subModule) ? parts[0] : subModule;
                                                 <label class="check" title="@perm">
                                                     <input type="checkbox" checked="@IsChecked(perm)" @onchange="e => OnToggle(perm, e.Value is true)" />
-                                                    <span class="mono perm-group__label"><span class="muted" style="font-size:9px;">@module.</span>@shortPerm</span>
+                                                    <span class="mono perm-group__label"><span class="muted" style="font-size:9px;">@displaySub.ToUpper().</span>@action.ToUpper()</span>
                                                 </label>
                                             }
                                         </div>

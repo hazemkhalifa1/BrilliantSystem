@@ -51,6 +51,10 @@
 
     <!-- ============ FORM PANE ============ -->
     <main class="lgx-pane">
+        <button type="button" class="lang-toggle mono lgx-lang-pos" @onclick="ToggleLang" title="Switch language">
+            <span>@(Loc.IsEnglish ? "AR" : "EN")</span>
+        </button>
+
         <div class="lgx-card">
             <div class="lgx-card__head">
                 <span class="lgx-card__head-title">@Loc.T("portalLogin.employeeLogin")</span>
@@ -111,6 +115,8 @@
     public StatusBar status = default!;
 
     private void TogglePassword() => _showPassword = !_showPassword;
+
+    private async Task ToggleLang() => await Loc.ToggleAsync();
 
     private sealed class LoginModel
     {

@@ -1,0 +1,297 @@
+@page "/hr/exit-permits"
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject ExitPermitService Api
+@inject EmployeeService Employees
+
+<PageTitle>@Loc.T("exitPermits.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("exitPermits.kicker")</div>
+            <h1 class="page__title">@Loc.T("exitPermits.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("exitPermits.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("common.noAccess")</div>
+    }
+    else
+    {
+        @if (editing is not null)
+        {
+            <div class="modal-backdrop" @onclick="CloseEditor">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? Loc.T("exitPermits.editTitle") : Loc.T("exitPermits.newTitle"))</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <div class="modal__body">
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
+                            <div class="field">
+                                <label class="label">@Loc.T("exitPermits.employee") *</label>
+                                <InputSelect @bind-Value="employeeIdString" class="input mono">
+                                    <option value="">@Loc.T("exitPermits.selectEmployee")</option>
+                                    @foreach (var e in employeeOptions)
+                                    {
+                                        <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("exitPermits.date") *</label>
+                                <InputDate Type="InputDateType.Date" @bind-Value="editing.ExitPermitDate" class="input mono" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("exitPermits.type") *</label>
+                                <InputSelect TValue="int" @bind-Value="editing.Type" class="input mono">
+                                    <option value="0">IN</option>
+                                    <option value="1">OUT</option>
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("exitPermits.houers") *</label>
+                                <InputNumber @bind-Value="editing.Houers" class="input mono" />
+                            </div>
+                            <div class="field field--grow field--wide">
+                                <label class="label">@Loc.T("exitPermits.notes")</label>
+                                <InputText @bind-Value="editing.Notes" class="input" />
+                            </div>
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">@Loc.T("exitPermits.records", items.Count, page)</span>
+                <div class="toolbar">
+                    @if (!string.IsNullOrWhiteSpace(search) || dateSearch.HasValue)
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("common.clear")</button>
+                    }
+                    <div class="field field--inline">
+                        <input class="input input--sm mono" placeholder="@Loc.T("exitPermits.search")" value="@search" @oninput="OnSearchInput" />
+                    </div>
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("common.date")</label>
+                        <input type="date" class="input input--sm mono" value="@dateSearchStr" @onchange="OnDateSearchChange" />
+                    </div>
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <div class="empty mono">@Loc.T("exitPermits.loading")</div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("exitPermits.empty")</div>
+            }
+            else
+            {
+                <div class="table-wrap"><table class="table table--center">
+                    <thead><tr><th>@Loc.T("exitPermits.thEmployee")</th><th>@Loc.T("exitPermits.thDate")</th><th>@Loc.T("exitPermits.thType")</th><th>@Loc.T("exitPermits.thHouers")</th><th>@Loc.T("exitPermits.thNotes")</th><th>@Loc.T("exitPermits.thStatus")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("exitPermits.thActions")</th>}</tr></thead>
+                    <tbody>
+                        @foreach (var l in items)
+                        {
+                            <tr>
+                                <td>@l.EmployeeName</td>
+                                <td class="mono">@l.ExitPermitDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="badge badge--black mono">@(l.Type == 0 ? "IN" : "OUT")</span></td>
+                                <td class="mono">@l.Houers</td>
+                                <td>@l.Notes</td>
+                                <td><RequestStatusBadge Status="l.Stutas" /></td>
+                                @if(CanUpdate||CanDelete){
+                                <td class="actions">
+                                    @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">@Loc.T("common.edit")</button>}
+                                    @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">@Loc.T("common.delete")</button>}
+                                </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table></div>
+            }
+
+            <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+        </section>
+    }
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private static readonly (int Value, string Label)[] Types =
+    {
+        (0, "IN"), (1, "OUT")
+    };
+
+    private List<ExitPermitDto> items = new();
+    private List<EmployeeDto> employeeOptions = new();
+
+    private bool loading = true;
+    private string search = string.Empty;
+    private DateOnly? dateSearch;
+    private string? dateSearchStr;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    private ExitPermitForm? editing;
+    private bool isEdit;
+    private string employeeIdString = string.Empty;
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { employeeOptions = (await Employees.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        catch { }
+        await Load();
+    }
+
+    private void CloseEditor() => editing = null;
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            var paged = await Api.GetAllAsync(search, dateSearch, null, page, PageSize);
+            items = paged?.Items ?? new();
+            hasNext = paged?.HasNext ?? false;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate()
+    {
+        if (!CanCreate) return;
+        isEdit = false;
+        editing = new ExitPermitForm();
+        employeeIdString = string.Empty;
+    }
+
+    private void OpenEdit(ExitPermitDto l)
+    {
+        if (!CanUpdate) return;
+        isEdit = true;
+        editing = new ExitPermitForm
+        {
+            Id = l.Id,
+            ExitPermitDate = l.ExitPermitDate,
+            Type = l.Type,
+            Houers = l.Houers,
+            Notes = l.Notes
+        };
+        employeeIdString = string.Empty;
+        status.Info("Editing record: re-select the employee.");
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            if (!Guid.TryParse(employeeIdString, out var empId)) throw new ApiException("Employee is required.");
+
+            var req = new ExitPermitSaveRequest
+            {
+                EmployeeId = empId,
+                ExitPermitDate = editing.ExitPermitDate,
+                Type = editing.Type,
+                Houers = editing.Houers,
+                Notes = editing.Notes
+            };
+
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? Loc.T("exitPermits.updated") : Loc.T("exitPermits.created"));
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(ExitPermitDto l)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("exitPermits.deleteTitle"), string.Format(Loc.T("exitPermits.deleteConfirm"), l.EmployeeName, l.ExitPermitDate.ToString("yyyy-MM-dd")), async () =>
+        {
+            try { await Api.DeleteAsync(l.Id); status.Success(Loc.T("exitPermits.deleted")); await Load(); }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+
+    private async Task OnDateSearchChange(ChangeEventArgs ev)
+    {
+        var val = ev.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            dateSearch = null;
+            dateSearchStr = null;
+        }
+        else if (DateOnly.TryParse(val, out var d))
+        {
+            dateSearch = d;
+            dateSearchStr = val;
+        }
+        page = 1;
+        await Load();
+    }
+
+    private async Task ClearFilters()
+    {
+        search = string.Empty;
+        dateSearch = null;
+        dateSearchStr = null;
+        page = 1;
+        await Load();
+    }
+
+    private sealed class ExitPermitForm
+    {
+        public Guid Id { get; set; }
+        public DateOnly ExitPermitDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+        public int Type { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(1, 12, ErrorMessage = "Hours must be between 1 and 12.")]
+        public int Houers { get; set; } = 1;
+        public string Notes { get; set; } = string.Empty;
+    }
+
+    private bool CanView => Easy("Hr.ExitPermits.View");
+    private bool CanCreate => Easy("Hr.ExitPermits.Create");
+    private bool CanUpdate => Easy("Hr.ExitPermits.Update");
+    private bool CanDelete => Easy("Hr.ExitPermits.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", p) == true;
+}

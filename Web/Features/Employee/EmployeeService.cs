@@ -7,8 +7,13 @@ public class EmployeeService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
 
-    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
-        => api.GetAsync<PagedDto<EmployeeDto>>($"Employee?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var query = new PagedQuery(search, page, pageSize).ToQueryString();
+        if (from.HasValue) query += $"&from={from.Value:yyyy-MM-dd}";
+        if (to.HasValue) query += $"&to={to.Value:yyyy-MM-dd}";
+        return api.GetAsync<PagedDto<EmployeeDto>>($"Employee?{query}", ct);
+    }
 
     public Task<PagedDto<EmployeeDto>?> GetByDepartmentAsync(Guid departmentId, CancellationToken ct = default)
         => api.GetAsync<PagedDto<EmployeeDto>>($"Employee?departmentId={departmentId}&pageSize=500", ct);

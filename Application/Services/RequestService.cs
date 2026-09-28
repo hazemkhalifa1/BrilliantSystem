@@ -17,12 +17,14 @@ namespace BrilliantSystem.Application.Services
         private readonly ILogger<RequestService> _logger;
         private readonly INotificationService _notification;
         private readonly RoleManager<IdentityRole<Guid>> _roleManager;
-        public RequestService(IUnitOfWork unitOfWork, ILogger<RequestService> logger, INotificationService notification, RoleManager<IdentityRole<Guid>> roleManager)
+        private readonly UserManager<ApplicationUser> _userManager;
+        public RequestService(IUnitOfWork unitOfWork, ILogger<RequestService> logger, INotificationService notification, RoleManager<IdentityRole<Guid>> roleManager, UserManager<ApplicationUser> userManager)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _notification = notification;
             _roleManager = roleManager;
+            _userManager = userManager;
         }
         public async Task<RequestDto> GetRequestByIdAsync(Guid requestId, CancellationToken cancellationToken = default)
         {
@@ -52,10 +54,7 @@ namespace BrilliantSystem.Application.Services
             var roleId = await _roleManager.Roles.Where(r => r.Name == roleName).Select(r => r.Id).FirstOrDefaultAsync();
             var query = _unitOfWork.Repository<Request>().Query();
 
-            if (roleId != Guid.Empty && roleName == "Admin")
-            {
-
-            }
+            if (roleId != Guid.Empty && roleName == "Admin") { }
             else
             {
                 query = query.Where(r =>
@@ -111,7 +110,7 @@ namespace BrilliantSystem.Application.Services
 
         }
 
-        public async Task<bool> AcceptRequestAsync(Guid requestId, Guid approverId, CancellationToken cancellationToken = default)
+        public async Task<bool> AcceptRequestAsync(Guid requestId, Guid approverId, string roleName, CancellationToken cancellationToken = default)
         {
             // Get Request
             var request = await _unitOfWork.Repository<Request>()
@@ -159,9 +158,30 @@ namespace BrilliantSystem.Application.Services
                 throw new InvalidOperationException($"Approver ID {approverId} is not assigned to the current workflow step for workflow instance ID: {workflowInstance.Id}");
             }
 
+            var approvedByDepartment = await _unitOfWork.Repository<Employee>().Query(e => e.ApplicationUserId == approverId).Select(e => e.DepartmentId).FirstOrDefaultAsync(cancellationToken);
+
+            if (approvedByDepartment != Guid.Empty && currentStep.TargetType == ApprovalTargetType.Department && currentStep.AssignedDepartmentId != approvedByDepartment)
+            {
+                _logger.LogWarning("Approver ID {ApproverId} is not assigned to the current workflow step for workflow instance ID: {WorkflowInstanceId}", approverId, workflowInstance.Id);
+                throw new InvalidOperationException($"Approver ID {approverId} is not assigned to the current workflow step for workflow instance ID: {workflowInstance.Id}");
+            }
+
+            if (roleName != "Admin")
+            {
+                var roleId = await _roleManager.Roles.Where(r => r.Name == roleName).Select(r => r.Id).FirstOrDefaultAsync();
+
+                if (currentStep.TargetType == ApprovalTargetType.Role && currentStep.WorkflowStep.RoleId != roleId)
+                {
+                    _logger.LogWarning("Approver ID {ApproverId} is not assigned to the current workflow step for workflow instance ID: {WorkflowInstanceId}", approverId, workflowInstance.Id);
+                    throw new InvalidOperationException($"Approver ID {approverId} is not assigned to the current workflow step for workflow instance ID: {workflowInstance.Id}");
+                }
+            }
+
             using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+
             try
             {
+
                 // approve the current step
                 currentStep.Status = WorkflowInstanceStepStatus.Approved;
                 currentStep.ActionedAt = DateTime.UtcNow;
@@ -231,7 +251,7 @@ namespace BrilliantSystem.Application.Services
                         await _notification.SendToUserAsync(workflowStep.UserId.Value, title, message, cancellationToken);
                     break;
                 case ApprovalTargetType.Department:
-                    var departmentId = request.RequestType == RequestType.LeaveRequest ? step.AssignedDepartmentId : step.WorkflowStep.DepartmentId;
+                    var departmentId = (request.RequestType == RequestType.LeaveRequest || request.RequestType == RequestType.ExitPermit) ? step.AssignedDepartmentId : step.WorkflowStep.DepartmentId;
                     if (departmentId.HasValue)
                         await _notification.SendToDepartmentAsync(departmentId.Value, title, message, cancellationToken);
                     break;
@@ -417,7 +437,7 @@ namespace BrilliantSystem.Application.Services
             }
         }
 
-        public async Task<bool> RejectRequestAsync(Guid requestId, Guid approverId, CancellationToken cancellationToken = default)
+        public async Task<bool> RejectRequestAsync(Guid requestId, Guid approverId, string roleName, CancellationToken cancellationToken = default)
         {
             // Get Request
             var request = await _unitOfWork.Repository<Request>()
@@ -461,6 +481,25 @@ namespace BrilliantSystem.Application.Services
             {
                 _logger.LogWarning("Approver ID {ApproverId} is not assigned to the current workflow step for workflow instance ID: {WorkflowInstanceId}", approverId, workflowInstance.Id);
                 throw new InvalidOperationException($"Approver ID {approverId} is not assigned to the current workflow step for workflow instance ID: {workflowInstance.Id}");
+            }
+
+            var rejectedByDepartment = await _unitOfWork.Repository<Employee>().Query(e => e.ApplicationUserId == approverId).Select(e => e.DepartmentId).FirstOrDefaultAsync(cancellationToken);
+
+            if (rejectedByDepartment != Guid.Empty && currentStep.TargetType == ApprovalTargetType.Department && currentStep.AssignedDepartmentId != rejectedByDepartment)
+            {
+                _logger.LogWarning("Approver ID {ApproverId} is not assigned to the current workflow step for workflow instance ID: {WorkflowInstanceId}", approverId, workflowInstance.Id);
+                throw new InvalidOperationException($"Approver ID {approverId} is not assigned to the current workflow step for workflow instance ID: {workflowInstance.Id}");
+            }
+
+            if (roleName != "Admin")
+            {
+                var roleId = await _roleManager.Roles.Where(r => r.Name == roleName).Select(r => r.Id).FirstOrDefaultAsync();
+
+                if (currentStep.TargetType == ApprovalTargetType.Role && currentStep.WorkflowStep.RoleId != roleId)
+                {
+                    _logger.LogWarning("Approver ID {ApproverId} is not assigned to the current workflow step for workflow instance ID: {WorkflowInstanceId}", approverId, workflowInstance.Id);
+                    throw new InvalidOperationException($"Approver ID {approverId} is not assigned to the current workflow step for workflow instance ID: {workflowInstance.Id}");
+                }
             }
 
             using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);

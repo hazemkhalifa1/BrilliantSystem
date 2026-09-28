@@ -2,8 +2,10 @@
 {
     public enum AttendanceDailyStatus
     {
-        Absent = 0,
+        EarlyOut = 0,
         Present = 1,
-        MissingPunch = 2
+        MissingPunch = 2,
+        Late = 3,
+        LateAndEarlyOut = 4
     }
 }

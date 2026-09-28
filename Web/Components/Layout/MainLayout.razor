@@ -14,47 +14,126 @@
         <nav class="nav">
             <div class="nav__section mono">/ @Loc.T("nav.operations")</div>
             <NavLink class="nav__link" href="/" Match="NavLinkMatch.All"><span class="nav__idx mono">01</span> @Loc.T("nav.dashboard")</NavLink>
-            @if (HasAny("Inventory")) {
+            @if (HasAny("Inventory"))
+            {
                 <div class="nav__section mono">/ @Loc.T("nav.inventory")</div>
-                @if (Has("Inventory.Products.View")) { <NavLink class="nav__link" href="/products"><span class="nav__idx mono">02</span> @Loc.T("nav.products")</NavLink> }
-                @if (Has("Inventory.Brands.View")) { <NavLink class="nav__link" href="/brands"><span class="nav__idx mono">03</span> @Loc.T("nav.brands")</NavLink> }
-                @if (Has("Inventory.Warehouses.View")) { <NavLink class="nav__link" href="/warehouses"><span class="nav__idx mono">04</span> @Loc.T("nav.warehouses")</NavLink> }
-                @if (Has("Inventory.Stock.View")) { <NavLink class="nav__link" href="/stock"><span class="nav__idx mono">05</span> @Loc.T("nav.stock")</NavLink> }
+                @if (Has("Inventory.Products.View"))
+                {
+                    <NavLink class="nav__link" href="/products"><span class="nav__idx mono">02</span> @Loc.T("nav.products")</NavLink>
+                }
+                @if (Has("Inventory.Brands.View"))
+                {
+                    <NavLink class="nav__link" href="/brands"><span class="nav__idx mono">03</span> @Loc.T("nav.brands")</NavLink>
+                }
+                @if (Has("Inventory.Warehouses.View"))
+                {
+                    <NavLink class="nav__link" href="/warehouses"><span class="nav__idx mono">04</span> @Loc.T("nav.warehouses")</NavLink>
+                }
+                @if (Has("Inventory.Stock.View"))
+                {
+                    <NavLink class="nav__link" href="/stock"><span class="nav__idx mono">05</span> @Loc.T("nav.stock")</NavLink>
+                }
             }
-            @if (HasAny("Hr")) {
+            @if (HasAny("Hr"))
+            {
                 <div class="nav__section mono">/ @Loc.T("nav.hr")</div>
-                @if (Has("Hr.Departments.View")) { <NavLink class="nav__link" href="/hr/departments"><span class="nav__idx mono">06</span> @Loc.T("nav.departments")</NavLink> }
-                @if (Has("Hr.Employees.View")) { <NavLink class="nav__link" href="/hr/employees"><span class="nav__idx mono">07</span> @Loc.T("nav.employees")</NavLink> }
-                @if (Has("Hr.DocTypes.View")) { <NavLink class="nav__link" href="/hr/doctypes"><span class="nav__idx mono">08</span> @Loc.T("nav.doctypes")</NavLink> }
-                @if (Has("Hr.Leaves.View")) { <NavLink class="nav__link" href="/hr/leaves"><span class="nav__idx mono">09</span> @Loc.T("nav.leaves")</NavLink> }
-                @if (Has("Hr.Attendance.View")) { <NavLink class="nav__link" href="/hr/attendance"><span class="nav__idx mono">10</span> @Loc.T("nav.attendance")</NavLink> }
-                @if (Has("Hr.Shifts.View")) { <NavLink class="nav__link" href="/hr/shifts"><span class="nav__idx mono">11</span> @Loc.T("nav.shifts")</NavLink> }
+                @if (Has("Hr.Departments.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/departments"><span class="nav__idx mono">06</span> @Loc.T("nav.departments")</NavLink>
+                }
+                @if (Has("Hr.Employees.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/employees"><span class="nav__idx mono">07</span> @Loc.T("nav.employees")</NavLink>
+                }
+                @if (Has("Hr.DocTypes.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/doctypes"><span class="nav__idx mono">08</span> @Loc.T("nav.doctypes")</NavLink>
+                }
+                @if (Has("Hr.Leaves.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/leaves"><span class="nav__idx mono">09</span> @Loc.T("nav.leaves")</NavLink>
+                }
+                @if (Has("Hr.ExitPermits.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/exit-permits"><span class="nav__idx mono">09b</span> @Loc.T("nav.exitPermits")</NavLink>
+                }
+                @if (Has("Hr.Attendance.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/attendance"><span class="nav__idx mono">10</span> @Loc.T("nav.attendance")</NavLink>
+                }
+                @if (Has("Hr.Shifts.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/shifts"><span class="nav__idx mono">11</span> @Loc.T("nav.shifts")</NavLink>
+                }
             }
-            @if (Has("Manufacturing.Bom.View")) {
+            @if (Has("Manufacturing.Bom.View"))
+            {
                 <div class="nav__section mono">/ @Loc.T("nav.manufacturing")</div>
                 <NavLink class="nav__link" href="/bom"><span class="nav__idx mono">11</span> @Loc.T("nav.bom")</NavLink>
             }
-            @if (HasAny("Finance")) {
+            @if (HasAny("Finance"))
+            {
                 <div class="nav__section mono">/ @Loc.T("nav.finance")</div>
-                @if (Has("Finance.ChartOfAccounts.View")) { <NavLink class="nav__link" href="/finance/chart-of-accounts"><span class="nav__idx mono">12</span> @Loc.T("nav.chart")</NavLink> }
-                @if (Has("Finance.Banks.View")) { <NavLink class="nav__link" href="/finance/banks"><span class="nav__idx mono">13</span> @Loc.T("nav.banks")</NavLink> }
-                @if (Has("Finance.BankAccounts.View")) { <NavLink class="nav__link" href="/finance/bank-accounts"><span class="nav__idx mono">14</span> @Loc.T("nav.bankAccounts")</NavLink> }
-                @if (Has("Finance.Customers.View")) { <NavLink class="nav__link" href="/finance/customers"><span class="nav__idx mono">15</span> @Loc.T("nav.customers")</NavLink> }
-                @if (Has("Finance.Suppliers.View")) { <NavLink class="nav__link" href="/finance/suppliers"><span class="nav__idx mono">16</span> @Loc.T("nav.suppliers")</NavLink> }
-                @if (Has("Finance.Cash.View")) { <NavLink class="nav__link" href="/finance/cash"><span class="nav__idx mono">17</span> @Loc.T("nav.cash")</NavLink> }
-                @if (Has("Finance.Advances.View")) { <NavLink class="nav__link" href="/finance/advances"><span class="nav__idx mono">18</span> @Loc.T("nav.advances")</NavLink> }
-                @if (Has("Finance.Journal.View")) { <NavLink class="nav__link" href="/finance/journal-entries"><span class="nav__idx mono">19</span> @Loc.T("nav.journal")</NavLink> }
-                @if (Has("Finance.ChartOfAccounts.View")) { <NavLink class="nav__link" href="/finance/trial-balance"><span class="nav__idx mono">20</span> @Loc.T("nav.trial")</NavLink> }
+                @if (Has("Finance.ChartOfAccounts.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/chart-of-accounts"><span class="nav__idx mono">12</span> @Loc.T("nav.chart")</NavLink>
+                }
+                @if (Has("Finance.Banks.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/banks"><span class="nav__idx mono">13</span> @Loc.T("nav.banks")</NavLink>
+                }
+                @if (Has("Finance.BankAccounts.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/bank-accounts"><span class="nav__idx mono">14</span> @Loc.T("nav.bankAccounts")</NavLink>
+                }
+                @if (Has("Finance.Customers.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/customers"><span class="nav__idx mono">15</span> @Loc.T("nav.customers")</NavLink>
+                }
+                @if (Has("Finance.Suppliers.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/suppliers"><span class="nav__idx mono">16</span> @Loc.T("nav.suppliers")</NavLink>
+                }
+                @if (Has("Finance.Cash.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/cash"><span class="nav__idx mono">17</span> @Loc.T("nav.cash")</NavLink>
+                }
+                @if (Has("Finance.Advances.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/advances"><span class="nav__idx mono">18</span> @Loc.T("nav.advances")</NavLink>
+                }
+                @if (Has("Finance.Journal.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/journal-entries"><span class="nav__idx mono">19</span> @Loc.T("nav.journal")</NavLink>
+                }
+                @if (Has("Finance.ChartOfAccounts.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/trial-balance"><span class="nav__idx mono">20</span> @Loc.T("nav.trial")</NavLink>
+                }
             }
-            @if (HasAny("Administration")) {
+            @if (HasAny("Administration"))
+            {
                 <div class="nav__section mono">/ @Loc.T("nav.administration")</div>
-                @if (Has("Administration.Roles.View")) { <NavLink class="nav__link" href="/admin/roles"><span class="nav__idx mono">21</span> @Loc.T("nav.roles")</NavLink> }
-                @if (Has("Administration.Users.View")) { <NavLink class="nav__link" href="/admin/users"><span class="nav__idx mono">22</span> @Loc.T("nav.users")</NavLink> }
+                @if (Has("Administration.Roles.View"))
+                {
+                    <NavLink class="nav__link" href="/admin/roles"><span class="nav__idx mono">21</span> @Loc.T("nav.roles")</NavLink>
+                }
+                @if (Has("Administration.Users.View"))
+                {
+                    <NavLink class="nav__link" href="/admin/users"><span class="nav__idx mono">22</span> @Loc.T("nav.users")</NavLink>
+                }
             }
-            @if (Has("Requests.View") || Has("Workflows.View")) {
+            @if (Has("Requests.View") || Has("Workflows.View"))
+            {
                 <div class="nav__section mono">/ REQUESTS</div>
-                @if (Has("Requests.View")) { <NavLink class="nav__link" href="/administration/requests"><span class="nav__idx mono">23</span> @Loc.T("nav.requests")</NavLink> }
-                @if (Has("Workflows.View")) { <NavLink class="nav__link" href="/administration/workflows"><span class="nav__idx mono">24</span> @Loc.T("nav.workflows")</NavLink> }
+                @if (Has("Requests.View"))
+                {
+                    <NavLink class="nav__link" href="/administration/requests"><span class="nav__idx mono">23</span> @Loc.T("nav.requests")</NavLink>
+                }
+                @if (Has("Workflows.View"))
+                {
+                    <NavLink class="nav__link" href="/administration/workflows"><span class="nav__idx mono">24</span> @Loc.T("nav.workflows")</NavLink>
+                }
             }
         </nav>
 
@@ -68,13 +147,11 @@
         <div class="content__head">
             <div class="head-actions">
                 <button type="button" class="lang-toggle mono" @onclick="ToggleLang" title="Switch language">
-                    <span class="@(Loc.IsEnglish ? "is-active" : "")">EN</span>
-                    <span class="lang-toggle__sep">/</span>
-                    <span class="@(Loc.IsArabic ? "is-active" : "")">AR</span>
+                    <span>@(Loc.IsEnglish ? "AR" : "EN")</span>
                 </button>
                 <div class="notif-wrap">
                     <button type="button" class="notif-bell" @onclick="ToggleNotif">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
                         @if (unreadCount > 0)
                         {
                             <span class="notif-badge">@unreadCount</span>
@@ -178,8 +255,8 @@
         return dt.ToString("dd MMM yyyy");
     }
 
-    private bool Has(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
-    private bool HasAny(string prefix) => AuthState.CurrentUser?.Claims.Any(c => c.Type == "permission" && c.Value.StartsWith(prefix + ".", StringComparison.OrdinalIgnoreCase)) ?? false;
+    private bool Has(string permission) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", permission) == true;
+    private bool HasAny(string prefix) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.Claims.Any(c => c.Type == "permission" && c.Value.StartsWith(prefix + ".", StringComparison.OrdinalIgnoreCase)) == true;
 
     private async Task Logout()
     {

@@ -6,7 +6,10 @@
         public int LateGracePeriod { get; set; }
         public TimeOnly Start { get; set; }
         public TimeOnly End { get; set; }
+        public int EarlyGracePeriod { get; set; }
         public List<ShiftPolicySaveRequest> ShiftPolicyCommands { get; set; } = new();
+        public List<CreateExceptionDaySaveRequest> CreateExceptionDayCommands { get; set; } = new();
+        public List<UpdateExceptionDaySaveRequest> UpdateExceptionDayCommands { get; set; } = new();
     }
 
     public class ShiftPolicySaveRequest
@@ -15,5 +18,18 @@
         public TimeOnly StartedFrom { get; set; }
         public int PeriodInMinutes { get; set; }
         public int ValueInMinutes { get; set; }
+    }
+
+    public class CreateExceptionDaySaveRequest
+    {
+        public DayOfWeek Day { get; set; }
+        public TimeOnly End { get; set; }
+    }
+
+    public class UpdateExceptionDaySaveRequest
+    {
+        public Guid? Id { get; set; }
+        public DayOfWeek Day { get; set; }
+        public TimeOnly End { get; set; }
     }
 }

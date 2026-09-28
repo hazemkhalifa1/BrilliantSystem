@@ -877,6 +877,7 @@ select.input option,
 /* ---- Form pane ---- */
 
 .lgx-pane {
+    position: relative;
     flex: 1;
     display: flex;
     align-items: center;
@@ -885,6 +886,13 @@ select.input option,
     background:
         repeating-linear-gradient(45deg, transparent 0 34px, rgba(7, 91, 189, 0.045) 34px 36px),
         var(--surface);
+}
+
+.lgx-lang-pos {
+    position: absolute;
+    top: 22px;
+    inset-inline-end: 28px;
+    z-index: 20;
 }
 
 .lgx-card {

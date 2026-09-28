@@ -1,5 +1,6 @@
 ﻿@page "/hr/employees/{Id:guid}"
 @attribute [Authorize]
+@using System.Globalization
 @inject LocalizationService Loc
 @inject CustomAuthStateProvider AuthState
 @inject EmployeeService Api
@@ -254,7 +255,10 @@
                         @foreach (var log in dailyItems)
                         {
                             <tr>
-                                <td class="mono">@log.Date.ToString("yyyy-MM-dd")</td>
+                                                                    <td class="mono">
+                                        @log.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) -
+                                        @log.Date.ToString("dddd", Loc.IsArabic ? new CultureInfo("ar-EG") : new CultureInfo("en-US"))
+                                    </td>
                                 <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
                                 <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
                                 <td class="mono">@(log.TotalLate.ToString(@"hh\:mm\:ss"))</td>
@@ -433,7 +437,9 @@
     {
         1 => Loc.T("attendance.present"),
         2 => Loc.T("attendance.missing"),
-        _ => Loc.T("attendance.absent")
+        3 => Loc.T("attendance.late"),
+        4 => Loc.T("attendance.lateAndEarlyOut"),
+        _ => Loc.T("attendance.earlyOut")
     };
 
     private async Task OnDocFileSelected(InputFileChangeEventArgs e, Guid hiringDocId)

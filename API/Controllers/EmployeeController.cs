@@ -42,12 +42,14 @@ namespace BrilliantSystem.Api.Controllers
         public async Task<ActionResult<ApiResponse<PagedResult<EmployeeDto>>>> GetEmployees(
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
+            [FromQuery] DateOnly? from = null,
+            [FromQuery] DateOnly? to = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(
-                new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Page = page, PageSize = pageSize },
+                new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = pageSize },
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result));
