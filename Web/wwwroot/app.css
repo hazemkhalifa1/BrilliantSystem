@@ -568,6 +568,94 @@ select.input option,
     margin-bottom: 8px;
 }
 
+/* ============ ADD ORDER LINE ITEMS ============ */
+
+.ao-lines {
+    display: grid;
+    gap: 12px;
+}
+
+.ao-line {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr) 104px 124px 52px;
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+    background: var(--container-lowest);
+    border: var(--border-w) solid var(--primary);
+    box-shadow: var(--shadow-hard-sm);
+    animation: aoLineIn 180ms ease-out;
+}
+
+@keyframes aoLineIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* keeps the remove button flush with the input row: same box metrics as .input */
+.ao-line__del { justify-items: stretch; }
+.ao-line__del .btn {
+    box-sizing: border-box;
+    width: 100%;
+    font-size: 14px;
+    padding: 9px 12px;
+}
+
+.ao-line__meta {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 2px dashed var(--surface-dim);
+    font-size: 11px;
+}
+
+.ao-line__err {
+    grid-column: 1 / -1;
+    color: var(--error);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ao-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+    padding: 14px 16px;
+    background: var(--container-high);
+    border-top: var(--border-w) solid var(--primary);
+}
+
+.ao-total__cell {
+    display: grid;
+    gap: 2px;
+}
+
+.ao-total__cell--push { margin-left: auto; text-align: right; }
+
+.ao-total__label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.ao-total__value {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ao-line { animation: none; }
+}
+
 /* ============ APPROVAL ROUTE BUILDER ============ */
 
 .route-head {
@@ -1107,7 +1195,35 @@ select.input option,
 
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
 
+/* ============ APPROVAL TIMELINE (READ-ONLY ROUTE) ============ */
+
+.route-step--tl { align-items: start; }
+.route-step--tl .route-step__body { align-items: center; }
+
+.route-step__meta { display: grid; gap: 2px; min-width: 0; }
+.route-step__who { font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.25; }
+.route-step__note { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
+.route-step__acted { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.route-step__acted .acted-label { font-size: 11px; letter-spacing: .08em; opacity: .6; flex-shrink: 0; }
+.route-step__acted .route-step__who { font-size: 13px; }
+.route-step__acted .acted-at { font-size: 11.5px; opacity: .7; flex-shrink: 0; }
+.route-step__acted .acted-at::before { content: "·"; margin-right: 8px; }
+.route-step__acted .acted-cmt { font-size: 12.5px; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.route-step__acted .acted-cmt::before { content: "·"; margin-right: 8px; opacity: .65; }
+.route-step__status { align-self: center; }
+
+/* ============ DECISION BAR ============ */
+
+.decision { display: flex; gap: 12px; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 16px; }
+.decision__comment { flex: 1 1 240px; min-width: 200px; resize: vertical; }
+
+@media (max-width: 640px) {
+    .decision { justify-content: stretch; }
+    .decision .btn { flex: 1; }
+}
+
 /* ============ RESPONSIVE ============ */
+
 
 @media (max-width: 900px) {
     .shell { flex-direction: column; }
@@ -1120,6 +1236,11 @@ select.input option,
     .sidebar__foot { display: none; }
 .page { padding: 20px 16px 48px; }
     .stock-row { grid-template-columns: 1fr 90px auto; }
+    .ao-line { grid-template-columns: 1fr 1fr; }
+    .ao-line__del { grid-column: 1 / -1; justify-items: start; }
+    .ao-line__del .btn { width: 72px; }
+    .ao-total { gap: 18px; }
+    .ao-total__cell--push { margin-left: 0; text-align: left; }
     .input--sm { width: 160px; }
     .route-step { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
     .route-step__num { width: 32px; height: 32px; font-size: 11px; }
@@ -1128,6 +1249,15 @@ select.input option,
     .route-step:not(:last-child) .route-step__rail::before { left: 19px; }
     .route-add { width: 100%; margin-left: 0; }
     .route-empty { margin-bottom: 0; }
+}
+
+@media (max-width: 640px) {
+    /* single-column line + stacked totals so nothing gets crushed on phones */
+    .ao-line { grid-template-columns: 1fr; }
+    .ao-line__del { grid-column: auto; justify-items: stretch; }
+    .ao-line__del .btn { width: 100%; }
+    .ao-total { gap: 14px; }
+    .ao-total__cell { flex: 1 1 100%; }
 }
 
 /* ============ CHART OF ACCOUNTS ============ */

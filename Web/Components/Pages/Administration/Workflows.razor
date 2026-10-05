@@ -103,9 +103,12 @@
 
     private string RequestTypeLabel(int value) => value switch
     {
-        0 => Loc.T("workflows.leaveRequest"),
-        1 => Loc.T("workflows.expenseRequest"),
-        2 => Loc.T("workflows.purchaseRequest"),
+        0 => Loc.T("requestDetails.leaveRequest"),
+        1 => Loc.T("requestDetails.exitPermitRequest"),
+        2 => Loc.T("requestDetails.expenseRequest"),
+        3 => Loc.T("requestDetails.purchaseRequest"),
+        4 => Loc.T("requestDetails.manufacturingRequest"),
+        5 => Loc.T("requestDetails.addOrderRequest"),
         _ => value.ToString()
     };
 

@@ -24,6 +24,7 @@ namespace BrilliantSystem.Application.Features.Requests.Queries.GetAllRequests
         public async Task<PagedResult<RequestDto>> Handle(GetAllRequestsQuery request, CancellationToken cancellationToken)
         {
             var departmentId = await _unitOfWork.Repository<Employee>().Query(e => e.ApplicationUserId == request.UserId).Select(e => e.DepartmentId).FirstOrDefaultAsync(cancellationToken);
+
             var requests = await _requestService.GetAssignedRequestsAsync(request.EmployeeId, request.UserId, request.requestType, departmentId, request.RoleName, request.Page, request.PageSize);
             return requests;
         }

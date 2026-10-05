@@ -1,0 +1,148 @@
+@page "/manufacturing/orders/new"
+@page "/manufacturing/orders/{Id:guid?}"
+@attribute [Authorize]
+@inject ManufacturingOrderService Api
+@inject BomService Boms
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@(isEdit ? Loc.T("moEdit.editTitle", productName.ToUpper()) : Loc.T("moEdit.newTitle")) // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("moEdit.kicker") // @(isEdit ? @Loc.T("moEdit.editRecipe") : @Loc.T("moEdit.newRecipe"))</div>
+            <h1 class="page__title">@(isEdit ? @Loc.T("moEdit.editTitle", productName.ToUpper()) : @Loc.T("moEdit.newTitle"))</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; @Loc.T("moEdit.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("moEdit.loading")</div>
+    }
+    else
+    {
+        <section class="editor">
+            <EditForm Model="formModel" OnValidSubmit="Save" class="form form--grid">
+                <div class="field">
+                    <label class="label">@Loc.T("moEdit.bomList") *</label>
+                    <InputSelect @bind-Value="bomListIdString" class="input mono">
+                        <option value="">@Loc.T("moEdit.selectBomList")</option>
+                        @foreach (var b in bomOptions)
+                        {
+                            <option value="@b.Id">@($"{b.Name} [{b.FinalProductName}]")</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="field">
+                    <label class="label">@Loc.T("moEdit.quantity") *</label>
+                    <InputNumber @bind-Value="quantity" class="input mono" />
+                </div>
+                <div class="field">
+                    <label class="label">@Loc.T("moEdit.plannedDate")</label>
+                    <InputDate @bind-Value="plannedDate" class="input mono" />
+                </div>
+                <div class="field field--wide">
+                    <label class="label">@Loc.T("moEdit.notes")</label>
+                    <InputTextArea @bind-Value="notes" class="input" rows="3" />
+                </div>
+
+                <div class="form__actions field--wide">
+                    @if (CanSave)
+                    {
+                        <button type="submit" class="btn btn--primary">@Loc.T("moEdit.save")</button>
+                    }
+                    <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("moEdit.cancel")</button>
+                </div>
+            </EditForm>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    [Parameter] public Guid? Id { get; set; }
+
+    public StatusBar status = default!;
+
+    private bool loading = true;
+    private bool isEdit;
+    private string bomListIdString = string.Empty;
+    private int quantity = 1;
+    private DateOnly? plannedDate;
+    private string notes = string.Empty;
+    private string productName = string.Empty;
+
+    private List<BomListDto> bomOptions = new();
+    private readonly ManufacturingOrderFormModel formModel = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { bomOptions = (await Boms.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        if (Id is not null && Id != Guid.Empty)
+        {
+            isEdit = true;
+            try
+            {
+                var order = await Api.GetByIdAsync(Id.Value);
+                if (order is not null)
+                {
+                    productName = order.ProductName;
+                    bomListIdString = order.BOMListId == Guid.Empty ? string.Empty : order.BOMListId.ToString();
+                    quantity = order.Quantity;
+                    plannedDate = order.PlannedDate;
+                    notes = order.Notes;
+                }
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private async Task Save()
+    {
+        if (!CanSave)
+        {
+            status.Error(Loc.T("common.noAccess"));
+            return;
+        }
+
+        try
+        {
+            if (!Guid.TryParse(bomListIdString, out var bomListId)) throw new ApiException(Loc.T("moEdit.bomListRequired"));
+            if (quantity <= 0) throw new ApiException(Loc.T("moEdit.qtyMustBePositive"));
+
+            var req = new ManufacturingOrderSaveRequest { BOMListId = bomListId, Quantity = quantity, PlannedDate = plannedDate, Notes = notes };
+
+            if (isEdit && Id is not null)
+                await Api.UpdateAsync(Id.Value, req);
+            else
+                await Api.CreateWithRequestAsync(req);
+
+            status.Success(Loc.T("moEdit.saved"));
+            Nav.NavigateTo("/manufacturing/orders");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private void Back() => Nav.NavigateTo("/manufacturing/orders");
+
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private bool CanSave => isEdit && Id is not null
+        ? AuthState.CurrentUser.Has("Manufacturing.Orders.Update")
+        : AuthState.CurrentUser.Has("Manufacturing.Orders.Create");
+
+    private sealed class ManufacturingOrderFormModel
+    {
+    }
+}

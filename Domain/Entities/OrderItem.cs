@@ -3,16 +3,15 @@
     public class OrderItem : BaseEntity
     {
         public decimal Quantity { get; set; }
-        public Guid? ProductId { get; set; }
+        public decimal? Price { get; set; }
+        public Guid ProductId { get; set; }
+        public Product Product { get; set; } = null!;
         public Guid? WarehouseId { get; set; }
         public Guid? PurchaseOrderId { get; set; }
         public PurchaseOrder? PurchaseOrder { get; set; }
-        public Guid AddOrderId { get; set; }
-        public AddOrder? AddOrder { get; set; }
-        public Guid ReleaseOrderId { get; set; }
+        public Warehouse? Warehouse { get; set; }
+        public Guid? ReleaseOrderId { get; set; }
         public ReleaseOrder? ReleaseOrder { get; set; }
-        public Product Product { get; set; } = new Product();
-        public Warehouse Warehouse { get; set; } = new Warehouse();
 
     }
 }

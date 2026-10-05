@@ -3,8 +3,10 @@
     public enum RequestType
     {
         LeaveRequest,
-        ExitPermit,
+        ExitPermitRequest,
         ExpenseRequest,
-        PurchaseRequest
+        PurchaseRequest,
+        ManufacturingRequest,
+        AddOrderRequest
     }
 }

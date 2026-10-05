@@ -31,9 +31,50 @@ public class RequestService(ApiClient api)
     public Task<LeaveRecordRequestDetailsDto?> GetLeaveRequestAsync(Guid requestId, CancellationToken ct = default)
         => api.GetAsync<LeaveRecordRequestDetailsDto>($"LeaveRequest/{requestId}", ct);
 
-    public async Task<bool> AcceptAsync(Guid id, CancellationToken ct = default)
+    /// <summary>
+    /// Type-specific endpoint: fetch the composite ManufacturingOrder + Request.
+    /// Route: GET api/ManufacturingOrderRequest/{requestId} -> ManufacturingOrderRequestController.GetByRequestId
+    /// </summary>
+    public Task<ManufacturingOrderRequestDetailsDto?> GetManufacturingOrderRequestAsync(Guid requestId, CancellationToken ct = default)
+        => api.GetAsync<ManufacturingOrderRequestDetailsDto>($"ManufacturingOrderRequest/{requestId}", ct);
+
+    /// <summary>
+    /// Type-specific endpoint: fetch the composite AddOrder + Request.
+    /// Route: GET api/AddOrderRequest/{requestId} -> AddOrderRequestController.GetByRequestId
+    /// </summary>
+    public Task<AddOrderRequestDetailsDto?> GetAddOrderRequestAsync(Guid requestId, CancellationToken ct = default)
+        => api.GetAsync<AddOrderRequestDetailsDto>($"AddOrderRequest/{requestId}", ct);
+
+    public async Task<bool> UpdateAddOrderItemsAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.AddOrderItemDto> items, CancellationToken ct = default)
     {
-        var res = await api.PostAsync<object, bool>($"Request/{id}/accept", new { }, ct);
+        var body = new
+        {
+            Items = items.Select(i => new { OrderItemId = i.Id, NewPrice = i.NewPrice }).ToList()
+        };
+
+        return await api.PostAsync<object, bool>($"AddOrderRequest/{requestId}/items/update", body, ct);
+    }
+
+    public async Task<bool> AcceptAddOrderRequestAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.AddOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
+    {
+        var body = new
+        {
+            Items = items.Select(i => new { OrderItemId = i.Id, NewPrice = i.NewPrice }).ToList(),
+            ConfirmPriceChanges = confirmPriceChanges
+        };
+
+        var qs = string.Empty;
+        if (!string.IsNullOrWhiteSpace(comment)) qs = $"?comment={Uri.EscapeDataString(comment)}";
+
+        return await api.PostAsync<object, bool>($"Request/{requestId}/accept{qs}", body, ct);
+    }
+
+    public async Task<bool> AcceptAsync(Guid id, string? comment = null, CancellationToken ct = default)
+    {
+        var url = $"Request/{id}/accept";
+        if (!string.IsNullOrWhiteSpace(comment))
+            url += $"?comment={Uri.EscapeDataString(comment.Trim())}";
+        var res = await api.PostAsync<object, bool>(url, new { }, ct);
         return res;
     }
 
@@ -42,5 +83,36 @@ public class RequestService(ApiClient api)
         var res = await api.PostAsync<object, bool>($"Request/{id}/reject", new { }, ct);
         return res;
     }
+
+    /// <summary>
+    /// Manufacturing-specific approval. Unlike the generic Request/{id}/accept this
+    /// also flips the order to InProduction and consumes the BOM component stock.
+    /// Route: POST api/ManufacturingOrderRequest/{requestId}/accept
+    /// </summary>
+    public async Task<bool> AcceptManufacturingOrderRequestAsync(Guid requestId, string? comment = null, CancellationToken ct = default)
+    {
+        var url = $"ManufacturingOrderRequest/{requestId}/accept";
+        if (!string.IsNullOrWhiteSpace(comment))
+            url += $"?comment={Uri.EscapeDataString(comment.Trim())}";
+        return await api.PostAsync<object, bool>(url, new { }, ct);
+    }
+
+    /// <summary>
+    /// Manufacturing-specific rejection; cancels the linked order as well.
+    /// Route: POST api/ManufacturingOrderRequest/{requestId}/reject
+    /// </summary>
+    public async Task<bool> RejectManufacturingOrderRequestAsync(Guid requestId, string? comment = null, CancellationToken ct = default)
+    {
+        var url = $"ManufacturingOrderRequest/{requestId}/reject";
+        if (!string.IsNullOrWhiteSpace(comment))
+            url += $"?comment={Uri.EscapeDataString(comment.Trim())}";
+        return await api.PostAsync<object, bool>(url, new { }, ct);
+    }
+
+    /// <summary>
+    /// Route: POST api/ManufacturingOrderRequest/cancel/{manufacturingOrderId}
+    /// </summary>
+    public async Task<bool> CancelManufacturingOrderRequestAsync(Guid manufacturingOrderId, CancellationToken ct = default)
+        => await api.PostAsync<object, bool>($"ManufacturingOrderRequest/cancel/{manufacturingOrderId}", new { }, ct);
 
 }

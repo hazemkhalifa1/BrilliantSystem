@@ -1,0 +1,285 @@
+@page "/administration/leaverequest/{Id:guid}"
+@attribute [Authorize]
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@displayTitle // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("leaveRequest.kicker")</div>
+            <h1 class="page__title">@displayTitle</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("leaveRequest.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("leaveRequest.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("leaveRequest.noAccess")</div>
+    }
+    else if (details is null)
+    {
+        <div class="empty mono">@Loc.T("leaveRequest.notFound")</div>
+    }
+    else
+    {
+        var request = details.RequestDto;
+        var leave = details.LeaveRecordDto;
+        var steps = Steps;
+
+        <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("leaveRequest.employee")</span>
+                <span class="spec-box__value">@Leave(leave.EmployeeName)</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("leaveRequest.leaveDate")</span>
+                <span class="spec-box__value mono">@leave.LeaveDate.ToString("dd MMM yyyy")</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("leaveRequest.days")</span>
+                <span class="spec-box__value mono">@leave.Days</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("leaveRequest.status")</span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("leaveRequest.details")</span>
+                <span class="mono muted">@Loc.T("leaveRequest.requester") // @Leave(request.RequestedByName)</span>
+            </div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr>
+                        <td class="mono muted">@Loc.T("leaveRequest.reason")</td>
+                        <td><span class="badge badge--blue mono">@Leave(leave.Reason).ToUpperInvariant()</span></td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("leaveRequest.notes")</td>
+                        <td>@Leave(leave.Notes)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("leaveRequest.leaveStatus")</td>
+                        <td><span class="badge badge--@StepCss(leave.Stutas) mono">@StepLabel(leave.Stutas)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("leaveRequest.submitted")</td>
+                        <td class="mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm tt")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("leaveRequest.approval")</span>
+                <span class="mono muted">@Loc.T("leaveRequest.workflow", Leave(WorkflowName))</span>
+            </div>
+
+            @if (Instance is null)
+            {
+                <div class="empty mono">@Loc.T("leaveRequest.noWorkflow")</div>
+            }
+            else if (steps.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("leaveRequest.noSteps")</div>
+            }
+            else
+            {
+                <div class="route">
+                    @foreach (var step in steps)
+                    {
+                        <div class="route-step route-step--tl">
+                            <div class="route-step__rail">
+                                <span class="route-step__num mono">@step.Order.ToString("D2")</span>
+                            </div>
+                            <div class="route-step__body">
+                                <div class="route-step__meta">
+                                    <span class="route-step__who">@Leave(step.AssignedUserName)</span>
+                                    <span class="mono muted">@TargetLabel(step.TargetType)</span>
+                                </div>
+                                <div class="route-step__acted">
+                                    @if ((step.Status == 2 || step.Status == 3))
+                                    {
+                                        if (step.TargetType != 0)
+                                        {
+                                            <span class="mono acted-label">@(step.Status == 2 ? Loc.T("leaveRequest.approvedBy") : Loc.T("leaveRequest.rejectedBy"))</span>
+                                            <span class="route-step__who">@Leave(step.ActionedUserName)</span>
+                                        }
+                                        <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("leaveRequest.noComment") : step.Comment)</span>
+                                    }
+                                    @if (step.ActionedAt is not null)
+                                    {
+                                        <span class="mono acted-at">@step.ActionedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="route-step__status">
+                                <span class="badge badge--@StepCss(step.Status) mono">@StepLabel(step.Status)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("leaveRequest.decision")</span></div>
+            <div class="decision">
+                @if (IsPending)
+                {
+                    <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("leaveRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? Loc.T("leaveRequest.processing") : Loc.T("leaveRequest.reject"))
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                        @(acting ? Loc.T("leaveRequest.processing") : Loc.T("leaveRequest.accept"))
+                    </button>
+                }
+                else
+                {
+                    <span class="mono muted">@Loc.T("leaveRequest.already", StatusLabel(request.Status))</span>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private LeaveRecordRequestDetailsDto? details;
+    private bool loading = true;
+    private bool acting;
+    private string comment = string.Empty;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private WorkflowInstanceDto? Instance => details?.RequestDto.WorkflowInstance;
+
+    private string WorkflowName => Instance?.WorkflowName ?? string.Empty;
+
+    private List<WorkflowInstanceStepDto> Steps
+        => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
+
+    private bool IsPending => details?.RequestDto.Status == 0;
+
+    private string displayTitle
+    {
+        get
+        {
+            if (details?.LeaveRecordDto.EmployeeName is { Length: > 0 } name) return name.ToUpperInvariant();
+            if (!string.IsNullOrEmpty(details?.RequestDto.RequestedByName)) return details!.RequestDto.RequestedByName.ToUpperInvariant();
+            return Loc.T("leaveRequest.defaultTitle");
+        }
+    }
+
+    private static string Leave(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("leaveRequest.statusInProgress"),
+        1 => Loc.T("leaveRequest.statusApproved"),
+        2 => Loc.T("leaveRequest.statusRejected"),
+        3 => Loc.T("leaveRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private string StepLabel(int value) => value switch
+    {
+        0 => Loc.T("leaveRequest.stepWaiting"),
+        1 => Loc.T("leaveRequest.stepInProgress"),
+        2 => Loc.T("leaveRequest.statusApproved"),
+        3 => Loc.T("leaveRequest.statusRejected"),
+        4 => Loc.T("leaveRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StepCss(int value) => value switch
+    {
+        0 => "black",
+        1 => "amber",
+        2 => "blue",
+        3 => "red",
+        4 => "black",
+        _ => "black"
+    };
+
+    private string TargetLabel(int value) => value switch
+    {
+        0 => Loc.T("leaveRequest.targetUser"),
+        1 => Loc.T("leaveRequest.targetDepartment"),
+        2 => Loc.T("leaveRequest.targetRole"),
+        _ => value.ToString()
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            details = await Api.GetLeaveRequestAsync(Id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnAccept()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            if (await Api.AcceptAsync(Id, comment))
+            {
+                status.Success(Loc.T("leaveRequest.acceptedSuccess"));
+                comment = string.Empty;
+                await Load();
+            }
+            else status.Error(Loc.T("leaveRequest.acceptFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private async Task OnReject()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            if (await Api.RejectAsync(Id))
+            {
+                status.Success(Loc.T("leaveRequest.rejectedSuccess"));
+                await Load();
+            }
+            else status.Error(Loc.T("leaveRequest.rejectFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/administration/requests");
+}

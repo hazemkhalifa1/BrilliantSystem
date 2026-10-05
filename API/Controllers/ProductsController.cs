@@ -14,6 +14,7 @@ namespace BrilliantSystem.Api.Controllers;
 
 public class ProductsController : BaseAPIController
 {
+    private bool CanViewPrice => User.HasClaim(Permissions.ClaimType, Permissions.Products.ViewPrice);
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Permissions.Products.View)]
@@ -21,7 +22,7 @@ public class ProductsController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ProductCardDto>>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var result = await Mediator.Send(new GetProductCardByIdQuery { Id = id }, cancellationToken);
+        var result = await Mediator.Send(new GetProductCardByIdQuery { Id = id, CanViewPrice = CanViewPrice }, cancellationToken);
         return Ok(ApiResponse<ProductCardDto>.SuccessResult(result));
     }
 
@@ -31,7 +32,7 @@ public class ProductsController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ProductDto>>> GetProductCardById(Guid id, CancellationToken cancellationToken)
     {
-        var result = await Mediator.Send(new GetProductCardByIdQuery { Id = id }, cancellationToken);
+        var result = await Mediator.Send(new GetProductCardByIdQuery { Id = id, CanViewPrice = CanViewPrice }, cancellationToken);
         return Ok(ApiResponse<ProductCardDto>.SuccessResult(result));
     }
 
@@ -54,7 +55,7 @@ public class ProductsController : BaseAPIController
             CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(
-                new GetProductsQuery { Search = search, Page = page, PageSize = pageSize },
+                new GetProductsQuery { Search = search, Page = page, PageSize = pageSize, CanViewPrice = CanViewPrice },
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<ProductDto>>.SuccessResult(result));
@@ -69,6 +70,7 @@ public class ProductsController : BaseAPIController
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
+        if (!CanViewPrice) result.Price = 0;
         return Ok(ApiResponse<ProductDto>.SuccessResult(result, "Product created."));
     }
 
@@ -83,7 +85,9 @@ public class ProductsController : BaseAPIController
         CancellationToken cancellationToken)
     {
         command.Id = id;
+        command.PreservePrice = !CanViewPrice;
         var result = await Mediator.Send(command, cancellationToken);
+        if (!CanViewPrice) result.Price = 0;
         return Ok(ApiResponse<ProductDto>.SuccessResult(result, "Product updated."));
     }
 

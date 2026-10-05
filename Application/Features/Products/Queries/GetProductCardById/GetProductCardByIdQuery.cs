@@ -6,5 +6,6 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductCardBy
     public record GetProductCardByIdQuery : IQuery<ProductCardDto>
     {
         public Guid Id { get; set; }
+        public bool CanViewPrice { get; set; }
     }
 }

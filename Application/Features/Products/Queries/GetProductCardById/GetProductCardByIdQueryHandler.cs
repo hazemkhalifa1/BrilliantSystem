@@ -35,6 +35,11 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductCardBy
                 throw new NotFoundException("Product not found.");
             }
 
+            if (!request.CanViewPrice)
+            {
+                product.Price = 0;
+            }
+
             return product;
         }
     }

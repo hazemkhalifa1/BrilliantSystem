@@ -6,7 +6,6 @@ using BrilliantSystem.Application.Features.LeaveRecordRequests.Queries;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace BrilliantSystem.Api.Controllers
 {
@@ -17,14 +16,6 @@ namespace BrilliantSystem.Api.Controllers
     /// </summary>
     public class LeaveRequestController : BaseAPIController
     {
-        private Guid CurrentEmployeeId =>
-            Guid.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? User.FindFirstValue("sub"),
-                out var id)
-                ? id
-                : Guid.Empty;
-
         [HttpPost("create")]
         [Authorize(Policy = Permissions.LeaveRequests.Create)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]

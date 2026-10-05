@@ -65,7 +65,10 @@
                 </div>
 
                 <div class="form__actions field--wide">
-                    <button type="submit" class="btn btn--primary">@Loc.T("bomEdit.save")</button>
+                    @if (CanSave)
+                    {
+                        <button type="submit" class="btn btn--primary">@Loc.T("bomEdit.save")</button>
+                    }
                     <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("bomEdit.cancel")</button>
                 </div>
             </EditForm>
@@ -103,6 +106,12 @@
 
     private bool loading = true;
     private bool isEdit;
+
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private bool CanSave => isEdit && Id is not null
+        ? AuthState.CurrentUser.Has("Manufacturing.Bom.Update")
+        : AuthState.CurrentUser.Has("Manufacturing.Bom.Create");
     private string name = string.Empty;
     private string finalProductIdString = string.Empty;
 
@@ -143,6 +152,12 @@
 
     private async Task Save()
     {
+        if (!CanSave)
+        {
+            status.Error(Loc.T("common.noAccess"));
+            return;
+        }
+
         try
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ApiException(Loc.T("bomEdit.nameRequired"));

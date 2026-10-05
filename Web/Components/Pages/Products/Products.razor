@@ -63,10 +63,13 @@
                             <label class="label">@Loc.T("products.internalCode")</label>
                             <InputText @bind-Value="editing.InternalCode" class="input mono" />
                         </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("products.price") *</label>
-                            <InputNumber @bind-Value="editing.Price" class="input mono" />
-                        </div>
+                        @if (CanViewPrice)
+                        {
+                            <div class="field">
+                                <label class="label">@Loc.T("products.price") *</label>
+                                <InputNumber @bind-Value="editing.Price" class="input mono" />
+                            </div>
+                        }
                         <div class="field">
                             <label class="label">@Loc.T("products.type") *</label>
                             <InputSelect @bind-Value="editing.ProductType" class="input mono">
@@ -134,7 +137,10 @@
                         <th>@Loc.T("products.thInternalCode")</th>
                         <th>@Loc.T("products.thBrand")</th>
                         <th>@Loc.T("products.thType")</th>
-                        <th>@Loc.T("products.thPrice")</th>
+                        @if (CanViewPrice)
+                        {
+                            <th>@Loc.T("products.thPrice")</th>
+                        }
                         <th>@Loc.T("products.thStock")</th>
                         @if(CanUpdate||CanDelete){<th>@Loc.T("products.thActions")</th>}
                     </tr>
@@ -147,7 +153,10 @@
                             <td class="mono">@p.InternalCode</td>
                             <td>@p.BrandName</td>
                             <td><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
-                            <td class=" mono">@p.Price.ToString("N2")</td>
+                            @if (CanViewPrice)
+                            {
+                                <td class="mono">@p.Price.ToString("N2")</td>
+                            }
                             <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
                             @if(CanUpdate||CanDelete){
                             <td class="actions">
@@ -332,6 +341,7 @@
     }
 
     private bool CanView => Easy("Inventory.Products.View");
+    private bool CanViewPrice => Easy("Inventory.Products.ViewPrice");
     private bool CanCreate => Easy("Inventory.Products.Create");
     private bool CanUpdate => Easy("Inventory.Products.Update");
     private bool CanDelete => Easy("Inventory.Products.Delete");

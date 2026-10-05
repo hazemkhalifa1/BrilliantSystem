@@ -33,6 +33,10 @@
                 {
                     <NavLink class="nav__link" href="/stock"><span class="nav__idx mono">05</span> @Loc.T("nav.stock")</NavLink>
                 }
+                @if (Has("Inventory.AddOrders.Create"))
+                {
+                    <NavLink class="nav__link" href="/inventory/addorders/new"><span class="nav__idx mono">06</span> @Loc.T("nav.addOrders")</NavLink>
+                }
             }
             @if (HasAny("Hr"))
             {
@@ -66,10 +70,17 @@
                     <NavLink class="nav__link" href="/hr/shifts"><span class="nav__idx mono">11</span> @Loc.T("nav.shifts")</NavLink>
                 }
             }
-            @if (Has("Manufacturing.Bom.View"))
+            @if (HasAny("Manufacturing"))
             {
                 <div class="nav__section mono">/ @Loc.T("nav.manufacturing")</div>
-                <NavLink class="nav__link" href="/bom"><span class="nav__idx mono">11</span> @Loc.T("nav.bom")</NavLink>
+                @if (Has("Manufacturing.Bom.View"))
+                {
+                    <NavLink class="nav__link" href="/bom"><span class="nav__idx mono">11</span> @Loc.T("nav.bom")</NavLink>
+                }
+                @if (Has("Manufacturing.Orders.View"))
+                {
+                    <NavLink class="nav__link" href="/manufacturing/orders"><span class="nav__idx mono">11a</span> @Loc.T("nav.manufacturingOrders")</NavLink>
+                }
             }
             @if (HasAny("Finance"))
             {

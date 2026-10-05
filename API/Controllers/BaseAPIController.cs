@@ -1,7 +1,7 @@
-﻿using System.Security.Claims;
-using MediatR;
+﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BrilliantSystem.Api.Controllers
 {
@@ -15,5 +15,12 @@ namespace BrilliantSystem.Api.Controllers
 
         protected Guid CurrentUserId
             => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : Guid.Empty;
+
+        protected Guid CurrentEmployeeId =>
+    Guid.TryParse(
+        User.FindFirstValue("EmpId"),
+        out var id)
+        ? id
+        : Guid.Empty;
     }
 }

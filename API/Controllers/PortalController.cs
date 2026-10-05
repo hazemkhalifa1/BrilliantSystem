@@ -10,26 +10,11 @@ using BrilliantSystem.Application.Features.HiringDocTypes.Queries.GetHiringDocTy
 using BrilliantSystem.Application.Features.LeaveRecords.Dtos;
 using BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveRecords;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace BrilliantSystem.Api.Controllers
 {
-    /// <summary>
-    /// Self-service endpoints for the Employee Portal. Reuses the exact same
-    /// CQRS handlers as the management API, but the employee id ALWAYS comes
-    /// from the JWT claims (never from the URL), so an employee can only ever
-    /// see their own record, leave records and hiring documents.
-    /// </summary>
     public class PortalController : BaseAPIController
     {
-        private Guid CurrentEmployeeId =>
-            Guid.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? User.FindFirstValue("sub"),
-                out var id)
-                ? id
-                : Guid.Empty;
-
         [HttpGet("employee")]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

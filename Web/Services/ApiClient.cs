@@ -15,10 +15,17 @@ public sealed class ApiException : Exception
 
 public class ApiClient
 {
+    /// <summary>
+    /// Window during which an identical mutating request is treated as a duplicate
+    /// of the previous one (double / triple click protection).
+    /// </summary>
+    private static readonly TimeSpan DuplicateWindow = TimeSpan.FromMilliseconds(600);
+
     private readonly HttpClient _http;
     private readonly SessionState _session;
     private readonly AuthApiService _authApi;
     private readonly CustomAuthStateProvider _authState;
+    private readonly RequestGuard _guard;
     private readonly ILogger<ApiClient> _logger;
     private bool _hydrated;
 
@@ -27,31 +34,49 @@ public class ApiClient
         SessionState session,
         AuthApiService authApi,
         CustomAuthStateProvider authState,
+        RequestGuard guard,
         ILogger<ApiClient> logger)
     {
         _http = http;
         _session = session;
         _authApi = authApi;
         _authState = authState;
+        _guard = guard;
         _logger = logger;
     }
 
     public async Task<T?> GetAsync<T>(string url, CancellationToken ct = default)
         => await SendAsync<T>(HttpMethod.Get, url, body: null, ct);
 
-    public async Task<T?> PostAsync<TBody, T>(string url, TBody body, CancellationToken ct = default)
-        => await SendAsync<T>(HttpMethod.Post, url, body, ct);
+    public async Task<T?> PostAsync<TBody, T>(string url, TBody body, CancellationToken ct = default, bool dedupe = true)
+        => await SendAsync<T>(HttpMethod.Post, url, body, ct, dedupe);
 
-    public async Task<T?> PutAsync<TBody, T>(string url, TBody body, CancellationToken ct = default)
-        => await SendAsync<T>(HttpMethod.Put, url, body, ct);
+    public async Task<T?> PutAsync<TBody, T>(string url, TBody body, CancellationToken ct = default, bool dedupe = true)
+        => await SendAsync<T>(HttpMethod.Put, url, body, ct, dedupe);
 
-    public async Task DeleteAsync(string url, CancellationToken ct = default)
-        => await SendAsync<object>(HttpMethod.Delete, url, body: null, ct);
+    public async Task DeleteAsync(string url, CancellationToken ct = default, bool dedupe = true)
+        => await SendAsync<object>(HttpMethod.Delete, url, body: null, ct, dedupe);
 
-    public async Task<T?> PatchAsync<T>(string url, CancellationToken ct = default)
-        => await SendAsync<T>(new HttpMethod("PATCH"), url, body: null, ct);
+    public async Task<T?> PatchAsync<T>(string url, CancellationToken ct = default, bool dedupe = true)
+        => await SendAsync<T>(new HttpMethod("PATCH"), url, body: null, ct, dedupe);
 
-    public async Task<T?> PostMultipartAsync<T>(HttpMethod method, string url, MultipartFormDataContent content, CancellationToken ct = default)
+    public async Task<T?> PostMultipartAsync<T>(HttpMethod method, string url, MultipartFormDataContent content, CancellationToken ct = default, bool dedupe = true)
+    {
+        if (!dedupe || !IsMutating(method))
+            return await SendMultipartOnceAsync<T>(method, url, content, ct);
+
+        // Multipart payloads can't be serialized, so sign on the raw content length.
+        var key = $"{method.Method}|{url}|multipart:{content.Headers.ContentLength}";
+        var boxed = await _guard.ExecuteAsync(
+            key,
+            async token => (object?)(await SendMultipartOnceAsync<T>(method, url, content, token)),
+            DuplicateWindow,
+            ct);
+
+        return boxed is null ? default : (T)boxed;
+    }
+
+    private async Task<T?> SendMultipartOnceAsync<T>(HttpMethod method, string url, MultipartFormDataContent content, CancellationToken ct)
     {
         var response = await SendWithAuthAsync(
             () => new HttpRequestMessage(method, url) { Content = content }, ct);
@@ -84,7 +109,27 @@ public class ApiClient
         }
     }
 
-    private async Task<T?> SendAsync<T>(HttpMethod method, string url, object? body, CancellationToken ct)
+    private async Task<T?> SendAsync<T>(HttpMethod method, string url, object? body, CancellationToken ct, bool dedupe = true)
+    {
+        if (!dedupe || !IsMutating(method))
+            return await SendOnceAsync<T>(method, url, body, ct);
+
+        var bodyJson = body is null ? string.Empty : System.Text.Json.JsonSerializer.Serialize(body, JsonOpts);
+        var key = $"{method.Method}|{url}|{bodyJson}";
+
+        var boxed = await _guard.ExecuteAsync(
+            key,
+            async token => (object?)(await SendOnceAsync<T>(method, url, body, token)),
+            DuplicateWindow,
+            ct);
+
+        return boxed is null ? default : (T)boxed;
+    }
+
+    private static bool IsMutating(HttpMethod method)
+        => method != HttpMethod.Get && method != HttpMethod.Head;
+
+    private async Task<T?> SendOnceAsync<T>(HttpMethod method, string url, object? body, CancellationToken ct)
     {
         var response = await SendWithAuthAsync(() =>
         {
@@ -142,7 +187,14 @@ public class ApiClient
         AttachToken(request);
         var response = await _http.SendAsync(request, ct);
 
-        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && _session.Current is not null)
+        // 401 means the token is dead; 403 can ALSO mean the token is merely
+        // stale - permissions are embedded at issue time, so a role permission
+        // granted after login is missing from a still-valid token. Refresh once
+        // and retry in both cases so permission changes take effect without a
+        // manual re-login. A genuine "not allowed" 403 simply fails again.
+        if ((response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+             || response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            && _session.Current is not null)
         {
             response.Dispose();
             if (await TryRefreshAsync(ct))
@@ -183,7 +235,11 @@ public class ApiClient
         {
             var auth = await _authApi.RefreshAsync(refresh!, ct);
             if (auth is null || string.IsNullOrWhiteSpace(auth.AccessToken)) return false;
+            // Also rebuild the auth-state principal: permissions live inside the
+            // JWT, so HasClaim("permission", ...) must be re-read from the new
+            // token or the UI keeps acting on the pre-refresh claims.
             _session.Set(auth);
+            _authState.NotifyTokenRefreshed();
             await _session.PersistAsync();
             return true;
         }

@@ -1,0 +1,361 @@
+@page "/administration/addorderrequest/{Id:guid}"
+@attribute [Authorize]
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@displayTitle // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("aoRequest.kicker")</div>
+            <h1 class="page__title">@displayTitle</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("aoRequest.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+    <ConfirmDialog @ref="confirm" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("aoRequest.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("aoRequest.noAccess")</div>
+    }
+    else if (details is null)
+    {
+        <div class="empty mono">@Loc.T("aoRequest.notFound")</div>
+    }
+    else
+    {
+        var request = details.RequestDto;
+        var order = details.OrderDto;
+        var items = order.AddOrderItemDtos ?? new List<AddOrderItemDto>();
+        var steps = Steps;
+
+        <section class="spec-grid">
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("aoRequest.itemsCount")</span>
+                <span class="spec-box__value mono">@items.Count.ToString("N0")</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("aoRequest.totalQty")</span>
+                <span class="spec-box__value mono">@items.Sum(i => i.Quantity).ToString("N0")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("aoRequest.arrivedDate")</span>
+                <span class="spec-box__value mono">@(order.ArrivedDate.ToString("dd MMM yyyy"))</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("aoRequest.status")</span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("aoRequest.items")</span>
+                <span class="mono muted">@Loc.T("aoRequest.requester") // @(request.RequestedByName)</span>
+            </div>
+
+            @if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("aoRequest.noItems")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("aoRequest.thProduct")</th>
+                                <th>@Loc.T("aoRequest.thWarehouse")</th>
+                                <th>@Loc.T("aoRequest.thQty")</th>
+                                <th>@Loc.T("aoRequest.thCostPrice")</th>
+                                <th>@Loc.T("aoRequest.thNewPrice")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var it in items)
+                            {
+                                <tr>
+                                    <td>@it.ProductName</td>
+                                    <td>@it.WarehouseName</td>
+                                    <td class="mono">@it.Quantity.ToString("N0")</td>
+                                    <td class="mono">@Fmt(it.CostPrice)</td>
+                                    <td class="mono">
+                                        <input type="number" step="0.01" class="input input--inline mono" @bind="it.NewPrice" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                    <button type="button" class="btn btn--primary" disabled="@savingPrices" @onclick="ConfirmSave">
+                        @(savingPrices ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.save"))
+                    </button>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("aoRequest.approval")</span>
+                <span class="mono muted">@Loc.T("aoRequest.workflow", WorkflowName)</span>
+            </div>
+
+            @if (Instance is null)
+            {
+                <div class="empty mono">@Loc.T("aoRequest.noWorkflow")</div>
+            }
+            else if (steps.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("aoRequest.noSteps")</div>
+            }
+            else
+            {
+                <div class="route">
+                    @foreach (var step in steps)
+                    {
+                        <div class="route-step route-step--tl">
+                            <div class="route-step__rail">
+                                <span class="route-step__num mono">@step.Order.ToString("D2")</span>
+                            </div>
+                            <div class="route-step__body">
+                                <div class="route-step__meta">
+                                    <span class="route-step__who">@(step.AssignedUserName)</span>
+                                    <span class="mono muted">@TargetLabel(step.TargetType)</span>
+                                </div>
+                                <div class="route-step__acted">
+                                    @if ((step.Status == 2 || step.Status == 3))
+                                    {
+                                        if (step.TargetType != 0)
+                                        {
+                                            <span class="mono acted-label">@(step.Status == 2 ? Loc.T("aoRequest.approvedBy") : Loc.T("aoRequest.rejectedBy"))</span>
+                                            <span class="route-step__who">@(step.ActionedUserName)</span>
+                                        }
+                                        <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("aoRequest.noComment") : step.Comment)</span>
+                                    }
+                                    @if (step.ActionedAt is not null)
+                                    {
+                                        <span class="mono acted-at">@step.ActionedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="route-step__status">
+                                <span class="badge badge--@StepCss(step.Status) mono">@StepLabel(step.Status)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("aoRequest.decision")</span></div>
+            <div class="decision">
+                @if (IsPending)
+                {
+                    <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("aoRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.reject"))
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                        @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.accept"))
+                    </button>
+                }
+                else
+                {
+                    <span class="mono muted">@Loc.T("aoRequest.already", StatusLabel(request.Status))</span>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private AddOrderRequestDetailsDto? details;
+    private bool loading = true;
+    private bool acting;
+    private string comment = string.Empty;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private WorkflowInstanceDto? Instance => details?.RequestDto.WorkflowInstance;
+
+    private string WorkflowName => Instance?.WorkflowName ?? string.Empty;
+
+    private List<WorkflowInstanceStepDto> Steps
+        => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
+
+    private bool IsPending => details?.RequestDto.Status == 0;
+
+    private string displayTitle
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(details?.RequestDto.RequestedByName))
+                return details!.RequestDto.RequestedByName.ToUpperInvariant();
+            return Loc.T("aoRequest.defaultTitle");
+        }
+    }
+
+    private static string Fmt(decimal? value) => value.HasValue ? value.Value.ToString("N2") : "—";
+
+    private bool savingPrices;
+
+    private void ConfirmSave()
+    {
+        confirm.Show(Loc.T("common.confirm"), Loc.T("aoRequest.saveConfirm"), SavePricesConfirmed);
+    }
+
+    private async Task SavePricesConfirmed()
+    {
+        if (details is null) return;
+        savingPrices = true;
+        try
+        {
+            var ok = await Api.UpdateAddOrderItemsAsync(Id, details.OrderDto.AddOrderItemDtos);
+            if (ok) status.Success(Loc.T("aoRequest.saved"));
+            else status.Error(Loc.T("aoRequest.saveFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { savingPrices = false; StateHasChanged(); }
+    }
+
+    private async Task Reload()
+    {
+        await Load();
+    }
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("aoRequest.statusInProgress"),
+        1 => Loc.T("aoRequest.statusApproved"),
+        2 => Loc.T("aoRequest.statusRejected"),
+        3 => Loc.T("aoRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private string StepLabel(int value) => value switch
+    {
+        0 => Loc.T("aoRequest.stepWaiting"),
+        1 => Loc.T("aoRequest.stepInProgress"),
+        2 => Loc.T("aoRequest.statusApproved"),
+        3 => Loc.T("aoRequest.statusRejected"),
+        4 => Loc.T("aoRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StepCss(int value) => value switch
+    {
+        0 => "black",
+        1 => "amber",
+        2 => "blue",
+        3 => "red",
+        4 => "black",
+        _ => "black"
+    };
+
+    private string TargetLabel(int value) => value switch
+    {
+        0 => Loc.T("aoRequest.targetUser"),
+        1 => Loc.T("aoRequest.targetDepartment"),
+        2 => Loc.T("aoRequest.targetRole"),
+        _ => value.ToString()
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            details = await Api.GetAddOrderRequestAsync(Id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnAccept()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            // Try accept with the current edited prices without confirmation
+            var items = details?.OrderDto.AddOrderItemDtos ?? new List<AddOrderItemDto>();
+            try
+            {
+                var ok = await Api.AcceptAddOrderRequestAsync(Id, items, confirmPriceChanges: false, comment: comment);
+                if (ok)
+                {
+                    status.Success(Loc.T("aoRequest.acceptedSuccess"));
+                    await Load();
+                }
+                else status.Error(Loc.T("aoRequest.acceptFailed"));
+            }
+            catch (ApiException ex) when (ex.StatusCode == 409)
+            {
+                // price changes detected on server; ask user to confirm
+                acting = false; // allow user to interact with confirm dialog
+                confirm.Show(Loc.T("common.confirm"), ex.Message, async () =>
+                {
+                    if (acting) return; // already processing
+                    acting = true;
+                    try
+                    {
+                        var ok2 = await Api.AcceptAddOrderRequestAsync(Id, items, confirmPriceChanges: true, comment: comment);
+                        if (ok2)
+                        {
+                            status.Success(Loc.T("aoRequest.acceptedSuccess"));
+                            await Load();
+                        }
+                        else status.Error(Loc.T("aoRequest.acceptFailed"));
+                    }
+                    catch (ApiException aex) { status.Error(aex.Message); }
+                    finally { acting = false; StateHasChanged(); }
+                });
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private async Task OnReject()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.RejectAsync(Id);
+            if (ok)
+            {
+                status.Success(Loc.T("aoRequest.rejectedSuccess"));
+                await Load();
+            }
+            else status.Error(Loc.T("aoRequest.rejectFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/administration/requests");
+}

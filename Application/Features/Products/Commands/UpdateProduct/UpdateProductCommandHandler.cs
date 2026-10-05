@@ -71,7 +71,7 @@ public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductC
         if (product.Name != request.Name) product.Name = request.Name;
         if (product.ExternalCode != request.ExternalCode) product.ExternalCode = request.ExternalCode;
         if (product.InternalCode != request.InternalCode) product.InternalCode = request.InternalCode;
-        if (product.Price != request.Price) product.Price = request.Price;
+        if (!request.PreservePrice && product.Price != request.Price) product.Price = request.Price;
         if (product.BrandId != request.BrandId) product.BrandId = request.BrandId;
         if (Equals(product.ProductType.ToString(), request.ProductType)) product.ProductType = Enum.Parse<ProductType>(request.ProductType);
 

@@ -9,7 +9,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<Workflow> builder)
         {
             builder.ToTable("Workflows");
-
+            builder.HasIndex(r => r.RequestType)
+                .IsUnique();
             builder.HasMany(w => w.Steps)
                 .WithOne(s => s.Workflow)
                 .HasForeignKey(s => s.WorkflowId)

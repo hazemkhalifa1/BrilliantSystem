@@ -41,8 +41,8 @@ public sealed class NotificationService : INotificationService
             {
                 Id = Guid.NewGuid(),
                 UserId = userId,
-                IsEmailEnabled = true,
-                IsPushEnabled = true,
+                IsEmailEnabled = false,
+                IsPushEnabled = false,
             };
 
             await _unitOfWork.Repository<NotificationSubscription>().AddAsync(subscription, ct);

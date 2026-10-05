@@ -182,7 +182,7 @@
                 <table class="table table--center">
                     <thead><tr><th>@Loc.T("portalProfile.thDate")</th><th>@Loc.T("portalProfile.thReason")</th><th>@Loc.T("portalProfile.thDays")</th><th>@Loc.T("portalProfile.thNotes")</th><th>@Loc.T("portalProfile.thStatus")</th><th></th></tr></thead>
                     <tbody>
-                        @foreach (var l in leaves)
+                        @foreach (var l in leaves.OrderByDescending(l=>l.LeaveDate))
                         {
                             <tr>
                                 <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>

@@ -17,7 +17,10 @@
             <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("advanceDetails.back")</button>
             @if (canComplete)
             {
-                <button type="button" class="btn btn--blue" @onclick="OpenComplete">@Loc.T("advanceDetails.completeBtn")</button>
+                @if (CanUpdate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenComplete">@Loc.T("advanceDetails.completeBtn")</button>
+        }
             }
         </div>
     </header>
@@ -214,6 +217,10 @@
 
     public StatusBar status = default!;
 
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private bool CanUpdate => AuthState.CurrentUser.Has("Finance.Advances.Update");
+
     [Parameter] public Guid Id { get; set; }
 
     private AdvanceDto? advance;
@@ -333,6 +340,8 @@
 
     private void OpenComplete()
     {
+        if (!CanUpdate) { status.Error(Loc.T("common.noAccess")); return; }
+
         completing = true;
         saving = false;
         linesTotalError = null;
@@ -388,6 +397,12 @@
 
     private async Task Complete()
     {
+        if (!CanUpdate)
+        {
+            status.Error(Loc.T("common.noAccess"));
+            return;
+        }
+
         linesTotalError = null;
 
         var total = LinesTotal;

@@ -1,0 +1,239 @@
+@page "/manufacturing/orders"
+@attribute [Authorize]
+@inject ManufacturingOrderService Api
+@inject WarehouseService Warehouses
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("moOrder.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("moOrder.kicker")</div>
+            <h1 class="page__title">@Loc.T("moOrder.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="CreateNew">@Loc.T("moOrder.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@Loc.T("moOrder.lists", items.Count, page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="@Loc.T("moOrder.search")" value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">@Loc.T("moOrder.loading")</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">@Loc.T("common.noAccess")</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">@Loc.T("moOrder.empty")</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table table--expand table--center">
+                    <thead><tr><th>@Loc.T("moOrder.thProduct")</th><th>@Loc.T("moOrder.thQty")</th><th>@Loc.T("moOrder.thPlanned")</th><th>@Loc.T("moOrder.thStatus")</th><th>@Loc.T("moOrder.thSource")</th><th class="align-r">@Loc.T("moOrder.thActions")</th></tr></thead>
+                    <tbody>
+                        @foreach (var o in items)
+                        {
+                            <tr>
+                                <td>@o.ProductName</td>
+                                <td class="mono">@o.Quantity.ToString("N0")</td>
+                                <td class="mono muted">@(o.PlannedDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td><span class="badge badge--@StatusCss(o.Status) mono">@StatusLabel(o.Status)</span></td>
+                                <td class="mono muted">@(o.RequestId is not null ? Loc.T("moOrder.sourceRequest") : Loc.T("moOrder.sourceDirect"))</td>
+                                <td class="actions align-r">
+@if (o.Status is 0 && CanUpdate)
+                                     {
+                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(o.Id)">@Loc.T("moOrder.open")</button>
+                                     }
+                                     @if (o.Status is not 0 && CanUpdate)
+                                     {
+                                         <button type="button" class="btn btn--blue btn--sm" @onclick="() => AskFinish(o)">@Loc.T("moOrder.finish")</button>
+                                     }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+        }
+    </section>
+</div>
+
+
+@if (finishOpen)
+{
+    <div class="modal-backdrop">
+        <div class="modal">
+            <div class="modal__head">
+                <span class="modal__title">@Loc.T("moOrder.finishTitle")</span>
+            </div>
+            <div class="modal__body">
+                <label class="label">@Loc.T("moOrder.selectWarehouse")</label>
+                <select class="input mono" @bind="warehouseIdString">
+                    <option value="">@Loc.T("moOrder.selectWarehousePlaceholder")</option>
+                    @foreach (var w in warehouses)
+                    {
+                        <option value="@w.Id">@w.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--ghost" @onclick="CloseFinish">@Loc.T("moEdit.cancel")</button>
+                <button type="button" class="btn btn--primary" @onclick="DoFinish">@Loc.T("moOrder.finish")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private List<WarehouseDto> warehouses = new();
+    private List<ManufacturingOrderDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    private bool finishOpen;
+    private string warehouseIdString = string.Empty;
+    private ManufacturingOrderDto? finishTarget;
+
+    private bool CanView => AuthState.CurrentUser.Has("Manufacturing.Orders.View");
+    private bool CanCreate => AuthState.CurrentUser.Has("Manufacturing.Orders.Create");
+    private bool CanUpdate => AuthState.CurrentUser.Has("Manufacturing.Orders.Update");
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("moOrder.statusPlanned"),
+        1 => Loc.T("moOrder.statusInProduction"),
+        2 => Loc.T("moOrder.statusCompleted"),
+        3 => Loc.T("moOrder.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StatusCss(int value) => value switch
+    {
+        0 => "blue",
+        1 => "amber",
+        2 => "amber",
+        3 => "black",
+        _ => "black"
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        // Only the orders list is loaded here. The warehouse list is needed just
+        // by the Finish dialog, so it is fetched on demand in AskFinish() -
+        // loading it up front made the whole page raise "HTTP 403" for anyone
+        // without Inventory.Warehouses.View (e.g. the HR role).
+        await Load();
+    }
+
+    private void Open(Guid id) => Nav.NavigateTo($"/manufacturing/orders/{id}");
+
+    private void CreateNew() => Nav.NavigateTo("/manufacturing/orders/new");
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            var paged = await Api.GetAllAsync(search, page, PageSize);
+            items = paged?.Items ?? new();
+            hasNext = paged?.HasNext ?? false;
+        }
+        catch (ApiException ex) when (ex.StatusCode == 403)
+        {
+            // Genuinely not allowed. The render branch already shows "no access",
+            // so a bare "HTTP 403" banner would just be noise.
+            items = new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task AskFinish(ManufacturingOrderDto o)
+    {
+        finishTarget = o;
+        warehouseIdString = string.Empty;
+        finishOpen = true;
+        StateHasChanged();
+
+        if (warehouses.Count > 0) return;
+
+        // Optional dependency: without Inventory.Warehouses.View the dialog
+        // simply has no warehouse to pick, which must not break the page.
+        try { warehouses = await Warehouses.GetAllAsync(pageSize: 500) ?? new(); }
+        catch (ApiException ex) when (ex.StatusCode == 403)
+        {
+            warehouses = new();
+            status.Error(Loc.T("moOrder.noWarehouseAccess"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        StateHasChanged();
+    }
+
+    private void CloseFinish()
+    {
+        finishOpen = false;
+        finishTarget = null;
+        StateHasChanged();
+    }
+
+    private async Task DoFinish()
+    {
+        if (finishTarget is null) return;
+        if (!Guid.TryParse(warehouseIdString, out var warehouseId) || warehouseId == Guid.Empty)
+        {
+            status.Error(Loc.T("moOrder.warehouseRequired"));
+            return;
+        }
+
+        var orderId = finishTarget.Id;
+        finishOpen = false;
+        finishTarget = null;
+        try
+        {
+            var ok = await Api.FinishAsync(orderId, warehouseId);
+            if (ok) { status.Success(Loc.T("moOrder.finished")); await Load(); }
+            else status.Error(Loc.T("moOrder.finishFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        StateHasChanged();
+    }
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+}

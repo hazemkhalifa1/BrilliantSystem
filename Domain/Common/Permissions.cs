@@ -34,6 +34,7 @@ public static class Permissions
         public const string Create = "Inventory.Products.Create";
         public const string Update = "Inventory.Products.Update";
         public const string Delete = "Inventory.Products.Delete";
+        public const string ViewPrice = "Inventory.Products.ViewPrice";
     }
 
     public static class Brands
@@ -52,12 +53,18 @@ public static class Permissions
         public const string Delete = "Inventory.Warehouses.Delete";
     }
 
-    public static class Stock
+public static class Stock
     {
         public const string View = "Inventory.Stock.View";
         public const string Create = "Inventory.Stock.Create";
         public const string Update = "Inventory.Stock.Update";
         public const string Delete = "Inventory.Stock.Delete";
+    }
+
+    public static class AddOrders
+    {
+        public const string View = "Inventory.AddOrders.View";
+        public const string Create = "Inventory.AddOrders.Create";
     }
 
     // ------------------------------------------------------------------ //
@@ -117,6 +124,14 @@ public static class Permissions
         public const string Delete = "Hr.Shifts.Delete";
     }
 
+    public static class Salaries
+    {
+        public const string View = "Hr.Salaries.View";
+        public const string Create = "Hr.Salaries.Create";
+        public const string Update = "Hr.Salaries.Update";
+        public const string Delete = "Hr.Salaries.Delete";
+    }
+
     public static class ExitPermits
     {
         public const string View = "Hr.ExitPermits.View";
@@ -140,12 +155,20 @@ public static class Permissions
     // ------------------------------------------------------------------ //
     //  Manufacturing                                                       //
     // ------------------------------------------------------------------ //
-    public static class Bom
+public static class Bom
     {
         public const string View = "Manufacturing.Bom.View";
         public const string Create = "Manufacturing.Bom.Create";
         public const string Update = "Manufacturing.Bom.Update";
         public const string Delete = "Manufacturing.Bom.Delete";
+    }
+
+    public static class ManufacturingOrders
+    {
+        public const string View = "Manufacturing.Orders.View";
+        public const string Create = "Manufacturing.Orders.Create";
+        public const string Update = "Manufacturing.Orders.Update";
+        public const string Delete = "Manufacturing.Orders.Delete";
     }
 
     // ------------------------------------------------------------------ //
@@ -262,10 +285,11 @@ public static class Permissions
     public static IReadOnlyList<PermissionGroupDef> Groups { get; } =
     [
         Group("Inventory", "INVENTORY",
-            P(Products.View), P(Products.Create), P(Products.Update), P(Products.Delete),
+            P(Products.View), P(Products.Create), P(Products.Update), P(Products.Delete), P(Products.ViewPrice),
             P(Brands.View), P(Brands.Create), P(Brands.Update), P(Brands.Delete),
             P(Warehouses.View), P(Warehouses.Create), P(Warehouses.Update), P(Warehouses.Delete),
-            P(Stock.View), P(Stock.Create), P(Stock.Update), P(Stock.Delete)),
+            P(Stock.View), P(Stock.Create), P(Stock.Update), P(Stock.Delete),
+            P(AddOrders.View), P(AddOrders.Create)),
 
         Group("Hr", "HR DEPARTMENT",
             P(Departments.View), P(Departments.Create), P(Departments.Update), P(Departments.Delete),
@@ -274,10 +298,13 @@ public static class Permissions
             P(Leaves.View), P(Leaves.Create), P(Leaves.Update), P(Leaves.Delete),
             P(Attendance.View), P(Attendance.Create), P(Attendance.Update), P(Attendance.Delete),
             P(Shifts.View), P(Shifts.Create), P(Shifts.Update), P(Shifts.Delete),
-            P(ExitPermits.View), P(ExitPermits.Create), P(ExitPermits.Update), P(ExitPermits.Delete)),
+            P(ExitPermits.View), P(ExitPermits.Create), P(ExitPermits.Update), P(ExitPermits.Delete),
+            P(Salaries.View), P(Salaries.Create), P(Salaries.Update), P(Salaries.Delete),
+            P(LeaveRequests.Create), P(LeaveRequests.Cancel)),
 
-        Group("Manufacturing", "MANUFACTURING",
-            P(Bom.View), P(Bom.Create), P(Bom.Update), P(Bom.Delete)),
+Group("Manufacturing", "MANUFACTURING",
+            P(Bom.View), P(Bom.Create), P(Bom.Update), P(Bom.Delete),
+            P(ManufacturingOrders.View), P(ManufacturingOrders.Create), P(ManufacturingOrders.Update), P(ManufacturingOrders.Delete)),
 
         Group("Finance", "FINANCE",
             P(ChartOfAccounts.View), P(ChartOfAccounts.Create), P(ChartOfAccounts.Update), P(ChartOfAccounts.Delete),
@@ -292,7 +319,8 @@ public static class Permissions
 
         Group("Administration", "ADMINISTRATION",
             P(Roles.View), P(Roles.Create), P(Roles.Update), P(Roles.Delete),
-            P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete)),
+            P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete),
+            P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete)),
 
         Group("Requests", "REQUESTS",
             P(Requests.View)),

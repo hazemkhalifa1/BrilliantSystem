@@ -113,7 +113,7 @@
             </section>
             @RenderWorkflow(request.WorkflowInstance)
         }
-        else if (request.RequestType == (int)RequestType.PurchaseRequest)
+else if (request.RequestType == (int)RequestType.PurchaseRequest)
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.purchase")</span></div>
@@ -122,6 +122,32 @@
                     <br /><span class="muted">@Loc.T("requestDetails.purchaseFallback")</span>
                 </div>
             </section>
+            @RenderWorkflow(request.WorkflowInstance)
+        }
+        else if (request.RequestType == (int)RequestType.ManufacturingRequest)
+        {
+            @if (moDetails is null)
+            {
+                <section class="panel">
+                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.manufacturingOrder")</span></div>
+                    <div class="empty mono">@Loc.T("requestDetails.moNotFound")</div>
+                </section>
+            }
+            else
+            {
+                var mo = moDetails.ManufacturingOrderDto;
+                <section class="panel">
+                    <div class="panel__head"><span class="mono">@Loc.T("requestDetails.manufacturingOrder")</span><span class="mono muted">@Loc.T("requestDetails.moData")</span></div>
+                    <table class="table table--kv">
+                        <tbody>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.product")</td><td>@mo.ProductName</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.quantity")</td><td class="mono">@mo.Quantity.ToString("N0")</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.plannedDate")</td><td class="mono">@(mo.PlannedDate?.ToString("dd MMM yyyy") ?? "—")</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.notes")</td><td>@(string.IsNullOrWhiteSpace(mo.Notes) ? "—" : mo.Notes)</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            }
             @RenderWorkflow(request.WorkflowInstance)
         }
         else
@@ -159,19 +185,21 @@
 
     [Parameter] public Guid Id { get; set; }
 
-    private RequestDto? request;
+private RequestDto? request;
     private LeaveRecordRequestDetailsDto? leaveDetails;
+    private ManufacturingOrderRequestDetailsDto? moDetails;
     private bool loading = true;
     private bool loadingLeave = false;
     private bool acting = false;
 
     private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
 
-    private string displayTitle
+private string displayTitle
     {
         get
         {
-if (leaveDetails?.LeaveRecordDto.EmployeeName is { Length: > 0 } n) return n.ToUpper();
+            if (!string.IsNullOrWhiteSpace(moDetails?.ManufacturingOrderDto.ProductName)) return moDetails!.ManufacturingOrderDto.ProductName.ToUpperInvariant();
+            if (leaveDetails?.LeaveRecordDto.EmployeeName is { Length: > 0 } n) return n.ToUpper();
             if (!string.IsNullOrEmpty(request?.RequestedByName)) return request!.RequestedByName.ToUpper();
             return Loc.T("requestDetails.defaultTitle");
         }
@@ -179,13 +207,15 @@ if (leaveDetails?.LeaveRecordDto.EmployeeName is { Length: > 0 } n) return n.ToU
 
     private int EffectiveStatus => leaveDetails?.RequestDto.Status ?? request?.Status ?? 0;
 
-    private enum RequestType { LeaveRequest = 0, ExpenseRequest = 1, PurchaseRequest = 2 }
+    private enum RequestType { LeaveRequest = 0, ExitPermitRequest = 1, ExpenseRequest = 2, PurchaseRequest = 3, ManufacturingRequest = 4 }
 
     private string RequestTypeLabel(int value) => value switch
     {
         0 => Loc.T("requestDetails.leaveRequest"),
-        1 => Loc.T("requestDetails.expenseRequest"),
-        2 => Loc.T("requestDetails.purchaseRequest"),
+        1 => Loc.T("requestDetails.exitPermitRequest"),
+        2 => Loc.T("requestDetails.expenseRequest"),
+        3 => Loc.T("requestDetails.purchaseRequest"),
+        4 => Loc.T("requestDetails.manufacturingRequest"),
         _ => value.ToString()
     };
 
@@ -365,11 +395,12 @@ private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __bui
         await Load();
     }
 
-    private async Task Load()
+private async Task Load()
     {
         loading = true;
         loadingLeave = false;
         leaveDetails = null;
+        moDetails = null;
         try
         {
             request = await Api.GetByIdAsync(Id);
@@ -383,13 +414,27 @@ private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __bui
                     if (leaveDetails?.RequestDto is not null)
                         request = leaveDetails.RequestDto;
                 }
-catch (ApiException ex)
+                catch (ApiException ex)
                 {
                     status.Error(Loc.T("requestDetails.leaveLoadFailed", ex.Message));
                 }
                 finally
                 {
                     loadingLeave = false;
+                }
+            }
+            else if (request is not null && request.RequestType == (int)RequestType.ManufacturingRequest)
+            {
+                StateHasChanged();
+                try
+                {
+                    moDetails = await Api.GetManufacturingOrderRequestAsync(Id);
+                    if (moDetails?.RequestDto is not null)
+                        request = moDetails.RequestDto;
+                }
+                catch (ApiException ex)
+                {
+                    status.Error(Loc.T("requestDetails.moLoadFailed", ex.Message));
                 }
             }
         }

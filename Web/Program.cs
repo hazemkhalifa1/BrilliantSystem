@@ -55,6 +55,10 @@ builder.Services.AddHttpClient("api-raw", c => c.BaseAddress = new Uri(apiBaseUr
 
 builder.Services.AddHttpClient("api", c => c.BaseAddress = new Uri(apiBaseUrl));
 
+// One guard per circuit: every ApiClient in the circuit shares it so duplicate
+// (double/triple click) requests are collapsed system-wide.
+builder.Services.AddScoped<RequestGuard>();
+
 // ApiClient + all module services share the authorized client.
 builder.Services.AddTransient(sp =>
 {
@@ -64,6 +68,7 @@ builder.Services.AddTransient(sp =>
         sp.GetRequiredService<SessionState>(),
         sp.GetRequiredService<AuthApiService>(),
         sp.GetRequiredService<CustomAuthStateProvider>(),
+        sp.GetRequiredService<RequestGuard>(),
         sp.GetRequiredService<ILogger<ApiClient>>());
 });
 builder.Services.AddTransient<AuthApiService>(sp =>
@@ -77,6 +82,7 @@ builder.Services.AddScoped<BrandService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddScoped<StockService>();
+builder.Services.AddScoped<AddOrderService>();
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<HiringDocTypeService>();
@@ -86,6 +92,7 @@ builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<ExitPermitService>();
 builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
+        builder.Services.AddScoped<ManufacturingOrderService>();
 builder.Services.AddScoped<AttendanceService>();
 
 // ---- Finance services ----

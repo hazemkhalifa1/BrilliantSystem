@@ -14,7 +14,7 @@ namespace BrilliantSystem.Application.Features.Requests.Commands.AcceptRequest
 
         public async Task<bool> Handle(AcceptRequestCommand request, CancellationToken cancellationToken)
         {
-            return await _requestService.AcceptRequestAsync(request.RequestId, request.ApproverId, request.RoleName ?? string.Empty, cancellationToken);
+            return await _requestService.AcceptRequestAsync(request.RequestId, request.ApproverId, request.RoleName ?? string.Empty, request.Comment, cancellationToken);
         }
     }
 }

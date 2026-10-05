@@ -150,13 +150,16 @@
                             <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> @Loc.T("employees.medicalGov")</label>
                         </div>
 
-                        <div class="field field--wide section-divider">
-                            <span class="mono editor__subtitle">@Loc.T("employees.financialData")</span>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.salary")</label>
-                            <InputNumber @bind-Value="editing.Salary" class="input mono" />
-                        </div>
+                        @if ((isEdit && CanEditSalary) || (!isEdit && CanAddSalary))
+                        {
+                            <div class="field field--wide section-divider">
+                                <span class="mono editor__subtitle">@Loc.T("employees.financialData")</span>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.salary")</label>
+                                <InputNumber @bind-Value="editing.Salary" class="input mono" />
+                            </div>
+                        }
 
                         <div class="form__actions field--wide">
                             <button type="submit" class="btn btn--primary">@Loc.T("employees.save")</button>
@@ -212,7 +215,7 @@
                         <th>@Loc.T("employees.thAttendance")</th>
                         <th>@Loc.T("employees.thLate")</th>
                         <th>@Loc.T("employees.thStatus")</th>
-                        <th>@Loc.T("employees.thSalary")</th>
+                        @if(CanViewSalary){<th>@Loc.T("employees.thSalary")</th>}
                         @if(CanUpdate||CanDelete){<th>@Loc.T("employees.thActions")</th>}
                     </tr>
                 </thead>
@@ -228,7 +231,7 @@
                             <td class="mono">@e.TotalAttendance</td>
                             <td class="mono">@FormatLate(e.TotalLate)</td>
                             <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
-                            <td class=" mono">@e.Salary.ToString("N2")</td>
+                            @if(CanViewSalary){<td class=" mono">@e.Salary.ToString("N2")</td>}
                             @if(CanUpdate||CanDelete){
                             <td class="actions" @onclick:stopPropagation="true">
                                 @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">@Loc.T("common.edit")</button>}
@@ -477,11 +480,15 @@
         public decimal Imprest { get; set; }
     }
 
-    private bool CanView => Easy("Hr.Employees.View");
+private bool CanView => Easy("Hr.Employees.View");
     private bool CanCreate => Easy("Hr.Employees.Create");
     private bool CanUpdate => Easy("Hr.Employees.Update");
     private bool CanDelete => Easy("Hr.Employees.Delete");
+    private bool CanViewSalary => AdminOr("Hr.Salaries.View");
+    private bool CanAddSalary => AdminOr("Hr.Salaries.Create");
+    private bool CanEditSalary => AdminOr("Hr.Salaries.Update");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+    private bool AdminOr(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", p) == true;
 }
 
 

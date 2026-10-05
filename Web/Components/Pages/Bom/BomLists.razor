@@ -12,7 +12,10 @@
             <div class="mono page__kicker">@Loc.T("bom.kicker")</div>
             <h1 class="page__title">@Loc.T("bom.title")</h1>
         </div>
-        <button type="button" class="btn btn--blue" @onclick="CreateNew">@Loc.T("bom.new")</button>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="CreateNew">@Loc.T("bom.new")</button>
+        }
     </header>
 
     <StatusBar @ref="status" />
@@ -45,8 +48,14 @@
                             <td><span class="badge badge--blue mono">@b.FinalProductName.ToUpper()</span></td>
                             <td class="mono">@b.BOMListItemDtos.Count</td>
                             <td class="actions align-r" @onclick:stopPropagation="true">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(b.Id)">@Loc.T("bom.open")</button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">@Loc.T("bom.del")</button>
+                                @if (CanUpdate)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(b.Id)">@Loc.T("bom.open")</button>
+                                }
+                                @if (CanDelete)
+                                {
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">@Loc.T("bom.del")</button>
+                                }
                             </td>
                         </tr>
                         @if (expanded == b.Id)
@@ -106,6 +115,12 @@
     private void Open(Guid id) => Nav.NavigateTo($"/bom/{id}");
 
     private void CreateNew() => Nav.NavigateTo("/bom/new");
+
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private bool CanCreate => AuthState.CurrentUser.Has("Manufacturing.Bom.Create");
+    private bool CanUpdate => AuthState.CurrentUser.Has("Manufacturing.Bom.Update");
+    private bool CanDelete => AuthState.CurrentUser.Has("Manufacturing.Bom.Delete");
 
     private async Task Load()
     {

@@ -140,7 +140,7 @@ public sealed class JwtTokenService : IJwtTokenService
 
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new("EmpId", user.EmployeeId.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -201,9 +201,9 @@ public sealed class JwtTokenService : IJwtTokenService
     {
         var now = DateTime.UtcNow;
 
-var claims = new List<Claim>
+        var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub, employee.Id.ToString()),
+            new("EmpId", employee.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, employee.Email ?? string.Empty),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(ClaimTypes.NameIdentifier, employee.Id.ToString()),

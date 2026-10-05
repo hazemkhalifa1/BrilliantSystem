@@ -1,0 +1,302 @@
+@page "/administration/manufacturingrequest/{Id:guid}"
+@attribute [Authorize]
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@displayTitle // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("moRequest.kicker")</div>
+            <h1 class="page__title">@displayTitle</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("moRequest.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("moRequest.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("moRequest.noAccess")</div>
+    }
+    else if (details is null)
+    {
+        <div class="empty mono">@Loc.T("moRequest.notFound")</div>
+    }
+    else
+    {
+        var request = details.RequestDto;
+        var order = details.ManufacturingOrderDto;
+        var steps = Steps;
+
+        <section class="spec-grid">
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("moRequest.product")</span>
+                <span class="spec-box__value">@(order.ProductName)</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("moRequest.quantity")</span>
+                <span class="spec-box__value mono">@order.Quantity.ToString("N0")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("moRequest.plannedDate")</span>
+                <span class="spec-box__value mono">@(order.PlannedDate?.ToString("dd MMM yyyy") ?? "—")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("moRequest.status")</span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("moRequest.orderStatus")</span>
+                <span class="mono muted">@Loc.T("moRequest.requester") // @(request.RequestedByName)</span>
+            </div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr>
+                        <td class="mono muted">@Loc.T("moRequest.orderStatus")</td>
+                        <td><span class="badge badge--@MoStatusCss((int)order.Status) mono">@MoStatusLabel((int)order.Status)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("moRequest.notes")</td>
+                        <td>@(string.IsNullOrWhiteSpace(order.Notes) ? "—" : order.Notes)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("moRequest.submitted")</td>
+                        <td class="mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm tt")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("moRequest.approval")</span>
+                <span class="mono muted">@Loc.T("moRequest.workflow", WorkflowName)</span>
+            </div>
+
+            @if (Instance is null)
+            {
+                <div class="empty mono">@Loc.T("moRequest.noWorkflow")</div>
+            }
+            else if (steps.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("moRequest.noSteps")</div>
+            }
+            else
+            {
+                <div class="route">
+                    @foreach (var step in steps)
+                    {
+                        <div class="route-step route-step--tl">
+                            <div class="route-step__rail">
+                                <span class="route-step__num mono">@step.Order.ToString("D2")</span>
+                            </div>
+                            <div class="route-step__body">
+                                <div class="route-step__meta">
+                                    <span class="route-step__who">@(step.AssignedUserName)</span>
+                                    <span class="mono muted">@TargetLabel(step.TargetType)</span>
+                                </div>
+                                <div class="route-step__acted">
+                                    @if ((step.Status == 2 || step.Status == 3))
+                                    {
+                                        if (step.TargetType != 0)
+                                        {
+                                            <span class="mono acted-label">@(step.Status == 2 ? Loc.T("moRequest.approvedBy") : Loc.T("moRequest.rejectedBy"))</span>
+                                            <span class="route-step__who">@(step.ActionedUserName)</span>
+                                        }
+                                        <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("moRequest.noComment") : step.Comment)</span>
+                                    }
+                                    @if (step.ActionedAt is not null)
+                                    {
+                                        <span class="mono acted-at">@step.ActionedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="route-step__status">
+                                <span class="badge badge--@StepCss(step.Status) mono">@StepLabel(step.Status)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("moRequest.decision")</span></div>
+            <div class="decision">
+                @if (IsPending)
+                {
+                    <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("moRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? Loc.T("moRequest.processing") : Loc.T("moRequest.reject"))
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                        @(acting ? Loc.T("moRequest.processing") : Loc.T("moRequest.accept"))
+                    </button>
+                }
+                else
+                {
+                    <span class="mono muted">@Loc.T("moRequest.already", StatusLabel(request.Status))</span>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private ManufacturingOrderRequestDetailsDto? details;
+    private bool loading = true;
+    private bool acting;
+    private string comment = string.Empty;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private WorkflowInstanceDto? Instance => details?.RequestDto.WorkflowInstance;
+
+    private string WorkflowName => Instance?.WorkflowName ?? string.Empty;
+
+    private List<WorkflowInstanceStepDto> Steps
+        => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
+
+    private bool IsPending => details?.RequestDto.Status == 0;
+
+    private string displayTitle
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(details?.RequestDto.RequestedByName))
+                return details!.RequestDto.RequestedByName.ToUpperInvariant();
+            return Loc.T("moRequest.defaultTitle");
+        }
+    }
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("moRequest.statusInProgress"),
+        1 => Loc.T("moRequest.statusApproved"),
+        2 => Loc.T("moRequest.statusRejected"),
+        3 => Loc.T("moRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private string MoStatusLabel(int value) => value switch
+    {
+        0 => Loc.T("moOrder.statusPlanned"),
+        1 => Loc.T("moOrder.statusInProduction"),
+        2 => Loc.T("moOrder.statusCompleted"),
+        3 => Loc.T("moOrder.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string MoStatusCss(int value) => value switch
+    {
+        0 => "blue",
+        1 => "amber",
+        2 => "amber",
+        3 => "black",
+        _ => "black"
+    };
+
+    private string StepLabel(int value) => value switch
+    {
+        0 => Loc.T("moRequest.stepWaiting"),
+        1 => Loc.T("moRequest.stepInProgress"),
+        2 => Loc.T("moRequest.statusApproved"),
+        3 => Loc.T("moRequest.statusRejected"),
+        4 => Loc.T("moRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StepCss(int value) => value switch
+    {
+        0 => "black",
+        1 => "amber",
+        2 => "blue",
+        3 => "red",
+        4 => "black",
+        _ => "black"
+    };
+
+    private string TargetLabel(int value) => value switch
+    {
+        0 => Loc.T("moRequest.targetUser"),
+        1 => Loc.T("moRequest.targetDepartment"),
+        2 => Loc.T("moRequest.targetRole"),
+        _ => value.ToString()
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            details = await Api.GetManufacturingOrderRequestAsync(Id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnAccept()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            // Manufacturing-specific endpoint: it also moves the order to
+            // InProduction and deducts the BOM component stock.
+            var ok = await Api.AcceptManufacturingOrderRequestAsync(Id, comment);
+            if (ok)
+            {
+                status.Success(Loc.T("moRequest.acceptedSuccess"));
+                comment = string.Empty;
+                await Load();
+            }
+            else status.Error(Loc.T("moRequest.acceptFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private async Task OnReject()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.RejectManufacturingOrderRequestAsync(Id, comment);
+            if (ok)
+            {
+                status.Success(Loc.T("moRequest.rejectedSuccess"));
+                comment = string.Empty;
+                await Load();
+            }
+            else status.Error(Loc.T("moRequest.rejectFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/administration/requests");
+}

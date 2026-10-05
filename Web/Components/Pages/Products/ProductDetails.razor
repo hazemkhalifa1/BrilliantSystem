@@ -49,10 +49,13 @@
                 <span class="spec-box__label mono">@Loc.T("productDetails.type")</span>
                 <span class="spec-box__value">@card.ProductType.ToUpper()</span>
             </div>
-            <div class="spec-box">
-                <span class="spec-box__label mono">@Loc.T("productDetails.unitPrice")</span>
-                <span class="spec-box__value mono">@card.Price.ToString("N2")</span>
-            </div>
+            @if (CanViewPrice)
+            {
+                <div class="spec-box">
+                    <span class="spec-box__label mono">@Loc.T("productDetails.unitPrice")</span>
+                    <span class="spec-box__value mono">@card.Price.ToString("N2")</span>
+                </div>
+            }
             <div class="spec-box spec-box--red">
                 <span class="spec-box__label mono">@Loc.T("productDetails.totalStock")</span>
                 <span class="spec-box__value mono">@card.Stock.ToString("N0")</span>
@@ -133,5 +136,6 @@
     private void GoBack() => Nav.NavigateTo("/products");
 
     private bool CanView => Easy("Inventory.Products.View");
+    private bool CanViewPrice => Easy("Inventory.Products.ViewPrice");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }

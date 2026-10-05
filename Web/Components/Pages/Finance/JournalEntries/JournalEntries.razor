@@ -13,7 +13,10 @@
             <h1 class="page__title">@Loc.T("journal.title")</h1>
         </div>
         <div class="coa-head-actions">
+            @if (CanCreate)
+        {
             <button type="button" class="btn btn--danger" @onclick="OpenCreate">@Loc.T("journal.new")</button>
+        }
         </div>
     </header>
 
@@ -184,13 +187,19 @@
                             <td class="mono">@(j.PostedByUserName ?? "—")</td>
                             <td class="mono">@j.Lines.Sum(l => l.DebitAmount).ToString("N2")</td>
                             <td class="actions">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(j)">
-                                    @Loc.T("journal.edit")
-                                </button>
+                                @if (CanUpdate)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(j)">
+                                        @Loc.T("journal.edit")
+                                    </button>
+                                }
                                 <button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => Toggle(j.EntryNumber)">
                                     @(open ? @Loc.T("journal.hide") : @Loc.T("journal.lines"))
                                 </button>
-                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(j)">@Loc.T("journal.del")</button>
+                                @if (CanDelete)
+                                {
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(j)">@Loc.T("journal.del")</button>
+                                }
                             </td>
                         </tr>
                         @if (open)
@@ -370,6 +379,12 @@
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private bool CanCreate => AuthState.CurrentUser.Has("Finance.Journal.Create");
+    private bool CanUpdate => AuthState.CurrentUser.Has("Finance.Journal.Update");
+    private bool CanDelete => AuthState.CurrentUser.Has("Finance.Journal.Delete");
+
     private List<JournalEntryDto> items = new();
     private int totalCount;
     private bool loading = true;
@@ -483,6 +498,8 @@
 
     private void OpenCreate()
     {
+        if (!CanCreate) { status.Error(Loc.T("common.noAccess")); return; }
+
         creating = true;
         editingId = null;
         saving = false;
@@ -498,6 +515,8 @@
 
     private void OpenEdit(JournalEntryDto entry)
     {
+        if (!CanUpdate) { status.Error(Loc.T("common.noAccess")); return; }
+
         creating = true;
         editingId = entry.Id;
         saving = false;
@@ -644,6 +663,13 @@
 
     private async Task Save()
     {
+        var canSave = editingId is not null ? CanUpdate : CanCreate;
+        if (!canSave)
+        {
+            status.Error(Loc.T("common.noAccess"));
+            return;
+        }
+
         balanceError = null;
 
         if (string.IsNullOrWhiteSpace(form.Description))

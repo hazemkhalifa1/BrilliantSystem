@@ -57,10 +57,13 @@
                 <span class="spec-box__label mono">@Loc.T("employeeDetails.serviceTime")</span>
                 <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} {Loc.T("employeeDetails.years")} // " : "")@MonthOfService @Loc.T("employeeDetails.month")</span>
             </div>
-            <div class="spec-box spec-box--red">
-                <span class="spec-box__label mono">@Loc.T("employeeDetails.salary")</span>
-                <span class="spec-box__value mono">@employee.Salary.ToString("N2")</span>
-            </div>
+            @if (CanViewSalary)
+            {
+                <div class="spec-box spec-box--red">
+                    <span class="spec-box__label mono">@Loc.T("employeeDetails.salary")</span>
+                    <span class="spec-box__value mono">@employee.Salary.ToString("N2")</span>
+                </div>
+            }
         </section>
 
         <div class="two-col">
@@ -171,7 +174,10 @@
                                     }
                                 </td>
                                 <td class="actions">
-                                    <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
+                                    @if (CanUploadDoc)
+                                    {
+                                        <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
+                                    }
                                     @if (uploading == doc.Id)
                                     {
                                         <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
@@ -508,6 +514,11 @@
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private bool CanView => Easy("Hr.Employees.View");
-    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+    private bool CanViewSalary => AdminOr("Hr.Salaries.View");
+    // The upload endpoint lives under the hiring-docs controller, so it is
+    // guarded by the DocTypes permissions rather than the Employees ones.
+    private bool CanUploadDoc => AdminOr("Hr.DocTypes.Create") || AdminOr("Hr.DocTypes.Update");
+    private bool Easy(string p) => AdminOr(p);
+    private bool AdminOr(string p) => AuthState.CurrentUser.Has(p);
 }
 

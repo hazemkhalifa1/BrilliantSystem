@@ -118,7 +118,10 @@
         <section class="panel">
             <div class="panel__head">
                 <span class="mono">@Loc.T("cashDetails.cashTransactions")</span>
-                <button type="button" class="btn btn--danger btn--sm" @onclick="OpenTransactionModal">@Loc.T("cashDetails.addTransaction")</button>
+                @if (CanCreate)
+        {
+            <button type="button" class="btn btn--danger btn--sm" @onclick="OpenTransactionModal">@Loc.T("cashDetails.addTransaction")</button>
+        }
             </div>
             @if (cash.CashTransactions.Count > 0)
             {
@@ -247,6 +250,10 @@
 
     public StatusBar status = default!;
 
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private bool CanCreate => AuthState.CurrentUser.Has("Finance.Cash.Create");
+
     [Parameter] public Guid Id { get; set; }
 
     private CashDto? cash;
@@ -370,6 +377,8 @@
 
     private void OpenTransactionModal()
     {
+        if (!CanCreate) { status.Error(Loc.T("common.noAccess")); return; }
+
         txForm = new TransactionForm();
         accountQuery = string.Empty;
         accountQueryDirty = string.Empty;
@@ -386,6 +395,7 @@
 
     private async Task SaveTransaction()
     {
+        if (!CanCreate) { status.Error(Loc.T("common.noAccess")); return; }
         if (cash is null) return;
         try
         {

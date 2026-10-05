@@ -22,8 +22,8 @@ public class ApplicationUser : IdentityUser<Guid>
     /// <summary>Whether the account is active and allowed to sign in.</summary>
     public bool IsActive { get; set; } = true;
 
-    public Guid? EmployeeId { get; set; }
-    public Employee? Employee { get; set; }
+    public Guid EmployeeId { get; set; }
+    public Employee Employee { get; set; } = null!;
 
     /// <summary>
     /// Navigation collection to this user's persisted refresh tokens.

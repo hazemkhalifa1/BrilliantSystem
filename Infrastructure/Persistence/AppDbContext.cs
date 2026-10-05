@@ -56,9 +56,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         builder.Entity<IdentityUserToken<Guid>>(e => e.ToTable("UserTokens"));
 
         // Add Configurations
-        builder.Entity<ManufacturingOrder>().Property(e => e.Quantity).HasPrecision(18, 4);
-        builder.Entity<OrderItem>().Property(e => e.Quantity).HasPrecision(18, 4);
-        builder.Entity<OrderItem>().HasOne(o => o.Warehouse).WithMany().OnDelete(DeleteBehavior.Restrict);
+builder.Entity<OrderItem>().Property(e => e.Quantity).HasPrecision(18, 4);
         builder.Entity<ProductWarehouse>().Property(e => e.Stock).HasPrecision(18, 4);
         builder.Entity<Supplier>().Property(e => e.Amount).HasPrecision(18, 4);
         builder.Entity<InventoryTransactions>().Property(e => e.Quantity).HasPrecision(18, 4);

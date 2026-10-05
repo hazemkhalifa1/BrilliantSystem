@@ -30,17 +30,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            builder.HasOne(b => b.FinalProduct)
-                   .WithOne()
-                   .HasForeignKey<BOMList>(b => b.FinalProductId)
-                   .OnDelete(DeleteBehavior.Restrict);
-
-            builder.HasOne(b => b.ManufacturingOrder)
-                   .WithOne(m => m.BOMList)
-                   .HasForeignKey<BOMList>(b => b.ManufacturingOrderId)
-                   .OnDelete(DeleteBehavior.Restrict);
-
-        }
+            }
 
     }
 }

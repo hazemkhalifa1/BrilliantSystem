@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 
 namespace BrilliantSystem.Infrastructure.Extensions;
@@ -61,18 +62,23 @@ public static class JwtServiceExtensions
                 };
             });
 
+        // Permission-based authorization. Any policy named
+        // "<Module>.<Action>" (see Domain/Common/Permissions.cs) is resolved
+        // dynamically into a PermissionRequirement; the handler grants it when
+        // the JWT carries the matching permission claim (Admin bypass).
+        //
+        // NOTE: AddAuthorization() internally does TryAddSingleton<IAuthorizationPolicyProvider,
+        // DefaultAuthorizationPolicyProvider>(), so the dynamic provider must REPLACE it
+        // (or be registered first) - otherwise the default one wins and every permission
+        // policy throws "The AuthorizationPolicy named: 'X' was not found."
+        services.Replace(ServiceDescriptor.Singleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>());
+        services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
+
         // Role-based authorization policy usable with [Authorize(Policy = "...")].
         services.AddAuthorization(options =>
         {
             options.AddPolicy(Policies.RequireAdmin, policy => policy.RequireRole(Roles.Admin));
         });
-
-        // Permission-based authorization. Any policy named
-        // "Permissions.<Module>.<Action>" (see Domain/Common/Permissions.cs) is
-        // resolved dynamically into a PermissionRequirement; the handler grants
-        // it when the JWT carries the matching permission claim (Admin bypass).
-        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
-        services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
         return services;
     }

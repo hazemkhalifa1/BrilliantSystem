@@ -1,5 +1,6 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptAddOrderRequest;
 using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Requests.Commands.AcceptRequest;
 using BrilliantSystem.Application.Features.Requests.Commands.RejectRequest;
@@ -15,6 +16,12 @@ namespace BrilliantSystem.Api.Controllers
 {
     public class RequestController : BaseAPIController
     {
+        public class AddOrderAcceptPayload
+        {
+            public List<Application.Features.AddOrderRequests.Commands.AcceptAddOrderRequest.UpdateAddOrderItemDto>? Items { get; set; }
+            public bool ConfirmPriceChanges { get; set; }
+        }
+
         [HttpGet("count")]
         [Authorize(Policy = Permissions.Requests.View)]
         [ProducesResponseType(typeof(ApiResponse<TotalRequestsDto>), StatusCodes.Status200OK)]
@@ -70,13 +77,37 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<bool>>> Accept(
             [FromRoute] Guid id,
+            [FromQuery] string? comment,
+            [FromBody] AddOrderAcceptPayload? payload,
             CancellationToken cancellationToken)
         {
             var approverId = CurrentUserId;
             if (approverId == Guid.Empty)
                 return BadRequest(ApiResponse<bool>.FailureResult("Unable to resolve approver identity."));
             var roleName = User.FindAll(ClaimTypes.Role).Select(c => c.Value).FirstOrDefault();
-            var result = await Mediator.Send(new AcceptRequestCommand(id, approverId, roleName), cancellationToken);
+            // If caller supplied add-order items payload and the request is of type AddOrderRequest
+            if (payload is not null)
+            {
+                var req = await Mediator.Send(new GetRequestByIdQuery(id), cancellationToken);
+                if (req.RequestType == Domain.Enums.RequestType.AddOrderRequest)
+                {
+                    // Map payload to application command and dispatch AddOrder-specific accept
+                    var cmd = new Application.Features.AddOrderRequests.Commands.AcceptAddOrderRequest.AcceptAddOrderRequestCommand
+                    {
+                        RequestId = id,
+                        UserId = approverId,
+                        RoleName = roleName ?? string.Empty,
+                        Comment = comment,
+                        ConfirmPriceChanges = payload.ConfirmPriceChanges,
+                        Items = payload.Items?.Select(i => new UpdateAddOrderItemDto { OrderItemId = i.OrderItemId, NewPrice = i.NewPrice }).ToList() ?? new List<UpdateAddOrderItemDto>()
+                    };
+
+                    var result1 = await Mediator.Send(cmd, cancellationToken);
+                    return Ok(ApiResponse<bool>.SuccessResult(result1, "Request accepted."));
+                }
+            }
+
+            var result = await Mediator.Send(new AcceptRequestCommand(id, approverId, roleName, comment), cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Request accepted."));
         }
 

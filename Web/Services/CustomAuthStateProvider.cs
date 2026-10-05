@@ -42,6 +42,22 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(principal)));
     }
 
+    /// <summary>
+    /// Rebuilds the principal after the access token was refreshed. Permissions
+    /// are embedded in the JWT, so HasClaim("permission", ...) must be re-read
+    /// from the new token or the UI keeps showing the pre-refresh state.
+    /// </summary>
+    public void NotifyTokenRefreshed()
+    {
+        var session = _session.Current;
+        if (session is null || string.IsNullOrWhiteSpace(session.AccessToken))
+            return;
+
+        var principal = SessionState.BuildPrincipal(session);
+        CurrentUser = principal;
+        NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(principal)));
+    }
+
     public async Task NotifySignOutAsync()
     {
         await _session.ClearPersistedAsync();

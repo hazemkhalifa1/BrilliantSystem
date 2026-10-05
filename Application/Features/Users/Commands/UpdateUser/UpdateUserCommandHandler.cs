@@ -3,6 +3,7 @@ using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Users.Dtos;
 using BrilliantSystem.Application.Features.Users.Queries.GetUsers;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 namespace BrilliantSystem.Application.Features.Users.Commands.UpdateUser;
@@ -10,14 +11,17 @@ namespace BrilliantSystem.Application.Features.Users.Commands.UpdateUser;
 public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, UserDto>
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
 
     public UpdateUserCommandHandler(
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole<Guid>> roleManager)
+        RoleManager<IdentityRole<Guid>> roleManager,
+        IUnitOfWork unitOfWork)
     {
         _userManager = userManager;
         _roleManager = roleManager;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<UserDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
@@ -44,10 +48,18 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
         {
             throw new ConflictException("You cannot remove the Admin role from your own account.");
         }
+        if (request.EmployeeId.HasValue)
+        {
+            var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            if (employee is not null)
+            {
+                user.EmployeeId = employee.Id;
+                employee.ApplicationUserId = user.Id;
+            }
+        }
 
         user.FirstName = request.FirstName.Trim();
         user.LastName = request.LastName.Trim();
-        user.EmployeeId = request.EmployeeId;
         user.PhoneNumber = request.PhoneNumber?.Trim();
         user.IsActive = request.IsActive;
 
@@ -56,6 +68,8 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
         {
             throw new ConflictException(string.Join("; ", updateResult.Errors.Select(e => e.Description)));
         }
+
+        await _unitOfWork.CompleteAsync(cancellationToken);
 
         // Reconcile role membership with the requested set.
         foreach (var roleName in requestedRoles.Where(r => !currentRoles.Contains(r, StringComparer.OrdinalIgnoreCase)))

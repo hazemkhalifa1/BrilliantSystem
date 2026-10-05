@@ -42,6 +42,12 @@ namespace BrilliantSystem.Application.Features.Products.Queries;
                 .Select(ProductDto.MapToResponse)
                 .ToListAsync(cancellationToken);
 
+            if (!request.CanViewPrice)
+            {
+                foreach (var product in products)
+                    product.Price = 0;
+            }
+
             return new PagedResult<ProductDto>
             {
                 Items = products,

@@ -38,9 +38,13 @@
                     <label class="label">@Loc.T("workflowEdit.requestType")</label>
                     <InputSelect @bind-Value="requestType" class="input mono">
                         <option value="">@Loc.T("workflowEdit.select")</option>
-                        <option value="0">@Loc.T("workflowEdit.leaveRequest")</option>
-                        <option value="1">@Loc.T("workflowEdit.expenseRequest")</option>
-                        <option value="2">@Loc.T("workflowEdit.purchaseRequest")</option>
+                        <option value="0">@Loc.T("requestDetails.leaveRequest")</option>
+                        <option value="1">@Loc.T("requestDetails.exitPermitRequest")</option>
+                        <option value="2">@Loc.T("requestDetails.expenseRequest")</option>
+                        <option value="3">@Loc.T("requestDetails.purchaseRequest")</option>
+                        <option value="4">@Loc.T("requestDetails.manufacturingRequest")</option>
+                        <option value="5">@Loc.T("requestDetails.addOrderRequest")</option>
+
                     </InputSelect>
                 </div>
 
@@ -134,8 +138,11 @@
                     </button>
                 </div>
 
-                <div class="form__actions field--wide">
-                    <button type="submit" class="btn btn--primary">@(isEdit ? Loc.T("workflowEdit.updateWorkflow") : Loc.T("workflowEdit.createWorkflow"))</button>
+<div class="form__actions field--wide">
+                    @if (CanSave)
+                    {
+                        <button type="submit" class="btn btn--primary">@(isEdit ? Loc.T("workflowEdit.updateWorkflow") : Loc.T("workflowEdit.createWorkflow"))</button>
+                    }
                     <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("workflowEdit.cancel")</button>
                 </div>
             </EditForm>
@@ -215,8 +222,14 @@
             steps[i].Order = i + 1;
     }
 
-    private async Task Save()
+private async Task Save()
     {
+        if (!CanSave)
+        {
+            status.Error(Loc.T("common.noAccess"));
+            return;
+        }
+
         try
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -338,10 +351,11 @@
         public Guid? UserId { get; set; }
     }
 
-    private bool CanView => Easy("Workflows.View");
+private bool CanView => Easy("Workflows.View");
     private bool CanCreate => Easy("Workflows.Create");
     private bool CanUpdate => Easy("Workflows.Update");
     private bool CanDelete => Easy("Workflows.Delete");
-    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+    private bool CanSave => isEdit && Id is not null ? CanUpdate : CanCreate;
+    private bool Easy(string p) => AuthState.CurrentUser.Has(p);
 }
 

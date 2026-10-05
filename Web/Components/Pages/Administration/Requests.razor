@@ -22,8 +22,12 @@
             <select class="input select--sm" @onchange="OnTypeChanged">
                 <option value="">@Loc.T("requests.allTypes")</option>
                 <option value="0">@Loc.T("requests.leaveRequest")</option>
-                <option value="1">@Loc.T("requests.expenseRequest")</option>
-                <option value="2">@Loc.T("requests.purchaseRequest")</option>
+                <option value="1">@Loc.T("requestDetails.exitPermitRequest")</option>
+                <option value="2">@Loc.T("requests.expenseRequest")</option>
+                <option value="3">@Loc.T("requests.purchaseRequest")</option>
+                <option value="4">@Loc.T("requestDetails.manufacturingRequest")</option>
+                <option value="5">@Loc.T("requestDetails.addOrderRequest")</option>
+
             </select>
             <div class="search">
                 <input type="text" class="input" placeholder="@Loc.T("requests.search")" @bind="search" @onkeydown="OnSearchKey" />
@@ -47,7 +51,7 @@
             <div class="table-wrap"><table class="table table--center table--expand">
                 <thead><tr><th>@Loc.T("requests.thRequester")</th><th>@Loc.T("requests.thType")</th><th>@Loc.T("requests.thStatus")</th><th>@Loc.T("requests.thNextStep")</th><th>@Loc.T("requests.thSubmitted")</th><th class="align-r">@Loc.T("requests.thActions")</th></tr></thead>
                 <tbody>
-                    @foreach (var r in requests.Items)
+                    @foreach (var r in requests.Items.OrderByDescending(i=>i.CreatedAt))
                     {
                         <tr>
                             <td>@r.RequestedByName</td>
@@ -56,7 +60,7 @@
                             <td class="mono">@NextStepOf(r)</td>
                             <td class="mono muted">@r.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
                             <td class="actions align-r">
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(r.Id)">@Loc.T("requests.open")</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(r.Id,r.RequestType)">@Loc.T("requests.open")</button>
                             </td>
                         </tr>
                     }
@@ -88,9 +92,12 @@
 
     private string RequestTypeLabel(int value) => value switch
     {
-        0 => Loc.T("requests.leaveRequest"),
-        1 => Loc.T("requests.expenseRequest"),
-        2 => Loc.T("requests.purchaseRequest"),
+        0 => Loc.T("requestDetails.leaveRequest"),
+        1 => Loc.T("requestDetails.exitPermitRequest"),
+        2 => Loc.T("requestDetails.expenseRequest"),
+        3 => Loc.T("requestDetails.purchaseRequest"),
+        4 => Loc.T("requestDetails.manufacturingRequest"),
+        5 => Loc.T("requestDetails.addOrderRequest"),
         _ => value.ToString()
     };
 
@@ -131,5 +138,13 @@
         await Load(1);
     }
 
-    private void Open(Guid id) => Nav.NavigateTo($"/administration/requests/{id}");
+    private void Open(Guid id, int requestType) => Nav.NavigateTo(UrlFor(id, requestType));
+
+    private static string UrlFor(Guid id, int requestType) => requestType switch
+    {
+        0 => $"/administration/leaverequest/{id}",
+        4 => $"/administration/manufacturingrequest/{id}",
+        5 => $"/administration/addorderrequest/{id}",
+        _ => $"/administration/requests/{id}"
+    };
 }

@@ -14,4 +14,6 @@ public sealed class UpdateProductCommand : ICommand<ProductDto>
     public string ProductType { get; set; } = string.Empty;
     public List<ProductWarehouseCommandForProductDto> ProductWarehouseDtos { get; set; } = new List<ProductWarehouseCommandForProductDto>();
 
+    public bool PreservePrice { get; set; }
+
 }
