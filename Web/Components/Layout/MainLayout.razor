@@ -33,9 +33,13 @@
                 {
                     <NavLink class="nav__link" href="/stock"><span class="nav__idx mono">05</span> @Loc.T("nav.stock")</NavLink>
                 }
-                @if (Has("Inventory.AddOrders.Create"))
+                @if (Has("Inventory.AddOrders.View") || Has("Inventory.AddOrders.Create") || Has("Inventory.AddOrders.Edit") || Has("Inventory.AddOrders.Cancel"))
                 {
-                    <NavLink class="nav__link" href="/inventory/addorders/new"><span class="nav__idx mono">06</span> @Loc.T("nav.addOrders")</NavLink>
+                    <NavLink class="nav__link" href="/inventory/addorders"><span class="nav__idx mono">06</span> @Loc.T("nav.addOrders")</NavLink>
+                }
+                @if (Has("Inventory.ReleaseOrders.View") || Has("Inventory.ReleaseOrders.Create") || Has("Inventory.ReleaseOrders.Edit") || Has("Inventory.ReleaseOrders.Cancel"))
+                {
+                    <NavLink class="nav__link" href="/inventory/releaseorders"><span class="nav__idx mono">07</span> @Loc.T("nav.releaseOrders")</NavLink>
                 }
             }
             @if (HasAny("Hr"))

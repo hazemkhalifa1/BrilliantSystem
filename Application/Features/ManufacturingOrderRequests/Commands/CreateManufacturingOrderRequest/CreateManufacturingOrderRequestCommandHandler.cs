@@ -36,11 +36,23 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
                     throw new KeyNotFoundException("No workflow configured for Manufacturing Requests.");
                 }
 
-                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, workflow.Id, RequestType.ManufacturingRequest, cancellationToken);
+                var bomList = await _unitOfWork.Repository<BOMList>().GetByIdAsync(request.BOMListId, cancellationToken);
+
+                if (bomList is null)
+                {
+                    _logger.LogError($"BOM List with ID {request.BOMListId} not found.");
+                    throw new KeyNotFoundException($"BOM List with ID {request.BOMListId} not found.");
+                }
+
+                var requestId = await _requestService.AddRequestAsync(request.EmployeeId,
+                                                                      workflow.Id,
+                                                                      RequestType.ManufacturingRequest,
+                                                                      $"Request to create manufacturing order for {request.Quantity} units of BOM {bomList.Name} with notes: {request.Notes}",
+                                                                      cancellationToken);
 
                 var order = new ManufacturingOrder
                 {
-                    BOMListId = request.BOMListId,
+                    BOMListId = bomList.Id,
                     Quantity = request.Quantity,
                     PlannedDate = request.PlannedDate,
                     Notes = request.Notes,

@@ -10,6 +10,12 @@ public class WarehouseService(ApiClient api)
     public Task<List<WarehouseDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<List<WarehouseDto>>($"Warehouses?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
+    /// <summary>
+    /// Lightweight Id + Name list (GET api/Warehouses/names) for dropdowns.
+    /// </summary>
+    public Task<List<WarehouseNameDto>?> GetNamesAsync(CancellationToken ct = default)
+        => api.GetAsync<List<WarehouseNameDto>>("Warehouses/names", ct);
+
     public Task<WarehouseDetails?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<WarehouseDetails>($"Warehouses/{id}", ct);
 

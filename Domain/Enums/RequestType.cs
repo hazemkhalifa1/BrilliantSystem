@@ -7,6 +7,7 @@
         ExpenseRequest,
         PurchaseRequest,
         ManufacturingRequest,
-        AddOrderRequest
+        AddOrderRequest,
+        ReleaseOrderRequest
     }
 }

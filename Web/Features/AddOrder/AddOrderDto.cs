@@ -6,7 +6,11 @@ namespace BrilliantSystem.Web.Models;
 public class AddOrderDto
 {
     public Guid Id { get; set; }
+    public Guid RequestId { get; set; }
     public DateOnly ArrivedDate { get; set; }
+    public int Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string RequestedByName { get; set; } = string.Empty;
     public List<AddOrderItemDto> AddOrderItemDtos { get; set; } = new();
 }
 
@@ -16,6 +20,8 @@ public class AddOrderDto
 public class AddOrderItemDto
 {
     public Guid Id { get; set; }
+    public Guid ProductId { get; set; }
+    public Guid WarehouseId { get; set; }
     public decimal Quantity { get; set; }
     public decimal? CostPrice { get; set; }
     public decimal? NewPrice { get; set; }
@@ -31,6 +37,7 @@ public class AddOrderItemDto
 public class AddOrderSaveRequest
 {
     public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+    public string? Description { get; set; }
     public List<AddOrderItemCommand> AddOrderItemDtos { get; set; } = new();
 }
 

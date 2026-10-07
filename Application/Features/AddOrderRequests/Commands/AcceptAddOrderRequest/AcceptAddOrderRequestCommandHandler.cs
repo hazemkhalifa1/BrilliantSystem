@@ -1,6 +1,7 @@
 ﻿using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -48,7 +49,6 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                     .Query(pw => productIds.Contains(pw.ProductId) && warehouseIds.Contains(pw.WarehouseId))
                     .ToListAsync(cancellationToken);
 
-                // Detect price changes compared to stored OrderItem.Price
                 var changed = new List<Guid>();
                 foreach (var item in addOrder.OrderItems)
                 {
@@ -59,7 +59,6 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                         throw new KeyNotFoundException($"OrderItem not found for OrderItemId: {item.Id}");
                     }
 
-                    // if the stored price differs from the requested new price, mark changed
                     var storedPrice = item.Price ?? 0m;
                     if (storedPrice != requestOI.NewPrice)
                         changed.Add(item.Id);
@@ -78,7 +77,6 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                         throw new KeyNotFoundException($"Warehouse not found for WarehouseId: {item.WarehouseId}");
                     }
 
-                    // if there are price changes and the caller did not confirm, throw conflict
                     if (changed.Count > 0 && !request.ConfirmPriceChanges)
                     {
                         throw new BrilliantSystem.Application.Common.Exceptions.ConflictException("Some item prices were changed. Confirm to proceed.");
@@ -107,17 +105,26 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                     }
                 }
 
-                var result = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
+
+                var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
+                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, 0, addOrder.RequestId);
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, $"Total Cost Of Manufactoring {req.Description}");
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
+
+                var result = await _unitOfWork.CompleteAsync(cancellationToken);
+
+                var requestResult = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+
                 await transaction.CommitAsync(cancellationToken);
-                return result;
+
+                return result > 0 && requestResult;
+
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error accepting AddOrderRequest for RequestId: {RequestId}", request.RequestId);
-                await transaction.RollbackAsync(cancellationToken);
                 throw;
-
             }
         }
     }

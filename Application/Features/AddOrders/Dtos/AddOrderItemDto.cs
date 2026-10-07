@@ -3,6 +3,8 @@
     public class AddOrderItemDto
     {
         public Guid Id { get; set; }
+        public Guid ProductId { get; set; }
+        public Guid WarehouseId { get; set; }
         public decimal Quantity { get; set; }
         public decimal? CostPrice { get; set; }
         public decimal? NewPrice { get; set; }

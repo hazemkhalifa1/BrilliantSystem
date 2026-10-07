@@ -38,23 +38,6 @@ public class RequestService(ApiClient api)
     public Task<ManufacturingOrderRequestDetailsDto?> GetManufacturingOrderRequestAsync(Guid requestId, CancellationToken ct = default)
         => api.GetAsync<ManufacturingOrderRequestDetailsDto>($"ManufacturingOrderRequest/{requestId}", ct);
 
-    /// <summary>
-    /// Type-specific endpoint: fetch the composite AddOrder + Request.
-    /// Route: GET api/AddOrderRequest/{requestId} -> AddOrderRequestController.GetByRequestId
-    /// </summary>
-    public Task<AddOrderRequestDetailsDto?> GetAddOrderRequestAsync(Guid requestId, CancellationToken ct = default)
-        => api.GetAsync<AddOrderRequestDetailsDto>($"AddOrderRequest/{requestId}", ct);
-
-    public async Task<bool> UpdateAddOrderItemsAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.AddOrderItemDto> items, CancellationToken ct = default)
-    {
-        var body = new
-        {
-            Items = items.Select(i => new { OrderItemId = i.Id, NewPrice = i.NewPrice }).ToList()
-        };
-
-        return await api.PostAsync<object, bool>($"AddOrderRequest/{requestId}/items/update", body, ct);
-    }
-
     public async Task<bool> AcceptAddOrderRequestAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.AddOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
     {
         var body = new
@@ -66,7 +49,25 @@ public class RequestService(ApiClient api)
         var qs = string.Empty;
         if (!string.IsNullOrWhiteSpace(comment)) qs = $"?comment={Uri.EscapeDataString(comment)}";
 
-        return await api.PostAsync<object, bool>($"Request/{requestId}/accept{qs}", body, ct);
+        // AddOrder-specific feature endpoint; it takes the workflow, price and stock
+        // changes in one command instead of the generic Request/{id}/accept hop.
+        return await api.PostAsync<object, bool>($"AddOrderRequest/{requestId}/accept{qs}", body, ct);
+    }
+
+    public async Task<bool> AcceptReleaseOrderRequestAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.ReleaseOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
+    {
+        var body = new
+        {
+            Items = items.Select(i => new { OrderItemId = i.Id, NewPrice = i.Price }).ToList(),
+            ConfirmPriceChanges = confirmPriceChanges
+        };
+
+        var qs = string.Empty;
+        if (!string.IsNullOrWhiteSpace(comment)) qs = $"?comment={Uri.EscapeDataString(comment)}";
+
+        // ReleaseOrder-specific feature endpoint; it takes the workflow, price and stock
+        // changes in one command instead of the generic Request/{id}/accept hop.
+        return await api.PostAsync<object, bool>($"ReleaseOrder/{requestId}/accept{qs}", body, ct);
     }
 
     public async Task<bool> AcceptAsync(Guid id, string? comment = null, CancellationToken ct = default)

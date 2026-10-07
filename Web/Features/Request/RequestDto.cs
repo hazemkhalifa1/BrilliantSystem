@@ -6,7 +6,8 @@ public class RequestDto
     public int RequestType { get; set; }
     public Guid RequestedById { get; set; }
     public string RequestedByName { get; set; } = string.Empty;
-    public int Status { get; set; }
+public int Status { get; set; }
+    public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
     public WorkflowInstanceDto? WorkflowInstance { get; set; }
 }

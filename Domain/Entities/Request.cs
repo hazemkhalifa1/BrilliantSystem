@@ -12,6 +12,8 @@ namespace BrilliantSystem.Domain.Entities
 
         public RequestStatus Status { get; set; }
 
+        public string? Description { get; set; }
+
         public Employee RequestedBy { get; set; } = null!;
 
         public WorkflowInstance WorkflowInstance { get; set; } = null!;

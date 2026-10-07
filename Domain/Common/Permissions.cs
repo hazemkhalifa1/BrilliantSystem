@@ -65,6 +65,16 @@ public static class Stock
     {
         public const string View = "Inventory.AddOrders.View";
         public const string Create = "Inventory.AddOrders.Create";
+        public const string Edit = "Inventory.AddOrders.Edit";
+        public const string Cancel = "Inventory.AddOrders.Cancel";
+    }
+
+    public static class ReleaseOrders
+    {
+        public const string View = "Inventory.ReleaseOrders.View";
+        public const string Create = "Inventory.ReleaseOrders.Create";
+        public const string Edit = "Inventory.ReleaseOrders.Edit";
+        public const string Cancel = "Inventory.ReleaseOrders.Cancel";
     }
 
     // ------------------------------------------------------------------ //
@@ -289,7 +299,8 @@ public static class Bom
             P(Brands.View), P(Brands.Create), P(Brands.Update), P(Brands.Delete),
             P(Warehouses.View), P(Warehouses.Create), P(Warehouses.Update), P(Warehouses.Delete),
             P(Stock.View), P(Stock.Create), P(Stock.Update), P(Stock.Delete),
-            P(AddOrders.View), P(AddOrders.Create)),
+            P(AddOrders.View), P(AddOrders.Create), P(AddOrders.Edit), P(AddOrders.Cancel),
+            P(ReleaseOrders.View), P(ReleaseOrders.Create), P(ReleaseOrders.Edit), P(ReleaseOrders.Cancel)),
 
         Group("Hr", "HR DEPARTMENT",
             P(Departments.View), P(Departments.Create), P(Departments.Update), P(Departments.Delete),

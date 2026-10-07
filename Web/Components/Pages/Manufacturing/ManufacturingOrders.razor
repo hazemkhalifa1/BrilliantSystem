@@ -60,7 +60,7 @@
                                      {
                                          <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(o.Id)">@Loc.T("moOrder.open")</button>
                                      }
-                                     @if (o.Status is not 0 && CanUpdate)
+                                     @if (o.Status is 1&& CanUpdate)
                                      {
                                          <button type="button" class="btn btn--blue btn--sm" @onclick="() => AskFinish(o)">@Loc.T("moOrder.finish")</button>
                                      }

@@ -8,3 +8,12 @@ public class SupplierDto
     public string PhoneNumber { get; set; } = string.Empty;
     public decimal Amount { get; set; }
 }
+
+/// <summary>
+/// Mirrors Application.Features.Common.Dtos.ItemNameDto (GET api/Suppliers/names).
+/// </summary>
+public class SupplierNameDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}

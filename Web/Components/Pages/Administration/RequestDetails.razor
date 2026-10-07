@@ -46,11 +46,19 @@
                 <span class="spec-box__label mono">@Loc.T("requestDetails.requester")</span>
                 <span class="spec-box__value">@request.RequestedByName</span>
             </div>
-            <div class="spec-box">
+<div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("requestDetails.submitted")</span>
                 <span class="spec-box__value mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm tt")</span>
             </div>
         </section>
+
+        @if (!string.IsNullOrWhiteSpace(request.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("requestDetails.description")</span></div>
+                <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
+            </section>
+        }
 
         @* ── Type-based data — IDs removed ── *@
         @if (request.RequestType == (int)RequestType.LeaveRequest)

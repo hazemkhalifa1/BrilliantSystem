@@ -34,12 +34,25 @@ namespace BrilliantSystem.Application.Features.LeaveRecordRequests.Commands.Crea
 
                 var workflowId = workflow?.Id ?? DefaultLeaveRequestWorkflowId;
 
-                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, workflowId, RequestType.LeaveRequest, cancellationToken);
+                var employee = await _unitOfWork.Repository<Employee>()
+                    .GetByIdAsync(request.EmployeeId, cancellationToken);
+
+                if (employee == null)
+                {
+                    _logger.LogError("Employee with ID {EmployeeId} not found.", request.EmployeeId);
+                    throw new ArgumentException($"Employee with ID {request.EmployeeId} not found.");
+                }
+
+                var requestId = await _requestService.AddRequestAsync(request.EmployeeId,
+                                                                      workflowId,
+                                                                      RequestType.LeaveRequest,
+                                                                      $"Employee {employee.Name} Request to leave in {request.LeaveDate} for {request.Days} days becouse {request.Reason}",
+                                                                      cancellationToken);
 
                 var leaveRecord = new LeaveRecord
                 {
                     Days = request.Days,
-                    EmployeeId = request.EmployeeId,
+                    EmployeeId = employee.Id,
                     LeaveDate = request.LeaveDate,
                     Notes = request.Notes,
                     Reason = request.Reason,

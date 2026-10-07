@@ -12,6 +12,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                 .WithOne(oi => oi.AddOrder)
                 .HasForeignKey(oi => oi.AddOrderId)
                 .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(p => p.Supplier)
+                .WithMany(s => s.AddOrders)
+                .HasForeignKey(a => a.SupplierId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

@@ -10,6 +10,12 @@ public class ProductService(ApiClient api)
     public Task<PagedDto<ProductListItem>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<PagedDto<ProductListItem>>($"Products?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
+    /// <summary>
+    /// Lightweight Id + Name list (GET api/Products/names) for dropdowns.
+    /// </summary>
+    public Task<List<ProductNameDto>?> GetNamesAsync(CancellationToken ct = default)
+        => api.GetAsync<List<ProductNameDto>>("Products/names", ct);
+
     public Task<ProductCard?> GetCardAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<ProductCard>($"Products/{id}", ct);
 

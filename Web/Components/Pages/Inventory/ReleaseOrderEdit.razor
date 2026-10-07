@@ -1,0 +1,330 @@
+@page "/inventory/releaseorders/{Id:guid}"
+@attribute [Authorize]
+@inject ReleaseOrderService Api
+@inject CustomerService Customers
+@inject ProductService Products
+@inject WarehouseService Warehouses
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("roEdit.editTitle") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("roEdit.kicker")</div>
+            <h1 class="page__title">@Loc.T("roEdit.editTitle")</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; @Loc.T("roEdit.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanEdit)
+    {
+        <div class="empty mono">@Loc.T("roEdit.noAccess")</div>
+    }
+    else if (loading)
+    {
+        <div class="empty mono">@Loc.T("roEdit.loading")</div>
+    }
+    else if (order is null)
+    {
+        <div class="empty mono">@Loc.T("roRequest.notFound")</div>
+    }
+    else
+    {
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("roEdit.orderHeader")</span>
+                <span class="mono muted">@Loc.T("roEdit.releaseDateHint")</span>
+            </div>
+
+            <div style="padding: 16px;">
+                <div class="form form--inline">
+                    <div class="field">
+                        <label class="label">@Loc.T("roEdit.releaseDate")</label>
+                        <InputDate @bind-Value="releaseDate" class="input mono" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("roEdit.customer")</label>
+                        <SearchableSelect TItem="CustomerNameDto"
+                                          Items="customerOptions"
+                                          IdOf="IdOfCustomer"
+                                          LabelOf="LabelCustomer"
+                                          @bind-Value="customerId"
+                                          Placeholder="@Loc.T("roEdit.selectCustomer")"
+                                          EmptyText="@Loc.T("roEdit.noMatches")" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">@Loc.T("roEdit.items")</span>
+                <span class="mono muted">@Loc.T("roEdit.lines", lines.Count)</span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(formError))
+            {
+                <div style="padding: 16px 16px 0;">
+                    <div class="form__alert form__alert--error">
+                        <span class="form__alert-icon">!</span>
+                        <span class="form__alert-msg">@formError</span>
+                        <button type="button" class="form__alert-close" @onclick="() => formError = null">x</button>
+                    </div>
+                </div>
+            }
+
+            <div style="padding: 16px;">
+                @if (lines.Count == 0)
+                {
+                    <div class="empty mono">@Loc.T("roEdit.noItems")</div>
+                }
+                else
+                {
+                    <div class="ao-lines">
+                        @foreach (var line in lines)
+                        {
+                            <div class="ao-line">
+                                <div class="field">
+                                    <label class="label">@Loc.T("roRequest.thProduct")</label>
+                                    <SearchableSelect TItem="ProductNameDto"
+                                                      Items="productOptions"
+                                                      IdOf="IdOfProduct"
+                                                      LabelOf="LabelProduct"
+                                                      @bind-Value="line.ProductId"
+                                                      Placeholder="@Loc.T("roEdit.selectProduct")"
+                                                      EmptyText="@Loc.T("roEdit.noMatches")" />
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("roRequest.thWarehouse")</label>
+                                    <SearchableSelect TItem="WarehouseNameDto"
+                                                      Items="warehouseOptions"
+                                                      IdOf="IdOfWarehouse"
+                                                      LabelOf="LabelWarehouse"
+                                                      @bind-Value="line.WarehouseId"
+                                                      Placeholder="@Loc.T("roEdit.selectWarehouse")"
+                                                      EmptyText="@Loc.T("roEdit.noMatches")" />
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("roRequest.thQty")</label>
+                                    <InputNumber @bind-Value="line.Quantity" class="input mono" />
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("roRequest.thPrice")</label>
+                                    <InputNumber @bind-Value="line.Price" class="input mono" placeholder="0.00" />
+                                </div>
+                                <div class="field ao-line__del">
+                                    <label class="label">&nbsp;</label>
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveLine(line)">@Loc.T("roEdit.removeLine")</button>
+                                </div>
+
+                                <div class="ao-line__meta">
+                                    <span class="mono">@Loc.T("roEdit.lineTotal", LineTotal(line).ToString("N2"))</span>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(line.Error))
+                                {
+                                    <div class="ao-line__err mono">@line.Error</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="form__actions" style="margin-top: 14px;">
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddLine">+ @Loc.T("roEdit.addItem")</button>
+                </div>
+            </div>
+
+            <div class="ao-total">
+                <div class="ao-total__cell">
+                    <span class="ao-total__label">@Loc.T("roRequest.itemsCount")</span>
+                    <span class="ao-total__value mono">@lines.Count.ToString("N0")</span>
+                </div>
+                <div class="ao-total__cell">
+                    <span class="ao-total__label">@Loc.T("roRequest.totalQty")</span>
+                    <span class="ao-total__value mono">@TotalQuantity.ToString("N2")</span>
+                </div>
+                <div class="ao-total__cell ao-total__cell--push">
+                    <span class="ao-total__label">@Loc.T("roEdit.grandTotal")</span>
+                    <span class="ao-total__value mono">@TotalCost.ToString("N2")</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("roEdit.review")</span></div>
+            <div style="padding: 16px;">
+                <p class="mono muted" style="margin: 0 0 14px;">@Loc.T("roEdit.reviewHint")</p>
+                <div class="form__actions">
+                    <button type="button" class="btn btn--primary" disabled="@submitting" @onclick="Save">
+                        @(submitting ? Loc.T("roRequest.processing") : Loc.T("roRequest.save"))
+                    </button>
+                    <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("roEdit.cancel")</button>
+                </div>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private ReleaseOrderDto? order;
+    private bool loading = true;
+    private bool submitting;
+    private string? formError;
+    private DateOnly releaseDate = DateOnly.FromDateTime(DateTime.Now);
+    private Guid? customerId;
+
+    private readonly List<CustomerNameDto> customerOptions = new();
+    private readonly List<ProductNameDto> productOptions = new();
+    private readonly List<WarehouseNameDto> warehouseOptions = new();
+    private readonly List<Line> lines = new();
+
+    private bool CanEdit => AuthState.CurrentUser?.HasClaim("permission", "Inventory.ReleaseOrders.Edit") ?? false;
+
+    private decimal TotalQuantity => lines.Sum(l => l.Quantity);
+
+    private decimal TotalCost => lines.Sum(l => LineTotal(l));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        loading = true;
+        try
+        {
+            var customers = await Customers.GetNamesAsync();
+            var products = await Products.GetNamesAsync();
+            var warehouses = await Warehouses.GetNamesAsync();
+            customerOptions.AddRange(customers ?? new List<CustomerNameDto>());
+            productOptions.AddRange(products ?? new List<ProductNameDto>());
+            warehouseOptions.AddRange(warehouses ?? new List<WarehouseNameDto>());
+
+            order = await Api.GetByIdAsync(Id);
+            if (order is not null)
+            {
+                releaseDate = order.ReleaseDate;
+                customerId = order.CustomerId;
+                foreach (var it in order.ReleaseOrderItemDtos)
+                {
+                    lines.Add(new Line
+                    {
+                        OrderItemId = it.Id,
+                        ProductId = it.ProductId,
+                        WarehouseId = it.WarehouseId,
+                        Quantity = it.Quantity,
+                        Price = it.Price
+                    });
+                }
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private static Guid IdOfCustomer(CustomerNameDto c) => c.Id;
+
+    private static string LabelCustomer(CustomerNameDto c) => c.Name;
+
+    private static Guid IdOfProduct(ProductNameDto p) => p.Id;
+
+    private static string LabelProduct(ProductNameDto p) => p.Name;
+
+    private static Guid IdOfWarehouse(WarehouseNameDto w) => w.Id;
+
+    private static string LabelWarehouse(WarehouseNameDto w) => w.Name;
+
+    private static decimal LineTotal(Line line) => line.Quantity * (line.Price ?? 0m);
+
+    private void AddLine() => lines.Add(new Line { OrderItemId = Guid.NewGuid() });
+
+    private void RemoveLine(Line line) => lines.Remove(line);
+
+    private async Task Save()
+    {
+        if (submitting) return;
+        formError = null;
+
+        foreach (var line in lines) line.Error = null;
+
+        if (customerId is null || customerId == Guid.Empty)
+        {
+            formError = Loc.T("roEdit.customerRequired");
+        }
+
+        var invalid = false;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i];
+            if (line.ProductId is null || line.ProductId == Guid.Empty)
+            {
+                line.Error = Loc.T("roEdit.productRequired");
+            }
+            else if (line.WarehouseId is null || line.WarehouseId == Guid.Empty)
+            {
+                line.Error = Loc.T("roEdit.warehouseRequired");
+            }
+            else if (line.Quantity <= 0)
+            {
+                line.Error = Loc.T("roEdit.qtyMustBePositive");
+            }
+            else continue;
+
+            invalid = true;
+            formError ??= Loc.T("roEdit.lineError", i + 1);
+        }
+
+        if (invalid) return;
+
+        submitting = true;
+        StateHasChanged();
+        try
+        {
+            var items = lines.Select(l => new ReleaseOrderItemDto
+            {
+                Id = l.OrderItemId,
+                ProductId = l.ProductId!.Value,
+                WarehouseId = l.WarehouseId!.Value,
+                Quantity = l.Quantity,
+                Price = l.Price
+            }).ToList();
+
+            var ok = await Api.UpdateItemsAsync(Id, releaseDate, customerId!.Value, items);
+            if (ok)
+            {
+                status.Success(Loc.T("roEdit.saved"));
+                Nav.NavigateTo("/inventory/releaseorders");
+            }
+            else
+            {
+                formError = Loc.T("roEdit.saveFailed");
+            }
+        }
+        catch (ApiException ex) { formError = ex.Message; }
+        finally { submitting = false; StateHasChanged(); }
+    }
+
+    private void Back() => Nav.NavigateTo("/inventory/releaseorders");
+
+    private sealed class Line
+    {
+        public Guid OrderItemId { get; set; }
+        public Guid? ProductId { get; set; }
+        public Guid? WarehouseId { get; set; }
+        public decimal Quantity { get; set; } = 1;
+        public decimal? Price { get; set; }
+        public string? Error { get; set; }
+    }
+}

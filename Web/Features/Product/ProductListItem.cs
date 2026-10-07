@@ -12,3 +12,12 @@ public class ProductListItem
     public string ProductType { get; set; } = string.Empty;
     public decimal Stock { get; set; }
 }
+
+/// <summary>
+/// Mirrors Application.Features.Common.Dtos.ItemNameDto (GET api/Products/names).
+/// </summary>
+public class ProductNameDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}

@@ -1,7 +1,7 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Domain.Interfaces;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -21,26 +21,53 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.UpdateA
         public async Task<bool> Handle(UpdateAddOrderItemsCommand request, CancellationToken cancellationToken)
         {
             var addOrder = await _unitOfWork.Repository<AddOrder>()
-                .Query(a => a.RequestId == request.RequestId)
+                .Query(a => a.Id == request.Id)
                 .Include(a => a.OrderItems)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (addOrder is null)
             {
-                _logger.LogError("AddOrder not found for RequestId {RequestId}", request.RequestId);
-                throw new NotFoundException($"AddOrder for request {request.RequestId} not found");
+                _logger.LogError("AddOrder not found for Id {Id}", request.Id);
+                throw new NotFoundException($"AddOrder for Id {request.Id} not found");
             }
 
-            foreach (var itm in request.Items)
+            addOrder.ArrivedDate = addOrder.ArrivedDate != request.ArrivedDate ? request.ArrivedDate : addOrder.ArrivedDate;
+
+            var incomingIds = request.AddOrderItemDtos.Select(r => r.OrderItemId);
+
+            var toRemove = addOrder.OrderItems
+                .Where(d => !incomingIds.Contains(d.Id))
+                .ToList();
+
+            foreach (var item in toRemove)
+            {
+                addOrder.OrderItems.Remove(item);
+            }
+
+            foreach (var itm in request.AddOrderItemDtos)
             {
                 var orderItem = addOrder.OrderItems.FirstOrDefault(oi => oi.Id == itm.OrderItemId);
                 if (orderItem is null)
                 {
-                    _logger.LogWarning("OrderItem {OrderItemId} not found in AddOrder {AddOrderId}", itm.OrderItemId, addOrder.Id);
-                    continue;
+                    var newOrderItem = new AddOrderItem
+                    {
+                        Id = itm.OrderItemId,
+                        ProductId = itm.ProductId,
+                        WarehouseId = itm.WarehouseId,
+                        Quantity = itm.Quantity,
+                        Price = itm.Price ?? 0m,
+                        NewPrice = itm.NewPrice ?? 0m
+                    };
+                    addOrder.OrderItems.Add(newOrderItem);
                 }
-
-                orderItem.Price = itm.NewPrice;
+                else
+                {
+                    orderItem.Price = orderItem.Price != itm.Price ? itm.Price : orderItem.Price;
+                    orderItem.NewPrice = orderItem.NewPrice != itm.NewPrice ? itm.NewPrice : orderItem.NewPrice;
+                    orderItem.ProductId = orderItem.ProductId != itm.ProductId ? itm.ProductId : orderItem.ProductId;
+                    orderItem.WarehouseId = orderItem.WarehouseId != itm.WarehouseId ? itm.WarehouseId : orderItem.WarehouseId;
+                    orderItem.Quantity = orderItem.Quantity != itm.Quantity ? itm.Quantity : orderItem.Quantity;
+                }
             }
 
             await _unitOfWork.CompleteAsync(cancellationToken);

@@ -1,0 +1,101 @@
+using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Common.Exceptions;
+using BrilliantSystem.Application.Interfaces;
+using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.AcceptReleaseOrderRequest
+{
+    public class AcceptReleaseOrderRequestCommandHandler : ICommandHandler<AcceptReleaseOrderRequestCommand, bool>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger<AcceptReleaseOrderRequestCommandHandler> _logger;
+        private readonly IRequestService _requestService;
+
+        public AcceptReleaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptReleaseOrderRequestCommandHandler> logger, IRequestService requestService)
+        {
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+            _requestService = requestService;
+        }
+
+        public async Task<bool> Handle(AcceptReleaseOrderRequestCommand request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var releaseOrder = await _unitOfWork.Repository<ReleaseOrder>()
+                    .Query(ro => ro.RequestId == request.RequestId)
+                    .Include(ro => ro.OrderItems)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (releaseOrder == null)
+                {
+                    _logger.LogError("ReleaseOrder not found for RequestId: {RequestId}", request.RequestId);
+                    throw new KeyNotFoundException($"ReleaseOrder not found for RequestId: {request.RequestId}");
+                }
+
+                var productIds = releaseOrder.OrderItems.Select(i => i.ProductId).Distinct().ToList();
+                var warehouseIds = releaseOrder.OrderItems.Select(i => i.WarehouseId).Distinct().ToList();
+
+                var products = await _unitOfWork.Repository<Product>()
+                    .Query(p => productIds.Contains(p.Id))
+                    .ToDictionaryAsync(p => p.Id, cancellationToken);
+
+                var warehouses = await _unitOfWork.Repository<Warehouse>()
+                    .Query(w => warehouseIds.Contains(w.Id))
+                    .ToDictionaryAsync(w => w.Id, cancellationToken);
+
+                var productWarehouses = await _unitOfWork.Repository<ProductWarehouse>()
+                    .Query(pw => productIds.Contains(pw.ProductId) && warehouseIds.Contains(pw.WarehouseId))
+                    .ToListAsync(cancellationToken);
+
+                var changed = new List<Guid>();
+                foreach (var item in releaseOrder.OrderItems)
+                {
+                    var requestOI = request.Items.FirstOrDefault(i => i.OrderItemId == item.Id);
+                    if (requestOI is null)
+                    {
+                        _logger.LogError("OrderItem not found for OrderItemId: {OrderItemId}", item.Id);
+                        throw new KeyNotFoundException($"OrderItem not found for OrderItemId: {item.Id}");
+                    }
+
+                    var product = products.FirstOrDefault(p => p.Key == item.ProductId);
+                    if (product.Value == null)
+                    {
+                        _logger.LogError("Product not found for ProductId: {ProductId}", item.ProductId);
+                        throw new KeyNotFoundException($"Product not found for ProductId: {item.ProductId}");
+                    }
+
+                    var warehouse = warehouses.FirstOrDefault(w => w.Key == item.WarehouseId);
+                    if (warehouse.Value == null)
+                    {
+                        _logger.LogError("Warehouse not found for WarehouseId: {WarehouseId}", item.WarehouseId);
+                        throw new KeyNotFoundException($"Warehouse not found for WarehouseId: {item.WarehouseId}");
+                    }
+
+                    var productWarehouse = productWarehouses.FirstOrDefault(pw => pw.ProductId == product.Key && pw.WarehouseId == warehouse.Key);
+                    var inStock = productWarehouse?.Stock ?? 0m;
+                    if (inStock < item.Quantity)
+                    {
+                        throw new ConflictException($"Insufficient stock for {product.Value.Name} ({inStock:N0} available).");
+                    }
+
+                    if (productWarehouse is not null)
+                    {
+                        productWarehouse.Stock -= item.Quantity;
+                        _unitOfWork.Repository<ProductWarehouse>().Update(productWarehouse);
+                    }
+                }
+
+                return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error accepting ReleaseOrderRequest for RequestId: {RequestId}", request.RequestId);
+                throw;
+            }
+        }
+    }
+}

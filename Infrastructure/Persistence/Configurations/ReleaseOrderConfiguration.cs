@@ -18,6 +18,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                 .HasForeignKey<ReleaseOrder>(so => so.SheetOfferId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(p => p.Request)
+                .WithOne()
+                .HasForeignKey<ReleaseOrder>(ro => ro.RequestId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasMany(p => p.OrderItems)
                 .WithOne(oi => oi.ReleaseOrder)
                 .HasForeignKey(oi => oi.ReleaseOrderId)

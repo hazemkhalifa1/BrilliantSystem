@@ -83,6 +83,7 @@ builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddScoped<StockService>();
 builder.Services.AddScoped<AddOrderService>();
+    builder.Services.AddScoped<ReleaseOrderService>();
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<HiringDocTypeService>();

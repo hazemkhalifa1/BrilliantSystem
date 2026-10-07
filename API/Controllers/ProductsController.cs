@@ -1,9 +1,11 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Products.Commands;
 using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Application.Features.Products.Queries;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductCardById;
+using BrilliantSystem.Application.Features.Products.Queries.GetProductNames;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductsCount;
 using BrilliantSystem.Domain.Common;
 using MediatR;
@@ -15,6 +17,15 @@ namespace BrilliantSystem.Api.Controllers;
 public class ProductsController : BaseAPIController
 {
     private bool CanViewPrice => User.HasClaim(Permissions.ClaimType, Permissions.Products.ViewPrice);
+
+    [HttpGet("names")]
+    [Authorize(Policy = Permissions.Products.View)]
+    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetProductNamesQuery(), cancellationToken);
+        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+    }
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Permissions.Products.View)]

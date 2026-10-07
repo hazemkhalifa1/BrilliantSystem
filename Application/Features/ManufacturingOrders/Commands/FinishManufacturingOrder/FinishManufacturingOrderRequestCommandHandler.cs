@@ -36,14 +36,14 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                 if (manufacturingOrder is null)
                 {
                     _logger.LogError("There is no Manufacturing Order with Id {RequestId}", request.ManufacturingOrderId);
-                    return false;
+                    throw new KeyNotFoundException($"There is no Manufacturing Order with Id {request.ManufacturingOrderId}");
                 }
 
                 if (manufacturingOrder.Status != ManufacturingOrderStatus.InProduction)
                 {
                     _logger.LogError("Manufacturing Order {Id} is {Status}; only an in-production order can be finished.",
                         request.ManufacturingOrderId, manufacturingOrder.Status);
-                    return false;
+                    throw new InvalidOperationException($"Manufacturing Order {request.ManufacturingOrderId} is {manufacturingOrder.Status}; only an in-production order can be finished.");
                 }
 
                 manufacturingOrder.Status = ManufacturingOrderStatus.Completed;
@@ -52,17 +52,24 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                 if (!warehouse)
                 {
                     _logger.LogError("There is no Warehouse with Id {WareHouseId}", request.WareHouseId);
-                    return false;
+                    throw new KeyNotFoundException($"There is no Warehouse with Id {request.WareHouseId}");
                 }
 
                 var finalProduct = await _unitOfWork.Repository<Product>().ExistsAsync(p => p.Id == manufacturingOrder.BOMList.FinalProductId);
                 if (!finalProduct)
                 {
                     _logger.LogError("There is no Product Order with Request Id {Id}", manufacturingOrder.BOMList.FinalProductId);
-                    return false;
+                    throw new KeyNotFoundException($"There is no Product Order with Request Id {manufacturingOrder.BOMList.FinalProductId}");
                 }
 
                 var addOrder = new AddOrder();
+
+                var FinalProduct = await _unitOfWork.Repository<Product>().GetByIdAsync(manufacturingOrder.BOMList.FinalProductId);
+                if (FinalProduct is null)
+                {
+                    _logger.LogError("There is no Product with Id {Id}", manufacturingOrder.BOMList.FinalProductId);
+                    throw new KeyNotFoundException($"There is no Product with Id {manufacturingOrder.BOMList.FinalProductId}");
+                }
 
                 var orderItem = new AddOrderItem
                 {
@@ -79,7 +86,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                 if (workflow is null)
                 {
                     _logger.LogError($"There is no Workflow with Request Type {RequestType.AddOrderRequest.ToString()}");
-                    return false;
+                    throw new KeyNotFoundException($"There is no Workflow with Request Type {RequestType.AddOrderRequest.ToString()}");
                 }
 
                 var employeeId = await _unitOfWork.Repository<Employee>()
@@ -90,12 +97,10 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                 if (employeeId == Guid.Empty)
                 {
                     _logger.LogError("user {UserId} is not linked to an Employee record.", request.UserId);
-                    return false;
+                    throw new InvalidOperationException($"user {request.UserId} is not linked to an Employee record.");
                 }
 
-                // The add-order has to point back at the request that authorised it,
-                // otherwise it is invisible to the approval workflow.
-                var addOrderRequestId = await _requestService.AddRequestAsync(employeeId, workflow.Id, RequestType.AddOrderRequest, cancellationToken);
+                var addOrderRequestId = await _requestService.AddRequestAsync(employeeId, workflow.Id, RequestType.AddOrderRequest, $"Request To Add Count : {manufacturingOrder.Quantity} Of {FinalProduct.Name}", cancellationToken);
                 addOrder.RequestId = addOrderRequestId;
 
                 await _unitOfWork.Repository<AddOrder>().AddAsync(addOrder, cancellationToken);
@@ -105,7 +110,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                 if (result <= 0)
                 {
                     _logger.LogError("Accepting Request is not completed");
-                    return false;
+                    throw new InvalidOperationException("Accepting Request is not completed");
                 }
 
                 await trans.CommitAsync(cancellationToken);
@@ -115,7 +120,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
             {
                 await trans.RollbackAsync(cancellationToken);
                 _logger.LogError(ex.Message, ex);
-                return false;
+                throw;
             }
         }
     }

@@ -1,0 +1,171 @@
+@page "/inventory/addorders"
+@attribute [Authorize]
+@inject AddOrderService Api
+@inject NavigationManager Nav
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("aoList.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("aoList.kicker")</div>
+            <h1 class="page__title">@Loc.T("aoList.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="CreateNew">@Loc.T("aoList.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+    <ConfirmDialog @ref="confirm" />
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@Loc.T("aoList.lists", items.Count, page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="@Loc.T("aoList.search")" value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">@Loc.T("aoList.loading")</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">@Loc.T("aoList.noAccess")</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">@Loc.T("aoList.empty")</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table table--expand table--center">
+                    <thead>
+                        <tr>
+                            <th>@Loc.T("aoList.thProducts")</th>
+                            <th>@Loc.T("aoList.thQty")</th>
+                            <th>@Loc.T("aoList.thArrived")</th>
+                            <th>@Loc.T("aoList.thStatus")</th>
+                            <th>@Loc.T("aoList.thSubmitted")</th>
+                            <th class="align-r">@Loc.T("aoList.thActions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in items)
+                        {
+                            <tr>
+                                <td>@ProductNames(o)</td>
+                                <td class="mono">@o.AddOrderItemDtos.Sum(i => i.Quantity).ToString("N0")</td>
+                                <td class="mono muted">@o.ArrivedDate.ToString("dd MMM yyyy")</td>
+                                <td><RequestStatusBadge Status="o.Status" /></td>
+                                <td class="mono muted">@o.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                <td class="actions align-r">
+                                    @if (o.Status is 0 && CanEdit)
+                                    {
+                                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => Edit(o.Id)">@Loc.T("aoList.edit")</button>
+                                    }
+                                    @if (o.Status is 0 && CanCancel)
+                                    {
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskCancel(o.Id)">@Loc.T("aoList.cancel")</button>
+                                    }
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(o.Id)">@Loc.T("aoList.open")</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <Pager Page="page" HasNext="hasNext" TotalCount="totalCount" OnPageChanged="GoToPage" />
+        }
+    </section>
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<AddOrderDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private int totalCount;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    private bool CanView => AuthState.CurrentUser.Has("Inventory.AddOrders.View");
+    private bool CanCreate => AuthState.CurrentUser.Has("Inventory.AddOrders.Create");
+    private bool CanEdit => AuthState.CurrentUser.Has("Inventory.AddOrders.Edit");
+    private bool CanCancel => AuthState.CurrentUser.Has("Inventory.AddOrders.Cancel");
+
+    private static string ProductNames(AddOrderDto o)
+        => string.Join(", ", o.AddOrderItemDtos.Select(i => i.ProductName));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private void Open(Guid id) => Nav.NavigateTo($"/administration/addorderrequest/{id}");
+
+    private void Edit(Guid id) => Nav.NavigateTo($"/inventory/addorders/{id}");
+
+    private void CreateNew() => Nav.NavigateTo("/inventory/addorders/new");
+
+    private void AskCancel(Guid id)
+    {
+        confirm.Show(Loc.T("common.confirm"), Loc.T("aoList.cancelConfirm"), () => Cancel(id));
+    }
+
+    private async Task Cancel(Guid id)
+    {
+        try
+        {
+            var ok = await Api.CancelAsync(id);
+            if (ok)
+            {
+                status.Success(Loc.T("aoList.cancelled"));
+                await Load();
+            }
+            else status.Error(Loc.T("aoList.cancelFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            var paged = await Api.GetAllAsync(search, page, PageSize);
+            items = paged?.Items ?? new();
+            totalCount = paged?.TotalCount ?? 0;
+            hasNext = paged?.HasNext ?? false;
+        }
+        catch (ApiException ex) when (ex.StatusCode == 403)
+        {
+            items = new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+}

@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.CreateA
                     throw new KeyNotFoundException("No workflow configured for Add Order Requests.");
                 }
 
-                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, workflow.Id, RequestType.AddOrderRequest, cancellationToken);
+                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, workflow.Id, RequestType.AddOrderRequest, request.Description, cancellationToken);
 
                 var addOrder = new AddOrder
                 {
@@ -52,8 +52,13 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.CreateA
                 };
 
                 await _unitOfWork.Repository<AddOrder>().AddAsync(addOrder, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                var result = await _unitOfWork.CompleteAsync(cancellationToken);
                 await trans.CommitAsync(cancellationToken);
+                if (result <= 0)
+                {
+                    _logger.LogError("Failed to create add order request.");
+                    throw new Exception("Failed to create add order request.");
+                }
                 return true;
             }
             catch (Exception ex)

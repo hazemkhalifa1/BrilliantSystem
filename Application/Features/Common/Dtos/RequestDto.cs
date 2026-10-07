@@ -16,6 +16,8 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
 
         public RequestStatus Status { get; set; }
 
+        public string? Description { get; set; }
+
         public DateTime CreatedAt { get; set; }
 
         public WorkflowInstanceDto? WorkflowInstance { get; set; }
@@ -27,9 +29,10 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
                 RequestType = r.RequestType,
                 Status = r.Status,
                 CreatedAt = r.CreatedAt,
+                Description = r.Description,
                 RequestedByName = r.RequestedBy.Name,
                 RequestedById = r.RequestedBy.Id,
-                WorkflowInstance = new WorkflowInstanceDto
+                WorkflowInstance = r.WorkflowInstance == null ? null : new WorkflowInstanceDto
                 {
                     Id = r.WorkflowInstance.Id,
                     WorkflowId = r.WorkflowInstance.WorkflowId,
@@ -60,9 +63,10 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
                 RequestType = r.RequestType,
                 Status = r.Status,
                 CreatedAt = r.CreatedAt,
+                Description = r.Description,
                 RequestedByName = r.RequestedBy.Name,
                 RequestedById = r.RequestedBy.Id,
-                WorkflowInstance = new WorkflowInstanceDto
+                WorkflowInstance = r.WorkflowInstance == null ? null : new WorkflowInstanceDto
                 {
                     Id = r.WorkflowInstance.Id,
                     WorkflowId = r.WorkflowInstance.WorkflowId,

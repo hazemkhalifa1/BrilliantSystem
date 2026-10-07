@@ -1,7 +1,9 @@
 using BrilliantSystem.Api.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Warehouses.Commands;
 using BrilliantSystem.Application.Features.Warehouses.Dtos;
 using BrilliantSystem.Application.Features.Warehouses.Queries;
+using BrilliantSystem.Application.Features.Warehouses.Queries.GetWarehouseNames;
 using BrilliantSystem.Application.Features.Warehouses.Queries.GetWarehousesCount;
 using BrilliantSystem.Domain.Common;
 using MediatR;
@@ -12,6 +14,15 @@ namespace BrilliantSystem.Api.Controllers;
 
 public class WarehousesController : BaseAPIController
 {
+
+    [HttpGet("names")]
+    [Authorize(Policy = Permissions.Warehouses.View)]
+    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetWarehouseNamesQuery(), cancellationToken);
+        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+    }
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Permissions.Warehouses.View)]

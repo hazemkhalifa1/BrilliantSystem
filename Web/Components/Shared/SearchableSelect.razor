@@ -1,0 +1,126 @@
+@typeparam TItem
+
+<div class="account-picker">
+    <input class="input mono"
+           placeholder="@Placeholder"
+           @bind="display"
+           @bind:event="oninput"
+           @bind:after="OnSearch"
+           @onfocus="OnFocus"
+           @onkeydown="OnKeyDown" />
+    @if (open)
+    {
+        <div class="account-picker__list">
+            @if (Results.Count == 0)
+            {
+                <div class="account-suggest__empty mono">@EmptyText</div>
+            }
+            else
+            {
+                @for (var idx = 0; idx < Results.Count; idx++)
+                {
+                    var item = Results[idx];
+                    var itemIdx = idx;
+                    <button type="button"
+                            class="account-suggest__item @(itemIdx == active ? "account-suggest__item--active" : null)"
+                            @onclick="() => Select(itemIdx)"
+                            @onmouseover="() => active = itemIdx">
+                        @LabelOf(item)
+                    </button>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public List<TItem>? Items { get; set; }
+    [Parameter] public Func<TItem, Guid> IdOf { get; set; } = _ => Guid.Empty;
+    [Parameter] public Func<TItem, string> LabelOf { get; set; } = _ => string.Empty;
+    [Parameter] public Guid? Value { get; set; }
+    [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
+
+    private string display = string.Empty;
+    private string q = string.Empty;
+    private bool open;
+    private int active = -1;
+
+    private List<TItem> Results
+    {
+        get
+        {
+            if (Items is null || Items.Count == 0) return new();
+            var query = q.Trim();
+            if (string.IsNullOrWhiteSpace(query)) return Items;
+            return Items.Where(i => LabelOf(i).Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrEmpty(display) && Value is Guid v && Items is { Count: > 0 })
+        {
+            var sel = Items.FirstOrDefault(i => IdOf(i) == v);
+            if (sel is not null) display = LabelOf(sel);
+        }
+    }
+
+    private void OnFocus()
+    {
+        open = true;
+        q = string.Empty;
+        active = -1;
+        StateHasChanged();
+    }
+
+    private void OnSearch()
+    {
+        open = true;
+        q = display;
+        active = -1;
+        StateHasChanged();
+    }
+
+    private void Select(int idx)
+    {
+        if (idx < 0 || idx >= Results.Count) return;
+        var item = Results[idx];
+        display = LabelOf(item);
+        q = LabelOf(item);
+        open = false;
+        active = -1;
+        _ = ValueChanged.InvokeAsync(IdOf(item));
+        StateHasChanged();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        var results = Results;
+        if (results.Count == 0) return;
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                active = Math.Min(active + 1, results.Count - 1);
+                StateHasChanged();
+                break;
+            case "ArrowUp":
+                active = Math.Max(active - 1, 0);
+                StateHasChanged();
+                break;
+            case "Enter":
+                if (active >= 0 && active < results.Count) Select(active);
+                else if (results.Count == 1) Select(0);
+                break;
+            case "Escape":
+                open = false;
+                display = Value is Guid v && Items is { Count: > 0 }
+                    ? Items.FirstOrDefault(i => IdOf(i) == v) is { } sel ? LabelOf(sel) : string.Empty
+                    : string.Empty;
+                StateHasChanged();
+                break;
+        }
+    }
+}

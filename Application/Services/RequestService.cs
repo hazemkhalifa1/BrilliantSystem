@@ -270,7 +270,7 @@ namespace BrilliantSystem.Application.Services
             }
         }
 
-        public async Task<Guid> AddRequestAsync(Guid employeeId, Guid WorkflowId, RequestType requestType, CancellationToken cancellationToken = default)
+        public async Task<Guid> AddRequestAsync(Guid employeeId, Guid WorkflowId, RequestType requestType, string? description = null, CancellationToken cancellationToken = default)
         {
             // Get Employee
             var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(employeeId);
@@ -307,7 +307,8 @@ namespace BrilliantSystem.Application.Services
             {
                 RequestedById = employeeId,
                 RequestType = requestType, // Example request type
-                Status = RequestStatus.InProgress
+                Status = RequestStatus.InProgress,
+                Description = string.IsNullOrWhiteSpace(description) ? null : description
             };
 
             // Create a new workflow instance

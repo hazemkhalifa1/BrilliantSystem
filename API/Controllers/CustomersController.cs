@@ -1,7 +1,9 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Customers.Commands;
 using BrilliantSystem.Application.Features.Customers.Queries;
+using BrilliantSystem.Application.Features.Customers.Queries.GetCustomerNames;
 using BrilliantSystem.Application.Features.Customers.Responses;
 using BrilliantSystem.Domain.Common;
 using MediatR;
@@ -23,6 +25,15 @@ public class CustomersController : BaseAPIController
         return Ok(ApiResponse<CustomerResponse>.SuccessResult(result));
     }
 
+
+    [HttpGet("names")]
+    [Authorize(Policy = Permissions.Customers.View)]
+    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetCustomerNamesQuery(), cancellationToken);
+        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+    }
 
     [HttpGet]
     [Authorize(Policy = Permissions.Customers.View)]

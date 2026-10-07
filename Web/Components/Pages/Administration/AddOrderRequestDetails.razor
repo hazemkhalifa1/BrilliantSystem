@@ -1,5 +1,6 @@
 @page "/administration/addorderrequest/{Id:guid}"
 @attribute [Authorize]
+@inject AddOrderService Orders
 @inject RequestService Api
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
@@ -27,16 +28,14 @@
     {
         <div class="empty mono">@Loc.T("aoRequest.noAccess")</div>
     }
-    else if (details is null)
+    else if (order is null)
     {
         <div class="empty mono">@Loc.T("aoRequest.notFound")</div>
     }
     else
     {
-        var request = details.RequestDto;
-        var order = details.OrderDto;
         var items = order.AddOrderItemDtos ?? new List<AddOrderItemDto>();
-        var steps = Steps;
+        var stepList = Steps;
 
         <section class="spec-grid">
             <div class="spec-box spec-box--blue">
@@ -53,14 +52,22 @@
             </div>
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("aoRequest.status")</span>
-                <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@StatusValue" /></span>
             </div>
         </section>
+
+        @if (!string.IsNullOrWhiteSpace(requestDto?.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("aoRequest.description")</span></div>
+                <div class="empty" style="padding: 16px; text-align: left;">@requestDto.Description</div>
+            </section>
+        }
 
         <section class="panel">
             <div class="panel__head">
                 <span class="mono">@Loc.T("aoRequest.items")</span>
-                <span class="mono muted">@Loc.T("aoRequest.requester") // @(request.RequestedByName)</span>
+                <span class="mono muted">@Loc.T("aoRequest.requester") // @RequesterName</span>
             </div>
 
             @if (items.Count == 0)
@@ -96,9 +103,6 @@
                         </tbody>
                     </table>
                 </div>
-                    <button type="button" class="btn btn--primary" disabled="@savingPrices" @onclick="ConfirmSave">
-                        @(savingPrices ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.save"))
-                    </button>
             }
         </section>
 
@@ -112,14 +116,14 @@
             {
                 <div class="empty mono">@Loc.T("aoRequest.noWorkflow")</div>
             }
-            else if (steps.Count == 0)
+            else if (stepList.Count == 0)
             {
                 <div class="empty mono">@Loc.T("aoRequest.noSteps")</div>
             }
             else
             {
                 <div class="route">
-                    @foreach (var step in steps)
+                    @foreach (var step in stepList)
                     {
                         <div class="route-step route-step--tl">
                             <div class="route-step__rail">
@@ -164,13 +168,13 @@
                     <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
                         @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.reject"))
                     </button>
-                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="ConfirmSave">
                         @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.accept"))
                     </button>
                 }
                 else
                 {
-                    <span class="mono muted">@Loc.T("aoRequest.already", StatusLabel(request.Status))</span>
+                    <span class="mono muted">@Loc.T("aoRequest.already", StatusLabel(StatusValue))</span>
                 }
             </div>
         </section>
@@ -185,54 +189,44 @@
 
     [Parameter] public Guid Id { get; set; }
 
-    private AddOrderRequestDetailsDto? details;
+    private AddOrderDto? order;
     private bool loading = true;
     private bool acting;
     private string comment = string.Empty;
 
     private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
 
-    private WorkflowInstanceDto? Instance => details?.RequestDto.WorkflowInstance;
+    private WorkflowInstanceDto? Instance => requestDto?.WorkflowInstance;
+
+    private RequestDto? requestDto;
+
+    private int StatusValue => requestDto?.Status ?? order?.Status ?? 0;
+
+    private string RequesterName => requestDto?.RequestedByName ?? order?.RequestedByName ?? string.Empty;
 
     private string WorkflowName => Instance?.WorkflowName ?? string.Empty;
 
     private List<WorkflowInstanceStepDto> Steps
         => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
 
-    private bool IsPending => details?.RequestDto.Status == 0;
+    private bool IsPending => StatusValue == 0;
 
     private string displayTitle
     {
         get
         {
-            if (!string.IsNullOrWhiteSpace(details?.RequestDto.RequestedByName))
-                return details!.RequestDto.RequestedByName.ToUpperInvariant();
+            var name = RequesterName;
+            if (!string.IsNullOrWhiteSpace(name))
+                return name.ToUpperInvariant();
             return Loc.T("aoRequest.defaultTitle");
         }
     }
 
     private static string Fmt(decimal? value) => value.HasValue ? value.Value.ToString("N2") : "—";
 
-    private bool savingPrices;
-
     private void ConfirmSave()
     {
-        confirm.Show(Loc.T("common.confirm"), Loc.T("aoRequest.saveConfirm"), SavePricesConfirmed);
-    }
-
-    private async Task SavePricesConfirmed()
-    {
-        if (details is null) return;
-        savingPrices = true;
-        try
-        {
-            var ok = await Api.UpdateAddOrderItemsAsync(Id, details.OrderDto.AddOrderItemDtos);
-            if (ok) status.Success(Loc.T("aoRequest.saved"));
-            else status.Error(Loc.T("aoRequest.saveFailed"));
-        }
-        catch (ApiException ex) { status.Error(ex.Message); }
-        catch (Exception ex) { status.Error(ex.Message); }
-        finally { savingPrices = false; StateHasChanged(); }
+        confirm.Show(Loc.T("common.confirm"), Loc.T("aoRequest.saveConfirm"), OnAccept);
     }
 
     private async Task Reload()
@@ -288,7 +282,8 @@
         loading = true;
         try
         {
-            details = await Api.GetAddOrderRequestAsync(Id);
+            order = await Orders.GetByIdAsync(Id);
+            requestDto = order is null ? null : await Api.GetByIdAsync(order.RequestId);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
@@ -301,10 +296,10 @@
         try
         {
             // Try accept with the current edited prices without confirmation
-            var items = details?.OrderDto.AddOrderItemDtos ?? new List<AddOrderItemDto>();
+            var items = order?.AddOrderItemDtos ?? new List<AddOrderItemDto>();
             try
             {
-                var ok = await Api.AcceptAddOrderRequestAsync(Id, items, confirmPriceChanges: false, comment: comment);
+                var ok = await Api.AcceptAddOrderRequestAsync(order!.RequestId, items, confirmPriceChanges: false, comment: comment);
                 if (ok)
                 {
                     status.Success(Loc.T("aoRequest.acceptedSuccess"));
@@ -322,7 +317,7 @@
                     acting = true;
                     try
                     {
-                        var ok2 = await Api.AcceptAddOrderRequestAsync(Id, items, confirmPriceChanges: true, comment: comment);
+                        var ok2 = await Api.AcceptAddOrderRequestAsync(order!.RequestId, items, confirmPriceChanges: true, comment: comment);
                         if (ok2)
                         {
                             status.Success(Loc.T("aoRequest.acceptedSuccess"));
@@ -345,7 +340,7 @@
         acting = true;
         try
         {
-            var ok = await Api.RejectAsync(Id);
+            var ok = await Orders.RejectAsync(order!.RequestId, comment);
             if (ok)
             {
                 status.Success(Loc.T("aoRequest.rejectedSuccess"));
@@ -357,5 +352,5 @@
         finally { acting = false; StateHasChanged(); }
     }
 
-    private void GoBack() => Nav.NavigateTo("/administration/requests");
+    private void GoBack() => Nav.NavigateTo("/inventory/addorders");
 }
