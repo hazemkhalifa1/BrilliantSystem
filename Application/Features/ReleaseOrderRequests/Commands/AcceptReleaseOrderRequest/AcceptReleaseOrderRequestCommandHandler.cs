@@ -2,6 +2,7 @@ using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -13,21 +14,35 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<AcceptReleaseOrderRequestCommandHandler> _logger;
         private readonly IRequestService _requestService;
+        private readonly ISequenceService _sequenceService;
 
-        public AcceptReleaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptReleaseOrderRequestCommandHandler> logger, IRequestService requestService)
+        public AcceptReleaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptReleaseOrderRequestCommandHandler> logger, IRequestService requestService, ISequenceService sequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _requestService = requestService;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(AcceptReleaseOrderRequestCommand request, CancellationToken cancellationToken)
         {
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
+                var requestEntity = await _unitOfWork.Repository<Request>()
+                    .Query(r => r.Id == request.RequestId)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (requestEntity == null)
+                {
+                    _logger.LogError("Request not found for RequestId: {RequestId}", request.RequestId);
+                    throw new KeyNotFoundException($"Request not found for RequestId: {request.RequestId}");
+                }
+
                 var releaseOrder = await _unitOfWork.Repository<ReleaseOrder>()
                     .Query(ro => ro.RequestId == request.RequestId)
                     .Include(ro => ro.OrderItems)
+                    .Include(ro => ro.Customer)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 if (releaseOrder == null)
@@ -89,11 +104,42 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                     }
                 }
 
-                return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+                releaseOrder.ReleaseOrderNum = await _sequenceService.NextAsync(ISequenceService.ReleaseOrder, cancellationToken);
+
+                var acceptResult = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+                if (!acceptResult)
+                {
+                    _logger.LogError("Failed to accept ReleaseOrderRequest for RequestId: {RequestId}", request.RequestId);
+                    throw new InvalidOperationException("Failed to accept release order request.");
+                }
+
+                //var customerAccount = releaseOrder.Customer.AccountId;
+
+                var totalPrice = releaseOrder.OrderItems.Sum(i => i.Quantity * i.Price);
+
+                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow),
+                                                      $"ReleaseOrder {releaseOrder.Id} accepted",
+                                                      JournalEntrySource.AddOrder,
+                                                      request.UserId,
+                                                      releaseOrder.ReleaseOrderNum,
+                                                      releaseOrder.RequestId);
+
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, requestEntity.Description);
+
+                var updateResult = await _unitOfWork.CompleteAsync(cancellationToken);
+                if (updateResult <= 0)
+                {
+                    _logger.LogError("Failed to update stock for ReleaseOrderRequest with RequestId: {RequestId}", request.RequestId);
+                    throw new InvalidOperationException("Failed to update stock.");
+                }
+                await transaction.CommitAsync(cancellationToken);
+                return true;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error accepting ReleaseOrderRequest for RequestId: {RequestId}", request.RequestId);
+                await transaction.RollbackAsync(cancellationToken);
                 throw;
             }
         }

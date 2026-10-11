@@ -37,7 +37,7 @@ public static class InfrastructureServiceExtensions
 
         // 3. Application-facing services.
         services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IDocumentSequenceService, DocumentSequenceService>();
+        services.AddScoped<ISequenceService, SequenceService>();
 
         // 3b. Background attendance sync (pulls raw logs from the device and
         //     folds them into per-day TimeIn/TimeOut records in the DB).

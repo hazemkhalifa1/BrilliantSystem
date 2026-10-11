@@ -37,6 +37,10 @@
         var steps = Steps;
 
         <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("moRequest.orderNo")</span>
+                <span class="spec-box__value mono">@order.ManufacturingOrderNum.ToString("D4")</span>
+            </div>
             <div class="spec-box spec-box--blue">
                 <span class="spec-box__label mono">@Loc.T("moRequest.product")</span>
                 <span class="spec-box__value">@(order.ProductName)</span>
@@ -54,6 +58,14 @@
                 <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
             </div>
         </section>
+
+        @if (!string.IsNullOrWhiteSpace(request.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("moRequest.description")</span></div>
+                <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
+            </section>
+        }
 
         <section class="panel">
             <div class="panel__head">

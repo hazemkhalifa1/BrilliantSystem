@@ -14,6 +14,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateReleaseOrderRequestCommandHandler> _logger;
 
+
         public CreateReleaseOrderRequestCommandHandler(IRequestService requestService, ILogger<CreateReleaseOrderRequestCommandHandler> logger, IUnitOfWork unitOfWork)
         {
             _requestService = requestService;
@@ -23,7 +24,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
 
         public async Task<bool> Handle(CreateReleaseOrderRequestCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var workflow = await _unitOfWork.Repository<Workflow>()

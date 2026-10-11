@@ -1,11 +1,20 @@
-﻿namespace BrilliantSystem.Domain.Entities
+﻿using BrilliantSystem.Domain.Enums;
+
+namespace BrilliantSystem.Domain.Entities
 {
     public class PurchaseOrder : BaseEntity
     {
+        public int PurchaseOrderNum { get; set; }
         public decimal Amount { get; set; }
         public DateOnly ArrivedDate { get; set; }
         public Guid SupplierId { get; set; }
         public Supplier Supplier { get; set; } = null!;
+
+        public PurchaseOrderStatus Status { get; set; } = PurchaseOrderStatus.Planned;
+
+        public Guid? RequestId { get; set; }
+        public Request? Request { get; set; } = null!;
+
         public List<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

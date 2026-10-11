@@ -18,6 +18,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                 .HasForeignKey(oi => oi.PurchaseOrderId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasOne(p => p.Request)
+                   .WithOne()
+                   .HasForeignKey<PurchaseOrder>(p => p.RequestId)
+                   .OnDelete(DeleteBehavior.SetNull);
+
             builder.Property(e => e.Amount)
                    .HasPrecision(18, 4);
         }

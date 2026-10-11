@@ -24,7 +24,7 @@ namespace BrilliantSystem.Application.Features.Banks.Commands.CreateBank
         public async Task<BankDto> Handle(CreateBankCommand request, CancellationToken cancellationToken)
         {
             var bank = new Bank { Name = request.Name };
-            var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 bank.AccountId = await _accountService.CreateAccountAsync(11, bank.Name, 3, false, AccountType.Assets, cancellationToken);
@@ -44,8 +44,8 @@ namespace BrilliantSystem.Application.Features.Banks.Commands.CreateBank
             catch (Exception ex)
             {
 
-                trans.Rollback();
                 _logger.LogError(ex.Message);
+                await trans.RollbackAsync(cancellationToken);
                 throw;
 
             }

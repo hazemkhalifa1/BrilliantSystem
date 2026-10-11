@@ -29,7 +29,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.CreateCash
                 MonetaryCategories = request.MonetaryCategories.Select(m => new MonetaryCategory { Amount = m.Balance, Category = m.Category }).ToList(),
             };
 
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
             try
             {
@@ -51,6 +51,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.CreateCash
             catch (Exception ex)
             {
                 _logger.LogError(ex.Message);
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
 

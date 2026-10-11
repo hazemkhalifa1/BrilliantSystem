@@ -20,13 +20,14 @@ namespace BrilliantSystem.Application.Features.AddOrders.Queries.GetAddOrderById
 
         public async Task<AddOrderDto> Handle(GetAddOrderByIdQuery request, CancellationToken cancellationToken)
         {
-            var addOrder = await _unitOfWork.Repository<AddOrder>().Query(a => a.Id == request.AddOrderId)
-                .Select(AddOrderDto.ToDto)
-                .FirstOrDefaultAsync(cancellationToken);
+            var addOrder = await _unitOfWork.Repository<AddOrder>().Query(a => a.RequestId == request.RequestId)
+               .Select(AddOrderDto.ToDto)
+               .FirstOrDefaultAsync(cancellationToken);
+
             if (addOrder == null)
             {
-                _logger.LogWarning("AddOrder with Id {AddOrderId} not found.", request.AddOrderId);
-                throw new KeyNotFoundException($"AddOrder with Id {request.AddOrderId} not found.");
+                _logger.LogWarning("AddOrder with Id {RequestId} not found.", request.RequestId);
+                throw new KeyNotFoundException($"AddOrder with Id {request.RequestId} not found.");
             }
             return addOrder;
         }

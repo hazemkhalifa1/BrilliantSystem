@@ -7,6 +7,7 @@ namespace BrilliantSystem.Application.Features.AddOrders.Dtos
     public class AddOrderDto
     {
         public Guid Id { get; set; }
+        public int AddOrderNum { get; set; }
         public Guid RequestId { get; set; }
         public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
         public int Status { get; set; }
@@ -18,6 +19,7 @@ namespace BrilliantSystem.Application.Features.AddOrders.Dtos
             ao => new AddOrderDto
             {
                 Id = ao.Id,
+                AddOrderNum = ao.AddOrderNum,
                 RequestId = ao.RequestId,
                 ArrivedDate = ao.ArrivedDate,
                 Status = (int)ao.Request.Status,

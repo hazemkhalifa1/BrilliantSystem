@@ -25,7 +25,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
 
     public DbSet<Shift> Shifts => Set<Shift>();
 
-    public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
+    public DbSet<Sequence> Sequences => Set<Sequence>();
 
     public DbSet<DailyAttendanceLog> DailyAttendanceLogs => Set<DailyAttendanceLog>();
 
@@ -61,12 +61,16 @@ builder.Entity<OrderItem>().Property(e => e.Quantity).HasPrecision(18, 4);
         builder.Entity<Supplier>().Property(e => e.Amount).HasPrecision(18, 4);
         builder.Entity<InventoryTransactions>().Property(e => e.Quantity).HasPrecision(18, 4);
         builder.Entity<MonetaryCategory>().Property(e => e.Category).HasPrecision(18, 4);
-        builder.Entity<JournalEntry>()
+builder.Entity<JournalEntry>()
             .Property(j => j.EntryNumber)
             .ValueGeneratedOnAdd();
 
-        builder.Entity<DocumentSequence>().HasData(
-            new DocumentSequence { Id = 1, LastDocNum = 0 });
+        builder.Entity<Sequence>(e =>
+        {
+            e.HasKey(s => s.Key);
+            e.Property(s => s.Key).HasMaxLength(64);
+            e.Property(s => s.CurrentValue).IsRequired();
+        });
 
     }
 

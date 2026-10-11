@@ -6,6 +6,7 @@ namespace BrilliantSystem.Web.Models;
 public class ReleaseOrderDto
 {
     public Guid Id { get; set; }
+    public int ReleaseOrderNum { get; set; }
     public Guid RequestId { get; set; }
     public Guid CustomerId { get; set; }
     public DateOnly ReleaseDate { get; set; }

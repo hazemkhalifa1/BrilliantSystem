@@ -24,7 +24,7 @@ namespace BrilliantSystem.Application.Features.Suppliers.Commands.CreateSupplier
         public async Task<SupplierDto> Handle(CreateSupplierCommand request, CancellationToken cancellationToken)
         {
             var entity = CreateSupplierCommand.ToEntity(request);
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 await _accountService.CreateAccountAsync(411, request.Name, 4, true, AccountType.Assets, cancellationToken);
@@ -41,7 +41,7 @@ namespace BrilliantSystem.Application.Features.Suppliers.Commands.CreateSupplier
             catch (Exception ex)
             {
 
-                trans.Rollback();
+                await trans.RollbackAsync(cancellationToken);
                 _logger.LogError(ex.Message);
                 throw;
 

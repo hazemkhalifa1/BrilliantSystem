@@ -177,7 +177,7 @@ namespace BrilliantSystem.Application.Services
                 }
             }
 
-            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
             try
             {
@@ -422,7 +422,7 @@ namespace BrilliantSystem.Application.Services
                 throw new InvalidOperationException($"User ID {employeeId} is not allowed to cancel request ID: {request.Id}");
             }
 
-            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 currentStep.Status = WorkflowInstanceStepStatus.Cancelled;
@@ -514,7 +514,7 @@ namespace BrilliantSystem.Application.Services
                 }
             }
 
-            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 currentStep.Status = WorkflowInstanceStepStatus.Rejected;

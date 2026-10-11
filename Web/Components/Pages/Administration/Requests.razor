@@ -143,6 +143,7 @@
     private static string UrlFor(Guid id, int requestType) => requestType switch
     {
         0 => $"/administration/leaverequest/{id}",
+        3 => $"/administration/purchaserequest/{id}",
         4 => $"/administration/manufacturingrequest/{id}",
         5 => $"/administration/addorderrequest/{id}",
         _ => $"/administration/requests/{id}"

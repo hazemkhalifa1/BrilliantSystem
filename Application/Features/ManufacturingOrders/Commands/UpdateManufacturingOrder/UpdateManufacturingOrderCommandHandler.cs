@@ -21,7 +21,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Upda
 
         public async Task<ManufacturingOrderDto> Handle(UpdateManufacturingOrderCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var oldEntity = await _unitOfWork.Repository<ManufacturingOrder>()

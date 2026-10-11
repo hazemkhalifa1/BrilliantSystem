@@ -20,7 +20,9 @@ public static class NotificationServiceExtensions
     public static IServiceCollection AddNotificationServices(this IServiceCollection services)
     {
         services.AddScoped<INotificationChannel, InAppChannel>();
-        services.AddScoped<INotificationChannel, EmailChannel>();
+        // Email channel disabled (stops all outgoing SMTP e-mails). Re-enable by
+        // restoring the line below.
+        // services.AddScoped<INotificationChannel, EmailChannel>();
         services.AddScoped<INotificationChannel, PushChannel>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IFirebaseService, FirebaseService>();

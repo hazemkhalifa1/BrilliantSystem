@@ -23,7 +23,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
 
         public async Task<bool> Handle(FinishManufacturingOrderCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var manufacturingOrder = await _unitOfWork.Repository<ManufacturingOrder>()
@@ -100,7 +100,12 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                     throw new InvalidOperationException($"user {request.UserId} is not linked to an Employee record.");
                 }
 
-                var addOrderRequestId = await _requestService.AddRequestAsync(employeeId, workflow.Id, RequestType.AddOrderRequest, $"Request To Add Count : {manufacturingOrder.Quantity} Of {FinalProduct.Name}", cancellationToken);
+                var addOrderRequestId = await _requestService.AddRequestAsync(employeeId,
+                                                                              workflow.Id,
+                                                                              RequestType.AddOrderRequest,
+                                                                              $"Manufacturing Order With Number {manufacturingOrder.ManufacturingOrderNum} Request To Add Count : {manufacturingOrder.Quantity} Of {FinalProduct.Name} ",
+                                                                              cancellationToken);
+
                 addOrder.RequestId = addOrderRequestId;
 
                 await _unitOfWork.Repository<AddOrder>().AddAsync(addOrder, cancellationToken);

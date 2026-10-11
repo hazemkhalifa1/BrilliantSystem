@@ -6,6 +6,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Dtos
     public class ReleaseOrderDto
     {
         public Guid Id { get; set; }
+        public int ReleaseOrderNum { get; set; }
         public Guid RequestId { get; set; }
         public Guid CustomerId { get; set; }
         public DateOnly ReleaseDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
@@ -19,6 +20,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Dtos
             ro => new ReleaseOrderDto
             {
                 Id = ro.Id,
+                ReleaseOrderNum = ro.ReleaseOrderNum,
                 RequestId = ro.RequestId,
                 CustomerId = ro.CustomerId,
                 ReleaseDate = ro.ReleaseDate,

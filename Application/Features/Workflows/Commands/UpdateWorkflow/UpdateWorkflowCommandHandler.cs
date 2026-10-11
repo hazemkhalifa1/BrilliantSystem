@@ -20,7 +20,7 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
 
         public async Task<bool> Handle(UpdateWorkflowCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var oldWorkflow = await _unitOfWork.Repository<Workflow>().Query(w => w.Id == request.Id).Include(w => w.Steps).FirstOrDefaultAsync(cancellationToken);

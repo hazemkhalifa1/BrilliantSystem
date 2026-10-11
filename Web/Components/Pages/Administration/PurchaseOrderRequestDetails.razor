@@ -1,0 +1,332 @@
+@page "/administration/purchaserequest/{Id:guid}"
+@attribute [Authorize]
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@displayTitle // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("poRequest.kicker")</div>
+            <h1 class="page__title">@displayTitle</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("poRequest.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("poRequest.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("poRequest.noAccess")</div>
+    }
+    else if (details is null)
+    {
+        <div class="empty mono">@Loc.T("poRequest.notFound")</div>
+    }
+    else
+    {
+        var request = details.RequestDto;
+        var order = details.PurchaseOrderDto;
+        var steps = Steps;
+
+        <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poRequest.orderNo")</span>
+                <span class="spec-box__value mono">@order.PurchaseOrderNum.ToString("D4")</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("poRequest.supplier")</span>
+                <span class="spec-box__value">@order.SupplierName</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("poRequest.amount")</span>
+                <span class="spec-box__value mono">@order.Amount.ToString("N2")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poRequest.arrivedDate")</span>
+                <span class="spec-box__value mono">@order.ArrivedDate.ToString("dd MMM yyyy")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poRequest.status")</span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(request.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("poRequest.description")</span></div>
+                <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
+            </section>
+        }
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("poRequest.items")</span>
+                <span class="mono muted">@order.Items.Count</span>
+            </div>
+            <div class="table-wrap">
+                <table class="table table--center table--expand">
+                    <thead><tr><th>#</th><th>@Loc.T("poRequest.thProduct")</th><th>@Loc.T("poRequest.thQty")</th><th>@Loc.T("poRequest.thPrice")</th><th>@Loc.T("poRequest.thTotal")</th></tr></thead>
+                    <tbody>
+                        @foreach (var (item, i) in order.Items.Select((it, i) => (it, i + 1)))
+                        {
+                            <tr>
+                                <td class="mono muted">@i</td>
+                                <td>@item.ProductName</td>
+                                <td class="mono">@item.Quantity.ToString("N2")</td>
+                                <td class="mono">@((item.Price ?? 0m).ToString("N2"))</td>
+                                <td class="mono">@((item.Quantity * (item.Price ?? 0m)).ToString("N2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("poRequest.orderStatus")</span>
+                <span class="mono muted">@Loc.T("poRequest.requester") // @(request.RequestedByName)</span>
+            </div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr>
+                        <td class="mono muted">@Loc.T("poRequest.orderStatus")</td>
+                        <td><span class="badge badge--@PoStatusCss(order.Status) mono">@PoStatusLabel(order.Status)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("poRequest.submitted")</td>
+                        <td class="mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm tt")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("poRequest.approval")</span>
+                <span class="mono muted">@Loc.T("poRequest.workflow", WorkflowName)</span>
+            </div>
+
+            @if (Instance is null)
+            {
+                <div class="empty mono">@Loc.T("poRequest.noWorkflow")</div>
+            }
+            else if (steps.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("poRequest.noSteps")</div>
+            }
+            else
+            {
+                <div class="route">
+                    @foreach (var step in steps)
+                    {
+                        <div class="route-step route-step--tl">
+                            <div class="route-step__rail">
+                                <span class="route-step__num mono">@step.Order.ToString("D2")</span>
+                            </div>
+                            <div class="route-step__body">
+                                <div class="route-step__meta">
+                                    <span class="route-step__who">@(step.AssignedUserName)</span>
+                                    <span class="mono muted">@TargetLabel(step.TargetType)</span>
+                                </div>
+                                <div class="route-step__acted">
+                                    @if ((step.Status == 2 || step.Status == 3))
+                                    {
+                                        if (step.TargetType != 0)
+                                        {
+                                            <span class="mono acted-label">@(step.Status == 2 ? Loc.T("poRequest.approvedBy") : Loc.T("poRequest.rejectedBy"))</span>
+                                            <span class="route-step__who">@(step.ActionedUserName)</span>
+                                        }
+                                        <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("poRequest.noComment") : step.Comment)</span>
+                                    }
+                                    @if (step.ActionedAt is not null)
+                                    {
+                                        <span class="mono acted-at">@step.ActionedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="route-step__status">
+                                <span class="badge badge--@StepCss(step.Status) mono">@StepLabel(step.Status)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("poRequest.decision")</span></div>
+            <div class="decision">
+                @if (IsPending)
+                {
+                    <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("poRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? Loc.T("poRequest.processing") : Loc.T("poRequest.reject"))
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                        @(acting ? Loc.T("poRequest.processing") : Loc.T("poRequest.accept"))
+                    </button>
+                }
+                else
+                {
+                    <span class="mono muted">@Loc.T("poRequest.already", StatusLabel(request.Status))</span>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private PurchaseOrderRequestDetailsDto? details;
+    private bool loading = true;
+    private bool acting;
+    private string comment = string.Empty;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private WorkflowInstanceDto? Instance => details?.RequestDto.WorkflowInstance;
+
+    private string WorkflowName => Instance?.WorkflowName ?? string.Empty;
+
+    private List<WorkflowInstanceStepDto> Steps
+        => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
+
+    private bool IsPending => details?.RequestDto.Status == 0;
+
+    private string displayTitle
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(details?.RequestDto.RequestedByName))
+                return details!.RequestDto.RequestedByName.ToUpperInvariant();
+            return Loc.T("poRequest.defaultTitle");
+        }
+    }
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("poRequest.statusInProgress"),
+        1 => Loc.T("poRequest.statusApproved"),
+        2 => Loc.T("poRequest.statusRejected"),
+        3 => Loc.T("poRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private string PoStatusLabel(int value) => value switch
+    {
+        0 => Loc.T("poOrder.statusPlanned"),
+        1 => Loc.T("poOrder.statusInProgress"),
+        2 => Loc.T("poOrder.statusCompleted"),
+        3 => Loc.T("poOrder.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string PoStatusCss(int value) => value switch
+    {
+        0 => "blue",
+        1 => "amber",
+        2 => "blue",
+        3 => "black",
+        _ => "black"
+    };
+
+    private string StepLabel(int value) => value switch
+    {
+        0 => Loc.T("poRequest.stepWaiting"),
+        1 => Loc.T("poRequest.stepInProgress"),
+        2 => Loc.T("poRequest.statusApproved"),
+        3 => Loc.T("poRequest.statusRejected"),
+        4 => Loc.T("poRequest.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StepCss(int value) => value switch
+    {
+        0 => "black",
+        1 => "amber",
+        2 => "blue",
+        3 => "red",
+        4 => "black",
+        _ => "black"
+    };
+
+    private string TargetLabel(int value) => value switch
+    {
+        0 => Loc.T("poRequest.targetUser"),
+        1 => Loc.T("poRequest.targetDepartment"),
+        2 => Loc.T("poRequest.targetRole"),
+        _ => value.ToString()
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            details = await Api.GetPurchaseOrderRequestAsync(Id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task OnAccept()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.AcceptPurchaseOrderRequestAsync(Id, comment);
+            if (ok)
+            {
+                status.Success(Loc.T("poRequest.acceptedSuccess"));
+                comment = string.Empty;
+                await Load();
+            }
+            else status.Error(Loc.T("poRequest.acceptFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private async Task OnReject()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.RejectPurchaseOrderRequestAsync(Id, comment);
+            if (ok)
+            {
+                status.Success(Loc.T("poRequest.rejectedSuccess"));
+                comment = string.Empty;
+                await Load();
+            }
+            else status.Error(Loc.T("poRequest.rejectFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/administration/requests");
+}

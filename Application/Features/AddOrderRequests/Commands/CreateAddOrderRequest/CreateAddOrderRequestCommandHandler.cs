@@ -23,7 +23,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.CreateA
 
         public async Task<bool> Handle(CreateAddOrderRequestCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var workflow = await _unitOfWork.Repository<Workflow>()

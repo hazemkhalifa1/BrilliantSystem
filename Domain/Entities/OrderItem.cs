@@ -7,6 +7,7 @@
         public Product Product { get; set; } = null!;
         public Guid? WarehouseId { get; set; }
         public Guid? PurchaseOrderId { get; set; }
+        public decimal? Price { get; set; }
         public PurchaseOrder? PurchaseOrder { get; set; }
         public Warehouse? Warehouse { get; set; }
 

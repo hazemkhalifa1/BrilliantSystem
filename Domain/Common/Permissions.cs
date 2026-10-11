@@ -182,6 +182,17 @@ public static class Bom
     }
 
     // ------------------------------------------------------------------ //
+    //  Purchasing                                                          //
+    // ------------------------------------------------------------------ //
+    public static class PurchaseOrders
+    {
+        public const string View = "Purchasing.Orders.View";
+        public const string Create = "Purchasing.Orders.Create";
+        public const string Update = "Purchasing.Orders.Update";
+        public const string Delete = "Purchasing.Orders.Delete";
+    }
+
+    // ------------------------------------------------------------------ //
     //  Finance                                                             //
     // ------------------------------------------------------------------ //
     public static class ChartOfAccounts
@@ -316,6 +327,9 @@ public static class Bom
 Group("Manufacturing", "MANUFACTURING",
             P(Bom.View), P(Bom.Create), P(Bom.Update), P(Bom.Delete),
             P(ManufacturingOrders.View), P(ManufacturingOrders.Create), P(ManufacturingOrders.Update), P(ManufacturingOrders.Delete)),
+
+        Group("Purchasing", "PURCHASING",
+            P(PurchaseOrders.View), P(PurchaseOrders.Create), P(PurchaseOrders.Update), P(PurchaseOrders.Delete)),
 
         Group("Finance", "FINANCE",
             P(ChartOfAccounts.View), P(ChartOfAccounts.Create), P(ChartOfAccounts.Update), P(ChartOfAccounts.Delete),

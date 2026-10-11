@@ -86,6 +86,14 @@
                     <NavLink class="nav__link" href="/manufacturing/orders"><span class="nav__idx mono">11a</span> @Loc.T("nav.manufacturingOrders")</NavLink>
                 }
             }
+            @if (HasAny("Purchasing"))
+            {
+                <div class="nav__section mono">/ @Loc.T("nav.purchasing")</div>
+                @if (Has("Purchasing.Orders.View"))
+                {
+                    <NavLink class="nav__link" href="/purchasing/orders"><span class="nav__idx mono">11b</span> @Loc.T("nav.purchaseOrders")</NavLink>
+                }
+            }
             @if (HasAny("Finance"))
             {
                 <div class="nav__section mono">/ @Loc.T("nav.finance")</div>

@@ -9,20 +9,20 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.CreateJou
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateJournalEntryCommandHandler> _logger;
-        private readonly IDocumentSequenceService _documentSequenceService;
+        private readonly ISequenceService _sequenceService;
 
-        public CreateJournalEntryCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateJournalEntryCommandHandler> logger, IDocumentSequenceService documentSequenceService)
+        public CreateJournalEntryCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateJournalEntryCommandHandler> logger, ISequenceService sequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
-            _documentSequenceService = documentSequenceService;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(CreateJournalEntryCommand request, CancellationToken cancellationToken)
         {
             var docNum = request.DocNum is { } dn && dn > 0
                 ? dn
-                : await _documentSequenceService.GetNextDocumentNumberAsync(cancellationToken);
+                : await _sequenceService.NextAsync(ISequenceService.Doc, cancellationToken);
 
             if (request.JournalEntryLines is null || request.JournalEntryLines.Count == 0)
             {
@@ -37,7 +37,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.CreateJou
                     request.CreatedByUserId,
                     docNum,
                     request.SourceId);
-            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
 
@@ -70,7 +70,8 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.CreateJou
             }
             catch (Exception)
             {
-
+                _logger.LogError("An error occurred while creating the journal entry. Rolling back transaction.");
+                await transaction.RollbackAsync(cancellationToken);
                 throw;
             }
         }

@@ -1,0 +1,44 @@
+using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
+using System.Linq.Expressions;
+
+namespace BrilliantSystem.Application.Features.PurchaseOrders.Dtos
+{
+    public class PurchaseOrderDto
+    {
+        public Guid Id { get; set; }
+        public int PurchaseOrderNum { get; set; }
+        public PurchaseOrderStatus Status { get; set; }
+        public decimal Amount { get; set; }
+        public DateOnly ArrivedDate { get; set; }
+        public Guid SupplierId { get; set; }
+        public string SupplierName { get; set; } = string.Empty;
+        public Guid? RequestId { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public List<PurchaseOrderItemDto> Items { get; set; } = new();
+
+        public static Expression<Func<PurchaseOrder, PurchaseOrderDto>> ToDto =>
+            p => new PurchaseOrderDto
+            {
+                Id = p.Id,
+                PurchaseOrderNum = p.PurchaseOrderNum,
+                Status = p.Status,
+                Amount = p.Amount,
+                ArrivedDate = p.ArrivedDate,
+                SupplierId = p.SupplierId,
+                SupplierName = p.Supplier != null ? p.Supplier.Name : string.Empty,
+                RequestId = p.RequestId,
+                CreatedAt = p.CreatedAt,
+                Items = p.OrderItems.Select(oi => new PurchaseOrderItemDto
+                {
+                    Id = oi.Id,
+                    ProductId = oi.ProductId,
+                    ProductName = oi.Product != null ? oi.Product.Name : string.Empty,
+                    WarehouseId = oi.WarehouseId,
+                    WarehouseName = oi.Warehouse != null ? oi.Warehouse.Name : null,
+                    Quantity = oi.Quantity,
+                    Price = oi.Price
+                }).ToList()
+            };
+    }
+}

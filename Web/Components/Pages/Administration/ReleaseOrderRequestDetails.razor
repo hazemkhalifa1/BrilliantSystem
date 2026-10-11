@@ -38,6 +38,10 @@
         var stepList = Steps;
 
         <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("roRequest.orderNo")</span>
+                <span class="spec-box__value mono">@order.ReleaseOrderNum.ToString("D4")</span>
+            </div>
             <div class="spec-box spec-box--blue">
                 <span class="spec-box__label mono">@Loc.T("roRequest.itemsCount")</span>
                 <span class="spec-box__value mono">@items.Count.ToString("N0")</span>
@@ -170,7 +174,7 @@
                     <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
                         @(acting ? Loc.T("roRequest.processing") : Loc.T("roRequest.reject"))
                     </button>
-                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="ConfirmSave">
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
                         @(acting ? Loc.T("roRequest.processing") : Loc.T("roRequest.accept"))
                     </button>
                 }
@@ -222,11 +226,6 @@
                 return name.ToUpperInvariant();
             return Loc.T("roRequest.defaultTitle");
         }
-    }
-
-    private void ConfirmSave()
-    {
-        confirm.Show(Loc.T("common.confirm"), Loc.T("roRequest.saveConfirm"), OnAccept);
     }
 
     private string StatusLabel(int value) => value switch

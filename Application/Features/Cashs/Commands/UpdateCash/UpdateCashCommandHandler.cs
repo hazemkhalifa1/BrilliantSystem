@@ -33,7 +33,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.UpdateCash
                 throw new Exception($"Can not found cash with id:{request.Id}");
             }
 
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 if (oldCash.Name != request.Name)
@@ -48,9 +48,6 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.UpdateCash
                 var incomingIds = request.MonetaryCategories.Select(r => r.Id).ToList();
                 var categoriesRepo = _unitOfWork.Repository<MonetaryCategory>();
 
-                // Remove categories that are no longer present. Marking them Deleted
-                // explicitly (instead of severing the relationship) works correctly
-                // with the Restrict delete behavior on Cash.MonetaryCategories.
                 var toRemove = oldCash.MonetaryCategories
                     .Where(d => !incomingIds.Contains(d.Id))
                     .ToList();
@@ -95,6 +92,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.UpdateCash
             catch (Exception ex)
             {
                 _logger.LogError(ex.Message);
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
 

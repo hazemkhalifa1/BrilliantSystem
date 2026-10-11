@@ -37,7 +37,7 @@ public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustome
             PhoneNumber = request.PhoneNumber,
             Address = request.Address,
         };
-        using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+        await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
         try
         {
@@ -59,8 +59,8 @@ public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustome
         catch (Exception ex)
         {
 
-            trans.Rollback();
             _logger.LogError(ex.Message);
+            await trans.RollbackAsync(cancellationToken);
             throw;
 
         }

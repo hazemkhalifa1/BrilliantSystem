@@ -34,7 +34,6 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankA
                 throw new NotFoundException(nameof(Bank), request.BankId);
             }
 
-            var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
             var bankAccount = new BankAccount
             {
@@ -43,6 +42,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankA
                 BankId = request.BankId,
             };
 
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var accountId = await _accountService.CreateAccountAsync(0, bankAccount.Name, 0, true, AccountType.Assets, cancellationToken, parentId: bank.AccountId);
@@ -63,9 +63,8 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankA
             }
             catch (Exception ex)
             {
-
-                trans.Rollback();
                 _logger.LogError(ex.Message);
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
 

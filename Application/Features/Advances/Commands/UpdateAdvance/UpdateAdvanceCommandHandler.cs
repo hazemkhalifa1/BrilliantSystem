@@ -20,7 +20,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.UpdateAdvance
 
         public async Task<bool> Handle(UpdateAdvanceCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var oldAdvance = await _unitOfWork.Repository<Advance>()
@@ -75,7 +75,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.UpdateAdvance
             }
             catch (Exception ex)
             {
-                trans.Rollback();
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
         }

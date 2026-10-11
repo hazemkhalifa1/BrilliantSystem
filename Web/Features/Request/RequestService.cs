@@ -116,4 +116,40 @@ public class RequestService(ApiClient api)
     public async Task<bool> CancelManufacturingOrderRequestAsync(Guid manufacturingOrderId, CancellationToken ct = default)
         => await api.PostAsync<object, bool>($"ManufacturingOrderRequest/cancel/{manufacturingOrderId}", new { }, ct);
 
+    /// <summary>
+    /// Type-specific endpoint: fetch the composite PurchaseOrder + Request.
+    /// Route: GET api/PurchaseOrderRequest/{requestId}
+    /// </summary>
+    public Task<PurchaseOrderRequestDetailsDto?> GetPurchaseOrderRequestAsync(Guid requestId, CancellationToken ct = default)
+        => api.GetAsync<PurchaseOrderRequestDetailsDto>($"PurchaseOrderRequest/{requestId}", ct);
+
+    /// <summary>
+    /// Purchase-order-specific approval; moves the linked order to InProgress.
+    /// Route: POST api/PurchaseOrderRequest/{requestId}/accept
+    /// </summary>
+    public async Task<bool> AcceptPurchaseOrderRequestAsync(Guid requestId, string? comment = null, CancellationToken ct = default)
+    {
+        var url = $"PurchaseOrderRequest/{requestId}/accept";
+        if (!string.IsNullOrWhiteSpace(comment))
+            url += $"?comment={Uri.EscapeDataString(comment.Trim())}";
+        return await api.PostAsync<object, bool>(url, new { }, ct);
+    }
+
+    /// <summary>
+    /// Route: POST api/PurchaseOrderRequest/{requestId}/reject
+    /// </summary>
+    public async Task<bool> RejectPurchaseOrderRequestAsync(Guid requestId, string? comment = null, CancellationToken ct = default)
+    {
+        var url = $"PurchaseOrderRequest/{requestId}/reject";
+        if (!string.IsNullOrWhiteSpace(comment))
+            url += $"?comment={Uri.EscapeDataString(comment.Trim())}";
+        return await api.PostAsync<object, bool>(url, new { }, ct);
+    }
+
+    /// <summary>
+    /// Route: POST api/PurchaseOrderRequest/cancel/{purchaseOrderId}
+    /// </summary>
+    public async Task<bool> CancelPurchaseOrderRequestAsync(Guid purchaseOrderId, CancellationToken ct = default)
+        => await api.PostAsync<object, bool>($"PurchaseOrderRequest/cancel/{purchaseOrderId}", new { }, ct);
+
 }

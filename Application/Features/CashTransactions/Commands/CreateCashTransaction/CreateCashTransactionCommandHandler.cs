@@ -12,18 +12,18 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateCashTransactionCommandHandler> _logger;
-        private readonly IDocumentSequenceService _documentSequenceService;
+        private readonly ISequenceService _sequenceService;
 
-        public CreateCashTransactionCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateCashTransactionCommandHandler> logger, IDocumentSequenceService documentSequenceService)
+        public CreateCashTransactionCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateCashTransactionCommandHandler> logger, ISequenceService sequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
-            _documentSequenceService = documentSequenceService;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(CreateCashTransactionCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
             try
             {
@@ -54,7 +54,7 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
                     Date = request.Date,
                     AppUserId = request.UserId,
                     Description = request.Description,
-                    DocNum = request.DocNum is int docNum && docNum > 0 ? docNum : await _documentSequenceService.GetNextDocumentNumberAsync(cancellationToken),
+                    DocNum = request.DocNum is int docNum && docNum > 0 ? docNum : await _sequenceService.NextAsync(ISequenceService.Doc, cancellationToken),
                     TransactionType = request.TransactionType,
                 };
 
@@ -101,6 +101,7 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
             catch (Exception ex)
             {
                 _logger.LogError(ex, "An error occurred while creating the cash transaction");
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
         }

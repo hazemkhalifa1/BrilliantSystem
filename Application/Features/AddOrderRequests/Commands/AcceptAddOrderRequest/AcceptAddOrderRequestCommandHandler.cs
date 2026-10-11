@@ -1,4 +1,5 @@
 ﻿using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -13,17 +14,19 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<AcceptAddOrderRequestCommandHandler> _logger;
         private readonly IRequestService _requestService;
+        private readonly ISequenceService _sequenceService;
 
-        public AcceptAddOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptAddOrderRequestCommandHandler> logger, IRequestService requestService)
+        public AcceptAddOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptAddOrderRequestCommandHandler> logger, IRequestService requestService, ISequenceService sequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _requestService = requestService;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(AcceptAddOrderRequestCommand request, CancellationToken cancellationToken)
         {
-            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
 
@@ -79,7 +82,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
 
                     if (changed.Count > 0 && !request.ConfirmPriceChanges)
                     {
-                        throw new BrilliantSystem.Application.Common.Exceptions.ConflictException("Some item prices were changed. Confirm to proceed.");
+                        throw new ConflictException("Some item prices were changed. Confirm to proceed.");
                     }
 
                     product.Value.Price = requestOI.NewPrice;
@@ -104,17 +107,33 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                         await _unitOfWork.Repository<ProductWarehouse>().AddAsync(ProductWarehouse, cancellationToken);
                     }
                 }
+                var requestResult = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+                if (!requestResult)
+                {
+                    _logger.LogError("Failed to accept AddOrderRequest with RequestId: {RequestId}", request.RequestId);
+                    throw new InvalidOperationException("Failed to accept AddOrderRequest.");
+                }
 
                 var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
 
                 var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
-                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, 0, addOrder.RequestId);
-                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, $"Total Cost Of Manufactoring {req.Description}");
+
+                addOrder.AddOrderNum = await _sequenceService.NextAsync(ISequenceService.AddOrder, cancellationToken);
+
+                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, addOrder.AddOrderNum, addOrder.RequestId);
+
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, req.Description);
                 jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
 
-                var result = await _unitOfWork.CompleteAsync(cancellationToken);
+                await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
 
-                var requestResult = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+                var result = await _unitOfWork.CompleteAsync(cancellationToken);
+                if (result <= 0)
+                {
+                    _logger.LogError("Failed to update stock for AddOrderRequest with RequestId: {RequestId}", request.RequestId);
+                    throw new InvalidOperationException("Failed to update stock.");
+                }
+
 
                 await transaction.CommitAsync(cancellationToken);
 
@@ -124,6 +143,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error accepting AddOrderRequest for RequestId: {RequestId}", request.RequestId);
+                await transaction.RollbackAsync(cancellationToken);
                 throw;
             }
         }

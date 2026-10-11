@@ -19,7 +19,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.DeleteAdvance
 
         public async Task<bool> Handle(DeleteAdvanceCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var oldAdvance = await _unitOfWork.Repository<Advance>()
@@ -55,7 +55,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.DeleteAdvance
             }
             catch (Exception ex)
             {
-                trans.Rollback();
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
         }

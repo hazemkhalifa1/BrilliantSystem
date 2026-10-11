@@ -40,7 +40,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
 
             var requestAmount = request.CashTransactionDtos.Sum(ct => ct.Amount);
             var diff = requestAmount - advance.Amount; // موجب = زيادة | سالب = راجع
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
             try
             {

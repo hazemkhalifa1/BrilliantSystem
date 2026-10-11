@@ -14,6 +14,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateManufacturingOrderRequestCommandHandler> _logger;
 
+
         public CreateManufacturingOrderRequestCommandHandler(IRequestService requestService, ILogger<CreateManufacturingOrderRequestCommandHandler> logger, IUnitOfWork unitOfWork)
         {
             _requestService = requestService;
@@ -23,7 +24,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
 
         public async Task<bool> Handle(CreateManufacturingOrderRequestCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var workflow = await _unitOfWork.Repository<Workflow>()
@@ -36,7 +37,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
                     throw new KeyNotFoundException("No workflow configured for Manufacturing Requests.");
                 }
 
-                var bomList = await _unitOfWork.Repository<BOMList>().GetByIdAsync(request.BOMListId, cancellationToken);
+                var bomList = await _unitOfWork.Repository<BOMList>().Query(r => r.Id == request.BOMListId).Include(r => r.FinalProduct).FirstOrDefaultAsync(cancellationToken);
 
                 if (bomList is null)
                 {
@@ -44,10 +45,11 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
                     throw new KeyNotFoundException($"BOM List with ID {request.BOMListId} not found.");
                 }
 
+
                 var requestId = await _requestService.AddRequestAsync(request.EmployeeId,
                                                                       workflow.Id,
                                                                       RequestType.ManufacturingRequest,
-                                                                      $"Request to create manufacturing order for {request.Quantity} units of BOM {bomList.Name} with notes: {request.Notes}",
+                                                                      $"Request to create manufacturing order for {request.Quantity} units of BOM {bomList.FinalProduct.Name} with notes: {request.Notes}",
                                                                       cancellationToken);
 
                 var order = new ManufacturingOrder

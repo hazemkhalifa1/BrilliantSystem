@@ -51,19 +51,19 @@ public sealed class DeleteCustomerCommandHandler : ICommandHandler<DeleteCustome
             _logger.LogError("Trade Receivable for Customer with id : {id} is not found", request.Id);
             throw new NotFoundException($"Trade Receivable for Customer with id : {request.Id} is not found");
         }
-        using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+        await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
         try
         {
             _unitOfWork.Repository<Customer>().Delete(customer);
             _unitOfWork.Repository<Account>().Delete(TRAcc);
             _unitOfWork.Repository<Account>().Delete(WIPAcc);
             _unitOfWork.Repository<Account>().Delete(AdvancePaymentAcc);
-            trans.Commit();
+            await trans.CommitAsync();
         }
         catch (Exception ex)
         {
-            trans.Rollback();
             _logger.LogError($"Failed to delete {ex}");
+            await trans.RollbackAsync(cancellationToken);
             throw;
         }
         await _unitOfWork.CompleteAsync(cancellationToken);

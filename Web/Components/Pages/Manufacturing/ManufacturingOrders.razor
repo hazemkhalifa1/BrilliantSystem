@@ -45,11 +45,12 @@
         {
             <div class="table-wrap">
                 <table class="table table--expand table--center">
-                    <thead><tr><th>@Loc.T("moOrder.thProduct")</th><th>@Loc.T("moOrder.thQty")</th><th>@Loc.T("moOrder.thPlanned")</th><th>@Loc.T("moOrder.thStatus")</th><th>@Loc.T("moOrder.thSource")</th><th class="align-r">@Loc.T("moOrder.thActions")</th></tr></thead>
+                    <thead><tr><th>@Loc.T("moOrder.thNum")</th><th>@Loc.T("moOrder.thProduct")</th><th>@Loc.T("moOrder.thQty")</th><th>@Loc.T("moOrder.thPlanned")</th><th>@Loc.T("moOrder.thStatus")</th><th>@Loc.T("moOrder.thSource")</th><th class="align-r">@Loc.T("moOrder.thActions")</th></tr></thead>
                     <tbody>
                         @foreach (var o in items)
                         {
                             <tr>
+                                <td class="mono">@o.ManufacturingOrderNum.ToString("D4")</td>
                                 <td>@o.ProductName</td>
                                 <td class="mono">@o.Quantity.ToString("N0")</td>
                                 <td class="mono muted">@(o.PlannedDate?.ToString("dd MMM yyyy") ?? "—")</td>

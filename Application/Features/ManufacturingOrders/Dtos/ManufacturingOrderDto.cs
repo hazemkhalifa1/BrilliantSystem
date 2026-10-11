@@ -7,6 +7,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Dtos
     public class ManufacturingOrderDto
     {
         public Guid Id { get; set; }
+        public int ManufacturingOrderNum { get; set; }
         public Guid BOMListId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public int Quantity { get; set; }
@@ -20,6 +21,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Dtos
             m => new ManufacturingOrderDto
             {
                 Id = m.Id,
+                ManufacturingOrderNum = m.ManufacturingOrderNum,
                 BOMListId = m.BOMListId,
                 ProductName = m.BOMList != null && m.BOMList.FinalProduct != null ? m.BOMList.FinalProduct.Name : string.Empty,
                 Quantity = m.Quantity,

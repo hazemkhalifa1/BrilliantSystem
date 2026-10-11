@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.DeleteCash
 
             oldCash.MonetaryCategories.Clear();
 
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 _unitOfWork.Repository<Cash>().Delete(oldCash);
@@ -54,6 +54,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Commands.DeleteCash
             catch (Exception ex)
             {
                 _logger.LogError(ex.Message);
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
 

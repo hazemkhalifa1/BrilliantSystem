@@ -4,6 +4,7 @@ namespace BrilliantSystem.Domain.Entities
 {
     public class ManufacturingOrder : BaseEntity
     {
+        public int ManufacturingOrderNum { get; set; }
         public Guid BOMListId { get; set; }
         public BOMList BOMList { get; set; } = null!;
 

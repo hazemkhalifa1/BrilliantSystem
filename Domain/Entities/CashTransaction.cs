@@ -4,6 +4,7 @@ namespace BrilliantSystem.Domain.Entities
 {
     public class CashTransaction : BaseEntity
     {
+        public int CashTransactionNum { get; set; }
         public decimal Amount { get; set; }
         public string Description { get; set; } = null!;
         public DateOnly Date { get; set; }

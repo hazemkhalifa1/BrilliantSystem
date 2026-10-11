@@ -10,27 +10,26 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateAdvanceCommandHandler> _logger;
-        private readonly IDocumentSequenceService _documentSequenceService;
+        private readonly ISequenceService _sequenceService;
 
-        public CreateAdvanceCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateAdvanceCommandHandler> logger, IDocumentSequenceService documentSequenceService)
+        public CreateAdvanceCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateAdvanceCommandHandler> logger, ISequenceService sequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
-            _documentSequenceService = documentSequenceService;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(CreateAdvanceCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
-                var lastAdvNum = await _unitOfWork.Repository<Advance>().Query().OrderByDescending(a => a.AdvanceNum).Select(a => a.AdvanceNum).FirstOrDefaultAsync(cancellationToken);
                 var entity = new Advance
                 {
-                    AdvanceNum = lastAdvNum + 1,
+                    AdvanceNum = await _sequenceService.NextAsync(ISequenceService.Advance, cancellationToken),
                     Amount = request.Amount,
                     CashId = request.CashId,
-                    DocNum = request.DocNum is int docNum && docNum > 0 ? docNum : await _documentSequenceService.GetNextDocumentNumberAsync(cancellationToken),
+                    DocNum = request.DocNum is int docNum && docNum > 0 ? docNum : await _sequenceService.NextAsync(ISequenceService.Doc, cancellationToken),
                     Description = request.Description,
                     Date = request.Date == default ? DateOnly.FromDateTime(DateTime.Now) : request.Date,
                     EmployeeName = request.EmployeeName,
@@ -57,7 +56,7 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
             }
             catch (Exception ex)
             {
-                trans.Rollback();
+                await trans.RollbackAsync(cancellationToken);
                 _logger.LogError(ex, ex.Message);
                 throw;
             }

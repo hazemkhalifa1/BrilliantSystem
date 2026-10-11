@@ -6,6 +6,7 @@ namespace BrilliantSystem.Web.Models;
 public class AddOrderDto
 {
     public Guid Id { get; set; }
+    public int AddOrderNum { get; set; }
     public Guid RequestId { get; set; }
     public DateOnly ArrivedDate { get; set; }
     public int Status { get; set; }

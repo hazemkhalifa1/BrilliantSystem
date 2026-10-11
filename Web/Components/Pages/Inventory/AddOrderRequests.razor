@@ -48,6 +48,7 @@
                 <table class="table table--expand table--center">
                     <thead>
                         <tr>
+                            <th>@Loc.T("aoList.thNum")</th>
                             <th>@Loc.T("aoList.thProducts")</th>
                             <th>@Loc.T("aoList.thQty")</th>
                             <th>@Loc.T("aoList.thArrived")</th>
@@ -60,6 +61,7 @@
                         @foreach (var o in items)
                         {
                             <tr>
+                                <td class="mono">@o.AddOrderNum.ToString("D4")</td>
                                 <td>@ProductNames(o)</td>
                                 <td class="mono">@o.AddOrderItemDtos.Sum(i => i.Quantity).ToString("N0")</td>
                                 <td class="mono muted">@o.ArrivedDate.ToString("dd MMM yyyy")</td>
@@ -74,7 +76,7 @@
                                     {
                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskCancel(o.Id)">@Loc.T("aoList.cancel")</button>
                                     }
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(o.Id)">@Loc.T("aoList.open")</button>
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Open(o.RequestId)">@Loc.T("aoList.open")</button>
                                 </td>
                             </tr>
                         }

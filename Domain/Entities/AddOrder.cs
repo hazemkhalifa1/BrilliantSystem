@@ -2,6 +2,7 @@
 {
     public class AddOrder : BaseEntity
     {
+        public int AddOrderNum { get; set; }
         public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
         public List<AddOrderItem> OrderItems { get; set; } = null!;
         public Guid? SupplierId { get; set; }

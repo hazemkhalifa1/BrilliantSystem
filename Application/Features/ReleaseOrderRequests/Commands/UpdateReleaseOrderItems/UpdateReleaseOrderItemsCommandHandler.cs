@@ -20,7 +20,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Upd
 
         public async Task<bool> Handle(UpdateReleaseOrderItemsCommand request, CancellationToken cancellationToken)
         {
-            using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var releaseOrder = await _unitOfWork.Repository<ReleaseOrder>()

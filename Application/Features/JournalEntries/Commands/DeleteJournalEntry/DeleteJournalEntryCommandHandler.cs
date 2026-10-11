@@ -20,7 +20,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.DeleteJou
 
         public async Task<bool> Handle(DeleteJournalEntryCommand request, CancellationToken cancellationToken)
         {
-            var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var journalEntry = await _unitOfWork.Repository<JournalEntry>()
@@ -61,6 +61,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.DeleteJou
             catch (Exception ex)
             {
                 _logger.LogError(ex, ex.Message);
+                await trans.RollbackAsync(cancellationToken);
                 throw;
             }
         }

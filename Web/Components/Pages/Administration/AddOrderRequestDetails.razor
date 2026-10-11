@@ -38,6 +38,10 @@
         var stepList = Steps;
 
         <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("aoRequest.orderNo")</span>
+                <span class="spec-box__value mono">@order.AddOrderNum.ToString("D4")</span>
+            </div>
             <div class="spec-box spec-box--blue">
                 <span class="spec-box__label mono">@Loc.T("aoRequest.itemsCount")</span>
                 <span class="spec-box__value mono">@items.Count.ToString("N0")</span>
@@ -168,7 +172,7 @@
                     <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
                         @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.reject"))
                     </button>
-                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="ConfirmSave">
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
                         @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.accept"))
                     </button>
                 }
@@ -223,11 +227,6 @@
     }
 
     private static string Fmt(decimal? value) => value.HasValue ? value.Value.ToString("N2") : "—";
-
-    private void ConfirmSave()
-    {
-        confirm.Show(Loc.T("common.confirm"), Loc.T("aoRequest.saveConfirm"), OnAccept);
-    }
 
     private async Task Reload()
     {

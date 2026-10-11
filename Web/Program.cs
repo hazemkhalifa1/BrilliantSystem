@@ -94,6 +94,7 @@ builder.Services.AddScoped<ExitPermitService>();
 builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
         builder.Services.AddScoped<ManufacturingOrderService>();
+builder.Services.AddScoped<PurchaseOrderService>();
 builder.Services.AddScoped<AttendanceService>();
 
 // ---- Finance services ----

@@ -25,7 +25,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecordRequests.Commands.Crea
 
         public async Task<bool> Handle(CreateLeaveRecordRequestCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var workflow = await _unitOfWork.Repository<Workflow>()

@@ -21,7 +21,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Commands.EditJourn
         public async Task<bool> Handle(EditJournalEntryCommand request, CancellationToken cancellationToken)
         {
 
-            var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var journalEntry = await _unitOfWork.Repository<JournalEntry>().Query(j => j.Id == request.Id)

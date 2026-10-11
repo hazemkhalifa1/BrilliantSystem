@@ -3,6 +3,7 @@ namespace BrilliantSystem.Web.Models;
 public class ManufacturingOrderDto
 {
     public Guid Id { get; set; }
+    public int ManufacturingOrderNum { get; set; }
     public Guid BOMListId { get; set; }
     public string ProductName { get; set; } = string.Empty;
     public int Quantity { get; set; }

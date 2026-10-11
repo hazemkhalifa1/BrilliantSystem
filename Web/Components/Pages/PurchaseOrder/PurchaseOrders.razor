@@ -1,0 +1,215 @@
+@page "/purchasing/orders"
+@attribute [Authorize]
+@inject PurchaseOrderService Api
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+@inject IJSRuntime JS
+
+<PageTitle>@Loc.T("poOrder.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("poOrder.kicker")</div>
+            <h1 class="page__title">@Loc.T("poOrder.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="CreateNew">@Loc.T("poOrder.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <section class="panel">
+        <div class="panel__head">
+            <span class="mono">@Loc.T("poOrder.lists", items.Count, page)</span>
+            <div class="searchbox">
+                <input class="input input--sm mono" placeholder="@Loc.T("poOrder.search")" value="@search" @oninput="OnSearchInput" />
+            </div>
+        </div>
+
+        @if (loading)
+        {
+            <div class="empty mono">@Loc.T("poOrder.loading")</div>
+        }
+        else if (!CanView)
+        {
+            <div class="empty mono">@Loc.T("common.noAccess")</div>
+        }
+        else if (items.Count == 0)
+        {
+            <div class="empty mono">@Loc.T("poOrder.empty")</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table table--expand table--center">
+                    <thead><tr><th>@Loc.T("poOrder.thNum")</th><th>@Loc.T("poOrder.thSupplier")</th><th>@Loc.T("poOrder.thItems")</th><th>@Loc.T("poOrder.thAmount")</th><th>@Loc.T("poOrder.thArrived")</th><th>@Loc.T("poOrder.thStatus")</th><th class="align-r">@Loc.T("poOrder.thActions")</th></tr></thead>
+                    <tbody>
+                        @foreach (var o in items)
+                        {
+                            <tr>
+                                <td class="mono">@o.PurchaseOrderNum.ToString("D4")</td>
+                                <td>@o.SupplierName</td>
+                                <td class="mono">@o.Items.Count</td>
+                                <td class="mono">@o.Amount.ToString("N2")</td>
+                                <td class="mono muted">@o.ArrivedDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge badge--@StatusCss(o.Status) mono">@StatusLabel(o.Status)</span></td>
+                                <td class="actions align-r">
+                                    @if (o.Status == 1 && CanUpdate)
+                                    {
+                                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => AskFinish(o)">@Loc.T("poOrder.finish")</button>
+                                    }
+                                    @if ((o.Status == 0 || o.Status == 1) && CanUpdate)
+                                    {
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => Cancel(o)">@Loc.T("poOrder.cancel")</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+        }
+    </section>
+</div>
+
+@if (finishOpen)
+{
+    <div class="modal-backdrop">
+        <div class="modal">
+            <div class="modal__head">
+                <span class="modal__title">@Loc.T("poOrder.finish")</span>
+            </div>
+            <div class="modal__body">
+                <p>@Loc.T("poOrder.finishConfirm")</p>
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--ghost" @onclick="CloseFinish">@Loc.T("poEdit.cancel")</button>
+                <button type="button" class="btn btn--primary" @onclick="DoFinish">@Loc.T("poOrder.finish")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
+
+    private List<PurchaseOrderDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private bool hasNext;
+    private const int PageSize = 20;
+
+    private bool finishOpen;
+    private PurchaseOrderDto? finishTarget;
+
+    private bool CanView => AuthState.CurrentUser.Has("Purchasing.Orders.View");
+    private bool CanCreate => AuthState.CurrentUser.Has("Purchasing.Orders.Create");
+    private bool CanUpdate => AuthState.CurrentUser.Has("Purchasing.Orders.Update");
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("poOrder.statusPlanned"),
+        1 => Loc.T("poOrder.statusInProgress"),
+        2 => Loc.T("poOrder.statusCompleted"),
+        3 => Loc.T("poOrder.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StatusCss(int value) => value switch
+    {
+        0 => "blue",
+        1 => "amber",
+        2 => "blue",
+        3 => "black",
+        _ => "black"
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private void CreateNew() => Nav.NavigateTo("/purchasing/orders/new");
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            var paged = await Api.GetAllAsync(search, page, PageSize);
+            items = paged?.Items ?? new();
+            hasNext = paged?.HasNext ?? false;
+        }
+        catch (ApiException ex) when (ex.StatusCode == 403)
+        {
+            items = new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void AskFinish(PurchaseOrderDto o)
+    {
+        finishTarget = o;
+        finishOpen = true;
+        StateHasChanged();
+    }
+
+    private void CloseFinish()
+    {
+        finishOpen = false;
+        finishTarget = null;
+        StateHasChanged();
+    }
+
+    private async Task DoFinish()
+    {
+        if (finishTarget is null) return;
+        var id = finishTarget.Id;
+        finishOpen = false;
+        finishTarget = null;
+        try
+        {
+            var ok = await Api.FinishAsync(id);
+            if (ok) { status.Success(Loc.T("poOrder.finished")); await Load(); }
+            else status.Error(Loc.T("poOrder.finishFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        StateHasChanged();
+    }
+
+    private async Task Cancel(PurchaseOrderDto o)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", Loc.T("poOrder.cancelConfirm"));
+        if (!confirmed) return;
+        try
+        {
+            var ok = await Api.CancelAsync(o.Id);
+            if (ok) { status.Success(Loc.T("poOrder.cancelled")); await Load(); }
+            else status.Error(Loc.T("poOrder.cancelFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        StateHasChanged();
+    }
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+}

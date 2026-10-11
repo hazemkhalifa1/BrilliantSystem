@@ -18,7 +18,7 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.CreateWorkflow
 
         public async Task<bool> Handle(CreateWorkflowCommand request, CancellationToken cancellationToken)
         {
-            using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+            await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
                 var workflow = new Workflow
