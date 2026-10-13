@@ -9,6 +9,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeave
     {
         public Guid Id { get; set; }
         public DateOnly LeaveDate { get; set; }
+        public DateOnly ToDate { get; set; }
         public LeaveReason Reason { get; set; }
         public int Days { get; set; }
         public string Notes { get; set; } = string.Empty;
@@ -17,6 +18,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeave
         public static LeaveRecord ToEntity(UpdateLeaveRecordCommand command, ref LeaveRecord entity)
         {
             entity.LeaveDate = command.LeaveDate;
+            entity.ToDate = command.ToDate;
             entity.Reason = command.Reason;
             entity.Days = command.Days;
             entity.Notes = command.Notes;

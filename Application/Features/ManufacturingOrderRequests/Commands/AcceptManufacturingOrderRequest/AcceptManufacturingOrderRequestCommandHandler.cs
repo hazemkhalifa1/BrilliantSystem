@@ -25,6 +25,13 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
 
         public async Task<bool> Handle(AcceptManufacturingOrderRequestCommand request, CancellationToken cancellationToken)
         {
+            // Until the workflow's final step is approved, only advance the request;
+            // the manufacturing order is not started (and no stock is consumed) yet.
+            if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
+            {
+                return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+            }
+
             await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {

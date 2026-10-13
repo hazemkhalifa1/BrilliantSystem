@@ -438,6 +438,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AdvancePaymentAccountId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CommercialRegistrationNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -455,6 +459,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("TRAccountId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TaxCardNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -549,11 +557,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("AccountId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Age")
-                        .HasColumnType("int");
-
                     b.Property<Guid?>("ApplicationUserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("BirthDay")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("CompanyPhoneNumber")
                         .IsRequired()
@@ -573,10 +581,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("GraduationUniversity")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -601,11 +605,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("PersonalPhoneNumber")
                         .IsRequired()
@@ -631,9 +631,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("YearsOfExperience")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("AccountId");
@@ -645,6 +642,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasIndex("DepartmentId");
 
                     b.HasIndex("HiringDocTypeId");
+
+                    b.HasIndex("Name");
 
                     b.HasIndex("ShiftId");
 
@@ -950,6 +949,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateOnly>("ToDate")
+                        .HasColumnType("date");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1220,6 +1222,39 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductWarehouses");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Project", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProjectNum")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("Project");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.PurchaseOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1319,7 +1354,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("CustomerId")
+                    b.Property<Guid>("ProjectId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateOnly>("ReleaseDate")
@@ -1339,7 +1374,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerId");
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("RequestId")
                         .IsUnique();
@@ -2417,6 +2452,46 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Warehouse");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Project", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.ProjectFile", "ProjectFiles", b1 =>
+                        {
+                            b1.Property<Guid>("ProjectId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("FileName")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("FilePath")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("ProjectId", "Id");
+
+                            b1.ToTable("ProjectFile");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProjectId");
+                        });
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("ProjectFiles");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.PurchaseOrder", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Request", "Request")
@@ -2448,9 +2523,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ReleaseOrder", b =>
                 {
-                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
+                    b.HasOne("BrilliantSystem.Domain.Entities.Project", "Project")
                         .WithMany()
-                        .HasForeignKey("CustomerId")
+                        .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -2466,7 +2541,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Customer");
+                    b.Navigation("Project");
 
                     b.Navigation("Request");
 

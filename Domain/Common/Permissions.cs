@@ -219,12 +219,20 @@ public static class Bom
         public const string Delete = "Finance.BankAccounts.Delete";
     }
 
-    public static class Customers
+public static class Customers
     {
         public const string View = "Finance.Customers.View";
         public const string Create = "Finance.Customers.Create";
         public const string Update = "Finance.Customers.Update";
         public const string Delete = "Finance.Customers.Delete";
+    }
+
+    public static class Projects
+    {
+        public const string View = "Finance.Projects.View";
+        public const string Create = "Finance.Projects.Create";
+        public const string Update = "Finance.Projects.Update";
+        public const string Delete = "Finance.Projects.Delete";
     }
 
     public static class Suppliers
@@ -335,7 +343,8 @@ Group("Manufacturing", "MANUFACTURING",
             P(ChartOfAccounts.View), P(ChartOfAccounts.Create), P(ChartOfAccounts.Update), P(ChartOfAccounts.Delete),
             P(Banks.View), P(Banks.Create), P(Banks.Update), P(Banks.Delete),
             P(BankAccounts.View), P(BankAccounts.Create), P(BankAccounts.Update), P(BankAccounts.Delete),
-            P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete),
+P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete),
+            P(Projects.View), P(Projects.Create), P(Projects.Update), P(Projects.Delete),
             P(Suppliers.View), P(Suppliers.Create), P(Suppliers.Update), P(Suppliers.Delete),
             P(Cash.View), P(Cash.Create), P(Cash.Update), P(Cash.Delete),
             P(Advances.View), P(Advances.Create), P(Advances.Update), P(Advances.Delete),

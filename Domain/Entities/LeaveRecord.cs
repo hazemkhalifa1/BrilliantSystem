@@ -5,6 +5,7 @@ namespace BrilliantSystem.Domain.Entities
     public class LeaveRecord : BaseEntity
     {
         public DateOnly LeaveDate { get; set; }
+        public DateOnly ToDate { get; set; }
         public LeaveReason Reason { get; set; }
         public int Days { get; set; }
         public string Notes { get; set; } = string.Empty;

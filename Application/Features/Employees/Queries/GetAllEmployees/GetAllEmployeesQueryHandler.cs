@@ -25,8 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                                           e.CompanyPhoneNumber.Contains(request.Search) ||
                                           e.PersonalPhoneNumber.Contains(request.Search))
                                        && (!request.DepartmentId.HasValue || e.DepartmentId == request.DepartmentId.Value))
-                                   .OrderBy(e => e.EmployeeCode.Length)
-                                   .ThenBy(e => e.EmployeeCode)
+                                   .OrderBy(e => e.Name)
                                    .AsNoTracking();
 
             var totalCount = await query.CountAsync(cancellationToken);

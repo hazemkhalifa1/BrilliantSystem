@@ -21,13 +21,13 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveR
         public async Task<PagedResult<LeaveRecordDto>> Handle(GetAllLeaveRecordsQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<LeaveRecord>().Query();
-            if (request.EmployeeId is not null)
-                query = query.Where(lr => lr.EmployeeId == request.EmployeeId);
-            if (!string.IsNullOrEmpty(request.Search))
+            if (Guid.TryParse(request.Search, out var employeeId))
+                query = query.Where(lr => lr.EmployeeId == employeeId);
+            else if (!string.IsNullOrEmpty(request.Search))
                 query = query.Where(lr => lr.Employee.Name.Contains(request.Search));
 
             if (request.DateSearch is not null)
-                query = query.Where(lr => lr.LeaveDate == request.DateSearch);
+                query = query.Where(lr => lr.LeaveDate <= request.DateSearch && lr.ToDate >= request.DateSearch);
 
             var totalCount = await query.CountAsync(cancellationToken);
 
@@ -35,6 +35,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveR
                .Skip((request.Page - 1) * request.PageSize)
                .Take(request.PageSize)
                .Select(LeaveRecordDto.ToDto)
+               .OrderByDescending(lr => lr.LeaveDate)
                .ToListAsync(cancellationToken);
 
             return new PagedResult<LeaveRecordDto>

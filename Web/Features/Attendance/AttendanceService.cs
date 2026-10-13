@@ -50,4 +50,7 @@ public class AttendanceService(ApiClient api)
         var url = $"Attendance/GetDailyLogs?{string.Join("&", qs)}";
         return api.GetAsync<PagedDto<DailyAttendanceDto>>(url, ct);
     }
+
+    public Task<PagedDto<DailyAttendanceDto>?> GetTodayAsync(int page = 1, int pageSize = 20, CancellationToken ct = default)
+        => api.GetAsync<PagedDto<DailyAttendanceDto>>($"Attendance/GetToday?page={page}&pageSize={pageSize}", ct);
 }

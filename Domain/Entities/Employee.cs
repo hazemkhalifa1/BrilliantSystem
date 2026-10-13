@@ -8,16 +8,13 @@ namespace BrilliantSystem.Domain.Entities
         public string Name { get; set; } = null!;
         public string EmployeeCode { get; set; } = null!;
         public string Email { get; set; } = null!;
-        public string Password { get; set; } = null!;
         public string PersonalPhoneNumber { get; set; } = null!;
         public string CompanyPhoneNumber { get; set; } = null!;
-        public string GraduationUniversity { get; set; } = null!;
         public string TitleSpec { get; set; } = null!;
         public EmployeeLevels Level { get; set; }
-        public int Age { get; set; }
         public bool IsDisability { get; set; }
-        public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
+        public DateTime BirthDay { get; set; }
         public ContractType ContractType { get; set; }
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
@@ -64,11 +61,26 @@ namespace BrilliantSystem.Domain.Entities
         public decimal GetServiceYears() =>
             GetServiceMonths() / 12m;
 
-        public decimal GetAnnualLeaveEntitlement() =>
-            IsDisability ? 45 :
-            (Age >= 50 || GetServiceMonths() >= 120) ? 30 :
-            GetServiceMonths() < 6 ? 0 :
-            GetServiceMonths() < 12 ? GetServiceMonths() * 15m / 12m :
-            21;
+        public int GetAge() =>
+            DateTime.Now.Year - BirthDay.Year
+            - (DateTime.Now.DayOfYear < BirthDay.DayOfYear ? 1 : 0);
+
+        public decimal GetAnnualLeaveEntitlement()
+        {
+            if (IsDisability)
+                return 45;
+            else if (/*GetAge() >= 50 || */GetServiceMonths() >= 120)
+                return 30;
+            else if (GetServiceMonths() < 6)
+                return 0;
+            else if (GetServiceMonths() < 12)
+                if (HiringDate.Year == DateTime.Now.Year)
+                    return 15;
+                else
+                    return 21;
+            else
+                return 21;
+        }
+
     }
 }

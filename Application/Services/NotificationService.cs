@@ -89,4 +89,11 @@ public sealed class NotificationService : INotificationService
             await SendToUserAsync(userId.Value, title, message, ct);
         }
     }
+
+    public ValueTask DisposeAsync()
+    {
+        _unitOfWork.DisposeAsync();
+        _userManager.Dispose();
+        return ValueTask.CompletedTask;
+    }
 }

@@ -6,7 +6,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
     {
         public Guid EmployeeId { get; set; }
         public DateOnly ReleaseDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
-        public Guid CustomerId { get; set; }
+        public Guid ProjectId { get; set; }
         public string? Description { get; set; }
         public List<CreateReleaseOrderItemCommand> AddOrderItemDtos { get; set; } = new List<CreateReleaseOrderItemCommand>();
     }

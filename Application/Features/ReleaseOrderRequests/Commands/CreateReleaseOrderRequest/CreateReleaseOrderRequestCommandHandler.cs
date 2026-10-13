@@ -42,7 +42,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
                 var releaseOrder = new ReleaseOrder
                 {
                     ReleaseDate = request.ReleaseDate,
-                    CustomerId = request.CustomerId,
+                    ProjectId = request.ProjectId,
                     RequestId = requestId,
                     OrderItems = request.AddOrderItemDtos.Select(item => new ReleaseOrderItem
                     {

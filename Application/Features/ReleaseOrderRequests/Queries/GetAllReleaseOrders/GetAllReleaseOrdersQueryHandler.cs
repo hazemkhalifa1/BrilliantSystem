@@ -30,7 +30,9 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetA
                              && ro.OrderItems.Any(oi => oi.Product != null)
                              && (!hasSearch
                                  || ro.OrderItems.Any(oi => oi.Product.Name.Contains(search!))
-                                 || ro.Customer.Name.Contains(search!)));
+                                 || ro.Project.Customer.Name.Contains(search!)
+                                 || ro.Project.Name.Contains(search!)
+                                 ));
 
             var items = await query
                 .OrderByDescending(ro => ro.ReleaseDate)

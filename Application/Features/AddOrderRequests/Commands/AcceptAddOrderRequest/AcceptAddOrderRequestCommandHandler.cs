@@ -26,6 +26,13 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
 
         public async Task<bool> Handle(AcceptAddOrderRequestCommand request, CancellationToken cancellationToken)
         {
+            // Until the workflow's final step is approved, only advance the request;
+            // stock is not received and no journal entry is posted yet.
+            if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
+            {
+                return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+            }
+
             await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {

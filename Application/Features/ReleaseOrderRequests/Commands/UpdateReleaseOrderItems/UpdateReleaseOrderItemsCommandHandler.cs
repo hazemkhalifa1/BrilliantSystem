@@ -35,7 +35,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Upd
                 }
 
                 releaseOrder.ReleaseDate = releaseOrder.ReleaseDate != request.ReleaseDate ? request.ReleaseDate : releaseOrder.ReleaseDate;
-                releaseOrder.CustomerId = releaseOrder.CustomerId != request.CustomerId ? request.CustomerId : releaseOrder.CustomerId;
+                releaseOrder.ProjectId = releaseOrder.ProjectId != request.ProjectId ? request.ProjectId : releaseOrder.ProjectId;
 
                 var incomingIds = request.AddOrderItemDtos.Select(r => r.OrderItemId);
 

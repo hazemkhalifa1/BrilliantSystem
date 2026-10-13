@@ -11,8 +11,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             RuleFor(x => x.DepartmentId).NotEmpty();
             RuleFor(x => x.ShiftId).NotEmpty();
             RuleFor(x => x.HiringDocTypeId).NotEmpty();
-            RuleFor(x => x.Salary).GreaterThanOrEqualTo(0);
-            RuleFor(x => x.Age).GreaterThan(0);
+            RuleFor(x => x.BirthDay).LessThan(DateTime.Today);
         }
     }
 }

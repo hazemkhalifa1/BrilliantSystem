@@ -69,6 +69,10 @@
                 {
                     <NavLink class="nav__link" href="/hr/attendance"><span class="nav__idx mono">10</span> @Loc.T("nav.attendance")</NavLink>
                 }
+                @if (Has("Hr.Attendance.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/attendance/today"><span class="nav__idx mono">10b</span> TODAY ATTENDANCE</NavLink>
+                }
                 @if (Has("Hr.Shifts.View"))
                 {
                     <NavLink class="nav__link" href="/hr/shifts"><span class="nav__idx mono">11</span> @Loc.T("nav.shifts")</NavLink>
@@ -112,6 +116,10 @@
                 @if (Has("Finance.Customers.View"))
                 {
                     <NavLink class="nav__link" href="/finance/customers"><span class="nav__idx mono">15</span> @Loc.T("nav.customers")</NavLink>
+                }
+                @if (Has("Finance.Projects.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/projects"><span class="nav__idx mono">15b</span> @Loc.T("nav.projects")</NavLink>
                 }
                 @if (Has("Finance.Suppliers.View"))
                 {

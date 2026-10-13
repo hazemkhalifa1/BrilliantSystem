@@ -42,6 +42,7 @@ public static class InfrastructureServiceExtensions
         // 3b. Background attendance sync (pulls raw logs from the device and
         //     folds them into per-day TimeIn/TimeOut records in the DB).
         services.AddHostedService<AttendanceSyncService>();
+        services.AddHostedService<HRSyncService>();
 
         // 4. ASP.NET Core Identity (UserManager / RoleManager).
         services.AddIdentityServices();

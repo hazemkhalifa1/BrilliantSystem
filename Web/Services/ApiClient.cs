@@ -48,6 +48,9 @@ public class ApiClient
     public async Task<T?> GetAsync<T>(string url, CancellationToken ct = default)
         => await SendAsync<T>(HttpMethod.Get, url, body: null, ct);
 
+    /// <summary>Origin (scheme://host:port) of the configured API base address.</summary>
+    public string FileOrigin => _http.BaseAddress is { } b ? $"{b.Scheme}://{b.Authority}" : string.Empty;
+
     public async Task<T?> PostAsync<TBody, T>(string url, TBody body, CancellationToken ct = default, bool dedupe = true)
         => await SendAsync<T>(HttpMethod.Post, url, body, ct, dedupe);
 

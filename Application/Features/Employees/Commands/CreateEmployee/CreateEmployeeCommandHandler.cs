@@ -28,8 +28,6 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         {
             var entity = CreateEmployeeCommand.ToEntity(request);
 
-            entity.Password = BCrypt.Net.BCrypt.HashPassword(request.Password);
-
             entity.AccountId = await _accountService.CreateAccountAsync(711, entity.Name, 4, true, AccountType.Assets, cancellationToken);
 
             await _unitOfWork.Repository<Employee>().AddAsync(entity, cancellationToken);

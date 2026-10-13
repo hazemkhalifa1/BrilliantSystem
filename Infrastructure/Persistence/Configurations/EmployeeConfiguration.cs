@@ -13,6 +13,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .HasForeignKey(lr => lr.EmployeeId)
                    .OnDelete(DeleteBehavior.Cascade);
 
+            builder.HasIndex(e => e.Name);
+
             builder.HasMany(e => e.EmployeeHiringDocs)
                    .WithOne(ehd => ehd.Employee)
                    .HasForeignKey(ehd => ehd.EmployeeId)

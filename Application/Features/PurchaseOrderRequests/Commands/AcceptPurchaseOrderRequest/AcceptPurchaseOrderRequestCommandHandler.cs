@@ -25,6 +25,13 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Ac
 
         public async Task<bool> Handle(AcceptPurchaseOrderRequestCommand request, CancellationToken cancellationToken)
         {
+            // Until the workflow's final step is approved, only advance the request;
+            // the purchase order is not moved into its active state yet.
+            if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
+            {
+                return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+            }
+
             var purchaseOrder = await _unitOfWork.Repository<PurchaseOrder>()
                 .Query(m => m.RequestId == request.RequestId)
                 .FirstOrDefaultAsync(cancellationToken);

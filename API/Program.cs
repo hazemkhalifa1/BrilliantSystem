@@ -3,7 +3,9 @@ using BrilliantSystem.Application.Extensions;
 using BrilliantSystem.Infrastructure.Extensions;
 using BrilliantSystem.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using Serilog.Events;
@@ -26,6 +28,11 @@ Log.Logger = new LoggerConfiguration()
 // ---------------------------------------------------------------------------
 builder.Services.AddControllers();
 builder.Services.AddSerilog();
+
+// Allow uploads up to 50 MB (project attachments are persisted under
+// <content-root>/uploads and served as static files below).
+builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = 52_428_800);
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 52_428_800);
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(@"D:\Publish\BrilliantSystemAPI\DataProtection-Keys"));
 // Validation is handled by the async ValidationBehavior registered in
@@ -116,6 +123,16 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors("AllowAll");
+
+// Uploaded attachments live outside wwwroot; expose them read-only under /uploads.
+var uploadsRoot = Path.Combine(app.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploadsRoot);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsRoot),
+    RequestPath = "/uploads",
+    ServeUnknownFileTypes = true,
+});
 
 // JWT bearer authentication (validates the token on every request) then
 // role/claim-based authorization.

@@ -39,7 +39,7 @@ public class ReleaseOrderItemDto
 public class ReleaseOrderSaveRequest
 {
     public DateOnly ReleaseDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
-    public Guid CustomerId { get; set; }
+    public Guid ProjectId { get; set; }
     public string? Description { get; set; }
     public List<ReleaseOrderItemCommand> AddOrderItemDtos { get; set; } = new();
 }

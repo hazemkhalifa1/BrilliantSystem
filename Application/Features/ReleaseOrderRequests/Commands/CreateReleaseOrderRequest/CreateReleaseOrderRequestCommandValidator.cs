@@ -6,7 +6,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
     {
         public CreateReleaseOrderRequestCommandValidator()
         {
-            RuleFor(x => x.CustomerId)
+            RuleFor(x => x.ProjectId)
                 .NotEmpty().WithMessage("Customer Id Is Required");
 
             RuleFor(x => x.AddOrderItemDtos)

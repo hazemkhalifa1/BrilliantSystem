@@ -26,6 +26,13 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
 
         public async Task<bool> Handle(AcceptReleaseOrderRequestCommand request, CancellationToken cancellationToken)
         {
+            // Until the workflow's final step is approved, only advance the request;
+            // stock is not released and no journal entry is posted yet.
+            if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
+            {
+                return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
+            }
+
             await using var transaction = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
@@ -42,7 +49,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                 var releaseOrder = await _unitOfWork.Repository<ReleaseOrder>()
                     .Query(ro => ro.RequestId == request.RequestId)
                     .Include(ro => ro.OrderItems)
-                    .Include(ro => ro.Customer)
+                    .Include(ro => ro.Project)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 if (releaseOrder == null)
@@ -123,9 +130,42 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                                                       request.UserId,
                                                       releaseOrder.ReleaseOrderNum,
                                                       releaseOrder.RequestId);
+                var warehouseAccount = await _unitOfWork.Repository<Account>()
+                    .Query(a => a.Id == Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"))
+                    .FirstOrDefaultAsync(cancellationToken);
 
-                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
-                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, requestEntity.Description);
+                if (warehouseAccount == null)
+                {
+                    _logger.LogError("WarehouseAccount not found for WarehouseId: {WarehouseId}", Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"));
+                    throw new KeyNotFoundException($"WarehouseAccount not found for WarehouseId: {Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961")}");
+                }
+
+                var customerWIPAccountId = await _unitOfWork.Repository<Customer>()
+                    .Query(c => c.Id == releaseOrder.Project.CustomerId)
+                    .Select(c => c.WIPAccountId)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (customerWIPAccountId == null)
+                {
+                    _logger.LogError("Customer not found for CustomerId: {CustomerId}", releaseOrder.Project.CustomerId);
+                    throw new KeyNotFoundException($"Customer not found for CustomerId: {releaseOrder.Project.CustomerId}");
+                }
+
+                var customerAccount = await _unitOfWork.Repository<Account>()
+                                    .Query(ca => ca.Id == customerWIPAccountId)
+                                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (customerAccount == null)
+                {
+                    _logger.LogError("Customer WIP Account not found for AccountId: {AccountId}", customerWIPAccountId);
+                    throw new KeyNotFoundException($"Customer WIP Account not found for AccountId: {customerWIPAccountId}");
+                }
+
+                jurnalEntry.AddLine(warehouseAccount.Id, 0, totalPrice.Value, "");
+                warehouseAccount.TotalCr += totalPrice.Value;
+
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, requestEntity.Description);
+                customerAccount.TotalDr += totalPrice.Value;
 
                 var updateResult = await _unitOfWork.CompleteAsync(cancellationToken);
                 if (updateResult <= 0)

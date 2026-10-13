@@ -54,6 +54,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecordRequests.Commands.Crea
                     Days = request.Days,
                     EmployeeId = employee.Id,
                     LeaveDate = request.LeaveDate,
+                    ToDate = request.ToDate,
                     Notes = request.Notes,
                     Reason = request.Reason,
                     RequestId = requestId

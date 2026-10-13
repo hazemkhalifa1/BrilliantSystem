@@ -2,6 +2,7 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Attendance.Dtos;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs;
+using BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttendance;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +29,22 @@ namespace BrilliantSystem.Api.Controllers
                 EmployeeCode = employeeCode,
                 FromDate = fromDate,
                 ToDate = toDate
+            };
+            var result = await Mediator.Send(query);
+            return Ok(ApiResponse<PagedResult<DalyAttendanceLogDto>>.SuccessResult(result));
+        }
+
+        [HttpGet("GetToday")]
+        [Authorize(Policy = Permissions.Attendance.View)]
+        [ProducesResponseType(typeof(ApiResponse<PagedResult<DalyAttendanceLogDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetToday(
+            int page = 1,
+            int pageSize = 20)
+        {
+            var query = new GetTodayAttendanceQuery
+            {
+                Page = page,
+                PageSize = pageSize
             };
             var result = await Mediator.Send(query);
             return Ok(ApiResponse<PagedResult<DalyAttendanceLogDto>>.SuccessResult(result));

@@ -3,10 +3,22 @@ using BrilliantSystem.Web.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Localization;
 using Serilog;
 using Serilog.Events;
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Threading;
+
+var culture = new CultureInfo("en-US");
+culture.DateTimeFormat.ShortDatePattern = "dd-MM-yyyy";
+culture.DateTimeFormat.DateSeparator = "-";
+
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
+Thread.CurrentThread.CurrentCulture = culture;
+Thread.CurrentThread.CurrentUICulture = culture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +41,7 @@ builder.Services.AddRazorComponents()
 
 // ---- Session / Auth ----
 builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<EmployeesListState>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
     sp.GetRequiredService<CustomAuthStateProvider>());
@@ -101,6 +114,7 @@ builder.Services.AddScoped<AttendanceService>();
 builder.Services.AddScoped<BankService>();
 builder.Services.AddScoped<BankAccountService>();
 builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<AccountsService>();
 builder.Services.AddScoped<NotificationService>();
@@ -159,6 +173,15 @@ app.MapPost("/auth/logout", async (HttpContext ctx) =>
     await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     return Results.Ok();
 });
+
+var supportedCultures = new[] { culture };
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culture),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
+};
+app.UseRequestLocalization(localizationOptions);
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

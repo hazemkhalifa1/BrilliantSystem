@@ -230,6 +230,31 @@ namespace BrilliantSystem.Application.Services
             }
         }
 
+        /// <summary>
+        /// True when the workflow step currently awaiting approval is the last
+        /// step of the workflow. Order-level work (stock changes, numbering,
+        /// entering the active list, ...) must only run once the final step is
+        /// approved; earlier steps simply advance the request to the next step.
+        /// </summary>
+        public async Task<bool> IsCurrentStepFinalAsync(Guid requestId, CancellationToken cancellationToken = default)
+        {
+            var request = await _unitOfWork.Repository<Request>()
+                .Query(r => r.Id == requestId)
+                .Include(r => r.WorkflowInstance)
+                .Include(r => r.WorkflowInstance.Steps)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            var steps = request?.WorkflowInstance?.Steps;
+            if (steps is null || steps.Count == 0)
+                return false;
+
+            var currentStep = steps.FirstOrDefault(s => s.Status == WorkflowInstanceStepStatus.InProgress);
+            if (currentStep is null)
+                return false;
+
+            return steps.All(s => s.Order <= currentStep.Order);
+        }
+
         private async Task NotifyStepAssigneesAsync(WorkflowInstance workflowInstance, WorkflowInstanceStep step, Request request, CancellationToken cancellationToken)
         {
             var workflowStep = await _unitOfWork.Repository<WorkflowStep>()

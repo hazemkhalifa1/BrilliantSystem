@@ -4,20 +4,18 @@ public class EmployeeDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    public string GraduationUniversity { get; set; } = string.Empty;
+    public DateTime Birthday { get; set; }
     public string CompanyPhoneNumber { get; set; } = string.Empty;
     public string PersonalPhoneNumber { get; set; } = string.Empty;
     public string TitleSpec { get; set; } = string.Empty;
     public string Level { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
     public string EmployeeCode { get; set; } = string.Empty;
     public int Age { get; set; }
     public bool IsDisability { get; set; }
     public TimeSpan TotalLate { get; set; }
     public int TotalAttendance { get; set; }
     public TimeSpan TotalOvertime { get; set; }
-    public int YearsOfExperience { get; set; }
     public DateTime HiringDate { get; set; }
     public string ContractType { get; set; } = string.Empty;
     public bool SocialInsurance { get; set; }

@@ -8,9 +8,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<ReleaseOrder> builder)
         {
-            builder.HasOne(p => p.Customer)
+            builder.HasOne(p => p.Project)
                 .WithMany()
-                .HasForeignKey(p => p.CustomerId)
+                .HasForeignKey(p => p.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(p => p.SheetOffer)

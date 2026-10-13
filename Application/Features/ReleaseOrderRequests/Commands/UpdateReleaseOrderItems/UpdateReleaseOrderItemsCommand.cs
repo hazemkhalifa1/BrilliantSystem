@@ -6,7 +6,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Upd
     {
         public Guid Id { get; set; }
         public DateOnly ReleaseDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
-        public Guid CustomerId { get; set; }
+        public Guid ProjectId { get; set; }
         public List<UpdateReleaseOrderItemDto> AddOrderItemDtos { get; set; } = new List<UpdateReleaseOrderItemDto>();
     }
 

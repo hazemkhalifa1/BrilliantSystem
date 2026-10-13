@@ -1,7 +1,7 @@
 @page "/inventory/releaseorders/{Id:guid}"
 @attribute [Authorize]
 @inject ReleaseOrderService Api
-@inject CustomerService Customers
+@inject ProjectService ProjectApi
 @inject ProductService Products
 @inject WarehouseService Warehouses
 @inject CustomAuthStateProvider AuthState
@@ -49,11 +49,11 @@
                     </div>
                     <div class="field">
                         <label class="label">@Loc.T("roEdit.customer")</label>
-                        <SearchableSelect TItem="CustomerNameDto"
-                                          Items="customerOptions"
-                                          IdOf="IdOfCustomer"
-                                          LabelOf="LabelCustomer"
-                                          @bind-Value="customerId"
+                        <SearchableSelect TItem="ProjectNameDto"
+                                          Items="projectOptions"
+                                          IdOf="IdOfProject"
+                                          LabelOf="LabelProject"
+                                          @bind-Value="projectId"
                                           Placeholder="@Loc.T("roEdit.selectCustomer")"
                                           EmptyText="@Loc.T("roEdit.noMatches")" />
                     </div>
@@ -183,9 +183,9 @@
     private bool submitting;
     private string? formError;
     private DateOnly releaseDate = DateOnly.FromDateTime(DateTime.Now);
-    private Guid? customerId;
+    private Guid? projectId;
 
-    private readonly List<CustomerNameDto> customerOptions = new();
+    private readonly List<ProjectNameDto> projectOptions = new();
     private readonly List<ProductNameDto> productOptions = new();
     private readonly List<WarehouseNameDto> warehouseOptions = new();
     private readonly List<Line> lines = new();
@@ -203,10 +203,10 @@
         loading = true;
         try
         {
-            var customers = await Customers.GetNamesAsync();
+            var projects = await ProjectApi.GetNamesAsync();
             var products = await Products.GetNamesAsync();
             var warehouses = await Warehouses.GetNamesAsync();
-            customerOptions.AddRange(customers ?? new List<CustomerNameDto>());
+            projectOptions.AddRange(projects ?? new List<ProjectNameDto>());
             productOptions.AddRange(products ?? new List<ProductNameDto>());
             warehouseOptions.AddRange(warehouses ?? new List<WarehouseNameDto>());
 
@@ -214,7 +214,7 @@
             if (order is not null)
             {
                 releaseDate = order.ReleaseDate;
-                customerId = order.CustomerId;
+                projectId = order.CustomerId;
                 foreach (var it in order.ReleaseOrderItemDtos)
                 {
                     lines.Add(new Line
@@ -234,9 +234,9 @@
         StateHasChanged();
     }
 
-    private static Guid IdOfCustomer(CustomerNameDto c) => c.Id;
+    private static Guid IdOfProject(ProjectNameDto p) => p.Id;
 
-    private static string LabelCustomer(CustomerNameDto c) => c.Name;
+    private static string LabelProject(ProjectNameDto p) => p.Name;
 
     private static Guid IdOfProduct(ProductNameDto p) => p.Id;
 
@@ -259,7 +259,7 @@
 
         foreach (var line in lines) line.Error = null;
 
-        if (customerId is null || customerId == Guid.Empty)
+        if (projectId is null || projectId == Guid.Empty)
         {
             formError = Loc.T("roEdit.customerRequired");
         }
@@ -301,7 +301,7 @@
                 Price = l.Price
             }).ToList();
 
-            var ok = await Api.UpdateItemsAsync(Id, releaseDate, customerId!.Value, items);
+            var ok = await Api.UpdateItemsAsync(Id, releaseDate, projectId!.Value, items);
             if (ok)
             {
                 status.Success(Loc.T("roEdit.saved"));

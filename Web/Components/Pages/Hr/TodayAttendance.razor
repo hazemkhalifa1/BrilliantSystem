@@ -1,0 +1,270 @@
+@page "/hr/attendance/today"
+@using System.Globalization
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject AttendanceService Api
+@inject LeaveService LeaveApi
+
+<PageTitle>Today Attendance // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">HR // ATTENDANCE</div>
+            <h1 class="page__title">TODAY ATTENDANCE</h1>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+    @if (!Has("Hr.Attendance.View"))
+    {
+        <div class="empty mono">@Loc.T("attendance.empty")</div>
+    }
+    else
+    {
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">@($"{todayCount} EMPLOYEES // TODAY // PAGE {todayPage}")</span>
+            </div>
+
+            @if (loading)
+            {
+                <div class="empty mono">@Loc.T("attendance.loading")</div>
+            }
+            else if (todayItems.Count == 0)
+            {
+                <div class="empty empty--rich">
+                    <div class="empty__icon mono">[]</div>
+                    <div class="empty__title">@Loc.T("attendance.emptyTitle")</div>
+                    <div class="empty__hint">@Loc.T("attendance.emptyHint")</div>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("attendance.thEmployeeName")</th>
+                                <th>@Loc.T("attendance.thEmployeeCode")</th>
+                                <th>@Loc.T("attendance.thTimeIn")</th>
+                                <th>@Loc.T("attendance.thTimeOut")</th>
+                                <th>@Loc.T("attendance.thLate")</th>
+                                <th>@Loc.T("attendance.thStatus")</th>
+                                <th>&nbsp;</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in todayItems)
+                            {
+                                <tr>
+                                    <td class="mono">@log.EmployeeName</td>
+                                    <td class="mono">@log.EmployeeCode</td>
+                                    <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
+                                    <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
+                                    <td class="mono">@(TimeSpan.Parse(log.TotalLate.ToString()).ToString(@"hh\:mm\:ss"))</td>
+                                    <td>
+                                        <span class="badge @TodayBadgeClass(log.Status) mono">@TodayStatusText(log.Status)</span>
+                                    </td>
+                                    <td>
+                                        @if (log.Status == 5)
+                                        {
+                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenLeaveFor(log)">+ LEAVE</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <Pager Page="@todayPage" PageSize="@todayPageSize" TotalCount="@todayCount"
+                       TotalPages="@todayTotalPages" OnPageChanged="GoTodayPage" />
+            }
+        </section>
+    }
+
+    @if (leaveFor is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseLeave">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">RECORD LEAVE // @leaveFor.EmployeeName</span>
+                    <button type="button" class="modal__close" @onclick="CloseLeave">x</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="leaveForm" OnValidSubmit="SaveLeave" class="form form--grid">
+                        <div class="field field--wide">
+                            <label class="label">EMPLOYEE *</label>
+                            <input type="text" value="@leaveFor.EmployeeName" class="input mono" disabled />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("leaves.date") *</label>
+                            <input type="text" @bind="leaveDateText" class="input mono" placeholder="dd-MM-yyyy" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("leaves.ToDate") *</label>
+                            <input type="text" @bind="leaveToDateText" class="input mono" placeholder="dd-MM-yyyy" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("leaves.reason") *</label>
+                            <InputSelect TValue="int" @bind-Value="leaveForm.Reason" class="input mono">
+                                @foreach (var r in Reasons)
+                                {
+                                    <option value="@r.Value">@r.Label</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("leaves.days") *</label>
+                            <InputNumber @bind-Value="leaveForm.Days" class="input mono" />
+                        </div>
+                        <div class="field field--grow field--wide">
+                            <label class="label">@Loc.T("leaves.notes")</label>
+                            <InputText @bind-Value="leaveForm.Notes" class="input" />
+                        </div>
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseLeave">@Loc.T("common.cancel")</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+    public StatusBar status = default!;
+    private bool Has(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
+
+    private static readonly (int Value, string Label)[] Reasons =
+    {
+        (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
+        (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
+        (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
+        (10, "MILITARY"), (11, "HAJ")
+    };
+
+    private List<DailyAttendanceDto> todayItems = new();
+    private bool loading = true;
+
+    private int todayPage = 1;
+    private int todayPageSize = 15;
+    private int todayCount;
+    private int todayTotalPages;
+
+    private DailyAttendanceDto? leaveFor;
+    private LeaveForm leaveForm = new();
+    private string leaveDateText = string.Empty;
+    private string leaveToDateText = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadTodayAsync();
+    }
+
+    private async Task LoadTodayAsync()
+    {
+        loading = true;
+        try
+        {
+            var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize);
+            todayItems = result?.Items ?? new();
+            todayCount = result?.TotalCount ?? 0;
+            todayTotalPages = result?.TotalPages ?? 0;
+        }
+        catch (ApiException ex)
+        {
+            status.Error(ex.Message);
+        }
+        finally
+        {
+            loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task GoTodayPage(int p)
+    {
+        todayPage = p;
+        await LoadTodayAsync();
+    }
+
+    private void OpenLeaveFor(DailyAttendanceDto log)
+    {
+        if (!CanCreateLeave) return;
+        leaveFor = log;
+        leaveForm = new LeaveForm();
+        leaveDateText = DateOnly.FromDateTime(DateTime.Today).ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+        leaveToDateText = DateOnly.FromDateTime(DateTime.Today).ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+        leaveForm.Reason = 0;
+        leaveForm.Days = 1;
+    }
+
+    private void CloseLeave()
+    {
+        leaveFor = null;
+        leaveForm = new LeaveForm();
+    }
+
+    private async Task SaveLeave()
+    {
+        if (leaveFor is null) return;
+        try
+        {
+            if (!DateOnly.TryParseExact(leaveDateText, "dd-MM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var fromDate2))
+                throw new ApiException("Leave date must be in dd-MM-yyyy format.");
+            if (!DateOnly.TryParseExact(leaveToDateText, "dd-MM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var toDate2))
+                throw new ApiException("To date must be in dd-MM-yyyy format.");
+
+            var req = new LeaveSaveRequest
+            {
+                EmployeeId = leaveFor.EmployeeId ?? Guid.Empty,
+                LeaveDate = fromDate2,
+                ToDate = toDate2,
+                Reason = leaveForm.Reason,
+                Days = leaveForm.Days,
+                Notes = leaveForm.Notes
+            };
+
+            await LeaveApi.CreateAsync(req);
+            status.Success($"Leave recorded for {leaveFor.EmployeeName}.");
+            CloseLeave();
+            await LoadTodayAsync();
+        }
+        catch (ApiException ex)
+        {
+            status.Error(ex.Message);
+        }
+    }
+
+    private bool CanCreateLeave => Has("Hr.Leaves.Create") || Has("Hr.Leaves.View");
+
+    private static string TodayBadgeClass(int status) => status switch
+    {
+        5 => "badge--red",
+        2 => "badge--amber",
+        1 => "badge--blue",
+        _ => "badge--black"
+    };
+
+    private string TodayStatusText(int status) => status switch
+    {
+        5 => "Absent",
+        2 => "Missing Punch",
+        1 => "Present",
+        _ => "Tracked"
+    };
+
+    private sealed class LeaveForm
+    {
+        public int Reason { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
+        public int Days { get; set; } = 1;
+        public string Notes { get; set; } = string.Empty;
+    }
+}

@@ -25,14 +25,8 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 .NotEmpty().WithMessage("Email is required")
                 .EmailAddress().WithMessage("Invalid email format");
 
-            RuleFor(x => x.Password)
-                .NotEmpty().WithMessage("Password is required");
-
-            RuleFor(x => x.Salary)
-                .GreaterThan(0).WithMessage("Salary must be greater than 0");
-
-            RuleFor(x => x.Age)
-                .GreaterThan(18).WithMessage("Age must be greater than 18");
+            RuleFor(x => x.Birthday)
+                .LessThan(DateTime.Today).WithMessage("Birthday must be in the past");
         }
     }
 }

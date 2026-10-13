@@ -6,6 +6,7 @@
         Present = 1,
         MissingPunch = 2,
         Late = 3,
-        LateAndEarlyOut = 4
+        LateAndEarlyOut = 4,
+        Absent = 5
     }
 }

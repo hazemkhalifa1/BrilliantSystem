@@ -2,6 +2,7 @@ namespace BrilliantSystem.Web.Models;
 
 public class DailyAttendanceDto
 {
+    public Guid? EmployeeId { get; set; }
     public string EmployeeName { get; set; } = string.Empty;
     public string EmployeeCode { get; set; } = string.Empty;
 

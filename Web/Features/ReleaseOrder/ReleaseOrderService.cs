@@ -19,15 +19,15 @@ public class ReleaseOrderService(ApiClient api)
         => api.GetAsync<ReleaseOrderDto>($"ReleaseOrder/{id}", ct);
 
     /// <summary>
-    /// Saves the order lines + release date + customer (ReleaseOrder-Id based).
+    /// Saves the order lines + release date + project (ReleaseOrder-Id based).
     /// Route: POST api/ReleaseOrder/{id}/items/update -> ReleaseOrderController.UpdateItems
     /// </summary>
-    public Task<bool> UpdateItemsAsync(Guid id, DateOnly releaseDate, Guid customerId, IEnumerable<ReleaseOrderItemDto> items, CancellationToken ct = default)
+    public Task<bool> UpdateItemsAsync(Guid id, DateOnly releaseDate, Guid projectId, IEnumerable<ReleaseOrderItemDto> items, CancellationToken ct = default)
     {
         var body = new
         {
             ReleaseDate = releaseDate,
-            CustomerId = customerId,
+            ProjectId = projectId,
             AddOrderItemDtos = items.Select(i => new
             {
                 OrderItemId = i.Id,

@@ -7,8 +7,8 @@
         public List<ReleaseOrderItem> OrderItems { get; set; } = new List<ReleaseOrderItem>();
         public Guid SheetOfferId { get; set; }
         public SheetOffer? SheetOffer { get; set; }
-        public Guid CustomerId { get; set; }
-        public Customer Customer { get; set; } = null!;
+        public Guid ProjectId { get; set; }
+        public Project Project { get; set; } = null!;
         public Guid RequestId { get; set; }
         public Request Request { get; set; } = null!;
     }

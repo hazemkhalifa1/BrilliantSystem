@@ -86,6 +86,7 @@
                         <tbody>
                             <tr><td class="mono muted">@Loc.T("requestDetails.employee")</td><td>@lr.EmployeeName</td></tr>
                             <tr><td class="mono muted">@Loc.T("requestDetails.leaveDate")</td><td class="mono">@lr.LeaveDate.ToString("dd MMM yyyy")</td></tr>
+                            <tr><td class="mono muted">@Loc.T("requestDetails.toDate")</td><td class="mono">@lr.ToDate.ToString("dd MMM yyyy")</td></tr>
                             <tr><td class="mono muted">@Loc.T("requestDetails.days")</td><td class="mono">@lr.Days</td></tr>
                             <tr><td class="mono muted">@Loc.T("requestDetails.reason")</td><td><span class="badge badge--blue mono">@LeaveReasonLabel(lr.Reason)</span></td></tr>
                             <tr><td class="mono muted">@Loc.T("requestDetails.notes")</td><td>@(string.IsNullOrWhiteSpace(lr.Notes) ? "—" : lr.Notes)</td></tr>

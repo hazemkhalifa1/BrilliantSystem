@@ -50,7 +50,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs
                     TimeIn = x.TimeIn,
                     TotalLate = x.TotalLate,
                     TimeOut = x.TimeOut,
-                    Status = (int)x.Status
+                    Status = x.Status
                 })
                 .ToListAsync(cancellationToken);
 

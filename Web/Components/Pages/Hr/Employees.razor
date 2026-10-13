@@ -38,6 +38,14 @@
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
                 <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field">
@@ -50,29 +58,6 @@
                             <InputText @bind-Value="editing.TitleSpec" class="input" />
                         </div>
                         <div class="field">
-                            <label class="label">@Loc.T("employees.personalPhone")</label>
-                            <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.companyPhone")</label>
-                            <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.employeeCode") *</label>
-                            <InputText @bind-Value="editing.EmployeeCode" class="input" />
-                            <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.email") *</label>
-                            <InputText @bind-Value="editing.Email" class="input" />
-                            <ValidationMessage For="() => editing.Email" class="field__error" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.password") *</label>
-                            <InputText @bind-Value="editing.Password" class="input" />
-                            <ValidationMessage For="() => editing.Password" class="field__error" />
-                        </div>
-                        <div class="field">
                             <label class="label">@Loc.T("employees.department") *</label>
                             <InputSelect @bind-Value="deptIdString" class="input mono">
                                 <option value="">@Loc.T("employees.selectDepartment")</option>
@@ -83,6 +68,32 @@
                             </InputSelect>
                         </div>
                         <div class="field">
+                            <label class="label">@Loc.T("employees.personalPhone")</label>
+                            <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.companyPhone")</label>
+                            <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.email") *</label>
+                            <InputText @bind-Value="editing.Email" class="input" />
+                            <ValidationMessage For="() => editing.Email" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.employeeCode") *</label>
+                            <InputText @bind-Value="editing.EmployeeCode" class="input" />
+                            <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.hiringDate") *</label>
+                                <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" Format="dd-MM-yyyy"/>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.birthday")</label>
+                                <InputDate Type="InputDateType.Date" @bind-Value="editing.Birthday" class="input" Format="dd-MM-yyyy" />
+                        </div>
+                        <div class="field">
                             <label class="label">@Loc.T("employees.hiringDocType") *</label>
                             <InputSelect @bind-Value="docTypeIdString" class="input mono">
                                 <option value="">@Loc.T("employees.selectDocType")</option>
@@ -90,6 +101,22 @@
                                 {
                                     <option value="@t.Id.ToString()">@t.Name</option>
                                 }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.contract") *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
+                                <option value="0">@Loc.T("employees.fullTime")</option>
+                                <option value="1">@Loc.T("employees.remote")</option>
+                                <option value="2">@Loc.T("employees.partTime")</option>
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.status") *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
+                                <option value="0">@Loc.T("employees.active")</option>
+                                <option value="1">@Loc.T("employees.inactive")</option>
+                                <option value="2">@Loc.T("employees.terminated")</option>
                             </InputSelect>
                         </div>
                         <div class="field">
@@ -110,38 +137,6 @@
                                 <option value="2">@Loc.T("employees.senior")</option>
                                 <option value="3">@Loc.T("employees.interior")</option>
                             </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.contract") *</label>
-                            <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
-                                <option value="0">@Loc.T("employees.fullTime")</option>
-                                <option value="1">@Loc.T("employees.remote")</option>
-                                <option value="2">@Loc.T("employees.partTime")</option>
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.status") *</label>
-                            <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
-                                <option value="0">@Loc.T("employees.active")</option>
-                                <option value="1">@Loc.T("employees.inactive")</option>
-                                <option value="2">@Loc.T("employees.terminated")</option>
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.hiringDate") *</label>
-                            <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.age")</label>
-                            <InputNumber @bind-Value="editing.Age" class="input mono" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.experience")</label>
-                            <InputNumber @bind-Value="editing.YearsOfExperience" class="input mono" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.graduation")</label>
-                            <InputText @bind-Value="editing.GraduationUniversity" class="input" />
                         </div>
 
                         <div class="checks field--wide">
@@ -220,10 +215,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var e in items.OrderBy(e => e.EmployeeCode.Length).ThenBy(e => e.EmployeeCode))
+                    @foreach (var e in items.OrderBy(e => e.Name))
                     {
                         <tr class="row--clickable" @onclick="() => NavTo(e)">
-                            <td><NavLink href="@($"hr/employees/{e.Id}")" class="link" @onclick:stopPropagation="true">@e.Name</NavLink></td>
+                            <td><a href="#" class="link" @onclick="(() => { NavTo(e); })" @onclick:preventDefault="true">@e.Name</a></td>
                             <td>@e.TitleSpec</td>
                             <td>@e.DepartmentName</td>
                             <td>@e.EmployeeCode</td>
@@ -254,6 +249,7 @@
 
 @code {
     [Inject] private NavigationManager Nav { get; set; } = default!;
+    [Inject] private EmployeesListState ListState { get; set; } = default!;
 
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
@@ -270,6 +266,18 @@
     private const int PageSize = 20;
     private string fromDateStr = string.Empty;
     private string toDateStr = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        if (ListState.HasState)
+        {
+            page = ListState.Page;
+            search = ListState.Search;
+            fromDateStr = ListState.FromDate;
+            toDateStr = ListState.ToDate;
+            ListState.HasState = false;
+        }
+    }
 
     private async Task Load()
     {
@@ -316,6 +324,7 @@
     private string deptIdString = string.Empty;
     private string docTypeIdString = string.Empty;
     private string shiftIdString = string.Empty;
+    private string? formError;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -330,28 +339,43 @@
         await Load();
     }
 
-    private void NavTo(EmployeeDto e) => Nav.NavigateTo($"hr/employees/{e.Id}");
+    private void NavTo(EmployeeDto e)
+    {
+        SaveListState();
+        Nav.NavigateTo($"hr/employees/{e.Id}");
+    }
+
+    private void SaveListState()
+    {
+        ListState.HasState = true;
+        ListState.Page = page;
+        ListState.Search = search;
+        ListState.FromDate = fromDateStr;
+        ListState.ToDate = toDateStr;
+    }
 
     private void OpenCreate()
     {
         isEdit = false;
+        formError = null;
         editing = new EmployeeForm();
         deptIdString = string.Empty;
         docTypeIdString = string.Empty;
         shiftIdString = string.Empty;
     }
 
-    private void CloseEditor() => editing = null;
+    private void CloseEditor() { editing = null; formError = null; }
 
     private void OpenEdit(EmployeeDto e)
     {
         isEdit = true;
+        formError = null;
         editing = new EmployeeForm
         {
             Id = e.Id,
             Name = e.Name,
             TitleSpec = e.TitleSpec,
-            GraduationUniversity = e.GraduationUniversity,
+            Birthday = e.Birthday,
             CompanyPhoneNumber = e.CompanyPhoneNumber,
             PersonalPhoneNumber = e.PersonalPhoneNumber,
             EmployeeCode = e.EmployeeCode,
@@ -361,8 +385,7 @@
             Status = ParseStatus(e.Status),
             Age = e.Age,
             IsDisability = e.IsDisability,
-            YearsOfExperience = e.YearsOfExperience,
-            HiringDate = DateTime.SpecifyKind(e.HiringDate, DateTimeKind.Utc),
+            HiringDate = e.HiringDate,
             SocialInsurance = e.SocialInsurance,
             MedicalGovInsurance = e.MedicalGovInsurance,
             Salary = e.Salary,
@@ -396,38 +419,41 @@
     private async Task Save()
     {
         if (editing is null) return;
+        formError = null;
+
+        if (!Guid.TryParse(deptIdString, out var deptId)) { formError = Loc.T("employees.department") + " is required."; return; }
+        if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
+        if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
+
+        if (string.IsNullOrWhiteSpace(editing.EmployeeCode)) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
+        if (string.IsNullOrWhiteSpace(editing.Email)) { formError = Loc.T("employees.email") + " is required."; return; }
+
+        var req = new EmployeeSaveRequest
+        {
+            Name = editing.Name,
+            Email = editing.Email,
+            CompanyPhoneNumber = editing.CompanyPhoneNumber,
+            PersonalPhoneNumber = editing.PersonalPhoneNumber,
+            TitleSpec = editing.TitleSpec,
+            Level = editing.Level,
+            EmployeeCode = editing.EmployeeCode,
+            Age = editing.Age,
+            IsDisability = editing.IsDisability,
+            Birthday = editing.Birthday,
+            HiringDate = editing.HiringDate,
+            ContractType = editing.ContractType,
+            SocialInsurance = editing.SocialInsurance,
+            MedicalGovInsurance = editing.MedicalGovInsurance,
+            Status = editing.Status,
+            Salary = editing.Salary,
+            Imprest = editing.Imprest,
+            DepartmentId = deptId,
+            HiringDocTypeId = dtId,
+            ShiftId = sId
+        };
+
         try
         {
-            if (!Guid.TryParse(deptIdString, out var deptId)) throw new ApiException("Department is required.");
-            if (!Guid.TryParse(docTypeIdString, out var dtId)) throw new ApiException("Hiring doc type is required.");
-            if (!Guid.TryParse(shiftIdString, out var sId)) throw new ApiException("Shift is required.");
-
-            var req = new EmployeeSaveRequest
-            {
-                Name = editing.Name,
-                Email = editing.Email,
-                Password = editing.Password,
-                GraduationUniversity = editing.GraduationUniversity,
-                CompanyPhoneNumber = editing.CompanyPhoneNumber,
-                PersonalPhoneNumber = editing.PersonalPhoneNumber,
-                TitleSpec = editing.TitleSpec,
-                Level = editing.Level,
-                EmployeeCode = editing.EmployeeCode,
-                Age = editing.Age,
-                IsDisability = editing.IsDisability,
-                YearsOfExperience = editing.YearsOfExperience,
-                HiringDate = editing.HiringDate.ToUniversalTime(),
-                ContractType = editing.ContractType,
-                SocialInsurance = editing.SocialInsurance,
-                MedicalGovInsurance = editing.MedicalGovInsurance,
-                Status = editing.Status,
-                Salary = editing.Salary,
-                Imprest = editing.Imprest,
-                DepartmentId = deptId,
-                HiringDocTypeId = dtId,
-                ShiftId = sId
-            };
-
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
 
@@ -435,7 +461,7 @@
             editing = null;
             await Load();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; }
     }
 
     private Task AskDelete(EmployeeDto e) =>
@@ -462,16 +488,14 @@
         public string Name { get; set; } = string.Empty;
         public string EmployeeCode { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public string GraduationUniversity { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;
         public string PersonalPhoneNumber { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public int Level { get; set; }
         public int Age { get; set; }
         public bool IsDisability { get; set; }
-        public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; } = DateTime.Today;
+        public DateTime Birthday { get; set; } = DateTime.Today;
         public int ContractType { get; set; }
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }

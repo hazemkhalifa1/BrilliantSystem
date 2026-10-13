@@ -6,9 +6,11 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Dtos
 {
     public class LeaveRecordDto
     {
-public Guid Id { get; set; }
+        public Guid Id { get; set; }
         public Guid? RequestId { get; set; }
+        public Guid EmployeeId { get; set; }
         public DateOnly LeaveDate { get; set; }
+        public DateOnly ToDate { get; set; }
         public string Reason { get; set; } = string.Empty;
         public RequestStatus Stutas { get; set; }
         public int Days { get; set; }
@@ -20,7 +22,9 @@ public Guid Id { get; set; }
             {
                 Id = lr.Id,
                 RequestId = lr.RequestId,
+                EmployeeId = lr.EmployeeId,
                 LeaveDate = lr.LeaveDate,
+                ToDate = lr.ToDate,
                 Reason = lr.Reason.ToString(),
                 Days = lr.Days,
                 Notes = lr.Notes,
@@ -33,7 +37,9 @@ public Guid Id { get; set; }
              {
                  Id = lr.Id,
                  RequestId = lr.RequestId,
+                 EmployeeId = lr.EmployeeId,
                  LeaveDate = lr.LeaveDate,
+                 ToDate = lr.ToDate,
                  Reason = lr.Reason.ToString(),
                  Stutas = lr.Request == null ? RequestStatus.Approved : lr.Request.Status,
                  Days = lr.Days,

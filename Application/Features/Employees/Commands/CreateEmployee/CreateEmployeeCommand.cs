@@ -9,18 +9,15 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
     {
         public string Name { get; set; } = string.Empty;
         public string Email { get; set; } = null!;
-        public string Password { get; set; } = null!;
-        public string GraduationUniversity { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = null!;
         public string PersonalPhoneNumber { get; set; } = null!;
         public string TitleSpec { get; set; } = string.Empty;
         public EmployeeLevels Level { get; set; }
         public string EmployeeCode { get; set; } = null!;
-        public int Age { get; set; }
         public bool IsDisability { get; set; }
         public Guid ShiftId { get; set; }
-        public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
+        public DateTime Birthday { get; set; }
         public ContractType ContractType { get; set; }
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
@@ -34,17 +31,15 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
             return new Employee
             {
                 Name = command.Name,
-                GraduationUniversity = command.GraduationUniversity,
                 CompanyPhoneNumber = command.CompanyPhoneNumber,
                 PersonalPhoneNumber = command.PersonalPhoneNumber,
                 TitleSpec = command.TitleSpec,
                 EmployeeCode = command.EmployeeCode,
                 Email = command.Email,
                 Level = command.Level,
-                Age = command.Age,
+                BirthDay = command.Birthday,
                 ShiftId = command.ShiftId,
                 IsDisability = command.IsDisability,
-                YearsOfExperience = command.YearsOfExperience,
                 HiringDate = command.HiringDate,
                 ContractType = command.ContractType,
                 SocialInsurance = command.SocialInsurance,

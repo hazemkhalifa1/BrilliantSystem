@@ -22,12 +22,12 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Dtos
                 Id = ro.Id,
                 ReleaseOrderNum = ro.ReleaseOrderNum,
                 RequestId = ro.RequestId,
-                CustomerId = ro.CustomerId,
+                CustomerId = ro.ProjectId,
                 ReleaseDate = ro.ReleaseDate,
                 Status = (int)ro.Request.Status,
                 CreatedAt = ro.Request.CreatedAt,
                 RequestedByName = ro.Request.RequestedBy.Name,
-                CustomerName = ro.Customer.Name,
+                CustomerName = ro.Project.Customer.Name,
                 ReleaseOrderItemDtos =
                     (from item in ro.OrderItems
                      select new ReleaseOrderItemDto

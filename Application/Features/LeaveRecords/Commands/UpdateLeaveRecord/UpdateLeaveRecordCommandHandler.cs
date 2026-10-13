@@ -41,7 +41,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeave
                 throw new Exception("Failed to Update LeaveRecord");
             }
 
-            return LeaveRecordDto.ToDto.Compile()(oldEntity);
+            return LeaveRecordDto.FromEntity(oldEntity);
         }
     }
 }

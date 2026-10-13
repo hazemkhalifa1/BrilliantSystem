@@ -8,6 +8,8 @@
 @inject HiringDocTypeService DocTypes
 @inject EmployeeDocService EmpDocs
 @inject AttendanceService Attendance
+@inject DepartmentService Departments
+@inject ShiftService Shifts
 
 <PageTitle>@(employee?.Name ?? Loc.T("employeeDetails.fallback")) // Brilliant System</PageTitle>
 
@@ -17,10 +19,152 @@
             <div class="mono page__kicker">@Loc.T("employeeDetails.kicker")</div>
             <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("employeeDetails.back")</button>
+        <div class="toolbar">
+            @if (CanUpdate && employee is not null)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenEdit">@Loc.T("common.edit")</button>
+            }
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("employeeDetails.back")</button>
+        </div>
     </header>
 
     <StatusBar @ref="status" />
+
+    @if (editing is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal modal--wide" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</span>
+                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(formError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@formError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                        </div>
+                    }
+                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                        <DataAnnotationsValidator />
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.fullName") *</label>
+                            <InputText @bind-Value="editing.Name" class="input" />
+                            <ValidationMessage For="() => editing.Name" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.titleSpec")</label>
+                            <InputText @bind-Value="editing.TitleSpec" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.department") *</label>
+                            <InputSelect @bind-Value="deptIdString" class="input mono">
+                                <option value="">@Loc.T("employees.selectDepartment")</option>
+                                @foreach (var d in deptOptions)
+                                {
+                                    <option value="@d.Id.ToString()">@d.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.personalPhone")</label>
+                            <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.companyPhone")</label>
+                            <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.email") *</label>
+                            <InputText @bind-Value="editing.Email" class="input" />
+                            <ValidationMessage For="() => editing.Email" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.employeeCode") *</label>
+                            <InputText @bind-Value="editing.EmployeeCode" class="input" />
+                            <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.hiringDate") *</label>
+                            <InputDate @bind-Value="editing.HiringDate" class="input mono" placeholder="yyyy-MM-dd" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.birthday")</label>
+                            <InputDate Type="InputDateType.Date" @bind-Value="editing.Birthday" class="input" />
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.hiringDocType") *</label>
+                            <InputSelect @bind-Value="docTypeIdString" class="input mono">
+                                <option value="">@Loc.T("employees.selectDocType")</option>
+                                @foreach (var t in docTypeOptions)
+                                {
+                                    <option value="@t.Id.ToString()">@t.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.contract") *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
+                                <option value="0">@Loc.T("employees.fullTime")</option>
+                                <option value="1">@Loc.T("employees.remote")</option>
+                                <option value="2">@Loc.T("employees.partTime")</option>
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.status") *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
+                                <option value="0">@Loc.T("employees.active")</option>
+                                <option value="1">@Loc.T("employees.inactive")</option>
+                                <option value="2">@Loc.T("employees.terminated")</option>
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.shift") *</label>
+                            <InputSelect @bind-Value="shiftIdString" class="input mono">
+                                <option value="">@Loc.T("employees.selectShift")</option>
+                                @foreach (var s in shiftOptions)
+                                {
+                                    <option value="@s.Id.ToString()">@s.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label class="label">@Loc.T("employees.level") *</label>
+                            <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
+                                <option value="0">@Loc.T("employees.junior")</option>
+                                <option value="1">@Loc.T("employees.mid")</option>
+                                <option value="2">@Loc.T("employees.senior")</option>
+                                <option value="3">@Loc.T("employees.interior")</option>
+                            </InputSelect>
+                        </div>
+                        <div class="checks field--wide">
+                            <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> @Loc.T("employees.disability")</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> @Loc.T("employees.socialInsurance")</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> @Loc.T("employees.medicalGov")</label>
+                        </div>
+
+                        @if ((isEdit && CanEditSalary) || (!isEdit && CanAddSalary))
+                        {
+                            <div class="field field--wide section-divider">
+                                <span class="mono editor__subtitle">@Loc.T("employees.financialData")</span>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.salary")</label>
+                                <InputNumber @bind-Value="editing.Salary" class="input mono" />
+                            </div>
+                        }
+
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">@Loc.T("employees.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
 
     @if (!CanView)
     {
@@ -55,7 +199,7 @@
             </div>
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("employeeDetails.serviceTime")</span>
-                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} {Loc.T("employeeDetails.years")} // " : "")@MonthOfService @Loc.T("employeeDetails.month")</span>
+                <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} {Loc.T("employeeDetails.years")} , " : "")@(MonthOfService % 12) @Loc.T("employeeDetails.month")</span>
             </div>
             @if (CanViewSalary)
             {
@@ -73,11 +217,10 @@
                     <tbody>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.title")</td><td>@employee.TitleSpec</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.email")</td><td>@employee.Email</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.university")</td><td>@employee.GraduationUniversity</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.birthday")</td><td>@employee.Birthday.ToString("d")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.companyPhone")</td><td>@employee.CompanyPhoneNumber</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.personalPhone")</td><td>@employee.PersonalPhoneNumber</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.age")</td><td class="mono">@employee.Age</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.experience")</td><td class="mono">@employee.YearsOfExperience @Loc.T("employeeDetails.years")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.disability")</td><td>@(employee.IsDisability ? Loc.T("employeeDetails.yes") : Loc.T("employeeDetails.no"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.socialInsurance")</td><td>@(employee.SocialInsurance ? Loc.T("employeeDetails.yes") : Loc.T("employeeDetails.no"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.medicalInsurance")</td><td>@(employee.MedicalGovInsurance ? Loc.T("employeeDetails.yes") : Loc.T("employeeDetails.no"))</td></tr>
@@ -91,10 +234,13 @@
                 <table class="table table--kv">
                     <tbody>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.shift")</td><td class="mono">@employee.ShiftName</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.annualBalance")</td><td class="mono">@((employee.AnnualBalance-leaves.Where(l=>l.Stutas==1).Sum(l=>l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.annualBalance")</td><td class="mono">@(employee.AnnualBalance.ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.totalLeaveTaken")</td><td class="mono">@((leaves.Where(l => (l.Stutas == 1) && (l.Reason == "A" || l.Reason == "C" || l.Reason == "S")).Sum(l => l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.remainingBalance")</td><td class="mono">@((employee.AnnualBalance - leaves.Where(l => (l.Stutas == 1) && (l.Reason == "A" || l.Reason == "C" || l.Reason == "S")).Sum(l => l.Days)).ToString("N2"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.leaveRecords")</td><td class="mono">@leaveCount</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalAttendance")</td><td class="mono">@employee.TotalAttendance</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.contractRenewalDate")</td><td class="mono">@employee.HiringDate.AddYears(YearsOfService+1).ToString("yyyy-MM-dd")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalLate")</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalOvertime")</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
@@ -121,72 +267,74 @@
             }
             else
             {
-                <div class="table-wrap"><table class="table table--center">
-                    <thead>
-                        <tr>
-                            <th>@Loc.T("employeeDetails.document")</th>
-                            <th>@Loc.T("common.status")</th>
-                            <th>@Loc.T("employeeDetails.fileName")</th>
-                            <th>@Loc.T("employeeDetails.preview")</th>
-                            <th>@Loc.T("employeeDetails.upload")</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var doc in requiredDocs)
-                        {
-                            var up = uploadedDocs.FirstOrDefault(u => u.HiringDocId == doc.Id);
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
                             <tr>
-                                <td>@doc.Name</td>
-                                <td>
-                                    @if (up is null)
-                                    {
-                                        <span class="badge badge--red mono">@Loc.T("employeeDetails.missing")</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge badge--blue mono">@Loc.T("employeeDetails.onFile")</span>
-                                    }
-                                </td>
-                                <td class="mono">
-                                    @if (up is null)
-                                    {
-                                        <span class="muted">—</span>
-                                    }
-                                    else
-                                    {
-                                        <span>@FileNameOf(up.FilePath)</span>
-                                        @if (up.UploadDate.HasValue)
-                                        {
-                                            <span class="muted"> // @up.UploadDate.Value.ToString("yyyy-MM-dd")</span>
-                                        }
-                                    }
-                                </td>
-                                <td>
-                                    @if (up is not null)
-                                    {
-                                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
-                                            @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
-                                        </button>
-                                    }
-                                    else
-                                    {
-                                        <span class="muted">—</span>
-                                    }
-                                </td>
-                                <td class="actions">
-                                    @if (CanUploadDoc)
-                                    {
-                                        <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
-                                    }
-                                    @if (uploading == doc.Id)
-                                    {
-                                        <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
-                                    }
-                                </td>
+                                <th>@Loc.T("employeeDetails.document")</th>
+                                <th>@Loc.T("common.status")</th>
+                                <th>@Loc.T("employeeDetails.fileName")</th>
+                                <th>@Loc.T("employeeDetails.preview")</th>
+                                <th>@Loc.T("employeeDetails.upload")</th>
                             </tr>
-                        }
-                    </tbody>
-                </table></div>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in requiredDocs)
+                            {
+                                var up = uploadedDocs.FirstOrDefault(u => u.HiringDocId == doc.Id);
+                                <tr>
+                                    <td>@doc.Name</td>
+                                    <td>
+                                        @if (up is null)
+                                        {
+                                            <span class="badge badge--red mono">@Loc.T("employeeDetails.missing")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge--blue mono">@Loc.T("employeeDetails.onFile")</span>
+                                        }
+                                    </td>
+                                    <td class="mono">
+                                        @if (up is null)
+                                        {
+                                            <span class="muted">—</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@FileNameOf(up.FilePath)</span>
+                                            @if (up.UploadDate.HasValue)
+                                            {
+                                                <span class="muted"> // @up.UploadDate.Value.ToString("yyyy-MM-dd")</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (up is not null)
+                                        {
+                                            <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
+                                                @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="muted">—</span>
+                                        }
+                                    </td>
+                                    <td class="actions">
+                                        @if (CanUploadDoc)
+                                        {
+                                            <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
+                                        }
+                                        @if (uploading == doc.Id)
+                                        {
+                                            <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
         </section>
 
@@ -197,8 +345,9 @@
                 <div class="empty mono">@Loc.T("employeeDetails.noLeaves")</div>
             }
             else
-                {
-                    <div class="table-wrap"><table class="table table--center">
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
                         <thead><tr><th>@Loc.T("employeeDetails.date")</th><th>@Loc.T("employeeDetails.reason")</th><th>@Loc.T("employeeDetails.days")</th><th>@Loc.T("employeeDetails.notes")</th><th>@Loc.T("common.status")</th></tr></thead>
                         <tbody>
                             @foreach (var l in leaves)
@@ -212,8 +361,9 @@
                                 </tr>
                             }
                         </tbody>
-                    </table></div>
-                }
+                    </table>
+                </div>
+            }
         </section>
 
         <section class="panel">
@@ -247,34 +397,36 @@
             }
             else
             {
-                <div class="table-wrap"><table class="table table--center">
-                    <thead>
-                        <tr>
-                            <th>@Loc.T("attendance.thDate")</th>
-                            <th>@Loc.T("attendance.thTimeIn")</th>
-                            <th>@Loc.T("attendance.thTimeOut")</th>
-                            <th>@Loc.T("attendance.thLate")</th>
-                            <th>@Loc.T("attendance.thStatus")</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var log in dailyItems)
-                        {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
                             <tr>
-                                                                    <td class="mono">
+                                <th>@Loc.T("attendance.thDate")</th>
+                                <th>@Loc.T("attendance.thTimeIn")</th>
+                                <th>@Loc.T("attendance.thTimeOut")</th>
+                                <th>@Loc.T("attendance.thLate")</th>
+                                <th>@Loc.T("attendance.thStatus")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in dailyItems)
+                            {
+                                <tr>
+                                    <td class="mono">
                                         @log.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) -
                                         @log.Date.ToString("dddd", Loc.IsArabic ? new CultureInfo("ar-EG") : new CultureInfo("en-US"))
                                     </td>
-                                <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
-                                <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
-                                <td class="mono">@(log.TotalLate.ToString(@"hh\:mm\:ss"))</td>
-                                <td>
-                                    <span class="badge @DailyBadgeClass(log.Status) mono">@DailyStatusText(log.Status)</span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table></div>
+                                    <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
+                                    <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
+                                    <td class="mono">@(log.TotalLate.ToString(@"hh\:mm\:ss"))</td>
+                                    <td>
+                                        <span class="badge @DailyBadgeClass(log.Status) mono">@DailyStatusText(log.Status)</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
 
             <Pager Page="@dailyPage" PageSize="@dailyPageSize" TotalCount="@dailyTotal"
@@ -302,6 +454,139 @@
     [Parameter] public Guid Id { get; set; }
 
     public StatusBar status = default!;
+
+    private EmployeeForm? editing;
+
+    private bool isEdit = true;
+    private string? formError;
+    private string deptIdString = string.Empty;
+    private string docTypeIdString = string.Empty;
+    private string shiftIdString = string.Empty;
+    private List<DepartmentDto> deptOptions = new();
+    private List<HiringDocTypeDto> docTypeOptions = new();
+    private List<ShiftDto> shiftOptions = new();
+
+    private void OpenEdit()
+    {
+        if (!CanUpdate || employee is null) return;
+        isEdit = true;
+        formError = null;
+        editing = new EmployeeForm
+        {
+            Id = employee.Id,
+            Name = employee.Name,
+            TitleSpec = employee.TitleSpec,
+            CompanyPhoneNumber = employee.CompanyPhoneNumber,
+            PersonalPhoneNumber = employee.PersonalPhoneNumber,
+            EmployeeCode = employee.EmployeeCode,
+            Email = employee.Email,
+            Level = ParseLevel(employee.Level),
+            ContractType = ParseContract(employee.ContractType),
+            Status = ParseStatus(employee.Status),
+            Age = employee.Age,
+            IsDisability = employee.IsDisability,
+            HiringDate = employee.HiringDate,
+            Birthday = employee.Birthday,
+            SocialInsurance = employee.SocialInsurance,
+            MedicalGovInsurance = employee.MedicalGovInsurance,
+            Salary = employee.Salary,
+            Imprest = employee.Imprest
+        };
+        deptIdString = employee.DepartmentId.ToString();
+        docTypeIdString = employee.HiringDocTypeId.ToString();
+        shiftIdString = employee.ShiftId.ToString();
+    }
+
+    private void CloseEditor() { editing = null; formError = null; }
+
+    private static int ParseLevel(string s) => s switch
+    {
+        "Mid" => 1,
+        "Senior" => 2,
+        "Interior" => 3,
+        _ => 0
+    };
+    private static int ParseContract(string s) => s switch
+    {
+        "Remote" => 1,
+        "PartTime" => 2,
+        _ => 0
+    };
+    private static int ParseStatus(string s) => s switch
+    {
+        "Inactive" => 1,
+        "Terminated" => 2,
+        _ => 0
+    };
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        formError = null;
+
+        if (!Guid.TryParse(deptIdString, out var deptId)) { formError = Loc.T("employees.department") + " is required."; return; }
+        if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
+        if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
+
+        if (string.IsNullOrWhiteSpace(editing.EmployeeCode)) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
+        if (string.IsNullOrWhiteSpace(editing.Email)) { formError = Loc.T("employees.email") + " is required."; return; }
+
+        var req = new EmployeeSaveRequest
+        {
+            Name = editing.Name,
+            Email = editing.Email,
+            CompanyPhoneNumber = editing.CompanyPhoneNumber,
+            PersonalPhoneNumber = editing.PersonalPhoneNumber,
+            TitleSpec = editing.TitleSpec,
+            Level = editing.Level,
+            EmployeeCode = editing.EmployeeCode,
+            Age = editing.Age,
+            IsDisability = editing.IsDisability,
+            Birthday = editing.Birthday,
+            HiringDate = editing.HiringDate,
+            ContractType = editing.ContractType,
+            SocialInsurance = editing.SocialInsurance,
+            MedicalGovInsurance = editing.MedicalGovInsurance,
+            Status = editing.Status,
+            Salary = editing.Salary,
+            Imprest = editing.Imprest,
+            DepartmentId = deptId,
+            HiringDocTypeId = dtId,
+            ShiftId = sId
+        };
+
+        try
+        {
+            await Api.UpdateAsync(editing.Id, req);
+            status.Success("Employee updated.");
+            editing = null; formError = null;
+            await ReloadEmployeeAsync();
+        }
+        catch (ApiException ex) { formError = ex.Message; }
+    }
+
+    private sealed class EmployeeForm
+    {
+        public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string EmployeeCode { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string CompanyPhoneNumber { get; set; } = string.Empty;
+        public string PersonalPhoneNumber { get; set; } = string.Empty;
+        public string TitleSpec { get; set; } = string.Empty;
+        public int Level { get; set; }
+        public int Age { get; set; }
+        public bool IsDisability { get; set; }
+        public DateTime HiringDate { get; set; } = DateTime.Today;
+        public DateTime Birthday { get; set; } = DateTime.Today;
+        public int ContractType { get; set; }
+        public bool SocialInsurance { get; set; }
+        public bool MedicalGovInsurance { get; set; }
+        public int Status { get; set; }
+        public decimal Salary { get; set; }
+        public decimal Imprest { get; set; }
+    }
 
     private EmployeeDto? employee;
     private List<LeaveRecordDto> leaves = new();
@@ -338,8 +623,16 @@
 
         try
         {
-            var all = await Leaves.GetAllAsync(pageSize: 500);
-            leaves = all?.Items.Where(l => l.EmployeeName == employee?.Name).ToList() ?? new();
+            deptOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new();
+            docTypeOptions = (await DocTypes.GetAllAsync(pageSize: 200))?.Items ?? new();
+            shiftOptions = (await Shifts.GetAllAsync(pageSize: 200))?.Items ?? new();
+        }
+        catch { }
+
+        try
+        {
+            var all = await Leaves.GetAllAsync(search: employee?.Id.ToString(), pageSize: 500);
+            leaves = all?.Items.ToList() ?? new();
         }
         catch { }
 
@@ -514,7 +807,10 @@
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private bool CanView => Easy("Hr.Employees.View");
+    private bool CanUpdate => Easy("Hr.Employees.Update");
     private bool CanViewSalary => AdminOr("Hr.Salaries.View");
+    private bool CanEditSalary => AdminOr("Hr.Salaries.Update");
+    private bool CanAddSalary => AdminOr("Hr.Salaries.Create");
     // The upload endpoint lives under the hiring-docs controller, so it is
     // guarded by the DocTypes permissions rather than the Employees ones.
     private bool CanUploadDoc => AdminOr("Hr.DocTypes.Create") || AdminOr("Hr.DocTypes.Update");

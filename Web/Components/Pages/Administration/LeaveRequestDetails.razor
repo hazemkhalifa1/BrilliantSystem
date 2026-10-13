@@ -49,6 +49,10 @@
                 <span class="spec-box__label mono">@Loc.T("leaveRequest.days")</span>
                 <span class="spec-box__value mono">@leave.Days</span>
             </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("leaveRequest.toDate")</span>
+                <span class="spec-box__value mono">@leave.ToDate.ToString("dd MMM yyyy")</span>
+            </div>
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("leaveRequest.status")</span>
                 <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>

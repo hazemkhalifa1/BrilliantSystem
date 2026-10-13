@@ -49,7 +49,7 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.date") *</label>
-                            <InputDate Type="InputDateType.Date" @bind-Value="editing.LeaveDate" class="input mono" />
+                            <InputDate @bind-Value="editing.LeaveDate" class="input mono" placeholder="dd-MM-yyyy" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.reason") *</label>
@@ -64,6 +64,10 @@
                             <label class="label">@Loc.T("leaves.days") *</label>
                             <InputNumber @bind-Value="editing.Days" class="input mono" />
                         </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("leaves.ToDate") *</label>
+                                <InputDate @bind-Value="editing.ToDate" class="input mono" placeholder="dd-MM-yyyy" />
+                            </div>
                         <div class="field field--grow field--wide">
                             <label class="label">@Loc.T("leaves.notes")</label>
                             <InputText @bind-Value="editing.Notes" class="input" />
@@ -97,7 +101,10 @@
         else
         {
             <div class="table-wrap"><table class="table table--center">
-                <thead><tr><th>@Loc.T("leaves.thEmployee")</th><th>@Loc.T("leaves.thDate")</th><th>@Loc.T("leaves.thReason")</th><th>@Loc.T("leaves.thDays")</th><th>@Loc.T("leaves.thNotes")</th><th>@Loc.T("leaves.thStatus")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("leaves.thActions")</th>}</tr></thead>
+                        <thead><tr><th>@Loc.T("leaves.thEmployee")</th><th>@Loc.T("leaves.thFrom")</th><th>@Loc.T("leaves.thReason")</th><th>@Loc.T("leaves.thDays")</th><th>@Loc.T("leaves.thTo")</th><th>@Loc.T("leaves.thNotes")</th><th>@Loc.T("leaves.thStatus")</th>@if(CanUpdate||CanDelete){
+                            <th>@Loc.T("leaves.thActions")</th>
+                        }
+                    </tr></thead>
                 <tbody>
                     @foreach (var l in items)
                     {
@@ -106,6 +113,7 @@
                             <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
                             <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
                             <td class=" mono">@l.Days</td>
+                            <td class="mono">@l.ToDate.ToString("yyyy-MM-dd")</td>
                             <td>@l.Notes</td>
                             <td><RequestStatusBadge Status="l.Stutas" /></td>
                             @if(CanUpdate||CanDelete){
@@ -192,11 +200,12 @@
         {
             Id = l.Id,
             LeaveDate = l.LeaveDate,
+            ToDate = l.ToDate,
             Reason = ReasonIndex(l.Reason),
             Days = l.Days,
             Notes = l.Notes
         };
-        employeeIdString = string.Empty;
+        employeeIdString = l.EmployeeId.ToString();
         status.Info("Editing record: re-select the employee (API does not return their ID).");
     }
 
@@ -219,6 +228,7 @@
             {
                 EmployeeId = empId,
                 LeaveDate = editing.LeaveDate,
+                ToDate = editing.ToDate,
                 Reason = editing.Reason,
                 Days = editing.Days,
                 Notes = editing.Notes
@@ -258,6 +268,7 @@
     {
         public Guid Id { get; set; }
         public DateOnly LeaveDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+        public DateOnly ToDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public int Reason { get; set; }
         [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
         public int Days { get; set; }

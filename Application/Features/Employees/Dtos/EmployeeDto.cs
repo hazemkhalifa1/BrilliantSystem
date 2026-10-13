@@ -19,6 +19,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public TimeSpan TotalOvertime { get; set; }
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
+        public DateTime Birthday { get; set; }
         public string ContractType { get; set; } = string.Empty;
         public string EmployeeCode { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
@@ -42,17 +43,16 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 HiringDocTypeId = e.HiringDocTypeId,
                 Id = e.Id,
                 Name = e.Name,
-                GraduationUniversity = e.GraduationUniversity,
+                Birthday = e.BirthDay,
                 CompanyPhoneNumber = e.CompanyPhoneNumber,
                 PersonalPhoneNumber = e.PersonalPhoneNumber,
                 TitleSpec = e.TitleSpec,
                 Level = e.Level.ToString(),
-                Age = e.Age,
+                Age = e.GetAge(),
                 ShiftId = e.ShiftId,
                 IsDisability = e.IsDisability,
                 EmployeeCode = e.EmployeeCode,
                 Email = e.Email,
-                YearsOfExperience = e.YearsOfExperience,
                 HiringDate = e.HiringDate,
                 ContractType = e.ContractType.ToString(),
                 SocialInsurance = e.SocialInsurance,
@@ -70,15 +70,14 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         {
             Id = e.Id,
             Name = e.Name,
-            GraduationUniversity = e.GraduationUniversity,
             CompanyPhoneNumber = e.CompanyPhoneNumber,
             PersonalPhoneNumber = e.PersonalPhoneNumber,
             TitleSpec = e.TitleSpec,
             Level = e.Level.ToString(),
             Email = e.Email,
-            Age = e.Age,
+            Birthday = e.BirthDay,
+            Age = e.GetAge(),
             IsDisability = e.IsDisability,
-            YearsOfExperience = e.YearsOfExperience,
             HiringDate = e.HiringDate,
             ContractType = e.ContractType.ToString(),
             SocialInsurance = e.SocialInsurance,
