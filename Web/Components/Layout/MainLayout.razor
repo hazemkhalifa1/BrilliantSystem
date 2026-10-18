@@ -121,6 +121,10 @@
                 {
                     <NavLink class="nav__link" href="/finance/projects"><span class="nav__idx mono">15b</span> @Loc.T("nav.projects")</NavLink>
                 }
+                @if (Has("Finance.SheetOffers.View"))
+                {
+                    <NavLink class="nav__link" href="/finance/sheet-offers"><span class="nav__idx mono">15c</span> @Loc.T("nav.sheetOffers")</NavLink>
+                }
                 @if (Has("Finance.Suppliers.View"))
                 {
                     <NavLink class="nav__link" href="/finance/suppliers"><span class="nav__idx mono">16</span> @Loc.T("nav.suppliers")</NavLink>

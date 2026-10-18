@@ -21,7 +21,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Queries.GetAllSheetOf
         public async Task<PagedResult<SheetOfferDto>> Handle(GetAllSheetOffersQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<SheetOffer>()
-                .Query(s => s.Customer.Name.Contains(request.Search ?? string.Empty)
+                .Query(s => s.Project.Customer.Name.Contains(request.Search ?? string.Empty)
                          || s.Entity.Contains(request.Search ?? string.Empty)
                          || s.Code.Contains(request.Search ?? string.Empty))
                 .AsNoTracking();

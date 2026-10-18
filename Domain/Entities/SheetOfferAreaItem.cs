@@ -7,7 +7,7 @@
         public string Units { get; set; } = string.Empty;
         public decimal TotalPrice { get => Price * Quantity; }
         public Guid ProductId { get; set; }
-        public Product Product { get; set; } = new Product();
-        public SheetOfferArea SheetOfferArea { get; set; } = new SheetOfferArea();
+        public Product Product { get; set; } = null!;
+        public SheetOfferArea SheetOfferArea { get; set; } = null!;
     }
 }

@@ -1,0 +1,505 @@
+@page "/finance/sheet-offers/new"
+@page "/finance/sheet-offers/{Id:guid}/edit"
+@attribute [Authorize]
+@inject SheetOfferService Api
+@inject ProjectService ProjectApi
+@inject ProductService Products
+@inject EmployeeService Employees
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@(isEdit ? Loc.T("sheetOffers.editTitle") : Loc.T("sheetOffers.newTitle")) // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("sheetOffers.kicker")</div>
+            <h1 class="page__title">@(isEdit ? Loc.T("sheetOffers.editTitle") : Loc.T("sheetOffers.newTitle"))</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="Back">&larr; @Loc.T("sheetOffers.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanEdit)
+    {
+        <div class="empty mono">@Loc.T("sheetOffers.noAccess")</div>
+    }
+    else if (loading)
+    {
+        <div class="empty mono">@Loc.T("sheetOffers.loading")</div>
+    }
+    else
+    {
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("sheetOffers.headerSection")</span></div>
+            <div style="padding:16px;">
+                @if (!string.IsNullOrWhiteSpace(formError))
+                {
+                    <div class="form__alert form__alert--error" style="margin-bottom:12px;">
+                        <span class="form__alert-icon">!</span>
+                        <span class="form__alert-msg">@formError</span>
+                        <button type="button" class="form__alert-close" @onclick="() => formError = null">x</button>
+                    </div>
+                }
+                <div class="form form--inline">
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.entity") *</label>
+                        <InputText @bind-Value="form.Entity" class="input" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.code") *</label>
+                        <InputText @bind-Value="form.Code" class="input mono" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.attentionTo")</label>
+                        <InputText @bind-Value="form.AttentionTo" class="input" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("sheetOffers.date")</label>
+                        <InputDate @bind-Value="form.Date" class="input mono" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.project") *</label>
+                        <SearchableSelect TItem="ProjectNameDto"
+                                          Items="projectOptions"
+                                          IdOf="IdOfProject"
+                                          LabelOf="LabelProject"
+                                          @bind-Value="form.ProjectId"
+                                          Placeholder="@Loc.T("sheetOffers.selectProject")"
+                                          EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.techEngineer") *</label>
+                        <SearchableSelect TItem="EmployeeDto"
+                                          Items="employeeOptions"
+                                          IdOf="IdOfEmployee"
+                                          LabelOf="LabelEmployee"
+                                          @bind-Value="form.TechEngineerId"
+                                          Placeholder="@Loc.T("sheetOffers.selectEmployee")"
+                                          EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.generalManager") *</label>
+                        <SearchableSelect TItem="EmployeeDto"
+                                          Items="employeeOptions"
+                                          IdOf="IdOfEmployee"
+                                          LabelOf="LabelEmployee"
+                                          @bind-Value="form.GeneralManagerId"
+                                          Placeholder="@Loc.T("sheetOffers.selectEmployee")"
+                                          EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.warranty")</label>
+                        <InputText @bind-Value="form.Warranty" class="input" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.payments")</label>
+                        <InputText @bind-Value="form.Payments" class="input" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("sheetOffers.installationDate")</label>
+                        <InputDate @bind-Value="form.InstallationDate" class="input mono" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("sheetOffers.supplyDate")</label>
+                        <InputDate @bind-Value="form.SupplyDate" class="input mono" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("sheetOffers.offerValidity")</label>
+                        <InputDate @bind-Value="form.OfferValidity" class="input mono" />
+                    </div>
+                </div>
+                <div class="field field--wide" style="margin-top:12px;">
+                    <label class="label">@Loc.T("sheetOffers.note")</label>
+                    <textarea class="input" rows="2" @bind="form.Note"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">@Loc.T("sheetOffers.areas")</span>
+                <span class="mono muted">@Loc.T("sheetOffers.areasCount", form.Areas.Count)</span>
+            </div>
+
+            <div style="padding:16px;">
+                @if (form.Areas.Count == 0)
+                {
+                    <div class="empty empty--rich">
+                        <div class="empty__title mono">@Loc.T("sheetOffers.noAreasTitle")</div>
+                        <div class="empty__hint">@Loc.T("sheetOffers.noAreasHint")</div>
+                    </div>
+                }
+
+                @foreach (var area in form.Areas)
+                {
+                    <div class="panel" style="margin-bottom:14px; border:1px solid rgba(0,0,0,.12);">
+                        <div class="panel__head panel__head--filters">
+                            <span class="mono">@Loc.T("sheetOffers.area")</span>
+                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveArea(area)">@Loc.T("sheetOffers.removeArea")</button>
+                        </div>
+                        <div style="padding:14px;">
+                            <div class="form form--inline">
+                                <div class="field field--grow">
+                                    <label class="label">@Loc.T("sheetOffers.areaName") *</label>
+                                    <InputText @bind-Value="area.AreaName" class="input" />
+                                </div>
+                                <div class="field field--grow">
+                                    <label class="label">@Loc.T("sheetOffers.supply")</label>
+                                    <InputText @bind-Value="area.Supply" class="input" />
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("sheetOffers.withIsolations")</label>
+                                    <InputCheckbox @bind-Value="area.WithIsolationsAndInstallations" class="input" />
+                                </div>
+                            </div>
+
+                            @if (area.Items.Count > 0)
+                            {
+                                <div class="ao-lines" style="margin-top:10px;">
+                                    @foreach (var item in area.Items)
+                                    {
+                                        <div class="ao-line">
+                                            <div class="field">
+                                                <label class="label">@Loc.T("sheetOffers.product")</label>
+                                                <SearchableSelect TItem="ProductNameDto"
+                                                                  Items="productOptions"
+                                                                  IdOf="IdOfProduct"
+                                                                  LabelOf="LabelProduct"
+                                                                  @bind-Value="item.ProductId"
+                                                                  Placeholder="@Loc.T("sheetOffers.selectProduct")"
+                                                                  EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("sheetOffers.quantity")</label>
+                                                <InputNumber @bind-Value="item.Quantity" class="input mono" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("sheetOffers.price")</label>
+                                                <InputNumber @bind-Value="item.Price" class="input mono" placeholder="0.00" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("sheetOffers.units")</label>
+                                                <InputText @bind-Value="item.Units" class="input" />
+                                            </div>
+                                            <div class="field ao-line__del">
+                                                <label class="label">&nbsp;</label>
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveItem(area, item)">X</button>
+                                            </div>
+                                            <div class="ao-line__meta">
+                                                <span class="mono">@Loc.T("sheetOffers.lineTotal", ItemTotal(item).ToString("N2"))</span>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(item.Error))
+                                            {
+                                                <div class="ao-line__err mono">@item.Error</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <div class="form__actions" style="margin-top:10px;">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AddItem(area)">+ @Loc.T("sheetOffers.addItem")</button>
+                                <span class="mono muted" style="margin-left:auto;">@Loc.T("sheetOffers.areaTotal", AreaTotal(area).ToString("N2"))</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="form__actions" style="margin-top:8px;">
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddArea">+ @Loc.T("sheetOffers.addArea")</button>
+                </div>
+            </div>
+
+            <div class="ao-total">
+                <div class="ao-total__cell">
+                    <span class="ao-total__label">@Loc.T("sheetOffers.totalExVat")</span>
+                    <span class="ao-total__value mono">@ExVat.ToString("N2")</span>
+                </div>
+                <div class="ao-total__cell">
+                    <span class="ao-total__label">@Loc.T("sheetOffers.vat")</span>
+                    <span class="ao-total__value mono">@Vat.ToString("N2")</span>
+                </div>
+                <div class="ao-total__cell ao-total__cell--push">
+                    <span class="ao-total__label">@Loc.T("sheetOffers.totalIncVat")</span>
+                    <span class="ao-total__value mono">@IncVat.ToString("N2")</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("sheetOffers.review")</span></div>
+            <div style="padding:16px;">
+                <p class="mono muted" style="margin:0 0 14px;">@Loc.T("sheetOffers.reviewHint")</p>
+                <div class="form__actions">
+                    <button type="button" class="btn btn--primary" disabled="@submitting" @onclick="Submit">
+                        @(submitting ? Loc.T("sheetOffers.saving") : Loc.T("common.save"))
+                    </button>
+                    <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("common.cancel")</button>
+                </div>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid? Id { get; set; }
+
+    private bool isEdit => Id is { } id && id != Guid.Empty;
+
+    private bool loading = true;
+    private bool submitting;
+    private string? formError;
+
+    private readonly List<ProjectNameDto> projectOptions = new();
+    private readonly List<ProductNameDto> productOptions = new();
+    private readonly List<EmployeeDto> employeeOptions = new();
+
+    private OfferForm form = new();
+
+    private bool CanCreate => AuthState.CurrentUser?.HasClaim("permission", "Finance.SheetOffers.Create") ?? false;
+    private bool CanUpdate => AuthState.CurrentUser?.HasClaim("permission", "Finance.SheetOffers.Update") ?? false;
+    private bool CanEdit => isEdit ? CanUpdate : CanCreate;
+
+    private static Guid IdOfProject(ProjectNameDto p) => p.Id;
+    private static string LabelProject(ProjectNameDto p) => p.Name;
+    private static Guid IdOfProduct(ProductNameDto p) => p.Id;
+    private static string LabelProduct(ProductNameDto p) => p.Name;
+    private static Guid IdOfEmployee(EmployeeDto e) => e.Id;
+    private static string LabelEmployee(EmployeeDto e) => e.Name;
+
+    private static decimal ItemTotal(ItemForm i) => i.Quantity * (i.Price ?? 0m);
+    private static decimal AreaTotal(AreaForm a) => a.Items.Sum(ItemTotal);
+    private decimal ExVat => form.Areas.Sum(AreaTotal);
+    private decimal Vat => Math.Round(ExVat * 0.14m, 2);
+    private decimal IncVat => ExVat + Vat;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        loading = true;
+        try
+        {
+            var projects = await ProjectApi.GetNamesAsync();
+            var products = await Products.GetNamesAsync();
+            var employees = await Employees.GetAllAsync(pageSize: 500);
+
+            projectOptions.AddRange(projects ?? new List<ProjectNameDto>());
+            productOptions.AddRange(products ?? new List<ProductNameDto>());
+            employeeOptions.AddRange(employees?.Items ?? new List<EmployeeDto>());
+
+            if (isEdit)
+            {
+                await LoadOfferAsync(Id!.Value);
+            }
+            else
+            {
+                form = new OfferForm();
+                AddArea();
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private async Task LoadOfferAsync(Guid id)
+    {
+        var dto = await Api.GetByIdAsync(id);
+        if (dto is null)
+        {
+            formError = Loc.T("sheetOffers.notFound");
+            form = new OfferForm();
+            return;
+        }
+
+        form = new OfferForm
+        {
+            Entity = dto.Entity,
+            Code = dto.Code,
+            AttentionTo = dto.AttentionTo,
+            Date = dto.Date,
+            ProjectId = dto.ProjectId == Guid.Empty ? null : dto.ProjectId,
+            TechEngineerId = dto.TechEngineerId == Guid.Empty ? null : dto.TechEngineerId,
+            GeneralManagerId = dto.GeneralManagerId == Guid.Empty ? null : dto.GeneralManagerId,
+            Warranty = dto.Warranty,
+            Payments = dto.Payments,
+            InstallationDate = dto.InstallationDate,
+            SupplyDate = dto.SupplyDate,
+            OfferValidity = dto.OfferValidity,
+            Note = dto.Note,
+            Areas = dto.SheetOfferAreaDtos.Select(a => new AreaForm
+            {
+                AreaName = a.AreaName,
+                Supply = a.Supply,
+                WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
+                Items = a.SheetOfferAreaItemDtos.Select(i => new ItemForm
+                {
+                    ProductId = i.ProductId == Guid.Empty ? null : i.ProductId,
+                    Quantity = i.Quantity,
+                    Price = i.Price,
+                    Units = i.Units
+                }).ToList()
+            }).ToList()
+        };
+
+        if (form.Areas.Count == 0) AddArea();
+    }
+
+    private void AddArea() => form.Areas.Add(new AreaForm { Items = new List<ItemForm>() });
+
+    private void RemoveArea(AreaForm area) => form.Areas.Remove(area);
+
+    private void AddItem(AreaForm area) => area.Items.Add(new ItemForm());
+
+    private void RemoveItem(AreaForm area, ItemForm item) => area.Items.Remove(item);
+
+    private async Task Submit()
+    {
+        if (submitting) return;
+        formError = null;
+
+        foreach (var area in form.Areas)
+            foreach (var item in area.Items)
+                item.Error = null;
+
+        if (string.IsNullOrWhiteSpace(form.Entity)) { formError = Loc.T("sheetOffers.entityRequired"); return; }
+        if (string.IsNullOrWhiteSpace(form.Code)) { formError = Loc.T("sheetOffers.codeRequired"); return; }
+        if (form.ProjectId is null || form.ProjectId == Guid.Empty) { formError = Loc.T("sheetOffers.projectRequired"); return; }
+        if (form.TechEngineerId is null || form.TechEngineerId == Guid.Empty) { formError = Loc.T("sheetOffers.techEngineerRequired"); return; }
+        if (form.GeneralManagerId is null || form.GeneralManagerId == Guid.Empty) { formError = Loc.T("sheetOffers.generalManagerRequired"); return; }
+        if (form.Areas.Count == 0) { formError = Loc.T("sheetOffers.areasRequired"); return; }
+
+        var invalid = false;
+        for (var ai = 0; ai < form.Areas.Count; ai++)
+        {
+            var area = form.Areas[ai];
+            if (string.IsNullOrWhiteSpace(area.AreaName))
+            {
+                formError ??= Loc.T("sheetOffers.areaNameRequired", ai + 1);
+                invalid = true;
+            }
+            if (area.Items.Count == 0)
+            {
+                formError ??= Loc.T("sheetOffers.areaItemsRequired", ai + 1);
+                invalid = true;
+            }
+            for (var ii = 0; ii < area.Items.Count; ii++)
+            {
+                var item = area.Items[ii];
+                if (item.ProductId is null || item.ProductId == Guid.Empty)
+                {
+                    item.Error = Loc.T("sheetOffers.productRequired");
+                    invalid = true;
+                }
+                else if (item.Quantity <= 0)
+                {
+                    item.Error = Loc.T("sheetOffers.qtyMustBePositive");
+                    invalid = true;
+                }
+                else if ((item.Price ?? 0m) < 0m)
+                {
+                    item.Error = Loc.T("sheetOffers.priceMustBePositive");
+                    invalid = true;
+                }
+            }
+        }
+        if (invalid) return;
+
+        var req = new SheetOfferSaveRequest
+        {
+            Entity = form.Entity.Trim(),
+            Date = form.Date,
+            AttentionTo = form.AttentionTo ?? string.Empty,
+            Code = form.Code.Trim(),
+            TotalPriceExVAT = ExVat,
+            VAT14 = Vat,
+            TotalPriceIncVAT = IncVat,
+            Warranty = form.Warranty ?? string.Empty,
+            Payments = form.Payments ?? string.Empty,
+            InstallationDate = form.InstallationDate,
+            SupplyDate = form.SupplyDate,
+            OfferValidity = form.OfferValidity,
+            Note = form.Note ?? string.Empty,
+            TechEngineerId = form.TechEngineerId!.Value,
+            GeneralManagerId = form.GeneralManagerId!.Value,
+            ProjectId = form.ProjectId!.Value,
+            SheetOfferAreas = form.Areas.Select(a => new SheetOfferAreaRequest
+            {
+                AreaName = a.AreaName.Trim(),
+                Supply = a.Supply ?? string.Empty,
+                WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
+                SheetOfferAreaItems = a.Items.Select(i => new SheetOfferAreaItemRequest
+                {
+                    ProductId = i.ProductId!.Value,
+                    Quantity = i.Quantity,
+                    Price = i.Price ?? 0m,
+                    Units = i.Units ?? string.Empty
+                }).ToList()
+            }).ToList()
+        };
+
+        submitting = true;
+        StateHasChanged();
+        try
+        {
+            var saved = isEdit
+                ? await Api.UpdateAsync(Id!.Value, req)
+                : await Api.CreateAsync(req);
+
+            status.Success(isEdit ? Loc.T("sheetOffers.updated") : Loc.T("sheetOffers.created"));
+
+            if (saved is not null)
+                Nav.NavigateTo($"/finance/sheet-offers/{saved.Id}");
+            else
+                Nav.NavigateTo("/finance/sheet-offers");
+        }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
+        finally { submitting = false; StateHasChanged(); }
+    }
+
+    private void Back() => Nav.NavigateTo("/finance/sheet-offers");
+
+    private sealed class OfferForm
+    {
+        public string Entity { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
+        public string? AttentionTo { get; set; }
+        public DateTime Date { get; set; } = DateTime.Today;
+        public Guid? ProjectId { get; set; }
+        public Guid? TechEngineerId { get; set; }
+        public Guid? GeneralManagerId { get; set; }
+        public string? Warranty { get; set; }
+        public string? Payments { get; set; }
+        public DateTime InstallationDate { get; set; } = DateTime.Today;
+        public DateTime SupplyDate { get; set; } = DateTime.Today;
+        public DateTime OfferValidity { get; set; } = DateTime.Today;
+        public string? Note { get; set; }
+        public List<AreaForm> Areas { get; set; } = new();
+    }
+
+    private sealed class AreaForm
+    {
+        public string AreaName { get; set; } = string.Empty;
+        public string? Supply { get; set; }
+        public bool WithIsolationsAndInstallations { get; set; }
+        public List<ItemForm> Items { get; set; } = new();
+    }
+
+    private sealed class ItemForm
+    {
+        public Guid? ProductId { get; set; }
+        public decimal Quantity { get; set; } = 1;
+        public decimal? Price { get; set; }
+        public string? Units { get; set; }
+        public string? Error { get; set; }
+    }
+}

@@ -22,7 +22,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
         public string Note { get; set; } = string.Empty;
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }
-        public Guid CustomerId { get; set; }
+        public Guid ProjectId { get; set; }
         public List<CommandSheetOfferAreas> SheetOfferAreas { get; set; } = new List<CommandSheetOfferAreas>();
 
         public static SheetOffer ToEntity(UpdateSheetOfferCommand command, ref SheetOffer entity)
@@ -42,7 +42,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
             entity.Note = command.Note;
             entity.TechEngineerId = command.TechEngineerId;
             entity.GeneralManagerId = command.GeneralManagerId;
-            entity.CustomerId = command.CustomerId;
+            entity.ProjectId = command.ProjectId;
             entity.SheetOfferAreas.Clear();
             foreach (var area in command.SheetOfferAreas)
             {

@@ -17,20 +17,21 @@ namespace BrilliantSystem.Domain.Entities
         public DateTime SupplyDate { get; set; }
         public DateTime OfferValidity { get; set; }
         public string Note { get; set; } = string.Empty;
+
         // Foreign Keys
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }
-        public Guid CustomerId { get; set; }
+        public Guid ProjectId { get; set; }
 
         // Navigation Properties
         [ForeignKey(nameof(TechEngineerId))]
-        public virtual Employee TechEngineer { get; set; } = new Employee();
+        public virtual Employee TechEngineer { get; set; } = null!;
 
         [ForeignKey(nameof(GeneralManagerId))]
-        public virtual Employee GeneralManager { get; set; } = new Employee();
+        public virtual Employee GeneralManager { get; set; } = null!;
 
-        [ForeignKey(nameof(CustomerId))]
-        public virtual Customer Customer { get; set; } = new Customer();
+        [ForeignKey(nameof(ProjectId))]
+        public virtual Project Project { get; set; } = null!;
 
         public List<SheetOfferArea> SheetOfferAreas { get; set; } = new List<SheetOfferArea>();
     }

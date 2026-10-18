@@ -43,7 +43,11 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 throw new Exception("Failed to Update SheetOffer");
             }
 
-            return SheetOfferDto.ToDto.Compile()(oldEntity);
+            return await _unitOfWork.Repository<SheetOffer>()
+                .Query(s => s.Id == oldEntity.Id)
+                .Select(SheetOfferDto.ToDto)
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new Exception("Failed to load updated SheetOffer");
         }
     }
 }

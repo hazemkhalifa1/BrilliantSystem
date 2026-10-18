@@ -21,7 +21,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
         public string Note { get; set; } = string.Empty;
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }
-        public Guid CustomerId { get; set; }
+        public Guid ProjectId { get; set; }
         public List<CommandSheetOfferAreas> SheetOfferAreas { get; set; } = new List<CommandSheetOfferAreas>();
 
         public static SheetOffer ToEntity(CreateSheetOfferCommand command)
@@ -43,7 +43,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                 Note = command.Note,
                 TechEngineerId = command.TechEngineerId,
                 GeneralManagerId = command.GeneralManagerId,
-                CustomerId = command.CustomerId,
+                ProjectId = command.ProjectId,
                 SheetOfferAreas = command.SheetOfferAreas.Select(a => new SheetOfferArea
                 {
                     AreaName = a.AreaName,

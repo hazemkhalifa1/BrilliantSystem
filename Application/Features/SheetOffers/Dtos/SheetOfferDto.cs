@@ -22,6 +22,9 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public string TechEngineerName { get; set; } = string.Empty;
         public string GeneralManagerName { get; set; } = string.Empty;
         public string CustomerName { get; set; } = string.Empty;
+        public Guid TechEngineerId { get; set; }
+        public Guid GeneralManagerId { get; set; }
+        public Guid ProjectId { get; set; }
         public List<SheetOfferAreaDto> SheetOfferAreaDtos { get; set; } = new List<SheetOfferAreaDto>();
 
         public static Expression<Func<SheetOffer, SheetOfferDto>> ToDto =>
@@ -43,7 +46,10 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                 Note = s.Note,
                 TechEngineerName = s.TechEngineer.Name,
                 GeneralManagerName = s.GeneralManager.Name,
-                CustomerName = s.Customer.Name,
+                CustomerName = s.Project.Customer.Name,
+                TechEngineerId = s.TechEngineerId,
+                GeneralManagerId = s.GeneralManagerId,
+                ProjectId = s.ProjectId,
                 SheetOfferAreaDtos = s.SheetOfferAreas.Select(a => new SheetOfferAreaDto
                 {
                     AreaName = a.AreaName,
@@ -51,6 +57,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                     WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
                     SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItemDto
                     {
+                        ProductId = i.ProductId,
                         ProductName = i.Product.Name,
                         Quantity = i.Quantity,
                         Price = i.Price,

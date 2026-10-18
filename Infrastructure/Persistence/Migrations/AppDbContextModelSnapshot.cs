@@ -65,7 +65,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ParentAccountId");
 
-                    b.ToTable("Accounts", (string)null);
+                    b.ToTable("Accounts");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.AddOrder", b =>
@@ -98,7 +98,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("AddOrder", (string)null);
+                    b.ToTable("AddOrder");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Advance", b =>
@@ -144,7 +144,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CashId");
 
-                    b.ToTable("Advance", (string)null);
+                    b.ToTable("Advance");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ApplicationUser", b =>
@@ -253,7 +253,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("FinalProductId");
 
-                    b.ToTable("BOMList", (string)null);
+                    b.ToTable("BOMList");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Bank", b =>
@@ -279,7 +279,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.ToTable("Banks", (string)null);
+                    b.ToTable("Banks");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.BankAccount", b =>
@@ -314,7 +314,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BankId");
 
-                    b.ToTable("BankAccounts", (string)null);
+                    b.ToTable("BankAccounts");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Brand", b =>
@@ -335,7 +335,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Brand", (string)null);
+                    b.ToTable("Brand");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Cash", b =>
@@ -365,7 +365,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.ToTable("Cash", (string)null);
+                    b.ToTable("Cash");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.CashTransaction", b =>
@@ -422,7 +422,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CashId");
 
-                    b.ToTable("CashTransaction", (string)null);
+                    b.ToTable("CashTransaction");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Customer", b =>
@@ -472,7 +472,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customer", (string)null);
+                    b.ToTable("Customer");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.DailyAttendanceLog", b =>
@@ -549,7 +549,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ManagerId");
 
-                    b.ToTable("Department", (string)null);
+                    b.ToTable("Department");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Employee", b =>
@@ -651,7 +651,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ShiftId");
 
-                    b.ToTable("Employee", (string)null);
+                    b.ToTable("Employee");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.EmployeeHiringDoc", b =>
@@ -685,7 +685,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("HiringDocId");
 
-                    b.ToTable("EmployeeHiringDoc", (string)null);
+                    b.ToTable("EmployeeHiringDoc");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ExceptionDay", b =>
@@ -713,7 +713,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ShiftId");
 
-                    b.ToTable("ExceptionDay", (string)null);
+                    b.ToTable("ExceptionDay");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ExitPermit", b =>
@@ -753,7 +753,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("ExitPermit", (string)null);
+                    b.ToTable("ExitPermit");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.HiringDoc", b =>
@@ -779,7 +779,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("HiringDocTypeId");
 
-                    b.ToTable("HiringDoc", (string)null);
+                    b.ToTable("HiringDoc");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.HiringDocType", b =>
@@ -800,7 +800,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("HiringDocType", (string)null);
+                    b.ToTable("HiringDocType");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.InventoryTransactions", b =>
@@ -842,7 +842,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WarehouseId");
 
-                    b.ToTable("InventoryTransactions", (string)null);
+                    b.ToTable("InventoryTransactions");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntry", b =>
@@ -886,7 +886,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.ToTable("JournalEntry", (string)null);
+                    b.ToTable("JournalEntry");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.JournalEntryLine", b =>
@@ -922,7 +922,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("JournalEntryId");
 
-                    b.ToTable("JournalEntryLine", (string)null);
+                    b.ToTable("JournalEntryLine");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.LeaveRecord", b =>
@@ -965,7 +965,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("RequestId");
 
-                    b.ToTable("LeaveRecord", (string)null);
+                    b.ToTable("LeaveRecord");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ManufacturingOrder", b =>
@@ -1010,7 +1010,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasIndex("RequestId")
                         .IsUnique();
 
-                    b.ToTable("ManufacturingOrder", (string)null);
+                    b.ToTable("ManufacturingOrder");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.MonetaryCategory", b =>
@@ -1039,7 +1039,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CashId");
 
-                    b.ToTable("MonetaryCategory", (string)null);
+                    b.ToTable("MonetaryCategory");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Notification", b =>
@@ -1147,7 +1147,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WarehouseId");
 
-                    b.ToTable("OrderItem", (string)null);
+                    b.ToTable("OrderItem");
 
                     b.HasDiscriminator().HasValue("OrderItem");
 
@@ -1192,7 +1192,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BrandId");
 
-                    b.ToTable("Product", (string)null);
+                    b.ToTable("Product");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ProductWarehouse", b =>
@@ -1223,7 +1223,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WarehouseId");
 
-                    b.ToTable("ProductWarehouses", (string)null);
+                    b.ToTable("ProductWarehouses");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Project", b =>
@@ -1256,7 +1256,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.ToTable("Project", (string)null);
+                    b.ToTable("Project");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.PurchaseOrder", b =>
@@ -1298,7 +1298,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("PurchaseOrder", (string)null);
+                    b.ToTable("PurchaseOrder");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.RefreshToken", b =>
@@ -1387,7 +1387,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[SheetOfferId] IS NOT NULL");
 
-                    b.ToTable("ReleaseOrder", (string)null);
+                    b.ToTable("ReleaseOrder");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Request", b =>
@@ -1435,7 +1435,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Key");
 
-                    b.ToTable("Sequences", (string)null);
+                    b.ToTable("Sequences");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.SheetOffer", b =>
@@ -1454,9 +1454,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<Guid>("CustomerId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
@@ -1481,6 +1478,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<string>("Payments")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("SupplyDate")
                         .HasColumnType("datetime2");
@@ -1509,13 +1509,13 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerId");
-
                     b.HasIndex("GeneralManagerId");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("TechEngineerId");
 
-                    b.ToTable("SheetOffer", (string)null);
+                    b.ToTable("SheetOffer");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Shift", b =>
@@ -1548,7 +1548,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Shifts", (string)null);
+                    b.ToTable("Shifts");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ShiftPolicy", b =>
@@ -1579,7 +1579,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ShiftId");
 
-                    b.ToTable("ShiftPolicy", (string)null);
+                    b.ToTable("ShiftPolicy");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Supplier", b =>
@@ -1612,7 +1612,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Supplier", (string)null);
+                    b.ToTable("Supplier");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.UserDeviceToken", b =>
@@ -1671,7 +1671,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Warehouse", (string)null);
+                    b.ToTable("Warehouse");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Workflow", b =>
@@ -2046,7 +2046,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsMany("BrilliantSystem.Domain.Entities.BOMList.BOMListItems#BrilliantSystem.Domain.Entities.BOMListItem", "BOMListItems", b1 =>
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.BOMListItem", "BOMListItems", b1 =>
                         {
                             b1.Property<Guid>("BOMListId")
                                 .HasColumnType("uniqueidentifier");
@@ -2068,7 +2068,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                             b1.HasIndex("ComponentProductId");
 
-                            b1.ToTable("BOMListItem", (string)null);
+                            b1.ToTable("BOMListItem");
 
                             b1.WithOwner("BOMList")
                                 .HasForeignKey("BOMListId");
@@ -2465,7 +2465,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("BrilliantSystem.Domain.Entities.Project.ProjectFiles#BrilliantSystem.Domain.Entities.ProjectFile", "ProjectFiles", b1 =>
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.ProjectFile", "ProjectFiles", b1 =>
                         {
                             b1.Property<Guid>("ProjectId")
                                 .HasColumnType("uniqueidentifier");
@@ -2486,7 +2486,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("ProjectId", "Id");
 
-                            b1.ToTable("ProjectFile", (string)null);
+                            b1.ToTable("ProjectFile");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProjectId");
@@ -2565,16 +2565,16 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.SheetOffer", b =>
                 {
-                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
-                        .WithMany("SheetOffers")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("BrilliantSystem.Domain.Entities.Employee", "GeneralManager")
                         .WithMany()
                         .HasForeignKey("GeneralManagerId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("BrilliantSystem.Domain.Entities.Employee", "TechEngineer")
@@ -2583,7 +2583,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsMany("BrilliantSystem.Domain.Entities.SheetOffer.SheetOfferAreas#BrilliantSystem.Domain.Entities.SheetOfferArea", "SheetOfferAreas", b1 =>
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.SheetOfferArea", "SheetOfferAreas", b1 =>
                         {
                             b1.Property<Guid>("SheetOfferId")
                                 .HasColumnType("uniqueidentifier");
@@ -2607,12 +2607,12 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("SheetOfferId", "Id");
 
-                            b1.ToTable("SheetOfferArea", (string)null);
+                            b1.ToTable("SheetOfferArea");
 
                             b1.WithOwner("SheetOffer")
                                 .HasForeignKey("SheetOfferId");
 
-                            b1.OwnsMany("BrilliantSystem.Domain.Entities.SheetOffer.SheetOfferAreas#BrilliantSystem.Domain.Entities.SheetOfferArea.SheetOfferAreaItems#BrilliantSystem.Domain.Entities.SheetOfferAreaItem", "SheetOfferAreaItems", b2 =>
+                            b1.OwnsMany("BrilliantSystem.Domain.Entities.SheetOfferAreaItem", "SheetOfferAreaItems", b2 =>
                                 {
                                     b2.Property<Guid>("SheetOfferAreaSheetOfferId")
                                         .HasColumnType("uniqueidentifier");
@@ -2645,7 +2645,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                                     b2.HasIndex("ProductId");
 
-                                    b2.ToTable("SheetOfferAreaItem", (string)null);
+                                    b2.ToTable("SheetOfferAreaItem");
 
                                     b2.HasOne("BrilliantSystem.Domain.Entities.Product", "Product")
                                         .WithMany()
@@ -2666,9 +2666,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                             b1.Navigation("SheetOfferAreaItems");
                         });
 
-                    b.Navigation("Customer");
-
                     b.Navigation("GeneralManager");
+
+                    b.Navigation("Project");
 
                     b.Navigation("SheetOfferAreas");
 
@@ -2908,8 +2908,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Customer", b =>
                 {
-                    b.Navigation("SheetOffers");
-
                     b.Navigation("Transactions");
                 });
 

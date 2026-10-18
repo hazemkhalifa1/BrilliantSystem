@@ -5,6 +5,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
 {
     public class SheetOfferAreaItemDto
     {
+        public Guid ProductId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public decimal Quantity { get; set; }
         public decimal Price { get; set; }
@@ -14,6 +15,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public static Expression<Func<SheetOfferAreaItem, SheetOfferAreaItemDto>> ToDto =>
             i => new SheetOfferAreaItemDto
             {
+                ProductId = i.ProductId,
                 ProductName = i.Product.Name,
                 Quantity = i.Quantity,
                 Price = i.Price,

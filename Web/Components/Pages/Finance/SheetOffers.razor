@@ -1,0 +1,250 @@
+@page "/finance/sheet-offers"
+@attribute [Authorize]
+@inject SheetOfferService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Navigation
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("sheetOffers.pageTitle") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("sheetOffers.kicker")</div>
+            <h1 class="page__title">@Loc.T("sheetOffers.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("sheetOffers.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("sheetOffers.noAccess")</div>
+    }
+    else
+    {
+        <section class="kpis">
+            <div class="kpi kpi--ink">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.total")</span>
+                <span class="kpi__value">@(loading && total == 0 ? "…" : total.ToString("N0"))</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.showing")</span>
+                <span class="kpi__value">@(total == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.page")</span>
+                <span class="kpi__value">@pageNumber<span class="kpi__sub">/@(totalPages == 0 ? 1 : totalPages)</span></span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.perPage")</span>
+                <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeChanged">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">@SearchCaption</span>
+                <div class="toolbar">
+                    @if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearSearch">@Loc.T("sheetOffers.clear")</button>
+                    }
+                    <div class="searchbox">
+                        <InputText @bind-Value="search" class="input input--sm mono" placeholder="@Loc.T("sheetOffers.search")"
+                                   @onkeydown="OnSearchKey" />
+                        <button type="button" class="btn btn--sm" @onclick="() => GoToAsync(1)">@Loc.T("sheetOffers.go")</button>
+                    </div>
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <table class="table table--skeleton" aria-hidden="true">
+                    <thead><tr><th style="width:52px"></th><th>@Loc.T("sheetOffers.thCode")</th><th>@Loc.T("sheetOffers.thCustomer")</th><th>@Loc.T("sheetOffers.thDate")</th><th>@Loc.T("sheetOffers.thTotal")</th><th style="width:210px"></th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < Math.Min(pageSize, 12); i++)
+                        {
+                            <tr class="skel-row">
+                                <td><span class="skel skel--text" style="width:70%"></span></td>
+                                <td><span class="skel skel--text" style="width:@(60 + (i * 17) % 35)%"></span></td>
+                                <td><span class="skel skel--text" style="width:@(50 + (i * 23) % 40)%"></span></td>
+                                <td><span class="skel skel--text" style="width:@(55 + (i * 13) % 40)%"></span></td>
+                                <td><span class="skel skel--text" style="width:60%"></span></td>
+                                <td><span class="skel skel--text" style="width:80%"></span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty empty--rich">
+                    <div class="empty__icon mono">[]</div>
+                    <div class="empty__title">@Loc.T("sheetOffers.noOffers")</div>
+                    <div class="empty__hint">
+                        @(string.IsNullOrWhiteSpace(search)
+                            ? Loc.T("sheetOffers.ledgerEmpty")
+                            : Loc.T("sheetOffers.noMatch", search))
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        <button type="button" class="btn btn--sm" @onclick="ClearSearch">@Loc.T("sheetOffers.clearFilter")</button>
+                    }
+                    else if (CanCreate)
+                    {
+                        <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("sheetOffers.new")</button>
+                    }
+                </div>
+            }
+            else
+            {
+                <table class="table table--center">
+                    <thead>
+                        <tr>
+                            <th>@Loc.T("sheetOffers.thCode")</th>
+                            <th>@Loc.T("sheetOffers.thEntity")</th>
+                            <th>@Loc.T("sheetOffers.thCustomer")</th>
+                            <th>@Loc.T("sheetOffers.thDate")</th>
+                            <th>@Loc.T("sheetOffers.thTotal")</th>
+                            <th style="width:210px">@Loc.T("sheetOffers.thActions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in items)
+                        {
+                            <tr class="row--clickable" @onclick="() => OpenDetails(o.Id)">
+                                <td class="mono"><b>@o.Code</b></td>
+                                <td class="cell-trunc" title="@o.Entity">@o.Entity</td>
+                                <td class="cell-trunc" title="@o.CustomerName">@o.CustomerName</td>
+                                <td class="mono">@o.Date.ToString("dd MMM yyyy")</td>
+                                <td class="mono">@o.TotalPriceIncVAT.ToString("N2")</td>
+                                <td class="actions">
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(o.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
+                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(o.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(o)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@total" TotalPages="@totalPages"
+                       OnPageChanged="GoToAsync" />
+            }
+        </section>
+    }
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<SheetOfferDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private int pageNumber = 1;
+    private int pageSize = 25;
+    private int total;
+    private int totalPages;
+
+    private int firstRow => total == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
+    private int lastRow => Math.Min(pageNumber * pageSize, total);
+    private string SearchCaption => string.IsNullOrWhiteSpace(search)
+        ? Loc.T("sheetOffers.records", total)
+        : Loc.T("sheetOffers.filtered", search.Trim());
+
+    private bool CanView => Easy("Finance.SheetOffers.View");
+    private bool CanCreate => Easy("Finance.SheetOffers.Create");
+    private bool CanUpdate => Easy("Finance.SheetOffers.Update");
+    private bool CanDelete => Easy("Finance.SheetOffers.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize);
+            items = result?.Items ?? new();
+            total = result?.TotalCount ?? 0;
+            totalPages = result?.TotalPages ?? 0;
+
+            if (items.Count == 0 && pageNumber > 1)
+            {
+                pageNumber = 1;
+                await LoadAsync();
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task GoToAsync(int target)
+    {
+        if (target == pageNumber && !loading && items.Count > 0) { return; }
+        pageNumber = target;
+        await LoadAsync();
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size)) pageSize = size;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await GoToAsync(1);
+    }
+
+    private async Task ClearSearch()
+    {
+        search = string.Empty;
+        pageNumber = 1;
+        await LoadAsync();
+    }
+
+    private void OpenCreate() { if (!CanCreate) return; Navigation.NavigateTo("/finance/sheet-offers/new"); }
+
+    private void OpenEdit(Guid id) { if (!CanUpdate) return; Navigation.NavigateTo($"/finance/sheet-offers/{id}/edit"); }
+
+    private void OpenDetails(Guid id) => Navigation.NavigateTo($"/finance/sheet-offers/{id}");
+
+    private Task AskDelete(SheetOfferDto o)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("sheetOffers.deleteTitle"), Loc.T("sheetOffers.deleteConfirm", o.Code), async () =>
+        {
+            try
+            {
+                await Api.DeleteAsync(o.Id);
+                status.Success(Loc.T("sheetOffers.deleted"));
+
+                if (items.Count == 1 && pageNumber > 1) pageNumber--;
+                await LoadAsync();
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
+}

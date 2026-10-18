@@ -18,6 +18,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                 WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
                 SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItemDto
                 {
+                    ProductId = i.ProductId,
                     ProductName = i.Product.Name,
                     Quantity = i.Quantity,
                     Price = i.Price,

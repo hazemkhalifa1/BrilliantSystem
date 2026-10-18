@@ -13,7 +13,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
             RuleFor(x => x.Code)
                 .NotEmpty();
 
-            RuleFor(x => x.CustomerId)
+            RuleFor(x => x.ProjectId)
                 .NotEmpty();
 
             RuleFor(x => x.TechEngineerId)

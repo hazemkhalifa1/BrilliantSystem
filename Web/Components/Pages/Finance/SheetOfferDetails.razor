@@ -1,0 +1,212 @@
+@page "/finance/sheet-offers/{Id:guid}"
+@attribute [Authorize]
+@inject SheetOfferService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("sheetOffers.detailsTitle") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("sheetOffers.kicker")</div>
+            <h1 class="page__title">@(offer is null ? Loc.T("sheetOffers.detailsTitle") : offer.Code)</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("sheetOffers.back")</button>
+            @if (CanUpdate && offer is not null)
+            {
+                <button type="button" class="btn btn--blue" @onclick="Edit">@Loc.T("common.edit")</button>
+            }
+            @if (CanDelete && offer is not null)
+            {
+                <button type="button" class="btn btn--danger" @onclick="AskDelete">@Loc.T("common.delete")</button>
+            }
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("sheetOffers.noAccess")</div>
+    }
+    else if (loading)
+    {
+        <div class="empty mono">@Loc.T("sheetOffers.loading")</div>
+    }
+    else if (offer is null)
+    {
+        <div class="empty empty--rich">
+            <div class="empty__title">@Loc.T("sheetOffers.notFound")</div>
+            <div class="empty__hint">@Loc.T("sheetOffers.notFoundHint")</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">@Loc.T("sheetOffers.back")</button>
+        </div>
+    }
+    else
+    {
+        <section class="kpis">
+            <div class="kpi kpi--ink">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.totalExVat")</span>
+                <span class="kpi__value">@offer.TotalPriceExVAT.ToString("N2")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.vat")</span>
+                <span class="kpi__value">@offer.VAT14.ToString("N2")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.totalIncVat")</span>
+                <span class="kpi__value">@offer.TotalPriceIncVAT.ToString("N2")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("sheetOffers.areas")</span>
+                <span class="kpi__value">@offer.SheetOfferAreaDtos.Count</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("sheetOffers.headerSection")</span></div>
+            <div style="padding:16px;">
+                <div class="form form--inline">
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.entity")</label><div class="mono">@offer.Entity</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.code")</label><div class="mono">@offer.Code</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.attentionTo")</label><div class="mono">@offer.AttentionTo</div></div>
+                    <div class="field"><label class="label">@Loc.T("sheetOffers.date")</label><div class="mono">@offer.Date.ToString("dd MMM yyyy")</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.customer")</label><div>@offer.CustomerName</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.techEngineer")</label><div>@offer.TechEngineerName</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.generalManager")</label><div>@offer.GeneralManagerName</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.warranty")</label><div>@offer.Warranty</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.payments")</label><div>@offer.Payments</div></div>
+                    <div class="field"><label class="label">@Loc.T("sheetOffers.installationDate")</label><div class="mono">@offer.InstallationDate.ToString("dd MMM yyyy")</div></div>
+                    <div class="field"><label class="label">@Loc.T("sheetOffers.supplyDate")</label><div class="mono">@offer.SupplyDate.ToString("dd MMM yyyy")</div></div>
+                    <div class="field"><label class="label">@Loc.T("sheetOffers.offerValidity")</label><div class="mono">@offer.OfferValidity.ToString("dd MMM yyyy")</div></div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(offer.Note))
+                {
+                    <div class="field field--wide" style="margin-top:12px;">
+                        <label class="label">@Loc.T("sheetOffers.note")</label>
+                        <div>@offer.Note</div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        @if (offer.SheetOfferAreaDtos.Count == 0)
+        {
+            <div class="empty mono">@Loc.T("sheetOffers.noAreas")</div>
+        }
+        else
+        {
+            @foreach (var area in offer.SheetOfferAreaDtos)
+            {
+                <section class="panel">
+                    <div class="panel__head panel__head--filters">
+                        <span class="mono">@area.AreaName</span>
+                        <span class="mono muted">
+                            @Loc.T("sheetOffers.supply"): @area.Supply
+                            @if (area.WithIsolationsAndInstallations)
+                            {
+                                <text> // @Loc.T("sheetOffers.withIsolations")</text>
+                            }
+                        </span>
+                    </div>
+                    <div style="padding:10px 0 0;">
+                        @if (area.SheetOfferAreaItemDtos.Count == 0)
+                        {
+                            <div class="empty mono" style="padding:12px;">@Loc.T("sheetOffers.noItems")</div>
+                        }
+                        else
+                        {
+                            <div class="table-wrap">
+                                <table class="table table--center">
+                                    <thead>
+                                        <tr>
+                                            <th>@Loc.T("sheetOffers.product")</th>
+                                            <th style="width:120px">@Loc.T("sheetOffers.quantity")</th>
+                                            <th style="width:140px">@Loc.T("sheetOffers.price")</th>
+                                            <th style="width:120px">@Loc.T("sheetOffers.units")</th>
+                                            <th style="width:150px">@Loc.T("sheetOffers.lineTotalLabel")</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in area.SheetOfferAreaItemDtos)
+                                        {
+                                            <tr>
+                                                <td>@item.ProductName</td>
+                                                <td class="mono">@item.Quantity.ToString("N2")</td>
+                                                <td class="mono">@item.Price.ToString("N2")</td>
+                                                <td class="mono">@item.Units</td>
+                                                <td class="mono">@item.TotalPrice.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="ao-total">
+                                <div class="ao-total__cell ao-total__cell--push">
+                                    <span class="ao-total__label">@Loc.T("sheetOffers.areaTotalLabel")</span>
+                                    <span class="ao-total__value mono">@AreaSubtotal(area).ToString("N2")</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        }
+    }
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private SheetOfferDto? offer;
+    private bool loading = true;
+
+    private bool CanView => Easy("Finance.SheetOffers.View");
+    private bool CanUpdate => Easy("Finance.SheetOffers.Update");
+    private bool CanDelete => Easy("Finance.SheetOffers.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try { offer = await Api.GetByIdAsync(Id); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private static decimal AreaSubtotal(SheetOfferAreaDto a) => a.SheetOfferAreaItemDtos.Sum(i => i.TotalPrice);
+
+    private void Back() => Nav.NavigateTo("/finance/sheet-offers");
+
+    private void Edit() => Nav.NavigateTo($"/finance/sheet-offers/{Id}/edit");
+
+    private Task AskDelete()
+    {
+        if (!CanDelete || offer is null) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("sheetOffers.deleteTitle"), Loc.T("sheetOffers.deleteConfirm", offer.Code), async () =>
+        {
+            try
+            {
+                await Api.DeleteAsync(offer.Id);
+                status.Success(Loc.T("sheetOffers.deleted"));
+                Nav.NavigateTo("/finance/sheet-offers");
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
+}

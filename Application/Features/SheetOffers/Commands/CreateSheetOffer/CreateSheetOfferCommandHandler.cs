@@ -2,6 +2,7 @@ using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.SheetOffers.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetOffer
@@ -31,7 +32,11 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                 throw new Exception("Failed to create SheetOffer");
             }
 
-            return SheetOfferDto.ToDto.Compile()(entity);
+            return await _unitOfWork.Repository<SheetOffer>()
+                .Query(s => s.Id == entity.Id)
+                .Select(SheetOfferDto.ToDto)
+                .FirstOrDefaultAsync(cancellationToken)
+                ?? throw new Exception("Failed to load created SheetOffer");
         }
     }
 }

@@ -12,10 +12,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .WithOne(t => t.Customer)
                    .HasForeignKey(t => t.CustomerId)
                    .OnDelete(DeleteBehavior.Cascade);
-            builder.HasMany(c => c.SheetOffers)
-                   .WithOne(s => s.Customer)
-                   .HasForeignKey(s => s.CustomerId)
-                   .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

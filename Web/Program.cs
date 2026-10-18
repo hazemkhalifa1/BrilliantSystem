@@ -120,6 +120,7 @@ builder.Services.AddScoped<BankService>();
 builder.Services.AddScoped<BankAccountService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<SheetOfferService>();
 builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<AccountsService>();
 builder.Services.AddScoped<NotificationService>();
