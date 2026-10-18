@@ -147,7 +147,7 @@ namespace BrilliantSystem.Infrastructure.Services
                 AttendanceDailyStatus status;
                 if (!timeOut.HasValue)
                 {
-                    status = AttendanceDailyStatus.MissingPunch;
+                    status = AttendanceDailyStatus.CheckedIn;
                 }
                 else
                 {
@@ -160,11 +160,11 @@ namespace BrilliantSystem.Infrastructure.Services
 
                     status = TimeOnly.FromDateTime(timeOut.Value) < endTime.AddMinutes(-shift.EarlyGracePeriod)
                         ? lateTime > TimeSpan.Zero ?
-                            AttendanceDailyStatus.LateAndEarlyOut :
-                            AttendanceDailyStatus.EarlyOut
+                            AttendanceDailyStatus.LateAndEarlyLeave :
+                            AttendanceDailyStatus.EarlyLeave
                         : lateTime > TimeSpan.Zero ?
-                        AttendanceDailyStatus.Late :
-                        AttendanceDailyStatus.Present;
+                        AttendanceDailyStatus.LateArrival :
+                        AttendanceDailyStatus.OnTime;
                 }
 
                 // ===== 4) Update أو Insert =====
@@ -186,7 +186,8 @@ namespace BrilliantSystem.Infrastructure.Services
                         TimeOut = timeOut,
                         TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero,
                         Status = status,
-                        CreatedAt = DateTime.Now
+                        CreatedAt = DateTime.Now,
+                        Notes = $"Auto-generated from ZKTeco logs on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
                     }, cancellationToken);
                 }
             }

@@ -1,0 +1,351 @@
+@page "/finance/projects/{Id:guid}"
+@attribute [Authorize]
+@inject ProjectService Api
+@inject CustomerService Customers
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Navigation
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("projects.detailsTitle") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("projects.kicker")</div>
+            <h1 class="page__title">@(project is null ? Loc.T("projects.detailsTitle") : project.Name)</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("projects.back")</button>
+            @if (CanUpdate && project is not null)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenEdit">@Loc.T("common.edit")</button>
+            }
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("projects.noAccess")</div>
+    }
+    else if (loading)
+    {
+        <div class="empty mono">@Loc.T("projects.loading")</div>
+    }
+    else if (project is null)
+    {
+        <div class="empty empty--rich">
+            <div class="empty__title">@Loc.T("projects.notFound")</div>
+            <div class="empty__hint">@Loc.T("projects.notFoundHint")</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">@Loc.T("projects.back")</button>
+        </div>
+    }
+    else
+    {
+        <section class="kpis">
+            <div class="kpi kpi--ink">
+                <span class="kpi__label mono">@Loc.T("projects.kpiNum")</span>
+                <span class="kpi__value">@project.ProjectNum</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("projects.customer")</span>
+                <span class="kpi__value" style="font-size:16px">@project.CustomerName</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("projects.attachments")</span>
+                <span class="kpi__value">@project.ProjectFiles.Count</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("projects.description")</span></div>
+            <div class="empty" style="padding:16px; text-align:left">
+                @(string.IsNullOrWhiteSpace(project.Description) ? Loc.T("projects.noDescription") : project.Description)
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("projects.attachments")</span></div>
+            <div style="padding:16px">
+                @if (project.ProjectFiles.Count == 0)
+                {
+                    <div class="muted mono">@Loc.T("projects.noFiles")</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th style="width:52px">#</th>
+                                    <th>@Loc.T("projects.fileName")</th>
+                                    <th style="width:210px">@Loc.T("projects.thActions")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (f, idx) in project.ProjectFiles.Select((x, i) => (x, i)))
+                                {
+                                    <tr>
+                                        <td class="mono rownum">@(idx + 1)</td>
+                                        <td class="mono">@f.FileName</td>
+                                        <td class="actions">
+                                            <a class="btn btn--ghost btn--sm" style="text-decoration:none;" href="@FileUrl(f.Url)" target="_blank" rel="noopener">@Loc.T("common.view")</a>
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveFileAsync(f)">@Loc.T("common.delete")</button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (CanUpdate)
+                {
+                    <div style="margin-top:12px">
+                        <InputFile class="input" OnChange="OnFilesSelected" multiple />
+                        @if (selectedFiles.Count > 0)
+                        {
+                            <div class="muted mono file-picker__count">@Loc.T("projects.filesSelected", selectedFiles.Count)</div>
+                            <ul class="file-list">
+                                @for (var i = 0; i < selectedFiles.Count; i++)
+                                {
+                                    var idx = i;
+                                    <li class="file-list__row">
+                                        <span class="file-list__name">@selectedFiles[idx].Name</span>
+                                        <span class="muted mono">@FormatSize(selectedFiles[idx].Size)</span>
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => selectedFiles.RemoveAt(idx)">×</button>
+                                    </li>
+                                }
+                            </ul>
+                            <button type="button" class="btn btn--primary btn--sm" @onclick="UploadAsync" disabled="@uploading">
+                                @(uploading ? Loc.T("projects.uploading") : Loc.T("projects.upload"))
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@if (editing is not null)
+{
+    <div class="modal-backdrop" @onclick="CloseEditor">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">@Loc.T("projects.editTitle")</span>
+                <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+            </div>
+            <div class="modal__body">
+                @if (!string.IsNullOrWhiteSpace(formError))
+                {
+                    <div class="form__alert form__alert--error">
+                        <span class="form__alert-icon">!</span>
+                        <span class="form__alert-msg">@formError</span>
+                        <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                    </div>
+                }
+                <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                    <DataAnnotationsValidator />
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("projects.name") *</label>
+                        <InputText @bind-Value="editing.Name" class="input" />
+                        <ValidationMessage For="() => editing.Name" class="field__error" />
+                    </div>
+                    <div class="field field--grow">
+                        <label class="label">@Loc.T("projects.customer") *</label>
+                        <SearchableSelect TItem="CustomerNameDto"
+                                          Items="customerOptions"
+                                          IdOf="IdOfCustomer"
+                                          LabelOf="LabelCustomer"
+                                          @bind-Value="editing.CustomerId"
+                                          Placeholder="@Loc.T("projects.selectCustomer")"
+                                          EmptyText="@Loc.T("projects.noCustomers")" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">@Loc.T("projects.description")</label>
+                        <textarea class="input" rows="2" placeholder="@Loc.T("projects.descriptionPh")" @bind="editing.Description"></textarea>
+                    </div>
+                    <div class="form__actions">
+                        <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                        <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private ProjectDto? project;
+    private bool loading = true;
+
+    private readonly List<CustomerNameDto> customerOptions = new();
+    private readonly List<IBrowserFile> selectedFiles = new();
+    private bool uploading;
+
+    private ProjectForm? editing;
+    private string? formError;
+
+    private bool CanView => Easy("Finance.Projects.View");
+    private bool CanUpdate => Easy("Finance.Projects.Update");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadCustomersAsync();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try { project = await Api.GetByIdAsync(Id); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task LoadCustomersAsync()
+    {
+        try
+        {
+            var customers = await Customers.GetNamesAsync();
+            customerOptions.Clear();
+            customerOptions.AddRange(customers ?? new List<CustomerNameDto>());
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private static Guid IdOfCustomer(CustomerNameDto c) => c.Id;
+    private static string LabelCustomer(CustomerNameDto c) => c.Name;
+
+    private void OpenEdit()
+    {
+        if (!CanUpdate || project is null) return;
+        formError = null;
+        editing = new ProjectForm
+        {
+            Name = project.Name,
+            Description = project.Description,
+            CustomerId = project.CustomerId
+        };
+    }
+
+    private void CloseEditor() { editing = null; formError = null; }
+
+    private async Task Save()
+    {
+        if (editing is null || project is null) return;
+        formError = null;
+
+        if (editing.CustomerId is null || editing.CustomerId == Guid.Empty)
+        {
+            formError = Loc.T("projects.customerRequired");
+            return;
+        }
+
+        var req = new ProjectSaveRequest
+        {
+            Name = editing.Name,
+            Description = editing.Description ?? string.Empty,
+            CustomerId = editing.CustomerId.Value
+        };
+        try
+        {
+            await Api.UpdateAsync(project.Id, req);
+            status.Success(Loc.T("projects.updated"));
+            editing = null;
+            await LoadAsync();
+        }
+        catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
+    }
+
+    private void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        selectedFiles.Clear();
+        selectedFiles.AddRange(e.GetMultipleFiles(20));
+    }
+
+    private async Task UploadAsync()
+    {
+        if (project is null || selectedFiles.Count == 0) return;
+        var payload = new List<ProjectUploadFile>();
+        uploading = true;
+        try
+        {
+            foreach (var f in selectedFiles)
+            {
+                // Buffer the browser file fully before sending (see Projects.razor):
+                // avoids HTTP backpressure stalling the circuit file stream.
+                var buffer = new MemoryStream();
+                await using (var stream = f.OpenReadStream(maxAllowedSize: 52_428_800))
+                    await stream.CopyToAsync(buffer);
+                buffer.Position = 0;
+
+                payload.Add(new ProjectUploadFile(
+                    f.Name,
+                    string.IsNullOrWhiteSpace(f.ContentType) ? "application/octet-stream" : f.ContentType,
+                    buffer));
+            }
+            await Api.AddFilesAsync(project.Id, payload);
+            status.Success(Loc.T("projects.filesUploaded"));
+            selectedFiles.Clear();
+            await LoadAsync();
+        }
+        catch (Exception ex) { status.Error($"{Loc.T("projects.uploadFailed")} {ex.Message}"); }
+        finally
+        {
+            foreach (var p in payload) p.Content.Dispose();
+            uploading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RemoveFileAsync(ProjectFileDto f)
+    {
+        if (!CanUpdate || project is null) return;
+        try
+        {
+            await Api.DeleteFileAsync(project.Id, f.Id);
+            project.ProjectFiles.RemoveAll(x => x.Id == f.Id);
+            status.Success(Loc.T("projects.fileDeleted"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private string FileUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return "#";
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
+        return Api.FileOrigin.TrimEnd('/') + url;
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        string[] units = { "B", "KB", "MB", "GB" };
+        double size = bytes; var u = 0;
+        while (size >= 1024 && u < units.Length - 1) { size /= 1024; u++; }
+        return $"{size:0.#} {units[u]}";
+    }
+
+    private void Back() => Navigation.NavigateTo("/finance/projects");
+
+    private sealed class ProjectForm
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public Guid? CustomerId { get; set; }
+    }
+}

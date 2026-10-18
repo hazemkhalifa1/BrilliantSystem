@@ -58,7 +58,8 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Upd
                             Id = itm.OrderItemId,
                             ProductId = itm.ProductId,
                             WarehouseId = itm.WarehouseId,
-                            Quantity = itm.Quantity
+                            Quantity = itm.Quantity,
+                            Price = itm.Price
                         };
                         releaseOrder.OrderItems.Add(newOrderItem);
                     }
@@ -67,6 +68,8 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Upd
                         orderItem.ProductId = orderItem.ProductId != itm.ProductId ? itm.ProductId : orderItem.ProductId;
                         orderItem.WarehouseId = orderItem.WarehouseId != itm.WarehouseId ? itm.WarehouseId : orderItem.WarehouseId;
                         orderItem.Quantity = orderItem.Quantity != itm.Quantity ? itm.Quantity : orderItem.Quantity;
+                        orderItem.Price = orderItem.Price != itm.Price ? itm.Price : orderItem.Price;
+
                     }
                 }
 

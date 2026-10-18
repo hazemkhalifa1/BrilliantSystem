@@ -37,6 +37,11 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents(o =>
     {
         o.DetailedErrors = builder.Environment.IsDevelopment();
+        // Files are streamed to the server over the Blazor circuit. The framework
+        // aborts the stream ("Did not receive any data in the allotted time") if a
+        // file chunk doesn't arrive within JSInteropDefaultCallTimeout (1 min by
+        // default). Give slow / large uploads a realistic window.
+        o.JSInteropDefaultCallTimeout = TimeSpan.FromMinutes(10);
     });
 
 // ---- Session / Auth ----

@@ -34,6 +34,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Dtos
                      {
                          Id = item.Id,
                          ProductId = item.ProductId,
+                         Price = item.Price,
                          WarehouseId = item.WarehouseId != null ? item.WarehouseId.Value : Guid.Empty,
                          Quantity = item.Quantity,
                          ProductName = item.Product.Name ?? string.Empty,

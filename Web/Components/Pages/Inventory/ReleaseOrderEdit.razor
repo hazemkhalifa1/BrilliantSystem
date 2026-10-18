@@ -301,7 +301,7 @@
                 Price = l.Price
             }).ToList();
 
-            var ok = await Api.UpdateItemsAsync(Id, releaseDate, projectId!.Value, items);
+            var ok = await Api.UpdateItemsAsync(order.Id, releaseDate, projectId!.Value, items);
             if (ok)
             {
                 status.Success(Loc.T("roEdit.saved"));

@@ -1,0 +1,8 @@
+@inject LocalizationService Loc
+<span class="badge @AttendanceStatus.BadgeClass(Status) mono">@Loc.T(AttendanceStatus.LabelKey(Status))</span>
+
+@code {
+    [Parameter] public int Status { get; set; }
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+}

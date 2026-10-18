@@ -3,6 +3,7 @@
 @inject ProjectService Api
 @inject CustomerService Customers
 @inject CustomAuthStateProvider AuthState
+@inject NavigationManager Navigation
 @inject LocalizationService Loc
 
 <PageTitle>@Loc.T("projects.pageTitle") // Brilliant System</PageTitle>
@@ -157,7 +158,7 @@
         @if (loading)
         {
             <table class="table table--skeleton" aria-hidden="true">
-                <thead><tr><th style="width:52px"></th><th>@Loc.T("projects.thProject")</th><th>@Loc.T("projects.thCustomer")</th><th>@Loc.T("projects.thDescription")</th><th style="width:130px"></th></tr></thead>
+                <thead><tr><th style="width:52px"></th><th>@Loc.T("projects.thProject")</th><th>@Loc.T("projects.thCustomer")</th><th>@Loc.T("projects.thDescription")</th><th style="width:210px"></th></tr></thead>
                 <tbody>
                     @for (var i = 0; i < Math.Min(pageSize, 12); i++)
                     {
@@ -201,14 +202,14 @@
                         <th>@Loc.T("projects.thProject")</th>
                         <th>@Loc.T("projects.thCustomer")</th>
                         <th>@Loc.T("projects.thDescription")</th>
-                        @if (CanUpdate || CanDelete){<th style="width:130px">@Loc.T("projects.thActions")</th>}
+                        <th style="width:210px">@Loc.T("projects.thActions")</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var (p, idx) in items.Select((x, i) => (x, i)))
                     {
                         var rowNumber = (pageNumber - 1) * pageSize + idx + 1;
-                        <tr>
+                        <tr class="row--clickable" @onclick="() => OpenDetails(p.Id)">
                             <td class="mono rownum">@p.ProjectNum</td>
                             <td>
                                 <div class="cust-cell">
@@ -218,13 +219,11 @@
                             </td>
                             <td class="cell-trunc" title="@p.CustomerName">@p.CustomerName</td>
                             <td class="cell-trunc" title="@p.Description">@p.Description</td>
-                            @if (CanUpdate || CanDelete)
-                            {
-                                <td class="actions">
-                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)">@Loc.T("common.edit")</button>}
-                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)">@Loc.T("common.delete")</button>}
-                                </td>
-                            }
+                            <td class="actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(p.Id)" @onclick:stopPropagation="true">@Loc.T("projects.details")</button>
+                                @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
+                                @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -386,10 +385,13 @@
                 ? await Api.UpdateAsync(editing.Id, req)
                 : await Api.CreateAsync(req);
 
+            var filesOk = true;
             if (selectedFiles.Count > 0 && saved is not null)
-                await UploadSelectedAsync(saved.Id);
+                filesOk = await UploadSelectedAsync(saved.Id);
 
-            status.Success(isEdit ? Loc.T("projects.updated") : Loc.T("projects.created"));
+            if (filesOk)
+                status.Success(isEdit ? Loc.T("projects.updated") : Loc.T("projects.created"));
+
             selectedFiles.Clear();
             editing = null; formError = null;
             await LoadAsync();
@@ -397,21 +399,36 @@
         catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
     }
 
-    private async Task UploadSelectedAsync(Guid projectId)
+    private async Task<bool> UploadSelectedAsync(Guid projectId)
     {
         var payload = new List<ProjectUploadFile>();
         try
         {
             foreach (var f in selectedFiles)
             {
-                var stream = f.OpenReadStream(maxAllowedSize: 52_428_800);
+                // Read the browser file fully into memory first. Reading it straight
+                // into the outbound HTTP request leaves gaps between chunks (HTTP
+                // backpressure) that make the circuit abort the stream.
+                var buffer = new MemoryStream();
+                await using (var stream = f.OpenReadStream(maxAllowedSize: 52_428_800))
+                    await stream.CopyToAsync(buffer);
+                buffer.Position = 0;
+
                 payload.Add(new ProjectUploadFile(
                     f.Name,
                     string.IsNullOrWhiteSpace(f.ContentType) ? "application/octet-stream" : f.ContentType,
-                    stream));
+                    buffer));
             }
             await Api.AddFilesAsync(projectId, payload);
             status.Success(Loc.T("projects.filesUploaded"));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // Never let an upload failure kill the circuit or hide the fact that
+            // the project itself was saved.
+            status.Error($"{Loc.T("projects.uploadFailed")} {ex.Message}");
+            return false;
         }
         finally
         {
@@ -462,6 +479,8 @@
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
     }
+
+    private void OpenDetails(Guid id) => Navigation.NavigateTo($"/finance/projects/{id}");
 
     private void CloseEditor() { editing = null; formError = null; selectedFiles.Clear(); }
 

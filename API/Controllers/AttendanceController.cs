@@ -1,5 +1,6 @@
 ﻿using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogById;
 using BrilliantSystem.Application.Features.Attendance.Dtos;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttendance;
@@ -48,6 +49,15 @@ namespace BrilliantSystem.Api.Controllers
             };
             var result = await Mediator.Send(query);
             return Ok(ApiResponse<PagedResult<DalyAttendanceLogDto>>.SuccessResult(result));
+        }
+
+        [HttpPut("EditDailyLog")]
+        [Authorize(Policy = Permissions.Attendance.Update)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> EditDailyLog(EditDailyLogByIdCommand command)
+        {
+            var result = await Mediator.Send(command);
+            return Ok(ApiResponse<bool>.SuccessResult(result));
         }
     }
 }

@@ -44,13 +44,15 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs
                 .Take(currentPageSize)
                 .Select(x => new DalyAttendanceLogDto
                 {
+                    Id = x.Id,
                     EmployeeCode = x.EmployeeCode,
                     EmployeeName = x.Employee.Name,
                     Date = x.Date,
                     TimeIn = x.TimeIn,
                     TotalLate = x.TotalLate,
                     TimeOut = x.TimeOut,
-                    Status = x.Status
+                    Status = x.Status,
+                    Notes = x.Notes
                 })
                 .ToListAsync(cancellationToken);
 

@@ -73,6 +73,7 @@
                                 <th>@Loc.T("attendance.thTimeOut")</th>
                                 <th>@Loc.T("attendance.thLate")</th>
                                 <th>@Loc.T("attendance.thStatus")</th>
+                                <th>@Loc.T("attendance.thNotes")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -89,8 +90,9 @@
                                     <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
                                     <td class="mono">@(TimeSpan.Parse(log.TotalLate.ToString()).ToString(@"hh\:mm\:ss"))</td>
                                     <td>
-                                        <span class="badge @BadgeClass(log.Status) mono">@StatusText(log.Status)</span>
+                                        <AttendanceStatusBadge Status="log.Status" />
                                     </td>
+                                    <td class="mono">@log.Notes</td>
                                 </tr>
                             }
                         </tbody>
@@ -219,19 +221,4 @@
         await LoadAsync();
     }
 
-    private static string BadgeClass(int status) => status switch
-    {
-        1 => "badge--blue",
-        2 => "badge--amber",
-        _ => "badge--red"
-    };
-
-    private string StatusText(int status) => status switch
-    {
-        1 => Loc.T("attendance.present"),
-        2 => Loc.T("attendance.missing"),
-        3 => Loc.T("attendance.late"),
-        4 => Loc.T("attendance.lateAndEarlyOut"),
-        _ => Loc.T("attendance.earlyOut")
-    };
 }

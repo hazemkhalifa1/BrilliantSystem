@@ -32,10 +32,10 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveR
             var totalCount = await query.CountAsync(cancellationToken);
 
             var leaveRecords = await query.AsNoTracking()
+               .OrderByDescending(lr => lr.LeaveDate)
                .Skip((request.Page - 1) * request.PageSize)
                .Take(request.PageSize)
                .Select(LeaveRecordDto.ToDto)
-               .OrderByDescending(lr => lr.LeaveDate)
                .ToListAsync(cancellationToken);
 
             return new PagedResult<LeaveRecordDto>

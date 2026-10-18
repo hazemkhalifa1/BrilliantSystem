@@ -28,5 +28,7 @@ namespace BrilliantSystem.Domain.Enums
         MI,
         [Display(Name = "Haj")]
         J,
+        [Display(Name = "Compensatory")]
+        CO,
     }
 }

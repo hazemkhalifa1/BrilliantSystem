@@ -1,4 +1,5 @@
 ﻿@page "/hr/leaves"
+@using System.ComponentModel.DataAnnotations
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
@@ -144,7 +145,7 @@
         (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
         (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
         (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
-        (10, "MILITARY"), (11, "HAJ")
+        (10, "MILITARY"), (11, "HAJ"), (12, "COMPENSATORY")
     };
 
     private List<LeaveRecordDto> items = new();
@@ -270,8 +271,8 @@
         public DateOnly LeaveDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public DateOnly ToDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public int Reason { get; set; }
-        [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
-        public int Days { get; set; }
+        [Range(0.5, 364.99, ErrorMessage = "Days must be between 0.5 and 365.")]
+        public decimal Days { get; set; }
         public string Notes { get; set; } = string.Empty;
     }
 

@@ -13,7 +13,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Dtos
         public DateOnly ToDate { get; set; }
         public string Reason { get; set; } = string.Empty;
         public RequestStatus Stutas { get; set; }
-        public int Days { get; set; }
+        public decimal Days { get; set; }
         public string Notes { get; set; } = string.Empty;
         public string EmployeeName { get; set; } = string.Empty;
 

@@ -125,8 +125,8 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                 var totalPrice = releaseOrder.OrderItems.Sum(i => i.Quantity * i.Price);
 
                 var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow),
-                                                      $"ReleaseOrder {releaseOrder.Id} accepted",
-                                                      JournalEntrySource.AddOrder,
+                                                      $"{requestEntity.Description} ,ReleaseOrder {releaseOrder.Id} accepted",
+                                                      JournalEntrySource.ReleaseOrder,
                                                       request.UserId,
                                                       releaseOrder.ReleaseOrderNum,
                                                       releaseOrder.RequestId);
@@ -166,6 +166,8 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
 
                 jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, requestEntity.Description);
                 customerAccount.TotalDr += totalPrice.Value;
+
+                await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
 
                 var updateResult = await _unitOfWork.CompleteAsync(cancellationToken);
                 if (updateResult <= 0)

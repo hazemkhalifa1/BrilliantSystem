@@ -72,7 +72,7 @@
                                 <td class="actions align-r">
                                     @if (o.Status is 0 && CanEdit)
                                     {
-                                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => Edit(o.Id)">@Loc.T("roList.edit")</button>
+                                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => Edit(o.RequestId)">@Loc.T("roList.edit")</button>
                                     }
                                     @if (o.Status is 0 && CanCancel)
                                     {

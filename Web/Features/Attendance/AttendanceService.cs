@@ -53,4 +53,7 @@ public class AttendanceService(ApiClient api)
 
     public Task<PagedDto<DailyAttendanceDto>?> GetTodayAsync(int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<PagedDto<DailyAttendanceDto>>($"Attendance/GetToday?page={page}&pageSize={pageSize}", ct);
+
+    public Task<bool> EditDailyLogAsync(EditDailyLogRequest req, CancellationToken ct = default)
+        => api.PutAsync<EditDailyLogRequest, bool>("Attendance/EditDailyLog", req, ct);
 }

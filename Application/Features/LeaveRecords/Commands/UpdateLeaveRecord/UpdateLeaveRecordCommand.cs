@@ -11,7 +11,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeave
         public DateOnly LeaveDate { get; set; }
         public DateOnly ToDate { get; set; }
         public LeaveReason Reason { get; set; }
-        public int Days { get; set; }
+        public decimal Days { get; set; }
         public string Notes { get; set; } = string.Empty;
         public Guid EmployeeId { get; set; }
 

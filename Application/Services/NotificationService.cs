@@ -92,7 +92,6 @@ public sealed class NotificationService : INotificationService
 
     public ValueTask DisposeAsync()
     {
-        _unitOfWork.DisposeAsync();
         _userManager.Dispose();
         return ValueTask.CompletedTask;
     }

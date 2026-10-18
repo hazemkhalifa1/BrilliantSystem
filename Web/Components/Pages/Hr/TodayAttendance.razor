@@ -52,6 +52,7 @@
                                 <th>@Loc.T("attendance.thTimeOut")</th>
                                 <th>@Loc.T("attendance.thLate")</th>
                                 <th>@Loc.T("attendance.thStatus")</th>
+                                <th>@Loc.T("attendance.thNotes")</th>
                                 <th>&nbsp;</th>
                             </tr>
                         </thead>
@@ -65,12 +66,17 @@
                                     <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
                                     <td class="mono">@(TimeSpan.Parse(log.TotalLate.ToString()).ToString(@"hh\:mm\:ss"))</td>
                                     <td>
-                                        <span class="badge @TodayBadgeClass(log.Status) mono">@TodayStatusText(log.Status)</span>
+                                        <AttendanceStatusBadge Status="log.Status" />
                                     </td>
-                                    <td>
-                                        @if (log.Status == 5)
+                                    <td class="mono">@log.Notes</td>
+                                    <td class="actions">
+                                        @if (log.Status == AttendanceStatus.Absent)
                                         {
                                             <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenLeaveFor(log)">+ LEAVE</button>
+                                        }
+                                        @if ((log.Status is AttendanceStatus.Absent or AttendanceStatus.PresentAtOtherLocation or AttendanceStatus.Remote) && CanUpdateAttendance)
+                                        {
+                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEditFor(log)">EDIT</button>
                                         }
                                     </td>
                                 </tr>
@@ -101,11 +107,11 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.date") *</label>
-                            <input type="text" @bind="leaveDateText" class="input mono" placeholder="dd-MM-yyyy" />
+                            <InputDate @bind-Value="leaveForm.Date" class="input mono" placeholder="dd-MM-yyyy" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.ToDate") *</label>
-                            <input type="text" @bind="leaveToDateText" class="input mono" placeholder="dd-MM-yyyy" />
+                            <InputDate @bind-Value="leaveForm.ToDate" class="input mono" placeholder="dd-MM-yyyy" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.reason") *</label>
@@ -133,6 +139,47 @@
             </div>
         </div>
     }
+
+    @if (editFor is not null)
+    {
+        <div class="modal-backdrop" @onclick="CloseEdit">
+            <div class="modal" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">EDIT ATTENDANCE // @editFor.EmployeeName</span>
+                    <button type="button" class="modal__close" @onclick="CloseEdit">x</button>
+                </div>
+                <div class="modal__body">
+                    <EditForm Model="editForm" OnValidSubmit="SaveEdit" class="form form--grid">
+                        <div class="field field--wide">
+                            <label class="label">EMPLOYEE *</label>
+                            <input type="text" value="@editFor.EmployeeName" class="input mono" disabled />
+                        </div>
+                        <div class="field">
+                            <label class="label">DATE</label>
+                            <input type="text" value="@editFor.Date.ToString("dd-MM-yyyy")" class="input mono" disabled />
+                        </div>
+                        <div class="field">
+                            <label class="label">STATUS *</label>
+                            <InputSelect TValue="int" @bind-Value="editForm.Status" class="input mono">
+                                @foreach (var s in AttendanceStatus.All)
+                                {
+                                    <option value="@s">@Loc.T(AttendanceStatus.LabelKey(s))</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field field--grow field--wide">
+                            <label class="label">NOTES</label>
+                            <InputTextArea @bind-Value="editForm.Notes" class="input" rows="3" />
+                        </div>
+                        <div class="form__actions field--wide">
+                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEdit">@Loc.T("common.cancel")</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -145,7 +192,7 @@
         (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
         (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
         (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
-        (10, "MILITARY"), (11, "HAJ")
+        (10, "MILITARY"), (11, "HAJ"), (12, "COMPENSATORY")
     };
 
     private List<DailyAttendanceDto> todayItems = new();
@@ -158,8 +205,9 @@
 
     private DailyAttendanceDto? leaveFor;
     private LeaveForm leaveForm = new();
-    private string leaveDateText = string.Empty;
-    private string leaveToDateText = string.Empty;
+
+    private DailyAttendanceDto? editFor;
+    private EditDailyForm editForm = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -199,8 +247,8 @@
         if (!CanCreateLeave) return;
         leaveFor = log;
         leaveForm = new LeaveForm();
-        leaveDateText = DateOnly.FromDateTime(DateTime.Today).ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
-        leaveToDateText = DateOnly.FromDateTime(DateTime.Today).ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
+        leaveForm.Date = DateOnly.FromDateTime(DateTime.Today);
+        leaveForm.ToDate = DateOnly.FromDateTime(DateTime.Today);
         leaveForm.Reason = 0;
         leaveForm.Days = 1;
     }
@@ -216,16 +264,11 @@
         if (leaveFor is null) return;
         try
         {
-            if (!DateOnly.TryParseExact(leaveDateText, "dd-MM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var fromDate2))
-                throw new ApiException("Leave date must be in dd-MM-yyyy format.");
-            if (!DateOnly.TryParseExact(leaveToDateText, "dd-MM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var toDate2))
-                throw new ApiException("To date must be in dd-MM-yyyy format.");
-
             var req = new LeaveSaveRequest
             {
                 EmployeeId = leaveFor.EmployeeId ?? Guid.Empty,
-                LeaveDate = fromDate2,
-                ToDate = toDate2,
+                LeaveDate = leaveForm.Date,
+                ToDate = leaveForm.ToDate,
                 Reason = leaveForm.Reason,
                 Days = leaveForm.Days,
                 Notes = leaveForm.Notes
@@ -244,27 +287,65 @@
 
     private bool CanCreateLeave => Has("Hr.Leaves.Create") || Has("Hr.Leaves.View");
 
-    private static string TodayBadgeClass(int status) => status switch
-    {
-        5 => "badge--red",
-        2 => "badge--amber",
-        1 => "badge--blue",
-        _ => "badge--black"
-    };
+    private bool CanUpdateAttendance => Has("Hr.Attendance.Update");
 
-    private string TodayStatusText(int status) => status switch
+    private void OpenEditFor(DailyAttendanceDto log)
     {
-        5 => "Absent",
-        2 => "Missing Punch",
-        1 => "Present",
-        _ => "Tracked"
-    };
+        if (!CanUpdateAttendance) return;
+        editFor = log;
+        editForm = new EditDailyForm
+        {
+            Status = log.Status,
+            Notes = log.Notes ?? string.Empty
+        };
+    }
+
+    private void CloseEdit()
+    {
+        editFor = null;
+        editForm = new EditDailyForm();
+    }
+
+    private async Task SaveEdit()
+    {
+        if (editFor is null) return;
+        try
+        {
+            var req = new EditDailyLogRequest
+            {
+                Id = editFor.Id,
+                EmployeeId = editFor.EmployeeId,
+                EmployeeCode = editFor.EmployeeCode,
+                Date = editFor.Date,
+                Status = editForm.Status,
+                Notes = editForm.Notes ?? string.Empty
+            };
+
+            await Api.EditDailyLogAsync(req);
+            status.Success($"Attendance updated for {editFor.EmployeeName}.");
+            CloseEdit();
+            await LoadTodayAsync();
+        }
+        catch (ApiException ex)
+        {
+            status.Error(ex.Message);
+        }
+    }
 
     private sealed class LeaveForm
     {
         public int Reason { get; set; }
         [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
         public int Days { get; set; } = 1;
+        public string Notes { get; set; } = string.Empty;
+        public DateOnly ToDate { get; set; }
+        public DateOnly Date { get; set; }
+    }
+
+    private sealed class EditDailyForm
+    {
+        public int Status { get; set; }
+        [System.ComponentModel.DataAnnotations.MaxLength(250, ErrorMessage = "Notes must not exceed 250 characters.")]
         public string Notes { get; set; } = string.Empty;
     }
 }

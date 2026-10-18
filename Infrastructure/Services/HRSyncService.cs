@@ -12,6 +12,7 @@ namespace BrilliantSystem.Infrastructure.Services
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<HRSyncService> _logger;
         private Timer? _timer;
+        private bool _running;
         private readonly TimeSpan _interval = TimeSpan.FromDays(1);
         private readonly TimeSpan _startupDelay = TimeSpan.FromSeconds(10);
 
@@ -30,6 +31,13 @@ namespace BrilliantSystem.Infrastructure.Services
 
         private void SyncNow(object? state)
         {
+            if (_running)
+            {
+                _logger.LogInformation("Hr sync already running; skipping this tick.");
+                return;
+            }
+
+            _running = true;
             _ = Task.Run(async () =>
             {
                 try
@@ -40,14 +48,18 @@ namespace BrilliantSystem.Infrastructure.Services
                 {
                     _logger.LogError(ex, "Hr sync failed.");
                 }
+                finally
+                {
+                    _running = false;
+                }
             });
         }
 
         private async Task NotifyHr(CancellationToken cancellationToken = default)
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
-            await using var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
-            await using var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+            var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             try
             {
                 var employees = await _unitOfWork.Repository<Employee>().GetAllAsync();
@@ -71,6 +83,8 @@ namespace BrilliantSystem.Infrastructure.Services
         public async Task StopAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("HR sync service stopping.");
+            _timer?.Change(Timeout.Infinite, Timeout.Infinite);
+            _timer?.Dispose();
             await Task.CompletedTask;
         }
     }

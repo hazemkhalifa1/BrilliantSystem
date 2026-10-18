@@ -17,31 +17,41 @@ public class EmployeeDocService(ApiClient api)
 
     public async Task<EmployeeHiringDocDto?> UploadAsync(Guid employeeId, Guid hiringDocId, IBrowserFile file, CancellationToken ct = default)
     {
+        var buffer = await ReadFullyAsync(file, 10 * 1024 * 1024, ct);
         using var content = new MultipartFormDataContent
         {
             { new StringContent(employeeId.ToString()), "employeeId" },
             { new StringContent(hiringDocId.ToString()), "hiringDocId" },
-            {
-                new StreamContent(file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024)),
-                "file", file.Name
-            }
+            { new StreamContent(buffer), "file", file.Name }
         };
         return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct);
     }
 
     public async Task<EmployeeHiringDocDto?> UpdateAsync(Guid id, Guid employeeId, Guid hiringDocId, IBrowserFile file, CancellationToken ct = default)
     {
+        var buffer = await ReadFullyAsync(file, 10 * 1024 * 1024, ct);
         using var content = new MultipartFormDataContent
         {
             { new StringContent(id.ToString()), "id" },
             { new StringContent(employeeId.ToString()), "employeeId" },
             { new StringContent(hiringDocId.ToString()), "hiringDocId" },
-            {
-                new StreamContent(file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024)),
-                "file", file.Name
-            }
+            { new StreamContent(buffer), "file", file.Name }
         };
         return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Put, $"EmployeeHiringDocs/{id}", content, ct);
+    }
+
+    /// <summary>
+    /// Reads a browser file fully into memory before it is sent. Streaming it
+    /// directly into the outbound request leaves gaps between chunks that make
+    /// the Blazor circuit abort the file stream ("Did not receive any data...").
+    /// </summary>
+    private static async Task<MemoryStream> ReadFullyAsync(IBrowserFile file, long maxSize, CancellationToken ct)
+    {
+        var buffer = new MemoryStream();
+        await using (var stream = file.OpenReadStream(maxAllowedSize: maxSize))
+            await stream.CopyToAsync(buffer, ct);
+        buffer.Position = 0;
+        return buffer;
     }
 
     public Task<byte[]> GetFileAsync(Guid id, CancellationToken ct = default)

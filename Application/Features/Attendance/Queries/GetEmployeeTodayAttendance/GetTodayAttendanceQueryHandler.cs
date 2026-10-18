@@ -25,6 +25,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
                 .Query(l => l.Date == DateOnly.FromDateTime(DateTime.Today))
                 .Select(l => new DalyAttendanceLogDto
                 {
+                    Id = l.Id,
                     EmployeeId = l.EmployeeId,
                     EmployeeCode = l.EmployeeCode,
                     EmployeeName = l.Employee.Name,
@@ -32,7 +33,8 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
                     TimeIn = l.TimeIn,
                     TotalLate = l.TotalLate,
                     TimeOut = l.TimeOut,
-                    Status = l.Status
+                    Status = l.Status,
+                    Notes = l.Notes
                 })
                 .ToListAsync(cancellationToken);
 
@@ -59,6 +61,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
 
             var totalCount = all.Count;
             var pagedItems = all
+                .OrderByDescending(l => l.TimeIn)
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .ToList();

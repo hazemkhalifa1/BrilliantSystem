@@ -21,10 +21,6 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
             RuleFor(x => x.EmployeeCode)
                 .NotEmpty().WithMessage("Employee Code is required");
 
-            RuleFor(x => x.Email)
-                .NotEmpty().WithMessage("Email is required")
-                .EmailAddress().WithMessage("Invalid email format");
-
             RuleFor(x => x.Birthday)
                 .LessThan(DateTime.Today).WithMessage("Birthday must be in the past");
         }
