@@ -97,6 +97,17 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                         throw new KeyNotFoundException($"Warehouse not found for WarehouseId: {item.WarehouseId}");
                     }
 
+
+                    var productTransaction = new InventoryTransactions
+                    {
+                        ProductId = product.Key,
+                        WarehouseId = warehouse.Key,
+                        Quantity = item.Quantity,
+                        TransactionType = TransactionType.Out
+                    };
+
+                    await _unitOfWork.Repository<InventoryTransactions>().AddAsync(productTransaction);
+
                     var productWarehouse = productWarehouses.FirstOrDefault(pw => pw.ProductId == product.Key && pw.WarehouseId == warehouse.Key);
                     var inStock = productWarehouse?.Stock ?? 0m;
                     if (inStock < item.Quantity)

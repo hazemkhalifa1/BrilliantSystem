@@ -44,6 +44,14 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                     throw new KeyNotFoundException($"AddOrder not found for RequestId: {request.RequestId}");
                 }
 
+                var requestEntity = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId);
+
+                if (requestEntity is null)
+                {
+                    _logger.LogError("Request not found for RequestId: {RequestId}", request.RequestId);
+                    throw new KeyNotFoundException($"Request not found for RequestId: {request.RequestId}");
+                }
+
                 var productIds = addOrder.OrderItems.Select(i => i.ProductId).Distinct().ToList();
                 var warehouseIds = addOrder.OrderItems.Select(i => i.WarehouseId).Distinct().ToList();
 
@@ -96,6 +104,17 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                     _unitOfWork.Repository<Product>().Update(product.Value);
 
                     item.NewPrice = requestOI.NewPrice;
+
+                    var productTransaction = new InventoryTransactions
+                    {
+                        ProductId = product.Key,
+                        WarehouseId = warehouse.Key,
+                        Quantity = item.Quantity,
+                        TransactionType = TransactionType.In,
+                        Description = requestEntity.Description ?? string.Empty
+                    };
+
+                    await _unitOfWork.Repository<InventoryTransactions>().AddAsync(productTransaction);
 
                     var productWarehouse = productWarehouses.FirstOrDefault(pw => pw.ProductId == product.Key && pw.WarehouseId == warehouse.Key);
                     if (productWarehouse is not null)

@@ -9,7 +9,7 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
         public DateOnly Date { get; set; }
         public decimal Quantity { get; set; }
         public string TransactionType { get; set; } = string.Empty;
-        public string CustomerName { get; set; }
+        public string Description { get; set; }
 
         public static TransactionDto MapToResponse(InventoryTransactions transaction) => new()
         {
@@ -18,7 +18,7 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
             Date = transaction.DateOfTransaction,
             Quantity = transaction.Quantity,
             TransactionType = transaction.TransactionType.ToString(),
-            CustomerName = transaction.Customer.Name
+            Description = transaction.Description
         };
     }
 }

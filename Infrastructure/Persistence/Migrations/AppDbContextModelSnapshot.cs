@@ -812,11 +812,15 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("CustomerId")
+                    b.Property<Guid?>("CustomerId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateOnly>("DateOfTransaction")
                         .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uniqueidentifier");
@@ -2280,11 +2284,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.InventoryTransactions", b =>
                 {
-                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", "Customer")
+                    b.HasOne("BrilliantSystem.Domain.Entities.Customer", null)
                         .WithMany("Transactions")
-                        .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CustomerId");
 
                     b.HasOne("BrilliantSystem.Domain.Entities.Product", "Product")
                         .WithMany("Transactions")
@@ -2297,8 +2299,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WarehouseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Customer");
 
                     b.Navigation("Product");
 

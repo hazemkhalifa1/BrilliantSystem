@@ -32,6 +32,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Queries.GetAllExitPer
             var totalCount = await query.CountAsync(cancellationToken);
 
             var ExitPermits = await query.AsNoTracking()
+                .OrderByDescending(e => e.ExitPermitDate)
                .Skip((request.Page - 1) * request.PageSize)
                .Take(request.PageSize)
                .Select(ExitPermitDto.ToDto)

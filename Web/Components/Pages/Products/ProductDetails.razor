@@ -5,6 +5,8 @@
 @inject ProductService Api
 @inject NavigationManager Nav
 
+@inject IJSRuntime JS
+
 <PageTitle>@(card?.Name ?? Loc.T("productDetails.notFound")) // Brilliant System</PageTitle>
 
 <div class="page">
@@ -13,7 +15,15 @@
             <div class="mono page__kicker">@Loc.T("productDetails.kicker")</div>
             <h1 class="page__title">@(string.IsNullOrEmpty(card?.Name) ? "..." : card!.Name.ToUpper())</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("productDetails.back")</button>
+        <div class="coa-head-actions" style="gap: 14px;">
+            <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("productDetails.back")</button>
+            @if (CanView)
+            {
+                <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                    @(exporting ? "EXPORTING..." : "EXPORT EXCEL")
+                </button>
+            }
+        </div>
     </header>
 
     <StatusBar @ref="status" />
@@ -86,24 +96,21 @@
             <div class="panel__head"><span class="mono">@Loc.T("productDetails.transactionLog", card.TransactionDtos.Count)</span></div>
             @if (card.TransactionDtos.Count == 0)
             {
-                <div class="empty mono">
-                    @Loc.T("productDetails.noTransactions")<br />
-                    <span class="muted">@Loc.T("productDetails.backendGap")</span>
-                </div>
+                <div class="empty mono">@Loc.T("productDetails.noTransactions")</div>
             }
             else
             {
                 <div class="table-wrap"><table class="table table--center">
-                    <thead><tr><th>@Loc.T("productDetails.thDate")</th><th>@Loc.T("productDetails.thWarehouse")</th><th>@Loc.T("productDetails.thCustomer")</th><th>@Loc.T("productDetails.thType")</th><th>@Loc.T("productDetails.thQty")</th></tr></thead>
+                    <thead><tr><th>@Loc.T("productDetails.thDate")</th><th>@Loc.T("productDetails.thWarehouse")</th><th>@Loc.T("productDetails.thType")</th><th>@Loc.T("productDetails.thQty")</th><th>@Loc.T("productDetails.thDescription")</th></tr></thead>
                     <tbody>
                         @foreach (var t in card.TransactionDtos)
                         {
                             <tr>
                                 <td class="mono">@t.Date.ToString("yyyy-MM-dd")</td>
                                 <td>@t.WarehouseName</td>
-                                <td>@t.CustomerName</td>
                                 <td><span class="badge @(t.TransactionType == "In" ? "badge--blue" : "badge--red") mono">@t.TransactionType.ToUpper()</span></td>
                                 <td class="mono">@t.Quantity.ToString("N2")</td>
+                                <td>@t.Description</td>
                             </tr>
                         }
                     </tbody>
@@ -121,6 +128,7 @@
     public StatusBar status = default!;
     private ProductCard? card;
     private bool loading = true;
+    private bool exporting = false;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -134,6 +142,33 @@
     }
 
     private void GoBack() => Nav.NavigateTo("/products");
+
+    private async Task ExportExcel()
+    {
+        try
+        {
+            exporting = true;
+            StateHasChanged();
+            var bytes = await Api.ExportAsync(Id);
+            var base64 = Convert.ToBase64String(bytes);
+            var safeCode = card?.InternalCode?.Replace(" ", "_") ?? Id.ToString("N");
+            var fileName = $"Product_{safeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex)
+        {
+            status.Error(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            status.Error(ex.Message);
+        }
+        finally
+        {
+            exporting = false;
+            StateHasChanged();
+        }
+    }
 
     private bool CanView => Easy("Inventory.Products.View");
     private bool CanViewPrice => Easy("Inventory.Products.ViewPrice");

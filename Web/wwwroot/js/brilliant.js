@@ -23,5 +23,25 @@ window.brilliant = {
   },
   revokeBlobUrl: function (url) {
     if (url) URL.revokeObjectURL(url);
+  },
+  downloadFile: function (fileName, base64, contentType) {
+    let data;
+    if (typeof base64 === 'string') {
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      data = arr;
+    } else {
+      data = base64;
+    }
+    const blob = new Blob([data], { type: contentType || 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 };

@@ -66,8 +66,18 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
                         _logger.LogError($"Product with id : {item.ComponentProductId} dosen't have enough stock");
                         throw new Exception($"Product with id : {item.ComponentProductId} dosen't have enough stock");
                     }
-
                     product.Stock -= (item.Quantity * manufacturingOrder.Quantity);
+
+                    var productTransaction = new InventoryTransactions
+                    {
+                        ProductId = product.ProductId,
+                        WarehouseId = product.WarehouseId,
+                        Quantity = item.Quantity * manufacturingOrder.Quantity,
+                        TransactionType = TransactionType.Out,
+                        Description = $"Out For Manufacturing {manufacturingOrder.Quantity} Of {manufacturingOrder.BOMList.FinalProduct.Name}"
+                    };
+
+                    await _unitOfWork.Repository<InventoryTransactions>().AddAsync(productTransaction);
                 }
 
                 var accepted = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);

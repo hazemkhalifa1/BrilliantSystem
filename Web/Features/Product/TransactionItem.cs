@@ -7,5 +7,5 @@ public class TransactionItem
     public DateOnly Date { get; set; }
     public decimal Quantity { get; set; }
     public string TransactionType { get; set; } = string.Empty;
-    public string CustomerName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
 }

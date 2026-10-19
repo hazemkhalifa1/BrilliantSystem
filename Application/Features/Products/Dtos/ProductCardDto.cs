@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                     Date = t.DateOfTransaction,
                     Quantity = t.Quantity,
                     TransactionType = t.TransactionType.ToString(),
-                    CustomerName = t.Customer.Name
+                    Description = t.Description
                 }).ToList(),
                 ProductWarehouseDtos = p.ProductWarehouses.Select(pw => new ProductWarehouseQueryForProductDto
                 {

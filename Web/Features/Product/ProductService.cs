@@ -25,6 +25,9 @@ public class ProductService(ApiClient api)
     public Task<ProductListItem?> UpdateAsync(Guid id, ProductSaveRequest req, CancellationToken ct = default)
         => api.PutAsync<ProductSaveRequest, ProductListItem>($"Products/{id}", req, ct);
 
+    public Task<byte[]> ExportAsync(Guid id, CancellationToken ct = default)
+        => api.GetFileAsync($"Products/{id}/export", ct);
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Products/{id}", ct);
-}
+};
