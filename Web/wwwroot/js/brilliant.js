@@ -43,5 +43,33 @@ window.brilliant = {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+  printDocument: function (title) {
+    var prev = document.title;
+    if (title) document.title = title;
+    try {
+      window.print();
+    } finally {
+      document.title = prev;
+    }
+  },
+  getSidebarCollapsed: function () {
+    try { return localStorage.getItem('brilliant.sidebarCollapsed') === '1'; }
+    catch (e) { return false; }
+  },
+  setSidebarCollapsed: function (collapsed) {
+    try { localStorage.setItem('brilliant.sidebarCollapsed', collapsed ? '1' : '0'); }
+    catch (e) { /* ignore */ }
+  },
+  initSidebarAuto: function (dotNetRef) {
+    if (window.__sbAutoBound) { window.__sbAutoRef = dotNetRef; return; }
+    window.__sbAutoBound = true;
+    window.__sbAutoRef = dotNetRef;
+    var handler = function () {
+      try { window.__sbAutoRef.invokeMethodAsync('OnWindowWidthChanged', window.innerWidth); }
+      catch (e) { }
+    };
+    window.addEventListener('resize', handler);
+    handler();
   }
 };

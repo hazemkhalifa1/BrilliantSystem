@@ -31,6 +31,13 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.UpdateExitPe
                 throw new NotFoundException("ExitPermit is not found");
             }
 
+
+            if (_unitOfWork.Repository<ExitPermit>().Query().Any(x => x.ExitPermitDate == oldEntity.ExitPermitDate && x.EmployeeId == oldEntity.EmployeeId && x.Houers == oldEntity.Houers && x.Type == oldEntity.Type))
+            {
+                _logger.LogError("This exit permit already exists");
+                throw new ArgumentException("This exit permit already exists");
+            }
+
             UpdateExitPermitCommand.ToEntity(request, ref oldEntity);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);

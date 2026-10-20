@@ -6,6 +6,7 @@
 @inject StockService StockApi
 @inject BrandService Brands
 @inject WarehouseService Warehouses
+@inject IJSRuntime JS
 
 <PageTitle>@Loc.T("products.title") // Brilliant System</PageTitle>
 
@@ -15,10 +16,18 @@
             <div class="mono page__kicker">@Loc.T("products.kicker")</div>
             <h1 class="page__title">@Loc.T("products.title")</h1>
         </div>
-        @if (CanCreate)
-        {
-            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("products.new")</button>
-        }
+        <div class="head-actions">
+            @if (CanView)
+            {
+                <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                    @(exporting ? Loc.T("products.exporting") : Loc.T("products.exportAll"))
+                </button>
+            }
+            @if (CanCreate)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("products.new")</button>
+            }
+        </div>
     </header>
 
     <StatusBar @ref="status" />
@@ -186,6 +195,7 @@
     private List<BrandDto> brandOptions = new();
     private List<WarehouseDto> warehouseOptions = new();
     private bool loading = true;
+    private bool exporting;
     private string search = string.Empty;
     private int page = 1;
     private bool hasNext;
@@ -218,6 +228,23 @@
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task ExportExcel()
+    {
+        if (exporting) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.ExportAllAsync(string.IsNullOrWhiteSpace(search) ? null : search);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"Products_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
     }
 
     private void OpenCreate()

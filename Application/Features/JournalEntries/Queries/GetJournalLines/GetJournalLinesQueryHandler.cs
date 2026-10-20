@@ -55,6 +55,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Queries.GetJournal
 
                 result.Add(new JournalLineResultDto
                 {
+                    JournalEntryId = l.JournalEntryId,
                     EntryNumber = l.JournalEntry.EntryNumber,
                     DocNum = l.JournalEntry.DocNum,
                     Date = l.JournalEntry.Date,

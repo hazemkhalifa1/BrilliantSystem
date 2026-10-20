@@ -3,6 +3,7 @@
 @inject JournalEntryService Api
 @inject AccountsService Accounts
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
 <PageTitle>@Loc.T("journal.title") // Brilliant System</PageTitle>
 
@@ -13,10 +14,13 @@
             <h1 class="page__title">@Loc.T("journal.title")</h1>
         </div>
         <div class="coa-head-actions">
+            <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                @(exporting ? Loc.T("journal.exporting") : Loc.T("journal.export"))
+            </button>
             @if (CanCreate)
-        {
-            <button type="button" class="btn btn--danger" @onclick="OpenCreate">@Loc.T("journal.new")</button>
-        }
+            {
+                <button type="button" class="btn btn--danger" @onclick="OpenCreate">@Loc.T("journal.new")</button>
+            }
         </div>
     </header>
 
@@ -94,10 +98,11 @@
                         <th style="width:140px">@Loc.T("journal.thDr")</th>
                         <th style="width:140px">@Loc.T("journal.thCr")</th>
                         <th>@Loc.T("journal.thNote")</th>
-                        <th style="width:110px">@Loc.T("journal.thPostedBy")</th>
-                    </tr>
-                </thead>
-                <tbody>
+                            <th style="width:110px">@Loc.T("journal.thPostedBy")</th>
+                            <th style="width:90px">@Loc.T("journal.thActions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                     @foreach (var l in lineItems)
                     {
                         <tr>
@@ -116,6 +121,9 @@
                                 </div>
                             </td>
                             <td class="mono">@(l.PostedByUserName ?? "—")</td>
+                            <td class="actions">
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintLineAsync(l)">@Loc.T("journal.print")</button>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -124,7 +132,7 @@
                         <td colspan="4" class="je-lines-foot__label mono" style="text-align:right">@Loc.T("journal.totalLabel")</td>
                         <td class="je-lines-foot__dr mono"><b>@TotalDr.ToString("N2")</b></td>
                         <td class="je-lines-foot__cr mono"><b>@TotalCr.ToString("N2")</b></td>
-                        <td class="je-lines-foot__diff mono" colspan="2"><b>@((TotalDr - TotalCr).ToString("N2"))</b></td>
+                        <td class="je-lines-foot__diff mono" colspan="3"><b>@((TotalDr - TotalCr).ToString("N2"))</b></td>
                     </tr>
                 </tfoot>
             </table>
@@ -164,7 +172,7 @@
                         <th style="width:130px">@Loc.T("journal.thSource")</th>
                         <th style="width:150px">@Loc.T("journal.thPostedBy")</th>
                         <th style="width:110px">@Loc.T("journal.thTotal")</th>
-                        <th style="width:220px">@Loc.T("journal.thActions")</th>
+                        <th style="width:300px">@Loc.T("journal.thActions")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -196,6 +204,7 @@
                                 <button type="button" class="btn btn--danger-ghost btn--sm" @onclick="() => Toggle(j.EntryNumber)">
                                     @(open ? @Loc.T("journal.hide") : @Loc.T("journal.lines"))
                                 </button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintEntry(j)">@Loc.T("journal.print")</button>
                                 @if (CanDelete)
                                 {
                                     <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(j)">@Loc.T("journal.del")</button>
@@ -373,6 +382,83 @@
 
 <ConfirmDialog @ref="confirm" />
 
+@if (printEntry is not null)
+{
+    <div class="print-sheet">
+        <div class="print-sheet__head">
+            <div>
+                <div class="print-sheet__brand">Brilliant System</div>
+                <div class="print-sheet__kicker">@Loc.T("journal.kicker")</div>
+            </div>
+            <h1 class="print-sheet__title">@Loc.T("journal.printTitle")</h1>
+        </div>
+
+        <table class="print-sheet__meta">
+            <tbody>
+                <tr>
+                    <td class="k">@Loc.T("journal.thNo")</td>
+                    <td>@printEntry.EntryNumber</td>
+                    <td class="k">@Loc.T("journal.thDoc")</td>
+                    <td>@printEntry.DocNum</td>
+                    <td class="k">@Loc.T("journal.thDate")</td>
+                    <td>@printEntry.Date.ToString("dd/MM/yyyy")</td>
+                    <td class="k">@Loc.T("journal.thSource")</td>
+                    <td>@SourceLabel(printEntry.SourceType)</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("journal.thDescription")</td>
+                    <td colspan="3">@(string.IsNullOrWhiteSpace(printEntry.Description) ? "—" : printEntry.Description)</td>
+                    <td class="k">@Loc.T("journal.thPostedBy")</td>
+                    <td colspan="3">@(printEntry.PostedByUserName ?? "—")</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="print-sheet__table">
+            <thead>
+                <tr>
+                    <th style="width:36px" class="num">#</th>
+                    <th>@Loc.T("journal.thAccount")</th>
+                    <th style="width:130px" class="num">@Loc.T("journal.thDr")</th>
+                    <th style="width:130px" class="num">@Loc.T("journal.thCr")</th>
+                    <th>@Loc.T("journal.thNote")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < printEntry.Lines.Count; i++)
+                {
+                    var l = printEntry.Lines[i];
+                    <tr>
+                        <td class="num">@(i + 1)</td>
+                        <td>@AccountLabel(l)</td>
+                        <td class="num">@(l.DebitAmount > 0 ? l.DebitAmount.ToString("N2") : "—")</td>
+                        <td class="num">@(l.CreditAmount > 0 ? l.CreditAmount.ToString("N2") : "—")</td>
+                        <td>@(string.IsNullOrWhiteSpace(l.Description) ? "—" : l.Description)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="2" style="text-align:right"><b>@Loc.T("journal.totalLabel")</b></td>
+                    <td class="num"><b>@printEntry.Lines.Sum(l => l.DebitAmount).ToString("N2")</b></td>
+                    <td class="num"><b>@printEntry.Lines.Sum(l => l.CreditAmount).ToString("N2")</b></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="print-sheet__sign">
+            <div>@Loc.T("journal.printPreparedBy")</div>
+            <div>@Loc.T("journal.printReviewedBy")</div>
+        </div>
+
+        <div class="print-sheet__foot">
+            <span>@Loc.T("journal.printGenerated"): @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            <span>BRILLIANT SYSTEM — JOURNAL ENTRY #@printEntry.EntryNumber</span>
+        </div>
+    </div>
+}
+
 @code {
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
@@ -389,6 +475,10 @@
     private int totalCount;
     private bool loading = true;
     private string search = string.Empty;
+
+    private bool exporting;
+    private JournalEntryDto? printEntry;
+    private bool printPending;
 
     private List<JournalLineResultDto> lineItems = new();
     private int lineTotalCount;
@@ -413,8 +503,66 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
-        await Task.WhenAll(LoadAsync(), LoadAccountsAsync());
+        if (firstRender)
+        {
+            await Task.WhenAll(LoadAsync(), LoadAccountsAsync());
+            return;
+        }
+
+        if (printPending)
+        {
+            printPending = false;
+            if (printEntry is not null)
+            {
+                await JS.InvokeVoidAsync("brilliant.printDocument", $"Journal Entry #{printEntry.EntryNumber} // Brilliant System");
+            }
+        }
+    }
+
+    private async Task ExportExcel()
+    {
+        if (exporting) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.ExportAsync(string.IsNullOrWhiteSpace(search) ? null : search);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"JournalEntries_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
+    }
+
+    private void PrintEntry(JournalEntryDto entry)
+    {
+        printEntry = entry;
+        printPending = true;
+        StateHasChanged();
+    }
+
+    private async Task PrintLineAsync(JournalLineResultDto l)
+    {
+        try
+        {
+            var entry = await Api.GetByIdAsync(l.JournalEntryId);
+            if (entry is null)
+            {
+                status.Error(Loc.T("journal.printLoadFailed"));
+                return;
+            }
+            PrintEntry(entry);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private static string AccountLabel(JournalEntryLineDto l)
+    {
+        var branch = string.Join(" - ", new[] { l.PartialAccountName, l.SubAccountName, l.MainAccountName }
+            .Where(s => !string.IsNullOrWhiteSpace(s)));
+        return string.IsNullOrWhiteSpace(branch) ? l.AccountName : $"{l.AccountName} - {branch}";
     }
 
     private async Task LoadAsync()

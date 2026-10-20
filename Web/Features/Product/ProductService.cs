@@ -28,6 +28,14 @@ public class ProductService(ApiClient api)
     public Task<byte[]> ExportAsync(Guid id, CancellationToken ct = default)
         => api.GetFileAsync($"Products/{id}/export", ct);
 
+    public Task<byte[]> ExportAllAsync(string? search = null, CancellationToken ct = default)
+    {
+        var url = string.IsNullOrWhiteSpace(search)
+            ? "Products/export"
+            : $"Products/export?search={Uri.EscapeDataString(search)}";
+        return api.GetFileAsync(url, ct);
+    }
+
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Products/{id}", ct);
 };

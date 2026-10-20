@@ -125,6 +125,7 @@
 
         @if (loading)
         {
+            <div class="table-wrap">
             <table class="table table--skeleton" aria-hidden="true">
                 <thead><tr><th style="width:52px"></th><th>@Loc.T("bankAccounts.thBank")</th><th>@Loc.T("bankAccounts.thAccount")</th><th>@Loc.T("bankAccounts.thLedgerCode")</th><th>@Loc.T("bankAccounts.thBalance")</th><th style="width:130px"></th></tr></thead>
                 <tbody>
@@ -141,6 +142,7 @@
                     }
                 </tbody>
             </table>
+            </div>
         }
         else if (items.Count == 0)
         {
@@ -173,6 +175,7 @@
         }
         else
         {
+            <div class="table-wrap">
             <table class="table table--bankaccounts table--center">
                 <thead>
                     <tr>
@@ -205,6 +208,7 @@
                     }
                 </tbody>
             </table>
+            </div>
 
             <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@total" TotalPages="@totalPages"
                    OnPageChanged="GoToAsync" />

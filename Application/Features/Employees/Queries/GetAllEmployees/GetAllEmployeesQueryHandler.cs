@@ -20,10 +20,17 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
 
         public async Task<PagedResult<EmployeeDto>> Handle(GetAllEmployeesQuery request, CancellationToken cancellationToken)
         {
+            var search = request.Search?.Trim();
+
             var query = _unitOfWork.Repository<Employee>()
-                                   .Query(e => (request.Search == null || e.Name.Contains(request.Search) ||
-                                          e.CompanyPhoneNumber.Contains(request.Search) ||
-                                          e.PersonalPhoneNumber.Contains(request.Search))
+                                   .Query(e => (string.IsNullOrEmpty(search) ||
+                                          e.Name.Contains(search) ||
+                                          e.EmployeeCode.Contains(search) ||
+                                          e.Email.Contains(search) ||
+                                          e.TitleSpec.Contains(search) ||
+                                          e.CompanyPhoneNumber.Contains(search) ||
+                                          e.PersonalPhoneNumber.Contains(search) ||
+                                          e.Department.Name.Contains(search))
                                        && (!request.DepartmentId.HasValue || e.DepartmentId == request.DepartmentId.Value))
                                    .OrderBy(e => e.Name)
                                    .AsNoTracking();

@@ -23,7 +23,8 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs
             if (!string.IsNullOrWhiteSpace(request.EmployeeCode))
             {
                 var code = request.EmployeeCode.Trim();
-                query = query.Where(x => x.EmployeeCode == code);
+                query = query.Where(x => x.EmployeeCode.Contains(code) ||
+                                         x.Employee.Name.Contains(code));
             }
 
             if (request.FromDate.HasValue)

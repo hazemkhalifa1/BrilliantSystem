@@ -14,6 +14,13 @@ public class AdvanceService(ApiClient api, CashService cashService)
     public Task<AdvanceDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<AdvanceDto>($"Advances/{id}", ct);
 
+    public Task<byte[]> ExportAsync(string? search = null, CancellationToken ct = default)
+    {
+        var url = "Advances/export";
+        if (!string.IsNullOrWhiteSpace(search)) url += $"?search={Uri.EscapeDataString(search)}";
+        return api.GetFileAsync(url, ct);
+    }
+
     public Task<bool> CreateAsync(AdvanceSaveRequest request, CancellationToken ct = default)
         => api.PostAsync<AdvanceSaveRequest, bool>("Advances", request, ct);
 

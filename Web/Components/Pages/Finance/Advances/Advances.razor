@@ -4,6 +4,7 @@
 @inject NavigationManager Navigation
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
 <PageTitle>@Loc.T("advances.title") // Brilliant System</PageTitle>
 
@@ -13,10 +14,18 @@
             <div class="mono page__kicker">@Loc.T("advances.kicker")</div>
             <h1 class="page__title">@Loc.T("advances.title")</h1>
         </div>
-        @if (CanCreate)
-        {
-            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("advances.new")</button>
-        }
+        <div class="head-actions">
+            @if (CanView)
+            {
+                <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                    @(exporting ? Loc.T("advances.exporting") : Loc.T("advances.exportAll"))
+                </button>
+            }
+            @if (CanCreate)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("advances.new")</button>
+            }
+        </div>
     </header>
 
     <StatusBar @ref="status" />
@@ -161,7 +170,7 @@
         {
             <div class="table-wrap">
             <table class="table table--center">
-                <thead><tr><th style="width:80px">@Loc.T("advances.thNum")</th><th style="width:80px">@Loc.T("advances.thDoc")</th><th>@Loc.T("advances.thEmployee")</th><th style="width:120px">@Loc.T("advances.thDate")</th><th style="width:130px">@Loc.T("advances.thAmount")</th><th>@Loc.T("advances.thCash")</th><th style="width:110px">@Loc.T("advances.thStatus")</th>@if (CanUpdate || CanDelete){<th style="width:200px">@Loc.T("advances.thActions")</th>}</tr></thead>
+                <thead><tr><th style="width:80px">@Loc.T("advances.thNum")</th><th style="width:80px">@Loc.T("advances.thDoc")</th><th>@Loc.T("advances.thEmployee")</th><th style="width:120px">@Loc.T("advances.thDate")</th><th style="width:130px">@Loc.T("advances.thAmount")</th><th>@Loc.T("advances.thCash")</th><th style="width:110px">@Loc.T("advances.thStatus")</th><th style="width:260px">@Loc.T("advances.thActions")</th></tr></thead>
                 <tbody>
                     @foreach (var a in items)
                     {
@@ -182,14 +191,12 @@
                                     <span class="badge badge--blue">@Loc.T("advances.pending")</span>
                                 }
                             </td>
-                            @if (CanUpdate || CanDelete)
-                            {
-                                <td class="actions">
-                                    @if(a.AdvanceStutas == 0 && CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">@Loc.T("common.edit")</button>}
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(a.Id)">@Loc.T("common.details")</button>
-                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">@Loc.T("common.delete")</button>}
-                                </td>
-                            }
+                            <td class="actions">
+                                @if(a.AdvanceStutas == 0 && CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(a)">@Loc.T("common.edit")</button>}
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => NavigateToDetails(a.Id)">@Loc.T("common.details")</button>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintRow(a)">@Loc.T("advances.print")</button>
+                                @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(a)">@Loc.T("common.delete")</button>}
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -211,6 +218,56 @@
 
 <ConfirmDialog @ref="confirm" />
 
+@if (printAdvance is not null)
+{
+    <div class="print-sheet">
+        <div class="print-sheet__head">
+            <div>
+                <div class="print-sheet__brand">Brilliant System</div>
+                <div class="print-sheet__kicker">@Loc.T("advances.kicker")</div>
+            </div>
+            <h1 class="print-sheet__title">@Loc.T("advances.printTitle")</h1>
+        </div>
+
+        <table class="print-sheet__meta">
+            <tbody>
+                <tr>
+                    <td class="k">@Loc.T("advances.thNum")</td>
+                    <td>@printAdvance.AdvanceNum</td>
+                    <td class="k">@Loc.T("advances.thDoc")</td>
+                    <td>@printAdvance.DocNum</td>
+                    <td class="k">@Loc.T("advances.thDate")</td>
+                    <td>@printAdvance.Date.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("advances.thEmployee")</td>
+                    <td colspan="3">@printAdvance.EmployeeName</td>
+                    <td class="k">@Loc.T("advances.thCash")</td>
+                    <td>@printAdvance.CashName</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("advances.thAmount")</td>
+                    <td><b>@printAdvance.Amount.ToString("N2")</b></td>
+                    <td class="k">@Loc.T("advances.thStatus")</td>
+                    <td>@(printAdvance.AdvanceStutas == 1 ? Loc.T("advances.completed") : Loc.T("advances.pending"))</td>
+                    <td class="k">@Loc.T("advances.description")</td>
+                    <td>@(string.IsNullOrWhiteSpace(printAdvance.Description) ? "—" : printAdvance.Description)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="print-sheet__sign">
+            <div>@Loc.T("advances.printPreparedBy")</div>
+            <div>@Loc.T("advances.printReviewedBy")</div>
+        </div>
+
+        <div class="print-sheet__foot">
+            <span>@Loc.T("advances.printGenerated"): @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            <span>BRILLIANT SYSTEM — ADVANCE #@printAdvance.AdvanceNum</span>
+        </div>
+    </div>
+}
+
 @code {
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
@@ -228,6 +285,10 @@
     private AdvanceForm? editing;
     private bool isEdit;
 
+    private bool exporting;
+    private AdvanceDto? printAdvance;
+    private bool printPending;
+
     protected override async Task OnInitializedAsync()
     {
         await Api.EnsureCashesAsync();
@@ -236,6 +297,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (printPending)
+        {
+            printPending = false;
+            if (printAdvance is not null)
+                await JS.InvokeVoidAsync("brilliant.printDocument", $"Advance #{printAdvance.AdvanceNum} // Brilliant System");
+            return;
+        }
         if (!firstRender) return;
         await LoadAsync();
     }
@@ -364,6 +432,30 @@
             }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
+    }
+
+    private async Task ExportExcel()
+    {
+        if (exporting) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.ExportAsync(string.IsNullOrWhiteSpace(search) ? null : search);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"Advances_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
+    }
+
+    private void PrintRow(AdvanceDto a)
+    {
+        printAdvance = a;
+        printPending = true;
+        StateHasChanged();
     }
 
     private void NavigateToDetails(Guid id) => Navigation.NavigateTo($"/finance/advances/{id}");

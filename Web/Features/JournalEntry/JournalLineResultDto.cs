@@ -2,6 +2,7 @@ namespace BrilliantSystem.Web.Models;
 
 public class JournalLineResultDto
 {
+    public Guid JournalEntryId { get; set; }
     public int EntryNumber { get; set; }
     public int DocNum { get; set; }
     public DateOnly Date { get; set; }

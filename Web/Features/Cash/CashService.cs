@@ -14,6 +14,9 @@ public class CashService(ApiClient api)
     public Task<CashDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<CashDto>($"Cash/{id}", ct);
 
+    public Task<byte[]> ExportAsync(Guid id, CancellationToken ct = default)
+        => api.GetFileAsync($"Cash/{id}/export", ct);
+
     public Task<bool> CreateAsync(CashSaveRequest request, CancellationToken ct = default)
         => api.PostAsync<CashSaveRequest, bool>("Cash", request, ct);
 

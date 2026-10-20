@@ -4,6 +4,7 @@
 @inject AccountsService Accounts
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
 <PageTitle>@Loc.T("cashDetails.pageTitle") // Brilliant System</PageTitle>
 
@@ -13,7 +14,12 @@
             <div class="mono page__kicker">@Loc.T("cashDetails.kicker")</div>
             <h1 class="page__title">@Loc.T("cashDetails.title", cash is null ? "…" : cash.Name.ToUpper())</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("cashDetails.back")</button>
+        <div class="head-actions">
+            <button type="button" class="btn btn--primary" disabled="@(exporting || loading || cash is null)" @onclick="ExportExcel">
+                @(exporting ? Loc.T("cashDetails.exporting") : Loc.T("cashDetails.exportAll"))
+            </button>
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("cashDetails.back")</button>
+        </div>
     </header>
 
     <StatusBar @ref="status" />
@@ -93,18 +99,26 @@
                             <tr>
                                 <th style="width:60px">@Loc.T("cashDetails.thNum")</th>
                                 <th>@Loc.T("cashDetails.thCategory")</th>
-                                <th style="width:140px">@Loc.T("cashDetails.thBalance")</th>
+                                <th style="width:90px">@Loc.T("cashDetails.thQty")</th>
+                                <th style="width:130px">@Loc.T("cashDetails.thTotal")</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var (mc, idx) in cash.MonetaryCategories.Select((x, i) => (x, i)))
+                            @foreach (var (mc, idx) in cash.MonetaryCategories.OrderByDescending(x => x.Category).Select((x, i) => (x, i)))
                             {
                                 <tr>
                                     <td><span class="badge badge--black mono">@(idx + 1)</span></td>
                                     <td class="mono">@mc.Category.ToString("N2")</td>
                                     <td class="mono">@mc.Balance.ToString("N0")</td>
+                                    <td class="mono">@((mc.Category * mc.Balance).ToString("N2"))</td>
                                 </tr>
                             }
+                            <tr>
+                                <td></td>
+                                <td class="mono"><b>@Loc.T("common.total")</b></td>
+                                <td class="mono"><b>@cash.MonetaryCategories.Sum(x => x.Balance).ToString("N0")</b></td>
+                                <td class="mono"><b>@cash.MonetaryCategories.Sum(x => x.Category * x.Balance).ToString("N2")</b></td>
+                            </tr>
                         </tbody>
                     </table></div>
                 }
@@ -258,6 +272,24 @@
 
     private CashDto? cash;
     private bool loading = true;
+    private bool exporting;
+
+    private async Task ExportExcel()
+    {
+        if (exporting || cash is null) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.ExportAsync(cash.Id);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"CashDetails_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

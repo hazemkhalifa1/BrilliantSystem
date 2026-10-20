@@ -13,7 +13,10 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
                 .GreaterThan(0).WithMessage("Days must be greater than 0 ");
 
             RuleFor(x => x.LeaveDate)
-                .NotEmpty().WithMessage("Leave Date is required");
+                .NotEmpty().WithMessage("Leave Date is required")
+                .GreaterThanOrEqualTo(x => x.ToDate).WithMessage("Leave Date cannot be greater than To Date");
+            RuleFor(x => x.ToDate)
+                .NotEmpty().WithMessage("To Date is required");
 
             RuleFor(x => x.Reason)
                 .IsInEnum().WithMessage("Reason is required");

@@ -19,6 +19,13 @@ public class WarehouseService(ApiClient api)
     public Task<WarehouseDetails?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<WarehouseDetails>($"Warehouses/{id}", ct);
 
+    public Task<byte[]> ExportAsync(string? search = null, CancellationToken ct = default)
+    {
+        var url = "Warehouses/export";
+        if (!string.IsNullOrWhiteSpace(search)) url += $"?search={Uri.EscapeDataString(search)}";
+        return api.GetFileAsync(url, ct);
+    }
+
     public Task<WarehouseDetails?> CreateAsync(WarehouseCreateRequest req, CancellationToken ct = default)
         => api.PostAsync<WarehouseCreateRequest, WarehouseDetails>("Warehouses", req, ct);
 

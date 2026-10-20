@@ -3,8 +3,9 @@
 @inject AccountsService Api
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
-<PageTitle>Chart of Accounts // Brilliant System</PageTitle>
+<PageTitle>@Loc.T("chart.title") // Brilliant System</PageTitle>
 
 <div class="page">
     <header class="page__head">
@@ -13,6 +14,12 @@
             <h1 class="page__title">@Loc.T("chart.title")</h1>
         </div>
         <div class="coa-head-actions">
+            @if (CanView)
+            {
+                <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                    @(exporting ? Loc.T("chart.exporting") : Loc.T("chart.exportAll"))
+                </button>
+            }
             <button type="button" class="btn btn--ghost" @onclick="ExpandAll">@Loc.T("chart.expandAll")</button>
             <button type="button" class="btn btn--ghost" @onclick="CollapseAll">@Loc.T("chart.collapseAll")</button>
         </div>
@@ -126,6 +133,7 @@
         }
         else
         {
+            <div class="table-wrap">
             <table class="table table--tree table--center">
                 <thead>
                     <tr>
@@ -133,7 +141,7 @@
                         <th>@Loc.T("chart.thAccount")</th>
                         <th style="width:130px">@Loc.T("chart.thType")</th>
                         <th style="width:90px">@Loc.T("chart.thLevel")</th>
-                        @if (CanUpdate || CanCreate){@if (CanUpdate || CanDelete){<th class="align-r">@Loc.T("common.actions")</th>}}
+                        <th class="align-r">@Loc.T("common.actions")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -173,24 +181,75 @@
                             </td>
                             <td><span class="@TypeBadgeClass(r.Node.Type) mono">@TypeLabel(r.Node.Type)</span></td>
                             <td class="mono coa-level">L@r.Node.Level</td>
-                        @if (CanUpdate || CanCreate)
-                        {
-                            <td class="actions">
-                                @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenRename(r.Node)">@Loc.T("chart.renameBtn")</button>}
-                                @if (CanCreate && row.Depth < 3)
-                                {
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenAddChild(r)">@Loc.T("chart.addChild")</button>
-                                }
-                            </td>
-                        }
+                        <td class="actions">
+                            @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenRename(r.Node)">@Loc.T("chart.renameBtn")</button>}
+                            @if (CanCreate && row.Depth < 3)
+                            {
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenAddChild(r)">@Loc.T("chart.addChild")</button>
+                            }
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintRow(r)">@Loc.T("chart.print")</button>
+                        </td>
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         }
     </section>
     }
 </div>
+
+@if (printAccount is not null)
+{
+    <div class="print-sheet">
+        <div class="print-sheet__head">
+            <div>
+                <div class="print-sheet__brand">Brilliant System</div>
+                <div class="print-sheet__kicker">@Loc.T("chart.kicker")</div>
+            </div>
+            <h1 class="print-sheet__title">@Loc.T("chart.printTitle")</h1>
+        </div>
+
+        <table class="print-sheet__meta">
+            <tbody>
+                <tr>
+                    <td class="k">@Loc.T("chart.thCode")</td>
+                    <td>@printAccount.Code</td>
+                    <td class="k">@Loc.T("chart.thType")</td>
+                    <td>@TypeLabel(printAccount.Type)</td>
+                    <td class="k">@Loc.T("chart.thLevel")</td>
+                    <td>L@(printAccount.Level)</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("chart.printPath")</td>
+                    <td colspan="5">@(string.IsNullOrWhiteSpace(printPath) ? "—" : printPath)</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("chart.thAccount")</td>
+                    <td colspan="5"><b>@printAccount.Name</b></td>
+                </tr>
+                <tr>
+                    <td class="k">DR</td>
+                    <td>@printAccount.TotalDr.ToString("N2")</td>
+                    <td class="k">CR</td>
+                    <td>@printAccount.TotalCr.ToString("N2")</td>
+                    <td class="k">@Loc.T("chart.thBalance")</td>
+                    <td>@printAccount.Balance.ToString("N2")</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="print-sheet__sign">
+            <div>@Loc.T("chart.printPreparedBy")</div>
+            <div>@Loc.T("chart.printReviewedBy")</div>
+        </div>
+
+        <div class="print-sheet__foot">
+            <span>@Loc.T("chart.printGenerated"): @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            <span>BRILLIANT SYSTEM — ACCOUNT #@printAccount.Code</span>
+        </div>
+    </div>
+}
 
 @code {
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
@@ -212,6 +271,11 @@
 
     private ChartAccountDto? renamingAccount;
     private RenameForm renameForm = new();
+
+    private bool exporting;
+    private ChartAccountDto? printAccount;
+    private string printPath = string.Empty;
+    private bool printPending;
 
     private static readonly Dictionary<int, string> TypeOptions = new()
     {
@@ -245,8 +309,42 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (printPending)
+        {
+            printPending = false;
+            if (printAccount is not null)
+                await JS.InvokeVoidAsync("brilliant.printDocument", $"Account #{printAccount.Code} // Brilliant System");
+            return;
+        }
         if (!firstRender) return;
         await Load();
+    }
+
+    private async Task ExportExcel()
+    {
+        if (exporting) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.ExportCoaAsync(
+                string.IsNullOrWhiteSpace(search) ? null : search,
+                typeFilter);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"ChartOfAccounts_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
+    }
+
+    private void PrintRow(Row row)
+    {
+        printAccount = row.Node;
+        printPath = string.Join(" › ", row.Path.Select(p => p.Name));
+        printPending = true;
+        StateHasChanged();
     }
 
     private async Task Load()

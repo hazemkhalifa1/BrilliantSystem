@@ -21,6 +21,12 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.CreateExitPe
         {
             var entity = CreateExitPermitCommand.ToEntity(request);
 
+            if (_unitOfWork.Repository<ExitPermit>().Query().Any(x => x.ExitPermitDate == entity.ExitPermitDate && x.EmployeeId == entity.EmployeeId && x.Houers == entity.Houers && x.Type == entity.Type))
+            {
+                _logger.LogError("This exit permit already exists");
+                throw new ArgumentException("This exit permit already exists");
+            }
+
             await _unitOfWork.Repository<ExitPermit>().AddAsync(entity, cancellationToken);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);

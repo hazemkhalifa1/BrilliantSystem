@@ -213,6 +213,86 @@ public class ProductsController : BaseAPIController
         return Ok(ApiResponse<PagedResult<ProductDto>>.SuccessResult(result));
     }
 
+    [HttpGet("export")]
+    [Authorize(Policy = Permissions.Products.View)]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExportAll([FromQuery] string? search, CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(
+            new GetProductsQuery { Search = search, Page = 1, PageSize = int.MaxValue, CanViewPrice = CanViewPrice },
+            cancellationToken);
+
+        var products = result.Items.OrderBy(p => p.Name).ToList();
+
+        using var wb = new XLWorkbook();
+        var ws = wb.Worksheets.Add("Products");
+
+        var headers = new List<string> { "NO.", "NAME", "INTERNAL CODE", "EXTERNAL CODE", "BRAND", "TYPE" };
+        if (CanViewPrice) headers.Add("PRICE");
+        headers.Add("STOCK");
+
+        ws.Range(1, 1, 1, headers.Count).Merge();
+        ws.Cell(1, 1).Value = "PRODUCTS";
+        ws.Cell(1, 1).Style.Font.Bold = true;
+        ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+        ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+        ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        ws.Range(1, 1, 1, headers.Count).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+        ws.Range(1, 1, 1, headers.Count).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+        for (var c = 0; c < headers.Count; c++)
+        {
+            var cell = ws.Cell(2, c + 1);
+            cell.Value = headers[c];
+            cell.Style.Font.Bold = true;
+            cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+            cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+        }
+
+        var priceCol = headers.Count - 1;
+        var stockCol = headers.Count;
+        var r = 3;
+        foreach (var p in products)
+        {
+            ws.Cell(r, 1).Value = r - 2;
+            ws.Cell(r, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Cell(r, 2).Value = p.Name;
+            ws.Cell(r, 3).Value = p.InternalCode;
+            ws.Cell(r, 4).Value = p.ExternalCode;
+            ws.Cell(r, 5).Value = p.BrandName;
+            ws.Cell(r, 6).Value = p.ProductType.ToUpperInvariant();
+            ws.Cell(r, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            if (CanViewPrice)
+            {
+                ws.Cell(r, priceCol).Value = p.Price;
+                ws.Cell(r, priceCol).Style.NumberFormat.Format = "#,##0.00";
+                ws.Cell(r, priceCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            }
+            ws.Cell(r, stockCol).Value = p.Stock;
+            ws.Cell(r, stockCol).Style.NumberFormat.Format = "#,##0";
+            ws.Cell(r, stockCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            ws.Range(r, 1, r, headers.Count).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(r, 1, r, headers.Count).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            r++;
+        }
+
+        ws.Column(1).Width = 7;
+        ws.Column(2).Width = 50;
+        ws.Column(3).Width = 20;
+        ws.Column(4).Width = 30;
+        ws.Column(5).Width = 20;
+        ws.Column(6).Width = 14;
+        ws.Column(7).Width = CanViewPrice ? 14 : 12;
+        if (CanViewPrice) ws.Column(8).Width = 12;
+
+        using var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        var bytes = ms.ToArray();
+        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Products_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+    }
+
     [HttpPost]
     [Authorize(Policy = Permissions.Products.Create)]
     [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
