@@ -1,0 +1,159 @@
+@page "/finance/customers/{Id:guid}"
+@attribute [Authorize]
+@inject CustomerService Api
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("customerDetails.pageTitle") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("customerDetails.kicker")</div>
+            <h1 class="page__title">@Loc.T("customerDetails.title", details?.Customer.Name ?? "…")</h1>
+        </div>
+        <div class="coa-head-actions">
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("customerDetails.back")</button>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("customerDetails.loading")</div>
+    }
+    else if (details is null)
+    {
+        <div class="empty empty--rich">
+            <div class="empty__title">@Loc.T("customerDetails.notFound")</div>
+            <div class="empty__hint">@Loc.T("customerDetails.notFoundHint")</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">@Loc.T("customerDetails.back")</button>
+        </div>
+    }
+    else
+    {
+        var c = details.Customer;
+
+        <section class="spec-grid">
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("customerDetails.kpiName")</span>
+                <span class="spec-box__value">@c.Name</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("customerDetails.kpiEmail")</span>
+                <span class="spec-box__value" style="font-size:14px; word-break:break-all">@(string.IsNullOrWhiteSpace(c.Email) ? "—" : c.Email)</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("customerDetails.kpiPhone")</span>
+                <span class="spec-box__value mono" style="font-size:15px">@(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "—" : c.PhoneNumber)</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("customerDetails.kpiTransactions")</span>
+                <span class="spec-box__value mono">@details.CustomerCashTransaction.Count.ToString("N0")</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("customerDetails.contact")</span></div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr>
+                        <td class="mono muted">@Loc.T("customers.thClient")</td>
+                        <td>@c.Name</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("customers.thEmail")</td>
+                        <td class="mono">@(string.IsNullOrWhiteSpace(c.Email) ? "—" : c.Email)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("customers.thPhone")</td>
+                        <td class="mono">@(string.IsNullOrWhiteSpace(c.PhoneNumber) ? "—" : c.PhoneNumber)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("customers.thAddress")</td>
+                        <td>@(string.IsNullOrWhiteSpace(c.Address) ? "—" : c.Address)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("customerDetails.cashTransactions")</span>
+                <span class="mono muted">@details.CustomerCashTransaction.Count</span>
+            </div>
+            @if (details.CustomerCashTransaction.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("customerDetails.noTransactions")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th style="width:80px">@Loc.T("cashDetails.thDoc")</th>
+                                <th style="width:120px">@Loc.T("cashDetails.thDate")</th>
+                                <th>@Loc.T("cashDetails.thDescription")</th>
+                                <th style="width:220px">@Loc.T("cashDetails.account")</th>
+                                <th style="width:120px">@Loc.T("cashDetails.thType")</th>
+                                <th style="width:140px">@Loc.T("cashDetails.thAmount")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ct in details.CustomerCashTransaction)
+                            {
+                                <tr>
+                                    <td class="mono">@ct.DocNum</td>
+                                    <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
+                                    <td class="mono cell-trunc" title="@ct.Description">@(string.IsNullOrWhiteSpace(ct.Description) ? "—" : ct.Description)</td>
+                                    <td class="mono cell-trunc" title="@ct.AccountName">
+                                        @(string.IsNullOrWhiteSpace(ct.AccountName) ? "—" : ct.AccountName)
+                                    </td>
+                                    <td class="mono">
+                                        <span class="badge badge--@(ct.TransactionType == 0 ? "blue" : "black") mono">
+                                            @(ct.TransactionType == 0 ? Loc.T("cashDetails.in") : Loc.T("cashDetails.out"))
+                                        </span>
+                                    </td>
+                                    <td class="mono">@ct.Amount.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+    public void Dispose() => Loc.OnLanguageChanged -= StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private CustomerDetailsDto? details;
+    private bool loading = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            details = await Api.GetDetailsAsync(Id);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void Back() => Nav.NavigateTo("/finance/customers");
+}

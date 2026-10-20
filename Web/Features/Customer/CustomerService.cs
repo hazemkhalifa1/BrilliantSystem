@@ -10,8 +10,8 @@ public class CustomerService(ApiClient api)
     public Task<PagedDto<CustomerDto>?> GetPagedAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<PagedDto<CustomerDto>>($"Customers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
-public Task<CustomerDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
-        => api.GetAsync<CustomerDto>($"Customers/{id}", ct);
+    public Task<CustomerDetailsDto?> GetDetailsAsync(Guid id, CancellationToken ct = default)
+        => api.GetAsync<CustomerDetailsDto>($"Customers/{id}", ct);
 
     /// <summary>
     /// Lightweight Id + Name list (GET api/Customers/names) for dropdowns.

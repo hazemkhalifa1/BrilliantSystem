@@ -182,12 +182,14 @@
     private async Task LoadAsync()
     {
         loading = true;
+        var appliedSearch = search;
         try
         {
             var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize);
             items = result?.Items ?? new();
             total = result?.TotalCount ?? 0;
             totalPages = result?.TotalPages ?? 0;
+            lastAppliedSearch = appliedSearch;
 
             if (items.Count == 0 && pageNumber > 1)
             {
@@ -199,9 +201,11 @@
         finally { loading = false; StateHasChanged(); }
     }
 
+    private string lastAppliedSearch = string.Empty;
+
     private async Task GoToAsync(int target)
     {
-        if (target == pageNumber && !loading && items.Count > 0) { return; }
+        if (target == pageNumber && !loading && items.Count > 0 && search == lastAppliedSearch) { return; }
         pageNumber = target;
         await LoadAsync();
     }

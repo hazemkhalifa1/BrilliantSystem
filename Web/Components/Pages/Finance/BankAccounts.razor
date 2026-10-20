@@ -267,12 +267,14 @@
     private async Task LoadAsync()
     {
         loading = true;
+        var appliedKey = $"{search}|{filterBankId}";
         try
         {
             var result = await Api.GetPagedAsync(bankId: filterBankId, search: search, page: pageNumber, pageSize: pageSize);
             items = result?.Items ?? new();
             total = result?.TotalCount ?? 0;
             totalPages = result?.TotalPages ?? 0;
+            lastAppliedKey = appliedKey;
 
             if (items.Count == 0 && pageNumber > 1)
             {
@@ -284,9 +286,11 @@
         finally { loading = false; StateHasChanged(); }
     }
 
+    private string lastAppliedKey = string.Empty;
+
     private async Task GoToAsync(int target)
     {
-        if (target == pageNumber && !loading && items.Count > 0) { return; }
+        if (target == pageNumber && !loading && items.Count > 0 && $"{search}|{filterBankId}" == lastAppliedKey) { return; }
         pageNumber = target;
         await LoadAsync();
     }

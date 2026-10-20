@@ -2,6 +2,7 @@
 @attribute [Authorize]
 @inject SupplierService Api
 @inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
 @inject LocalizationService Loc
 
 <PageTitle>@Loc.T("suppliers.pageTitle") // Brilliant System</PageTitle>
@@ -99,34 +100,6 @@
         </div>
     }
 
-    @if (details is not null)
-    {
-        <section class="editor">
-            <div class="editor__title mono">@Loc.T("suppliers.dossier", details.Name)</div>
-            <div style="padding: 16px;">
-                <div class="spec-grid" style="margin-bottom: 12px;">
-                    <div class="spec-box spec-box--black">
-                        <span class="spec-box__label mono">@Loc.T("suppliers.dueAmount")</span>
-                        <span class="spec-box__value">@details.Amount.ToString("N2") EGP</span>
-                    </div>
-                    <div class="spec-box">
-                        <span class="spec-box__label mono">@Loc.T("suppliers.email")</span>
-                        <span class="spec-box__value">@details.Email</span>
-                    </div>
-                    <div class="spec-box">
-                        <span class="spec-box__label mono">@Loc.T("suppliers.phone")</span>
-                        <span class="spec-box__value">@details.PhoneNumber</span>
-                    </div>
-                    <div class="spec-box">
-                        <span class="spec-box__label mono">@Loc.T("suppliers.purchaseOrders")</span>
-                        <span class="spec-box__value">@details.PurchaseOrders.Count</span>
-                    </div>
-                </div>
-                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => details = null">@Loc.T("suppliers.closeDossier")</button>
-            </div>
-        </section>
-    }
-
     <section class="panel">
         <div class="panel__head panel__head--filters">
             <span class="mono">@SearchCaption</span>
@@ -192,14 +165,14 @@
                         <th>@Loc.T("suppliers.thEmail")</th>
                         <th>@Loc.T("suppliers.thPhone")</th>
                         <th >@Loc.T("suppliers.thAmount")</th>
-                        @if (CanUpdate || CanDelete){<th style="width:130px">@Loc.T("suppliers.thActions")</th>}
+                        @if (CanView || CanUpdate || CanDelete){<th style="width:200px">@Loc.T("suppliers.thActions")</th>}
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var (s, idx) in items.Select((x, i) => (x, i)))
                     {
                         var rowNumber = (pageNumber - 1) * pageSize + idx + 1;
-                        <tr class="row--clickable" @onclick="() => OpenDetails(s.Id)">
+                        <tr class="row--clickable" @onclick="() => ViewDetails(s.Id)">
                             <td class="mono rownum">@rowNumber</td>
                             <td>
                                 <div class="cust-cell">
@@ -210,9 +183,10 @@
                             <td class="mono cell-trunc">@s.Email</td>
                             <td class="mono">@s.PhoneNumber</td>
                             <td ><span class="mono"><b>@s.Amount.ToString("N2")</b></span></td>
-                            @if (CanUpdate || CanDelete)
+                            @if (CanView || CanUpdate || CanDelete)
                             {
                                 <td class="actions">
+                                    @if (CanView){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => ViewDetails(s.Id)" @onclick:stopPropagation="true">@Loc.T("common.view")</button>}
                                     @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="(() => OpenEdit(s))" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
                                     @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="(() => AskDelete(s))" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
                                 </td>
@@ -247,7 +221,6 @@
 
     private SupplierForm? editing;
     private bool isEdit;
-    private SupplierDetails? details;
 
     private int firstRow => total == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
     private int lastRow => Math.Min(pageNumber * pageSize, total);
@@ -264,12 +237,14 @@
     private async Task LoadAsync()
     {
         loading = true;
+        var appliedSearch = search;
         try
         {
             var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize);
             items = result?.Items ?? new();
             total = result?.TotalCount ?? 0;
             totalPages = result?.TotalPages ?? 0;
+            lastAppliedSearch = appliedSearch;
 
             if (items.Count == 0 && pageNumber > 1)
             {
@@ -281,9 +256,11 @@
         finally { loading = false; StateHasChanged(); }
     }
 
+    private string lastAppliedSearch = string.Empty;
+
     private async Task GoToAsync(int target)
     {
-        if (target == pageNumber && !loading && items.Count > 0) { return; }
+        if (target == pageNumber && !loading && items.Count > 0 && search == lastAppliedSearch) { return; }
         pageNumber = target;
         await LoadAsync();
     }
@@ -324,15 +301,7 @@
         editing = new SupplierForm { Id = s.Id, Name = s.Name, Email = s.Email, PhoneNumber = s.PhoneNumber, Amount = s.Amount };
     }
 
-    private async Task OpenDetails(Guid id)
-    {
-        try
-        {
-            details = await Api.GetDetailsAsync(id);
-            if (details is null) status.Error(Loc.T("suppliers.notFound"));
-        }
-        catch (ApiException ex) { status.Error(ex.Message); }
-    }
+    private void ViewDetails(Guid id) => Nav.NavigateTo($"/finance/suppliers/{id}");
 
     private async Task Save()
     {

@@ -17,12 +17,12 @@ public class CustomersController : BaseAPIController
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Permissions.Customers.View)]
-    [ProducesResponseType(typeof(ApiResponse<CustomerResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<CustomerDetailsDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<CustomerResponse>>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<CustomerDetailsDto>>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new GetCustomerByIdQuery { Id = id }, cancellationToken);
-        return Ok(ApiResponse<CustomerResponse>.SuccessResult(result));
+        return Ok(ApiResponse<CustomerDetailsDto>.SuccessResult(result));
     }
 
 

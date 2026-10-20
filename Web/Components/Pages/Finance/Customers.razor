@@ -2,6 +2,7 @@
 @attribute [Authorize]
 @inject CustomerService Api
 @inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
 @inject LocalizationService Loc
 
 <PageTitle>@Loc.T("customers.pageTitle") // Brilliant System</PageTitle>
@@ -168,7 +169,7 @@
                         <th>@Loc.T("customers.thEmail")</th>
                         <th>@Loc.T("customers.thPhone")</th>
                         <th>@Loc.T("customers.thAddress")</th>
-                        @if (CanUpdate || CanDelete){<th style="width:130px">@Loc.T("customers.thActions")</th>}
+                        @if (CanView || CanUpdate || CanDelete){<th style="width:180px">@Loc.T("customers.thActions")</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -186,9 +187,10 @@
                             <td class="mono cell-trunc">@c.Email</td>
                             <td class="mono">@c.PhoneNumber</td>
                             <td class="cell-trunc" title="@c.Address">@c.Address</td>
-                            @if (CanUpdate || CanDelete)
+                            @if (CanView || CanUpdate || CanDelete)
                             {
                                 <td class="actions">
+                                    @if (CanView){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => ViewDetails(c)">@Loc.T("common.view")</button>}
                                     @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(c)">@Loc.T("common.edit")</button>}
                                     @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(c)">@Loc.T("common.delete")</button>}
                                 </td>
@@ -240,12 +242,14 @@
     private async Task LoadAsync()
     {
         loading = true;
+        var appliedSearch = search;
         try
         {
             var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize);
             items = result?.Items ?? new();
             total = result?.TotalCount ?? 0;
             totalPages = result?.TotalPages ?? 0;
+            lastAppliedSearch = appliedSearch;
 
             if (items.Count == 0 && pageNumber > 1)
             {
@@ -257,9 +261,11 @@
         finally { loading = false; StateHasChanged(); }
     }
 
+    private string lastAppliedSearch = string.Empty;
+
     private async Task GoToAsync(int target)
     {
-        if (target == pageNumber && !loading && items.Count > 0) { return; }
+        if (target == pageNumber && !loading && items.Count > 0 && search == lastAppliedSearch) { return; }
         pageNumber = target;
         await LoadAsync();
     }
@@ -292,6 +298,8 @@
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 
     private void OpenCreate() { if (!CanCreate) return; isEdit = false; formError = null; editing = new CustomerForm(); }
+
+    private void ViewDetails(CustomerDto c) => Nav.NavigateTo($"/finance/customers/{c.Id}");
 
     private void OpenEdit(CustomerDto c)
     {
