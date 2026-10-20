@@ -92,8 +92,8 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Commands.CreateC
                     journalEntry.AddLine(request.AccountId, request.Amount, 0, request.Description); // account is debited when cash is going out
                     account.TotalCr += request.Amount;
                 }
-
-                await _unitOfWork.Repository<CashTransaction>().AddAsync(cashTransaction);
+                await _unitOfWork.Repository<JournalEntry>().AddAsync(journalEntry, cancellationToken);
+                await _unitOfWork.Repository<CashTransaction>().AddAsync(cashTransaction, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
                 await trans.CommitAsync(cancellationToken);
                 return true;

@@ -1,5 +1,6 @@
 ﻿using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.Cashs.Dto
@@ -22,7 +23,7 @@ namespace BrilliantSystem.Application.Features.Cashs.Dto
                 Balance = e.Balance,
                 AccountId = e.AccountId,
                 MonetaryCategories = e.MonetaryCategories.Select(m => new MonetaryCategoryDto { Id = m.Id, Category = m.Category, Balance = m.Amount }).ToList(),
-                CashTransactions = e.CashTransactions.Select(ct => new CashTransactionDto
+                CashTransactions = e.CashTransactions.OrderByDescending(ct => ct.Date).Select(ct => new CashTransactionDto
                 {
                     Id = ct.Id,
                     Amount = ct.Amount,
@@ -32,9 +33,11 @@ namespace BrilliantSystem.Application.Features.Cashs.Dto
                     TransactionType = ct.TransactionType,
                     CashId = ct.CashId,
                     AccountId = ct.AccountId,
+                    CashName = ct.Cash.Name,
+                    AccountName = ct.Account.Name,
                 }).ToList(),
                 Advances = e.Advances
-                    .Where(a => a.AdvanceStutas == BrilliantSystem.Domain.Enums.AdvanceStutas.Pending)
+                    .Where(a => a.AdvanceStutas == AdvanceStutas.Pending)
                     .Select(a => new CashAdvanceDto
                     {
                         Id = a.Id,

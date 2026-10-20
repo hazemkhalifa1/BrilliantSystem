@@ -174,7 +174,8 @@
         }
         else
         {
-            <table class="table table--expand table--center">
+            <div class="table-wrap">
+            <table class="table table--center table--users">
                 <thead><tr><th>@Loc.T("users.thName")</th><th>@Loc.T("users.thEmail")</th><th>@Loc.T("users.thRoles")</th><th>@Loc.T("users.thEmployee")</th><th>@Loc.T("users.thStatus")</th><th>@Loc.T("users.thCreated")</th>@if (CanUpdate || CanDelete){<th class="align-r">@Loc.T("users.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var u in users.Items)
@@ -182,7 +183,7 @@
                         var isSelf = u.Email.Equals(AuthState.CurrentUser?.FindFirst("email")?.Value, StringComparison.OrdinalIgnoreCase);
                         <tr class="@(u.IsActive ? "" : "row--inactive")">
                             <td>@u.FirstName @u.LastName</td>
-                            <td class="mono muted">@u.Email</td>
+                            <td class="mono muted cell-trunc" title="@u.Email">@u.Email</td>
                             <td>
                                 @if (u.Roles.Count == 0)
                                 {
@@ -235,6 +236,7 @@
                     }
                 </tbody>
             </table>
+            </div>
 
             <Pager Page="@users.Page"
                    TotalCount="@users.TotalCount"

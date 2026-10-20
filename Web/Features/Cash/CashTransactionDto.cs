@@ -10,4 +10,6 @@ public class CashTransactionDto
     public int TransactionType { get; set; }
     public Guid CashId { get; set; }
     public Guid AccountId { get; set; }
+    public string CashName { get; set; } = string.Empty;
+    public string AccountName { get; set; } = string.Empty;
 }

@@ -163,10 +163,10 @@ namespace BrilliantSystem.Api.Controllers
             categories.Column(4).Width = 16;
 
             var transactions = wb.Worksheets.Add("Transactions");
-            StyleTitle(transactions, "CASH TRANSACTIONS", 5);
-            string[] txHeaders = { "DATE", "DOC", "DESCRIPTION", "TYPE", "AMOUNT" };
+            StyleTitle(transactions, "CASH TRANSACTIONS", 6);
+            string[] txHeaders = { "DATE", "DOC", "DESCRIPTION", "ACCOUNT", "TYPE", "AMOUNT" };
             for (var c = 0; c < txHeaders.Length; c++) transactions.Cell(2, c + 1).Value = txHeaders[c];
-            StyleHeader(transactions, 2, 5);
+            StyleHeader(transactions, 2, 6);
             var tr = 3;
             foreach (var ct in cash.CashTransactions)
             {
@@ -176,20 +176,22 @@ namespace BrilliantSystem.Api.Controllers
                 transactions.Cell(tr, 2).Value = ct.DocNum;
                 transactions.Cell(tr, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 transactions.Cell(tr, 3).Value = ct.Description;
-                transactions.Cell(tr, 4).Value = (int)ct.TransactionType == 0 ? "IN" : "OUT";
-                transactions.Cell(tr, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                transactions.Cell(tr, 5).Value = ct.Amount;
-                transactions.Cell(tr, 5).Style.NumberFormat.Format = "#,##0.00";
-                transactions.Cell(tr, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
-                transactions.Range(tr, 1, tr, 5).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                transactions.Range(tr, 1, tr, 5).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                transactions.Cell(tr, 4).Value = ct.AccountName;
+                transactions.Cell(tr, 5).Value = (int)ct.TransactionType == 0 ? "IN" : "OUT";
+                transactions.Cell(tr, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                transactions.Cell(tr, 6).Value = ct.Amount;
+                transactions.Cell(tr, 6).Style.NumberFormat.Format = "#,##0.00";
+                transactions.Cell(tr, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                transactions.Range(tr, 1, tr, 6).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                transactions.Range(tr, 1, tr, 6).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                 tr++;
             }
             transactions.Column(1).Width = 14;
             transactions.Column(2).Width = 10;
-            transactions.Column(3).Width = 60;
-            transactions.Column(4).Width = 10;
-            transactions.Column(5).Width = 16;
+            transactions.Column(3).Width = 45;
+            transactions.Column(4).Width = 30;
+            transactions.Column(5).Width = 10;
+            transactions.Column(6).Width = 16;
 
             using var ms = new MemoryStream();
             wb.SaveAs(ms);

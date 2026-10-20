@@ -145,6 +145,7 @@
                             <th style="width:120px">@Loc.T("cashDetails.thDate")</th>
                             <th style="width:80px">@Loc.T("cashDetails.thDoc")</th>
                             <th>@Loc.T("cashDetails.thDescription")</th>
+                            <th>@Loc.T("cashDetails.account")</th>
                             <th style="width:120px">@Loc.T("cashDetails.thType")</th>
                             <th style="width:140px">@Loc.T("cashDetails.thAmount")</th>
                         </tr>
@@ -156,6 +157,7 @@
                                 <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
                                 <td class="mono">@ct.DocNum</td>
                                 <td class="mono">@ct.Description</td>
+                                <td class="mono">@(string.IsNullOrWhiteSpace(ct.AccountName) ? "-" : ct.AccountName)</td>
                                 <td class="mono">@((int)ct.TransactionType == 0 ? @Loc.T("cashDetails.in") : @Loc.T("cashDetails.out"))</td>
                                 <td class="mono">@ct.Amount.ToString("N2")</td>
                             </tr>

@@ -57,6 +57,10 @@
                                 <td class="mono muted">@o.ArrivedDate.ToString("dd MMM yyyy")</td>
                                 <td><span class="badge badge--@StatusCss(o.Status) mono">@StatusLabel(o.Status)</span></td>
                                 <td class="actions align-r">
+                                    @if (CanView)
+                                    {
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => ViewDetails(o)">@Loc.T("poDetails.view")</button>
+                                    }
                                     @if (o.Status == 1 && CanUpdate)
                                     {
                                         <button type="button" class="btn btn--blue btn--sm" @onclick="() => AskFinish(o)">@Loc.T("poOrder.finish")</button>
@@ -141,6 +145,8 @@
     }
 
     private void CreateNew() => Nav.NavigateTo("/purchasing/orders/new");
+
+    private void ViewDetails(PurchaseOrderDto o) => Nav.NavigateTo($"/purchasing/orders/{o.Id}");
 
     private async Task Load()
     {

@@ -1488,6 +1488,11 @@ select.input option,
     white-space: nowrap;
 }
 
+/* ===== Users table: keep it inside the panel ===== */
+.table--users .cell-trunc { max-width: 170px; }
+.table--users td.actions { white-space: nowrap; }
+.table--users td.actions .btn { padding: 5px 8px; font-size: 10.5px; margin-left: 6px; }
+
 /* Skeleton loading rows */
 
 .skel-row td { padding: 11px 14px; }

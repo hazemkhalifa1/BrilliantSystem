@@ -27,6 +27,7 @@ namespace BrilliantSystem.Application.Features.CashTransactions.Queries.GetCashT
                     ct.AccountId == Guid.Parse(request.Search) ||
                     ct.Account.Name == request.Search ||
                     ct.Cash.Name == request.Search)
+                .OrderByDescending(ct => ct.Date)
                 .Skip(request.PageSize * (request.Page - 1))
                 .Take(request.PageSize)
                 .Include(ct => ct.Cash)

@@ -1,0 +1,174 @@
+@page "/purchasing/orders/{Id:guid}"
+@attribute [Authorize]
+@inject PurchaseOrderService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@Loc.T("poDetails.title") @orderNum // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("poDetails.kicker")</div>
+            <h1 class="page__title">@Loc.T("poDetails.title") @orderNum</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">&larr; @Loc.T("poDetails.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("poDetails.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("poDetails.noAccess")</div>
+    }
+    else if (order is null)
+    {
+        <div class="empty mono">@Loc.T("poDetails.notFound")</div>
+    }
+    else
+    {
+        <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poDetails.orderNo")</span>
+                <span class="spec-box__value mono">@order.PurchaseOrderNum.ToString("D4")</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("poDetails.supplier")</span>
+                <span class="spec-box__value">@order.SupplierName</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("poDetails.amount")</span>
+                <span class="spec-box__value mono">@order.Amount.ToString("N2")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poDetails.arrived")</span>
+                <span class="spec-box__value mono">@order.ArrivedDate.ToString("dd MMM yyyy")</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poDetails.status")</span>
+                <span class="spec-box__value"><span class="badge badge--@StatusCss(order.Status) mono">@StatusLabel(order.Status)</span></span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("poDetails.items")</span>
+                <span class="mono muted">@order.Items.Count</span>
+            </div>
+            <div class="table-wrap">
+                <table class="table table--center">
+                    <thead><tr><th>#</th><th>@Loc.T("poDetails.thProduct")</th><th>@Loc.T("poDetails.thWarehouse")</th><th>@Loc.T("poDetails.thQty")</th><th>@Loc.T("poDetails.thPrice")</th><th>@Loc.T("poDetails.thTotal")</th></tr></thead>
+                    <tbody>
+                        @foreach (var (item, i) in order.Items.Select((it, i) => (it, i + 1)))
+                        {
+                            <tr>
+                                <td class="mono muted">@i</td>
+                                <td>@item.ProductName</td>
+                                <td class="mono muted">@(string.IsNullOrWhiteSpace(item.WarehouseName) ? "-" : item.WarehouseName)</td>
+                                <td class="mono">@item.Quantity.ToString("N2")</td>
+                                <td class="mono">@((item.Price ?? 0m).ToString("N2"))</td>
+                                <td class="mono">@((item.Quantity * (item.Price ?? 0m)).ToString("N2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (order.Items.Count > 0)
+            {
+                <div class="ao-total">
+                    <div class="ao-total__cell">
+                        <span class="ao-total__label">@Loc.T("poDetails.items")</span>
+                        <span class="ao-total__value mono">@order.Items.Count.ToString("N0")</span>
+                    </div>
+                    <div class="ao-total__cell ao-total__cell--push">
+                        <span class="ao-total__label">@Loc.T("poDetails.grandTotal")</span>
+                        <span class="ao-total__value mono">@grandTotal.ToString("N2")</span>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("poDetails.status")</span></div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr>
+                        <td class="mono muted">@Loc.T("poDetails.status")</td>
+                        <td><span class="badge badge--@StatusCss(order.Status) mono">@StatusLabel(order.Status)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("poDetails.created")</td>
+                        <td class="mono">@order.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private PurchaseOrderDto? order;
+    private bool loading = true;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Purchasing.Orders.View") ?? false;
+
+    private string orderNum => order is null ? string.Empty : "#" + order.PurchaseOrderNum.ToString("D4");
+
+    private decimal grandTotal => order?.Items.Sum(i => i.Quantity * (i.Price ?? 0m)) ?? 0m;
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("poOrder.statusPlanned"),
+        1 => Loc.T("poOrder.statusInProgress"),
+        2 => Loc.T("poOrder.statusCompleted"),
+        3 => Loc.T("poOrder.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StatusCss(int value) => value switch
+    {
+        0 => "blue",
+        1 => "amber",
+        2 => "blue",
+        3 => "black",
+        _ => "black"
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            order = await Api.GetByIdAsync(Id);
+        }
+        catch (ApiException ex) when (ex.StatusCode == 403)
+        {
+            order = null;
+        }
+        catch (ApiException ex)
+        {
+            order = null;
+            status.Error(ex.Message);
+        }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/purchasing/orders");
+}
