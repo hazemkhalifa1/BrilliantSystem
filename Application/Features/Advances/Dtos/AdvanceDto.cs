@@ -1,4 +1,7 @@
-﻿using BrilliantSystem.Domain.Entities;
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
+using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using System.Linq.Expressions;
 
@@ -34,3 +37,4 @@ namespace BrilliantSystem.Application.Features.Advances.Dtos
             };
     }
 }
+

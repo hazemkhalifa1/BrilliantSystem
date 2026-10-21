@@ -1,4 +1,7 @@
-﻿using BrilliantSystem.Application.Common;
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Advances.Dtos;
 
 namespace BrilliantSystem.Application.Features.Advances.Query.GetAllAdvancies
@@ -10,3 +13,4 @@ namespace BrilliantSystem.Application.Features.Advances.Query.GetAllAdvancies
         public string Search { get; set; } = null!;
     }
 }
+

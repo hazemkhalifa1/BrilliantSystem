@@ -1,6 +1,7 @@
-@page "/finance/advances/{Id:guid}"
+﻿@* ØªÙ… ØªØ¹Ø·ÙŠÙ„ ÙˆØ­Ø¯Ø© Ø§Ù„Ø¹Ù‡Ø¯ (Advances) Ù…Ø¤Ù‚ØªØ§Ù‹ â€” ÙƒÙˆØ¯ Ø£ØµÙ„ÙŠ Ù…Ø­ÙÙˆØ¸ Ù„Ù„ØªÙØ¹ÙŠÙ„ Ù„Ø§Ø­Ù‚Ø§Ù‹ *@
+@* @page "/finance/advances/{Id:guid}" *@
 @attribute [Authorize]
-@inject AdvanceService Api
+@* @inject AdvanceService Api *@
 @inject AccountsService Accounts
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
@@ -11,7 +12,7 @@
     <header class="page__head">
         <div>
             <div class="mono page__kicker">@Loc.T("advanceDetails.kicker")</div>
-            <h1 class="page__title">@Loc.T("advanceDetails.title", advance is null ? "…" : advance.AdvanceNum)</h1>
+            <h1 class="page__title">@Loc.T("advanceDetails.title", advance is null ? "â€¦" : advance.AdvanceNum)</h1>
         </div>
         <div class="coa-head-actions">
             <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("advanceDetails.back")</button>
@@ -123,7 +124,7 @@
         <div class="modal modal--wide" @onclick:stopPropagation="true">
             <div class="modal__head">
                 <span class="modal__title">@Loc.T("advanceDetails.completeTitle", advance.AdvanceNum)</span>
-                <button type="button" class="modal__close" @onclick="CloseComplete">×</button>
+                <button type="button" class="modal__close" @onclick="CloseComplete">Ã—</button>
             </div>
             <div class="modal__body">
                 <div class="je-cashrow">
@@ -174,7 +175,7 @@
                                                                 class="account-suggest__item @(idx == line.Active ? "account-suggest__item--active" : null)"
                                                                 @onclick="() => SelectLineAccount(lineIdx, acc)"
                                                                 @onmouseover="() => line.Active = idx">
-                                                            <span class="mono">@acc.Code — @acc.Name - @acc.ParentName</span>
+                                                            <span class="mono">@acc.Code â€” @acc.Name - @acc.ParentName</span>
                                                         </button>
                                                     }
                                                 }
@@ -196,7 +197,7 @@
                         @Loc.T("advanceDetails.totalDebits", LinesTotal.ToString("N2"))
                         @if (linesTotalError is not null)
                         {
-                            <span class="field__error">— @linesTotalError</span>
+                            <span class="field__error">â€” @linesTotalError</span>
                         }
                     </span>
                 </div>
@@ -266,12 +267,12 @@
         {
             case "ArrowDown":
                 compLines[i].Active = Math.Min(compLines[i].Active + 1, results.Count - 1);
-                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name} — {results[compLines[i].Active].ParentName}";
+                compLines[i].Display = $"{results[compLines[i].Active].Code} â€” {results[compLines[i].Active].Name} â€” {results[compLines[i].Active].ParentName}";
                 StateHasChanged();
                 break;
             case "ArrowUp":
                 compLines[i].Active = Math.Max(compLines[i].Active - 1, 0);
-                compLines[i].Display = $"{results[compLines[i].Active].Code} — {results[compLines[i].Active].Name} — {results[compLines[i].Active].ParentName}";
+                compLines[i].Display = $"{results[compLines[i].Active].Code} â€” {results[compLines[i].Active].Name} â€” {results[compLines[i].Active].ParentName}";
                 StateHasChanged();
                 break;
             case "Enter":
@@ -297,8 +298,8 @@
     {
         if (i < 0 || i >= compLines.Count) return;
         compLines[i].AccountId = acc.Id;
-        compLines[i].Display = $"{acc.Code} — {acc.Name} - {acc.ParentName}";
-        compLines[i].Q = $"{acc.Code} — {acc.Name} - {acc.ParentName}";
+        compLines[i].Display = $"{acc.Code} â€” {acc.Name} - {acc.ParentName}";
+        compLines[i].Q = $"{acc.Code} â€” {acc.Name} - {acc.ParentName}";
         openLine = null;
         StateHasChanged();
     }
@@ -370,8 +371,8 @@
 
         var text = display.Trim();
 
-        // 1) exact match on the datalist label "Code · Name"
-        var exact = LeafAccountsDtos.FirstOrDefault(a => $"{a.Code} · {a.Name}" == text);
+        // 1) exact match on the datalist label "Code Â· Name"
+        var exact = LeafAccountsDtos.FirstOrDefault(a => $"{a.Code} Â· {a.Name}" == text);
         if (exact is not null) return exact.Id;
 
         // 2) exact code
@@ -385,10 +386,10 @@
         var byName = LeafAccountsDtos.FirstOrDefault(a => a.Name.Equals(text, StringComparison.OrdinalIgnoreCase));
         if (byName is not null) return byName.Id;
 
-        // 4) code starts-with (handles "245431 · ..." partially typed)
+        // 4) code starts-with (handles "245431 Â· ..." partially typed)
         var byCodePrefix = LeafAccountsDtos
             .OrderBy(a => a.Code)
-            .FirstOrDefault(a => $"{a.Code} · {a.Name}".StartsWith(text, StringComparison.OrdinalIgnoreCase)
+            .FirstOrDefault(a => $"{a.Code} Â· {a.Name}".StartsWith(text, StringComparison.OrdinalIgnoreCase)
                               || a.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase));
         return byCodePrefix?.Id;
     }

@@ -1,3 +1,6 @@
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
 namespace BrilliantSystem.Web.Models;
 
 public class AdvanceSaveRequest

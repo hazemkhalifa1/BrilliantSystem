@@ -8,6 +8,9 @@
 
 <div class="shell @(sidebarCollapsed ? "is-collapsed" : null)">
     <aside class="sidebar">
+            <div class="sidebar__brand">
+                <img src="logo_GOey.png" alt="Brilliant System" class="sidebar__logo" />
+            </div>
         <nav class="nav">
             <div class="nav__section mono">/ @Loc.T("nav.operations")</div>
             <NavLink class="nav__link" href="/" Match="NavLinkMatch.All" title="@Loc.T("nav.dashboard")"><span class="nav__idx mono">01</span> @Loc.T("nav.dashboard")</NavLink>
@@ -130,10 +133,12 @@
                 {
                     <NavLink class="nav__link" href="/finance/cash" title="@Loc.T("nav.cash")"><span class="nav__idx mono">17</span> @Loc.T("nav.cash")</NavLink>
                 }
+                @* تم تعطيل // العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
                 @if (Has("Finance.Advances.View"))
                 {
                     <NavLink class="nav__link" href="/finance/advances" title="@Loc.T("nav.advances")"><span class="nav__idx mono">18</span> @Loc.T("nav.advances")</NavLink>
                 }
+                *@
                 @if (Has("Finance.Journal.View"))
                 {
                     <NavLink class="nav__link" href="/finance/journal-entries" title="@Loc.T("nav.journal")"><span class="nav__idx mono">19</span> @Loc.T("nav.journal")</NavLink>

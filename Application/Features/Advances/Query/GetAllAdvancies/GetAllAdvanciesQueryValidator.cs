@@ -1,4 +1,7 @@
-﻿using FluentValidation;
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
+using FluentValidation;
 
 namespace BrilliantSystem.Application.Features.Advances.Query.GetAllAdvancies
 {
@@ -17,3 +20,4 @@ namespace BrilliantSystem.Application.Features.Advances.Query.GetAllAdvancies
         }
     }
 }
+

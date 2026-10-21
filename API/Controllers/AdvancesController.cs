@@ -1,4 +1,5 @@
-﻿using BrilliantSystem.Api.Common;
+﻿// تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+/*
 using BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance;
 using BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance;
 using BrilliantSystem.Application.Features.Advances.Commands.DeleteAdvance;
@@ -173,3 +174,4 @@ namespace BrilliantSystem.Api.Controllers
         }
     }
 }
+// */

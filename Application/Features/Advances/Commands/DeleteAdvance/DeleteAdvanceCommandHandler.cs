@@ -1,4 +1,7 @@
-﻿using BrilliantSystem.Application.Common;
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
+using BrilliantSystem.Application.Common;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -61,3 +64,4 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.DeleteAdvance
         }
     }
 }
+

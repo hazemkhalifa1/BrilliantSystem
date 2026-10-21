@@ -1,6 +1,7 @@
-﻿@page "/finance/advances"
+﻿@* تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً *@
+@* @page "/finance/advances" *@
 @attribute [Authorize]
-@inject AdvanceService Api
+@* @inject AdvanceService Api *@
 @inject NavigationManager Navigation
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc

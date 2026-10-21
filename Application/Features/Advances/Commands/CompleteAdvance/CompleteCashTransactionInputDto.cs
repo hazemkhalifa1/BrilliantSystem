@@ -1,3 +1,6 @@
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
 using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
@@ -11,3 +14,4 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CompleteAdvance
         public string AccountName { get; set; } = string.Empty;
     }
 }
+

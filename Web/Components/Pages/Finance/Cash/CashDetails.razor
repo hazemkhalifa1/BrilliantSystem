@@ -54,6 +54,7 @@
         </section>
 
         <div class="kpis-grid">
+            @* تم تعطيل قسم العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
             <section class="panel panel--accent">
                 <div class="panel__head">
                     <span class="mono">@Loc.T("cashDetails.pendingAdvances")</span>
@@ -87,8 +88,9 @@
                     <div class="empty mono empty--accent" style="padding:24px">@Loc.T("cashDetails.noPending")</div>
                 }
             </section>
+            *@
 
-            <section class="panel panel--accent">
+            <section class="panel panel--accent" style="grid-column: 1 / -1;">
                 <div class="panel__head">
                     <span class="mono">@Loc.T("cashDetails.monetaryCategories")</span>
                 </div>
@@ -148,6 +150,7 @@
                             <th>@Loc.T("cashDetails.account")</th>
                             <th style="width:120px">@Loc.T("cashDetails.thType")</th>
                             <th style="width:140px">@Loc.T("cashDetails.thAmount")</th>
+                            <th style="width:90px">@Loc.T("common.actions")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -160,6 +163,7 @@
                                 <td class="mono">@(string.IsNullOrWhiteSpace(ct.AccountName) ? "-" : ct.AccountName)</td>
                                 <td class="mono">@((int)ct.TransactionType == 0 ? @Loc.T("cashDetails.in") : @Loc.T("cashDetails.out"))</td>
                                 <td class="mono">@ct.Amount.ToString("N2")</td>
+                                <td class="actions"><button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintTransaction(ct)">@Loc.T("cashDetails.print")</button></td>
                             </tr>
                         }
                     </tbody>
@@ -172,6 +176,54 @@
         </section>
     }
 </div>
+
+@if (printTx is not null && cash is not null)
+{
+    <div class="print-sheet">
+        <div class="print-sheet__head">
+            <div>
+                <div class="print-sheet__brand">Brilliant System</div>
+                <div class="print-sheet__kicker">@Loc.T("cashDetails.kicker")</div>
+            </div>
+            <h1 class="print-sheet__title">@Loc.T("cashDetails.printTitle")</h1>
+        </div>
+
+        <table class="print-sheet__meta">
+            <tbody>
+                <tr>
+                    <td class="k">@Loc.T("cashDetails.thDate")</td>
+                    <td>@printTx.Date.ToString("dd/MM/yyyy")</td>
+                    <td class="k">@Loc.T("cashDetails.thDoc")</td>
+                    <td>@printTx.DocNum</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("cashDetails.thType")</td>
+                    <td>@((int)printTx.TransactionType == 0 ? Loc.T("cashDetails.in") : Loc.T("cashDetails.out"))</td>
+                    <td class="k">@Loc.T("cashDetails.thAmount")</td>
+                    <td><b>@printTx.Amount.ToString("N2")</b></td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("cashDetails.account")</td>
+                    <td colspan="3">@(string.IsNullOrWhiteSpace(printTx.AccountName) ? "-" : printTx.AccountName)</td>
+                </tr>
+                <tr>
+                    <td class="k">@Loc.T("cashDetails.thDescription")</td>
+                    <td colspan="3">@(string.IsNullOrWhiteSpace(printTx.Description) ? "-" : printTx.Description)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="print-sheet__sign">
+            <div>@Loc.T("cashDetails.printPreparedBy")</div>
+            <div>@Loc.T("cashDetails.printReviewedBy")</div>
+        </div>
+
+        <div class="print-sheet__foot">
+            <span>@Loc.T("cashDetails.printGenerated"): @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            <span>BRILLIANT SYSTEM — CASH TX #@printTx.DocNum</span>
+        </div>
+    </div>
+}
 
 @if (showTransactionModal)
 {
@@ -275,6 +327,8 @@
     private CashDto? cash;
     private bool loading = true;
     private bool exporting;
+    private CashTransactionDto? printTx;
+    private bool printTxPending;
 
     private async Task ExportExcel()
     {
@@ -295,8 +349,22 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (printTxPending)
+        {
+            printTxPending = false;
+            if (printTx is not null)
+                await JS.InvokeVoidAsync("brilliant.printDocument", $"Cash Transaction #{printTx.DocNum} // Brilliant System");
+            return;
+        }
         if (!firstRender) return;
         await LoadAsync();
+    }
+
+    private void PrintTransaction(CashTransactionDto ct)
+    {
+        printTx = ct;
+        printTxPending = true;
+        StateHasChanged();
     }
 
     private async Task LoadAsync()

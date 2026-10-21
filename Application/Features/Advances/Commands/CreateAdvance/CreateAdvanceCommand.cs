@@ -1,4 +1,7 @@
-﻿using BrilliantSystem.Application.Common;
+﻿/*
+ * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
+ */
+using BrilliantSystem.Application.Common;
 
 namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
 {
@@ -12,3 +15,4 @@ namespace BrilliantSystem.Application.Features.Advances.Commands.CreateAdvance
         public Guid CashId { get; set; }
     }
 }
+
