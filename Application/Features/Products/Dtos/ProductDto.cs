@@ -7,6 +7,7 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public string ExternalCode { get; set; } = string.Empty;
         public string ProductType { get; set; } = string.Empty;
         public string InternalCode { get; set; } = string.Empty;
@@ -21,6 +22,7 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
             {
                 Id = p.Id,
                 Name = p.Name,
+                Description = p.Description,
                 ExternalCode = p.ExternalCode,
                 InternalCode = p.InternalCode,
                 BrandName = p.Brand != null ? p.Brand.Name : string.Empty,

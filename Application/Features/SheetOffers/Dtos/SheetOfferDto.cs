@@ -57,12 +57,13 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                 SheetOfferAreaDtos = s.SheetOfferAreas.Select(a => new SheetOfferAreaDto
                 {
                     AreaName = a.AreaName,
-                    Supply = a.Supply,
-                    WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
                     SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItemDto
                     {
+                        Supply = i.Supply,
+                        WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                         ProductId = i.ProductId,
                         ProductName = i.Product.Name,
+                        ProductDescription = i.Product.Description,
                         Quantity = i.Quantity,
                         Price = i.Price,
                         Units = i.Units,

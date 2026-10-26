@@ -2,6 +2,7 @@ using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Projects.Commands;
+using BrilliantSystem.Application.Features.Projects.Dtos;
 using BrilliantSystem.Application.Features.Projects.Queries;
 using BrilliantSystem.Application.Features.Projects.Queries.GetProjectNames;
 using BrilliantSystem.Application.Features.Projects.Responses;
@@ -30,11 +31,11 @@ public class ProjectsController : BaseAPIController
 
     [HttpGet("names")]
     [Authorize(Policy = Permissions.Projects.View)]
-    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<List<ProjectNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ProjectNameDto>>>> GetNames(CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new GetProjectNamesQuery(), cancellationToken);
-        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+        return Ok(ApiResponse<List<ProjectNameDto>>.SuccessResult(result));
     }
 
     [HttpGet]

@@ -4,6 +4,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
 <PageTitle>@Loc.T("sheetOffers.detailsTitle") // Brilliant System</PageTitle>
 
@@ -46,114 +47,171 @@
     }
     else
     {
-        <section class="kpis">
-            <div class="kpi kpi--ink">
-                <span class="kpi__label mono">@Loc.T("sheetOffers.totalExVat")</span>
-                <span class="kpi__value">@offer.TotalPriceExVAT.ToString("N2")</span>
-            </div>
-            <div class="kpi">
-                <span class="kpi__label mono">@Loc.T("sheetOffers.vat")</span>
-                <span class="kpi__value">@offer.VAT14.ToString("N2")</span>
-            </div>
-            <div class="kpi">
-                <span class="kpi__label mono">@Loc.T("sheetOffers.totalIncVat")</span>
-                <span class="kpi__value">@offer.TotalPriceIncVAT.ToString("N2")</span>
-            </div>
-            <div class="kpi">
-                <span class="kpi__label mono">@Loc.T("sheetOffers.areas")</span>
-                <span class="kpi__value">@offer.SheetOfferAreaDtos.Count</span>
-            </div>
-        </section>
+        <div class="so-toolbar">
+            <button type="button" class="btn btn--ghost btn--sm" @onclick="Print">@Loc.T("sheetOffers.print")</button>
+            <span class="mono muted">@offer.Code &middot; @offer.Date.ToString("dd/MM/yyyy")</span>
+        </div>
 
-        <section class="panel">
-            <div class="panel__head"><span class="mono">@Loc.T("sheetOffers.headerSection")</span></div>
-            <div style="padding:16px;">
-                <div class="form form--inline">
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.entity")</label><div class="mono">@offer.Entity</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.code")</label><div class="mono">@offer.Code</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.attentionTo")</label><div class="mono">@offer.AttentionTo</div></div>
-                    <div class="field"><label class="label">@Loc.T("sheetOffers.date")</label><div class="mono">@offer.Date.ToString("dd MMM yyyy")</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.customer")</label><div>@offer.CustomerName</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.techEngineer")</label><div>@offer.TechEngineerName</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.generalManager")</label><div>@offer.GeneralManagerName</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.warranty")</label><div>@offer.Warranty</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.payments")</label><div>@offer.Payments</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.installationDate")</label><div>@offer.InstallationDate</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.supplyDate")</label><div>@offer.SupplyDate</div></div>
-                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.offerValidity")</label><div>@offer.OfferValidity</div></div>
-                </div>
-                @if (!string.IsNullOrWhiteSpace(offer.Note))
-                {
-                    <div class="field field--wide" style="margin-top:12px;">
-                        <label class="label">@Loc.T("sheetOffers.note")</label>
-                        <div>@offer.Note</div>
-                    </div>
-                }
-            </div>
-        </section>
+        <div class="so-scroll">
+            <article class="so-doc">
+                <img class="so-banner" src="brand/sheet-header.png" alt="Brilliant Engineering" />
 
-        @if (offer.SheetOfferAreaDtos.Count == 0)
-        {
-            <div class="empty mono">@Loc.T("sheetOffers.noAreas")</div>
-        }
-        else
-        {
-            @foreach (var area in offer.SheetOfferAreaDtos)
-            {
-                <section class="panel">
-                    <div class="panel__head panel__head--filters">
-                        <span class="mono">@area.AreaName</span>
-                        <span class="mono muted">
-                            @Loc.T("sheetOffers.supply"): @area.Supply
-                            @if (area.WithIsolationsAndInstallations)
-                            {
-                                <text> // @Loc.T("sheetOffers.withIsolations")</text>
-                            }
-                        </span>
-                    </div>
-                    <div style="padding:10px 0 0;">
-                        @if (area.SheetOfferAreaItemDtos.Count == 0)
+                <table class="so-sheet so-meta">
+                    <tbody>
+                        <tr>
+                            <td class="so-meta__k">@Loc.T("sheetOffers.entity")</td>
+                            <td class="so-meta__v">@offer.Entity</td>
+                            <td class="so-meta__date">@offer.Date.ToString("dd-MMM-yyyy")</td>
+                        </tr>
+                        <tr>
+                            <td class="so-meta__k">@Loc.T("sheetOffers.attentionTo")</td>
+                            <td class="so-meta__v" colspan="2">@Dash(offer.AttentionTo)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-meta__k">@Loc.T("sheetOffers.customer")</td>
+                            <td class="so-meta__v" colspan="2">@Dash(offer.CustomerName)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-meta__k">@Loc.T("sheetOffers.offerNo")</td>
+                            <td class="so-meta__v" colspan="2">@offer.Code</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="so-sheet">
+                    <colgroup>
+                        <col class="so-col-no" />
+                        <col />
+                        <col class="so-col-price" />
+                        <col class="so-col-unit" />
+                        <col class="so-col-qty" />
+                        <col class="so-col-total" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>@Loc.T("sheetOffers.item")</th>
+                            <th>@Loc.T("sheetOffers.unitPriceEgp")</th>
+                            <th>@Loc.T("sheetOffers.unit")</th>
+                            <th>@Loc.T("sheetOffers.quantity")</th>
+                            <th>@Loc.T("sheetOffers.totalPriceEgp")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (offer.SheetOfferAreaDtos.Count == 0)
                         {
-                            <div class="empty mono" style="padding:12px;">@Loc.T("sheetOffers.noItems")</div>
+                            <tr>
+                                <td colspan="6" class="so-num" style="padding:14px;">@Loc.T("sheetOffers.noAreas")</td>
+                            </tr>
                         }
                         else
                         {
-                            <div class="table-wrap">
-                                <table class="table table--center">
-                                    <thead>
-                                        <tr>
-                                            <th>@Loc.T("sheetOffers.product")</th>
-                                            <th style="width:120px">@Loc.T("sheetOffers.quantity")</th>
-                                            <th style="width:140px">@Loc.T("sheetOffers.price")</th>
-                                            <th style="width:120px">@Loc.T("sheetOffers.units")</th>
-                                            <th style="width:150px">@Loc.T("sheetOffers.lineTotalLabel")</th>
+                            @foreach (var area in offer.SheetOfferAreaDtos)
+                            {
+                                <tr class="so-area-row">
+                                    <td colspan="6">@area.AreaName</td>
+                                </tr>
+
+                                @if (area.SheetOfferAreaItemDtos.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="6" class="so-num" style="padding:12px;">@Loc.T("sheetOffers.noItems")</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @for (var i = 0; i < area.SheetOfferAreaItemDtos.Count; i++)
+                                    {
+                                        var item = area.SheetOfferAreaItemDtos[i];
+                                        <tr class="so-item">
+                                            <td class="so-no">@(i + 1)</td>
+                                            <td class="so-desc">
+                                                @if (!string.IsNullOrWhiteSpace(item.Supply))
+                                                {
+                                                    <span class="so-desc__supply">@item.Supply</span>
+                                                }
+                                                <span class="so-desc__name">@item.ProductName</span>
+                                                @if (!string.IsNullOrWhiteSpace(item.ProductDescription))
+                                                {
+                                                    <span class="so-desc__productdesc">@item.ProductDescription</span>
+                                                }
+                                                @if (item.WithIsolationsAndInstallations)
+                                                {
+                                                    <span class="so-desc__flag">@Loc.T("sheetOffers.withIsolations")</span>
+                                                }
+                                            </td>
+                                            <td class="so-num">@item.Price.ToString("N2")</td>
+                                            <td class="so-num">@item.Units</td>
+                                            <td class="so-num">@item.Quantity.ToString("N2")</td>
+                                            <td class="so-num">@item.TotalPrice.ToString("N2")</td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var item in area.SheetOfferAreaItemDtos)
-                                        {
-                                            <tr>
-                                                <td>@item.ProductName</td>
-                                                <td class="mono">@item.Quantity.ToString("N2")</td>
-                                                <td class="mono">@item.Price.ToString("N2")</td>
-                                                <td class="mono">@item.Units</td>
-                                                <td class="mono">@item.TotalPrice.ToString("N2")</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="ao-total">
-                                <div class="ao-total__cell ao-total__cell--push">
-                                    <span class="ao-total__label">@Loc.T("sheetOffers.areaTotalLabel")</span>
-                                    <span class="ao-total__value mono">@AreaSubtotal(area).ToString("N2")</span>
-                                </div>
-                            </div>
+                                    }
+                                }
+                            }
                         }
-                    </div>
-                </section>
-            }
-        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="so-total-row">
+                            <td colspan="5" class="so-total-label">@Loc.T("sheetOffers.totalExVat")</td>
+                            <td class="so-total-value">@offer.TotalPriceExVAT.ToString("N2")</td>
+                        </tr>
+                        <tr class="so-total-row">
+                            <td colspan="5" class="so-total-label">@Loc.T("sheetOffers.vat")</td>
+                            <td class="so-total-value">@offer.VAT14.ToString("N2")</td>
+                        </tr>
+                        <tr class="so-total-row">
+                            <td colspan="5" class="so-total-label">@Loc.T("sheetOffers.totalIncVat")</td>
+                            <td class="so-total-value">@offer.TotalPriceIncVAT.ToString("N2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <table class="so-sheet so-terms">
+                    <colgroup>
+                        <col style="width:22%" />
+                        <col />
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td class="so-terms__k">@Loc.T("sheetOffers.warranty")</td>
+                            <td class="so-terms__v">@Dash(offer.Warranty)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-terms__k">@Loc.T("sheetOffers.payments")</td>
+                            <td class="so-terms__v">@Dash(offer.Payments)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-terms__k">@Loc.T("sheetOffers.supplyDate")</td>
+                            <td class="so-terms__v">@Dash(offer.SupplyDate)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-terms__k">@Loc.T("sheetOffers.installationDate")</td>
+                            <td class="so-terms__v">@Dash(offer.InstallationDate)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-terms__k">@Loc.T("sheetOffers.offerValidity")</td>
+                            <td class="so-terms__v">@Dash(offer.OfferValidity)</td>
+                        </tr>
+                        <tr>
+                            <td class="so-terms__k">@Loc.T("sheetOffers.note")</td>
+                            <td class="so-terms__v so-terms__note">@Dash(offer.Note)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="so-sheet so-sign">
+                    <tbody>
+                        <tr>
+                            <td>@Loc.T("sheetOffers.salesEngineer"): <span class="so-sign__name">@Dash(offer.SalesEngineerName)</span></td>
+                            <td>@Loc.T("sheetOffers.techOfficeEngineer"): <span class="so-sign__name">@Dash(offer.TechEngineerName)</span></td>
+                            <td>@Loc.T("sheetOffers.generalManager"): <span class="so-sign__name">@Dash(offer.GeneralManagerName)</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <img class="so-foot" src="brand/sheet-footer.png" alt="Brilliant Engineering — contact" />
+            </article>
+        </div>
     }
 </div>
 
@@ -189,11 +247,18 @@
         finally { loading = false; StateHasChanged(); }
     }
 
-    private static decimal AreaSubtotal(SheetOfferAreaDto a) => a.SheetOfferAreaItemDtos.Sum(i => i.TotalPrice);
+    private static string Dash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
 
     private void Back() => Nav.NavigateTo("/finance/sheet-offers");
 
     private void Edit() => Nav.NavigateTo($"/finance/sheet-offers/{Id}/edit");
+
+    private async Task Print()
+    {
+        if (offer is null) return;
+        var title = Loc.T("sheetOffers.printTitle") + " " + offer.Code + " // Brilliant System";
+        await JS.InvokeVoidAsync("brilliant.printDocument", title);
+    }
 
     private Task AskDelete()
     {

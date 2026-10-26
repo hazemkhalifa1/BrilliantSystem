@@ -60,6 +60,21 @@ html, body {
     line-height: 1.5;
 }
 
+/* Page scrollbar. In RTL it is drawn on the right, right next to the black
+   rail, so the gutter is painted with the rail colour to avoid a white strip.
+   Only while the rail is actually visible on desktop. */
+@media (min-width: 901px) {
+    html[dir="rtl"]:not(:has(.shell.is-collapsed)) { background: var(--primary); }
+}
+html {
+    scrollbar-width: thin;
+    scrollbar-color: #3a4048 transparent;
+}
+html::-webkit-scrollbar { width: 12px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb { background: #3a4048; }
+html::-webkit-scrollbar-thumb:hover { background: var(--secondary-container); }
+
 .mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
 .muted { color: var(--on-surface-variant); }
 . { text-align: right; }
@@ -84,7 +99,7 @@ h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; margin
     position: sticky;
     top: 0;
     height: 100vh;
-    border-right: var(--border-w) solid var(--primary);
+    border-inline-end: var(--border-w) solid var(--primary);
     transition: width .22s cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -119,13 +134,34 @@ h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; margin
 }
 .sidebar__toggle:hover { background: var(--secondary); color: var(--on-secondary); }
 
-.nav { flex: 1; overflow-y: auto; padding: 12px 0 24px; }
+.nav {
+    flex: 1;
+    /* the menu is taller than most screens: scroll inside the rail instead of
+       letting the list get clipped by the footer */
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 0 24px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(34, 41, 174, .6) transparent;
+}
+
+/* slim, low-contrast scrollbar: the rail stays black instead of showing a
+   bright blue stripe on its inner edge (RTL puts it on the left) */
+.nav::-webkit-scrollbar { width: 8px; }
+.nav::-webkit-scrollbar-track { background: transparent; }
+.nav::-webkit-scrollbar-thumb {
+    background: rgba(34, 41, 174, .55);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+.nav:hover::-webkit-scrollbar-thumb { background: rgba(90, 96, 207, .85); background-clip: content-box; }
 
 .nav__section {
     color: var(--secondary-container);
     font-size: 10px;
     font-weight: 700;
-    padding: 18px 18px 6px;
+    padding: 14px 18px 6px;
     text-transform: uppercase;
     border-bottom: 1px solid var(--inverse-surface);
 }
@@ -134,31 +170,35 @@ h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; margin
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 9px 18px;
+    padding: 8px 18px;
     color: var(--on-primary);
     text-decoration: none;
     font-family: var(--font-display);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.06em;
-    border-left: 5px solid transparent;
+    border-inline-start: 5px solid transparent;
 }
 
 .nav__idx { font-size: 10px; color: var(--on-primary-container); }
-.nav__link:hover { background: var(--primary-container); border-left-color: var(--secondary-container); }
+.nav__link:hover { background: var(--primary-container); border-inline-start-color: var(--secondary-container); }
 .nav__link.active {
     background: var(--secondary);
-    border-left-color: var(--tertiary-accent);
+    border-inline-start-color: var(--tertiary-accent);
 }
 .nav__link.active .nav__idx { color: var(--on-secondary-container); }
 
 .sidebar__foot {
     padding: 14px 16px;
-    border-top: 3px solid var(--inverse-surface);
+    border-top: 3px solid var(--secondary);
     display: grid;
     gap: 8px;
+    background: var(--primary);
 }
-.sidebar__user { font-size: 11px; color: var(--secondary-container); word-break: break-all; }
+.sidebar__user { font-size: 11px; color: var(--on-primary-container); word-break: break-all; }
+
+/* mobile drawer backdrop (only used under the 900px breakpoint) */
+.sidebar-backdrop { display: none; }
 
 /* ============ SIDEBAR COLLAPSED (fully hidden) ============ */
 
@@ -1285,17 +1325,59 @@ select.input option,
 
 @media (max-width: 900px) {
     .shell { flex-direction: column; }
-    .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; }
-    .sidebar__brand { border-bottom: none; border-right: 3px solid var(--secondary); padding: 10px 14px; }
-    .sidebar__logo { max-height: 36px; max-width: 110px; }
+
+    /* the rail becomes an off-canvas drawer: one column, full height,
+       sliding in from the screen edge instead of wrapping into a grid */
+    .sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 284px;
+        max-width: 86vw;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 80;
+        flex-direction: column;
+        box-shadow: 0 0 40px rgba(0, 0, 0, .55);
+        transition: transform .24s cubic-bezier(.4, 0, .2, 1), visibility .24s;
+    }
+    .sidebar__brand { border-bottom: 3px solid var(--secondary); border-inline-end: 0; padding: 16px; }
+    .sidebar__logo { max-height: 48px; max-width: 130px; }
     .sidebar__toggle { display: none; }
     .menu-btn { display: inline-flex; }
-    /* Below 900px the sidebar collapses to a hidden panel toggled by the hamburger */
-    .shell.is-collapsed .sidebar { display: none; }
-    .nav { display: flex; flex-wrap: wrap; padding: 0; flex: 1; }
-    .nav__section { width: 100%; padding: 6px 14px 2px; }
-    .nav__link { padding: 8px 14px; }
-    .sidebar__foot { display: none; }
+
+    .nav { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 0 18px; }
+    .nav__section { width: auto; padding: 14px 16px 6px; }
+    .nav__link { padding: 9px 16px; }
+    .sidebar__foot { display: grid; }
+
+    /* closed state: slide the whole rail out, keep it rendered */
+    .shell.is-collapsed .sidebar {
+        width: 284px;
+        min-width: 0;
+        opacity: 1;
+        overflow: hidden;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateX(-102%);
+    }
+    html[dir="rtl"] .shell.is-collapsed .sidebar { transform: translateX(102%); }
+    .shell.is-collapsed .nav { display: block; }
+    .shell.is-collapsed .sidebar__brand { display: flex; }
+    .shell.is-collapsed .sidebar__foot { display: grid; }
+
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background: rgba(0, 0, 0, .55);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease, visibility .2s ease;
+    }
+    .sidebar-backdrop.is-open { opacity: 1; visibility: visible; }
+
 .page { padding: 20px 16px 48px; }
     .stock-row { grid-template-columns: 1fr 90px auto; }
     .ao-line { grid-template-columns: 1fr 1fr; }

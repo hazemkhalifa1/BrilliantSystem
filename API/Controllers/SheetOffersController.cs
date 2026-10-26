@@ -43,14 +43,14 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPost]
         [Authorize(Policy = Permissions.SheetOffers.Create)]
-        [ProducesResponseType(typeof(ApiResponse<SheetOfferDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<SheetOfferDto>>> Create(
+        public async Task<ActionResult<ApiResponse<string>>> Create(
             [FromBody] CreateSheetOfferCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<bool>.SuccessResult(result, "SheetOffer created."));
+            return Ok(ApiResponse<string>.SuccessResult(result, "SheetOffer created."));
         }
 
         [HttpPut("{id:guid}")]

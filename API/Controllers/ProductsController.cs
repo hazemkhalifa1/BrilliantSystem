@@ -21,11 +21,11 @@ public class ProductsController : BaseAPIController
 
     [HttpGet("names")]
     [Authorize(Policy = Permissions.Products.View)]
-    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<List<ProductNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ProductNameDto>>>> GetNames(CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(new GetProductNamesQuery(), cancellationToken);
-        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+        return Ok(ApiResponse<List<ProductNameDto>>.SuccessResult(result));
     }
 
     [HttpGet("{id:guid}")]

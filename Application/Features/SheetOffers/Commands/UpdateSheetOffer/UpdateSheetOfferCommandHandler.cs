@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
+using BrilliantSystem.Application.Features.SheetOffers;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +33,17 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 throw new NotFoundException("SheetOffer is not found");
             }
             oldEntity.SheetOfferAreas.Clear();
+
+            // Revision bumps on every edit: BE-QI-YY-ProjectNum-RevNN
+            var previousCode = oldEntity.Code;
             UpdateSheetOfferCommand.ToEntity(request, ref oldEntity);
+
+            var projectNum = await _unitOfWork.Repository<Project>()
+                .Query(p => p.Id == request.ProjectId)
+                .Select(p => p.ProjectNum)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            oldEntity.Code = SheetOfferCode.Next(previousCode, request.Date.Year, projectNum);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 

@@ -1170,6 +1170,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ExternalCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2612,13 +2616,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                                 .IsRequired()
                                 .HasColumnType("nvarchar(max)");
 
-                            b1.Property<string>("Supply")
-                                .IsRequired()
-                                .HasColumnType("nvarchar(max)");
-
-                            b1.Property<bool>("WithIsolationsAndInstallations")
-                                .HasColumnType("bit");
-
                             b1.HasKey("SheetOfferId", "Id");
 
                             b1.ToTable("SheetOfferArea");
@@ -2651,9 +2648,16 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                                         .HasPrecision(18, 4)
                                         .HasColumnType("decimal(18,4)");
 
+                                    b2.Property<string>("Supply")
+                                        .IsRequired()
+                                        .HasColumnType("nvarchar(max)");
+
                                     b2.Property<string>("Units")
                                         .IsRequired()
                                         .HasColumnType("nvarchar(max)");
+
+                                    b2.Property<bool>("WithIsolationsAndInstallations")
+                                        .HasColumnType("bit");
 
                                     b2.HasKey("SheetOfferAreaSheetOfferId", "SheetOfferAreaId", "Id");
 

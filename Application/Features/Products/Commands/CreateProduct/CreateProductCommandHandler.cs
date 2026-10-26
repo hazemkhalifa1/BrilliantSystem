@@ -38,6 +38,7 @@ namespace BrilliantSystem.Application.Features.Products.Commands
             var product = new Product
             {
                 Name = request.Name,
+                Description = request.Description,
                 ExternalCode = request.ExternalCode,
                 InternalCode = request.InternalCode,
                 Price = request.Price,

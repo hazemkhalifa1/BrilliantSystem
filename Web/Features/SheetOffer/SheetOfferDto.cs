@@ -36,8 +36,6 @@ public class SheetOfferDto
 public class SheetOfferAreaDto
 {
     public string AreaName { get; set; } = string.Empty;
-    public string Supply { get; set; } = string.Empty;
-    public bool WithIsolationsAndInstallations { get; set; }
     public List<SheetOfferAreaItemDto> SheetOfferAreaItemDtos { get; set; } = new();
 }
 
@@ -46,8 +44,11 @@ public class SheetOfferAreaDto
 /// </summary>
 public class SheetOfferAreaItemDto
 {
+    public string Supply { get; set; } = string.Empty;
+    public bool WithIsolationsAndInstallations { get; set; }
     public Guid ProductId { get; set; }
     public string ProductName { get; set; } = string.Empty;
+    public string ProductDescription { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
     public decimal Price { get; set; }
     public string Units { get; set; } = string.Empty;
@@ -85,8 +86,6 @@ public class SheetOfferSaveRequest
 public class SheetOfferAreaRequest
 {
     public string AreaName { get; set; } = string.Empty;
-    public string Supply { get; set; } = string.Empty;
-    public bool WithIsolationsAndInstallations { get; set; }
     public List<SheetOfferAreaItemRequest> SheetOfferAreaItems { get; set; } = new();
 }
 
@@ -95,6 +94,8 @@ public class SheetOfferAreaRequest
 /// </summary>
 public class SheetOfferAreaItemRequest
 {
+    public string Supply { get; set; } = string.Empty;
+    public bool WithIsolationsAndInstallations { get; set; }
     public Guid ProductId { get; set; }
     public decimal Quantity { get; set; }
     public decimal Price { get; set; }

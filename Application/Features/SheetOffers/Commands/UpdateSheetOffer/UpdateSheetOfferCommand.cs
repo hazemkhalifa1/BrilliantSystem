@@ -22,6 +22,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
         public string Note { get; set; } = string.Empty;
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }
+        public Guid SalesEngineerId { get; set; }
         public Guid ProjectId { get; set; }
         public List<CommandSheetOfferAreas> SheetOfferAreas { get; set; } = new List<CommandSheetOfferAreas>();
 
@@ -42,6 +43,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
             entity.Note = command.Note;
             entity.TechEngineerId = command.TechEngineerId;
             entity.GeneralManagerId = command.GeneralManagerId;
+            entity.SalesEngineerId = command.SalesEngineerId;
             entity.ProjectId = command.ProjectId;
             entity.SheetOfferAreas.Clear();
             foreach (var area in command.SheetOfferAreas)
@@ -49,13 +51,13 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 var newArea = new SheetOfferArea
                 {
                     AreaName = area.AreaName,
-                    Supply = area.Supply,
-                    WithIsolationsAndInstallations = area.WithIsolationsAndInstallations
                 };
                 foreach (var item in area.SheetOfferAreaItems)
                 {
                     newArea.SheetOfferAreaItems.Add(new SheetOfferAreaItem
                     {
+                        Supply = item.Supply,
+                        WithIsolationsAndInstallations = item.WithIsolationsAndInstallations,
                         ProductId = item.ProductId,
                         Quantity = item.Quantity,
                         Price = item.Price,

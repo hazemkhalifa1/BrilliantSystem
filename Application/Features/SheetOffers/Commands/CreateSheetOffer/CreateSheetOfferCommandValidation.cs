@@ -10,9 +10,6 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
             RuleFor(x => x.Entity)
                 .NotEmpty();
 
-            RuleFor(x => x.Code)
-                .NotEmpty();
-
             RuleFor(x => x.ProjectId)
                 .NotEmpty();
 

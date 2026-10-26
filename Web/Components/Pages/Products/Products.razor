@@ -54,6 +54,11 @@
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
+                        <div class="field field--wide">
+                            <label class="label">@Loc.T("products.description")</label>
+                            <InputTextArea @bind-Value="editing.Description" class="input" rows="3"
+                                           placeholder="@Loc.T("products.descriptionPlaceholder")" />
+                        </div>
                         <div class="field">
                             <label class="label">@Loc.T("products.brand") *</label>
                             <InputSelect @bind-Value="editing.BrandId" class="input mono">
@@ -203,7 +208,6 @@
 
     private ProductForm? editing;
     private bool isEdit;
-    private Guid brandIdString;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -262,6 +266,7 @@
         {
             Id = p.Id,
             Name = p.Name,
+            Description = p.Description,
             ExternalCode = p.ExternalCode,
             InternalCode = p.InternalCode,
             Price = p.Price,
@@ -296,10 +301,11 @@
             var req = new ProductSaveRequest
             {
                 Name = editing.Name,
+                Description = editing.Description,
                 ExternalCode = editing.ExternalCode,
                 InternalCode = editing.InternalCode,
                 Price = editing.Price,
-                BrandId = brandIdString,
+                BrandId = editing.BrandId,
                 ProductType = editing.ProductType,
                 ProductWarehouseDtos = editing.StockRows
                     .Where(r => r.WarehouseId != Guid.Empty)
@@ -352,6 +358,7 @@
         public Guid Id { get; set; }
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public string ExternalCode { get; set; } = string.Empty;
         public string InternalCode { get; set; } = string.Empty;
         public decimal Price { get; set; }

@@ -9,6 +9,7 @@ namespace BrilliantSystem.Domain.Entities
         public ProductType ProductType { get; set; }
         public string InternalCode { get; set; } = string.Empty;
         public decimal Price { get; set; }
+        public string Description { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
         public Brand Brand { get; set; } = null!;
         public List<ProductWarehouse> ProductWarehouses { get; set; } = new List<ProductWarehouse>();

@@ -1,12 +1,12 @@
 ﻿using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Common.Dtos;
+using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Products.Queries.GetProductNames
 {
-    public class GetProductNamesQueryHandler : IQueryHandler<GetProductNamesQuery, List<ItemNameDto>>
+    public class GetProductNamesQueryHandler : IQueryHandler<GetProductNamesQuery, List<ProductNameDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -15,14 +15,18 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductNames
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<ItemNameDto>> Handle(GetProductNamesQuery request, CancellationToken cancellationToken)
+        public async Task<List<ProductNameDto>> Handle(GetProductNamesQuery request, CancellationToken cancellationToken)
         {
-            var ListProductNames = await _unitOfWork.Repository<Product>().Query().Select(p => new ItemNameDto
-            {
-                Id = p.Id,
-                Name = p.Name
-            }).ToListAsync(cancellationToken);
-            return ListProductNames;
+            var listProductNames = await _unitOfWork.Repository<Product>().Query()
+                .OrderBy(p => p.Name)
+                .Select(p => new ProductNameDto
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    Description = p.Description
+                }).ToListAsync(cancellationToken);
+
+            return listProductNames;
         }
     }
 }

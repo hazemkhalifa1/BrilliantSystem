@@ -6,6 +6,7 @@ namespace BrilliantSystem.Application.Features.Products.Commands
     public record CreateProductCommand : ICommand<ProductDto>
     {
         public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
         public string ExternalCode { get; set; } = string.Empty;
         public string InternalCode { get; set; } = string.Empty;
         public decimal Price { get; set; }

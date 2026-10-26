@@ -4,7 +4,7 @@ using BrilliantSystem.Domain.Entities;
 
 namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetOffer
 {
-    public record CreateSheetOfferCommand : IQuery<bool>
+    public record CreateSheetOfferCommand : IQuery<string>
     {
         public string Entity { get; set; } = string.Empty;
         public DateTime Date { get; set; }
@@ -44,15 +44,15 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                 Note = command.Note,
                 TechEngineerId = command.TechEngineerId,
                 GeneralManagerId = command.GeneralManagerId,
-                SalesEngineerId = command.GeneralManagerId,
+                SalesEngineerId = command.SalesEngineerId,
                 ProjectId = command.ProjectId,
                 SheetOfferAreas = command.SheetOfferAreas.Select(a => new SheetOfferArea
                 {
                     AreaName = a.AreaName,
-                    Supply = a.Supply,
-                    WithIsolationsAndInstallations = a.WithIsolationsAndInstallations,
                     SheetOfferAreaItems = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItem
                     {
+                        Supply = i.Supply,
+                        WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                         ProductId = i.ProductId,
                         Quantity = i.Quantity,
                         Price = i.Price,

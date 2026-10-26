@@ -71,5 +71,17 @@ window.brilliant = {
     };
     window.addEventListener('resize', handler);
     handler();
+  },
+  // the menu is taller than the viewport, so make sure the page you are on
+  // is actually visible in the rail after navigating
+  scrollActiveNav: function () {
+    var nav = document.querySelector('.nav');
+    var active = nav && nav.querySelector('.nav__link.active');
+    if (!nav || !active) return;
+    var nr = nav.getBoundingClientRect();
+    var ar = active.getBoundingClientRect();
+    if (ar.top < nr.top || ar.bottom > nr.bottom) {
+      nav.scrollTop += (ar.top - nr.top) - (nr.height - ar.height) / 2;
+    }
   }
 };

@@ -8,7 +8,6 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
         {
             RuleFor(x => x.Id).NotEmpty();
             RuleFor(x => x.Entity).NotEmpty();
-            RuleFor(x => x.Code).NotEmpty();
             RuleFor(x => x.ProjectId).NotEmpty();
             RuleFor(x => x.TechEngineerId).NotEmpty();
             RuleFor(x => x.GeneralManagerId).NotEmpty();

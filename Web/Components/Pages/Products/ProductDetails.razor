@@ -72,6 +72,14 @@
             </div>
         </section>
 
+        @if (!string.IsNullOrWhiteSpace(card.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("productDetails.description")</span></div>
+                <div style="padding:16px;white-space:pre-wrap;line-height:1.6;">@card.Description</div>
+            </section>
+        }
+
         <section class="panel">
             <div class="panel__head"><span class="mono">@Loc.T("productDetails.stockDistribution")</span></div>
             @if (card.ProductWarehouseDtos.Count == 0)

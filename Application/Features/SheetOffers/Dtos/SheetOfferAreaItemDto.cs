@@ -7,8 +7,11 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
     {
         public Guid ProductId { get; set; }
         public string ProductName { get; set; } = string.Empty;
+        public string ProductDescription { get; set; } = string.Empty;
         public decimal Quantity { get; set; }
         public decimal Price { get; set; }
+        public string Supply { get; set; } = string.Empty;
+        public bool WithIsolationsAndInstallations { get; set; }
         public string Units { get; set; } = string.Empty;
         public decimal TotalPrice { get; set; }
 
@@ -17,8 +20,11 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
             {
                 ProductId = i.ProductId,
                 ProductName = i.Product.Name,
+                ProductDescription = i.Product.Description,
                 Quantity = i.Quantity,
                 Price = i.Price,
+                Supply = i.Supply,
+                WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                 Units = i.Units,
                 TotalPrice = i.TotalPrice
             };
