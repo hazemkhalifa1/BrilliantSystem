@@ -10,11 +10,11 @@ public class SheetOfferService(ApiClient api)
     public Task<SheetOfferDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<SheetOfferDto>($"SheetOffers/{id}", ct);
 
-    public Task<SheetOfferDto?> CreateAsync(SheetOfferSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<SheetOfferSaveRequest, SheetOfferDto>("SheetOffers", req, ct);
+    public Task<bool> CreateAsync(SheetOfferSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<SheetOfferSaveRequest, bool>("SheetOffers", req, ct);
 
-    public Task<SheetOfferDto?> UpdateAsync(Guid id, SheetOfferSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<SheetOfferSaveRequest, SheetOfferDto>($"SheetOffers/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, SheetOfferSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<SheetOfferSaveRequest, bool>($"SheetOffers/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"SheetOffers/{id}", ct);

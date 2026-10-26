@@ -4,7 +4,7 @@ using BrilliantSystem.Domain.Entities;
 
 namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetOffer
 {
-    public record CreateSheetOfferCommand : IQuery<SheetOfferDto>
+    public record CreateSheetOfferCommand : IQuery<bool>
     {
         public string Entity { get; set; } = string.Empty;
         public DateTime Date { get; set; }
@@ -15,12 +15,13 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
         public decimal TotalPriceIncVAT { get; set; }
         public string Warranty { get; set; } = string.Empty;
         public string Payments { get; set; } = string.Empty;
-        public DateTime InstallationDate { get; set; }
-        public DateTime SupplyDate { get; set; }
-        public DateTime OfferValidity { get; set; }
+        public string InstallationDate { get; set; } = string.Empty;
+        public string SupplyDate { get; set; } = string.Empty;
+        public string OfferValidity { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }
+        public Guid SalesEngineerId { get; set; }
         public Guid ProjectId { get; set; }
         public List<CommandSheetOfferAreas> SheetOfferAreas { get; set; } = new List<CommandSheetOfferAreas>();
 
@@ -43,6 +44,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                 Note = command.Note,
                 TechEngineerId = command.TechEngineerId,
                 GeneralManagerId = command.GeneralManagerId,
+                SalesEngineerId = command.GeneralManagerId,
                 ProjectId = command.ProjectId,
                 SheetOfferAreas = command.SheetOfferAreas.Select(a => new SheetOfferArea
                 {

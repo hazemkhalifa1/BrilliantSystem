@@ -17,6 +17,13 @@ public class EmployeeService(ApiClient api)
 
     public Task<PagedDto<EmployeeDto>?> GetByDepartmentAsync(Guid departmentId, CancellationToken ct = default)
         => api.GetAsync<PagedDto<EmployeeDto>>($"Employee?departmentId={departmentId}&pageSize=500", ct);
+    public Task<List<EmployeeNameDto>?> GetNamesAsync(string? departmentName = null, CancellationToken ct = default)
+    {
+        var query = string.IsNullOrWhiteSpace(departmentName)
+            ? "Employee/names"
+            : $"Employee/names?departmentName={Uri.EscapeDataString(departmentName)}";
+        return api.GetAsync<List<EmployeeNameDto>>(query, ct);
+    }
 
     public Task<EmployeeDto?> GetByIdAsync(Guid id, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
     {

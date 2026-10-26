@@ -13,14 +13,15 @@ namespace BrilliantSystem.Domain.Entities
         public decimal TotalPriceIncVAT { get; set; }
         public string Warranty { get; set; } = string.Empty;
         public string Payments { get; set; } = string.Empty;
-        public DateTime InstallationDate { get; set; }
-        public DateTime SupplyDate { get; set; }
-        public DateTime OfferValidity { get; set; }
+        public string InstallationDate { get; set; } = string.Empty;
+        public string SupplyDate { get; set; } = string.Empty;
+        public string OfferValidity { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
 
         // Foreign Keys
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }
+        public Guid SalesEngineerId { get; set; }
         public Guid ProjectId { get; set; }
 
         // Navigation Properties
@@ -29,6 +30,9 @@ namespace BrilliantSystem.Domain.Entities
 
         [ForeignKey(nameof(GeneralManagerId))]
         public virtual Employee GeneralManager { get; set; } = null!;
+
+        [ForeignKey(nameof(SalesEngineerId))]
+        public virtual Employee SalesEngineer { get; set; } = null!;
 
         [ForeignKey(nameof(ProjectId))]
         public virtual Project Project { get; set; } = null!;

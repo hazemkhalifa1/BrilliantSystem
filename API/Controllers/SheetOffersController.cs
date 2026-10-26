@@ -7,7 +7,6 @@ using BrilliantSystem.Application.Features.SheetOffers.Dtos;
 using BrilliantSystem.Application.Features.SheetOffers.Queries.GetAllSheetOffers;
 using BrilliantSystem.Application.Features.SheetOffers.Queries.GetSheetOfferById;
 using BrilliantSystem.Domain.Common;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -51,7 +50,7 @@ namespace BrilliantSystem.Api.Controllers
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<SheetOfferDto>.SuccessResult(result, "SheetOffer created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "SheetOffer created."));
         }
 
         [HttpPut("{id:guid}")]
@@ -66,7 +65,7 @@ namespace BrilliantSystem.Api.Controllers
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<SheetOfferDto>.SuccessResult(result, "SheetOffer updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "SheetOffer updated."));
         }
 
         [HttpDelete("{id:guid}")]

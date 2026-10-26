@@ -9,7 +9,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.CreateExitPe
     {
         public DateOnly ExitPermitDate { get; set; }
         public ExitPermitType Type { get; set; }
-        public int Houers { get; set; }
+        public double Houers { get; set; }
         public string Notes { get; set; } = string.Empty;
         public Guid EmployeeId { get; set; }
 

@@ -5,8 +5,9 @@ using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee;
 using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees;
-using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
+using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeNamesByDepartmentName;
+using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -34,6 +35,17 @@ namespace BrilliantSystem.Api.Controllers
         {
             var result = await Mediator.Send(new GetEmployeesCountQuery(), cancellationToken);
             return Ok(ApiResponse<int>.SuccessResult(result));
+        }
+
+        [HttpGet("names")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(ApiResponse<List<EmployeeNameDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<EmployeeNameDto>>>> GetNames(
+            [FromQuery] string? departmentName = null,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(new GetEmployeeNamesByDepartmentNameQuery(departmentName), cancellationToken);
+            return Ok(ApiResponse<List<EmployeeNameDto>>.SuccessResult(result));
         }
 
         [HttpGet]

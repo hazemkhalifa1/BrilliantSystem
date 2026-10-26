@@ -4,7 +4,7 @@ using BrilliantSystem.Domain.Entities;
 
 namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetOffer
 {
-    public record UpdateSheetOfferCommand : IQuery<SheetOfferDto>
+    public record UpdateSheetOfferCommand : IQuery<bool>
     {
         public Guid Id { get; set; }
         public string Entity { get; set; } = string.Empty;
@@ -16,9 +16,9 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
         public decimal TotalPriceIncVAT { get; set; }
         public string Warranty { get; set; } = string.Empty;
         public string Payments { get; set; } = string.Empty;
-        public DateTime InstallationDate { get; set; }
-        public DateTime SupplyDate { get; set; }
-        public DateTime OfferValidity { get; set; }
+        public string InstallationDate { get; set; } = string.Empty;
+        public string SupplyDate { get; set; } = string.Empty;
+        public string OfferValidity { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
         public Guid TechEngineerId { get; set; }
         public Guid GeneralManagerId { get; set; }

@@ -1,0 +1,83 @@
+﻿<div class="account-picker">
+    <input class="input"
+           placeholder="@Placeholder"
+           value="@Value"
+           @oninput="OnInput"
+           @onfocus="OnFocus"
+           @onblur="OnBlur"
+           @onkeydown="OnKeyDown"
+           @attributes="AdditionalAttributes" />
+    @if (open && Results.Count > 0)
+    {
+        <div class="account-picker__list">
+            @for (var idx = 0; idx < Results.Count; idx++)
+            {
+                var itemIdx = idx;
+                <button type="button"
+                        class="account-suggest__item @(itemIdx == active ? "account-suggest__item--active" : null)"
+                        @onmousedown:preventDefault
+                        @onclick="() => Select(itemIdx)"
+                        @onmouseover="() => active = itemIdx">
+                    @Results[idx]
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public List<string> Options { get; set; } = new();
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private bool open;
+    private bool filtering;
+    private int active = -1;
+
+    private List<string> Results =>
+        !filtering || string.IsNullOrWhiteSpace(Value)
+            ? Options
+            : Options.Where(o => o.Contains(Value.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private void OnFocus()
+    {
+        open = true;
+        filtering = false;
+        active = -1;
+    }
+
+    private void OnBlur() => open = false;
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        open = true;
+        filtering = true;
+        active = -1;
+        await ValueChanged.InvokeAsync(e.Value?.ToString());
+    }
+
+    private async Task Select(int idx)
+    {
+        if (idx < 0 || idx >= Results.Count) return;
+        open = false;
+        active = -1;
+        await ValueChanged.InvokeAsync(Results[idx]);
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        var results = Results;
+        switch (e.Key)
+        {
+            case "ArrowDown": if (results.Count > 0) active = Math.Min(active + 1, results.Count - 1); break;
+            case "ArrowUp": if (results.Count > 0) active = Math.Max(active - 1, 0); break;
+            case "Enter":
+                if (open && active >= 0 && active < results.Count) await Select(active);
+                break;
+            case "Escape": open = false; break;
+        }
+    }
+}

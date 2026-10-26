@@ -4,6 +4,7 @@
 @inject LocalizationService Loc
 @inject ExitPermitService Api
 @inject EmployeeService Employees
+@inject DepartmentService Departments
 
 <PageTitle>@Loc.T("exitPermits.title") // Brilliant System</PageTitle>
 
@@ -38,14 +39,24 @@
                         <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                             <DataAnnotationsValidator />
                             <div class="field">
+                                <label class="label">@Loc.T("exitPermits.department")</label>
+                                <select class="input mono" value="@departmentName" @onchange="OnDepartmentChanged">
+                                    <option value="">@Loc.T("exitPermits.allDepartments")</option>
+                                    @foreach (var d in departmentOptions)
+                                    {
+                                        <option value="@d.Name">@d.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="field">
                                 <label class="label">@Loc.T("exitPermits.employee") *</label>
-                                <InputSelect @bind-Value="employeeIdString" class="input mono">
+                                <select class="input mono" value="@employeeIdString" @onchange="OnEmployeeSelected">
                                     <option value="">@Loc.T("exitPermits.selectEmployee")</option>
                                     @foreach (var e in employeeOptions)
                                     {
-                                        <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
+                                        <option value="@e.Id.ToString()">@e.Name</option>
                                     }
-                                </InputSelect>
+                                </select>
                             </div>
                             <div class="field">
                                 <label class="label">@Loc.T("exitPermits.date") *</label>
@@ -145,7 +156,8 @@
     };
 
     private List<ExitPermitDto> items = new();
-    private List<EmployeeDto> employeeOptions = new();
+    private List<EmployeeNameDto> employeeOptions = new();
+    private List<DepartmentDto> departmentOptions = new();
 
     private bool loading = true;
     private string search = string.Empty;
@@ -158,14 +170,41 @@
     private ExitPermitForm? editing;
     private bool isEdit;
     private string employeeIdString = string.Empty;
+    private string departmentName = string.Empty;
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { employeeOptions = (await Employees.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        try { departmentOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new(); }
         catch { }
+        await LoadEmployeeOptions();
         await Load();
+    }
+
+    private async Task LoadEmployeeOptions()
+    {
+        try
+        {
+            employeeOptions = (await Employees.GetNamesAsync(string.IsNullOrWhiteSpace(departmentName) ? null : departmentName)) ?? new();
+        }
+        catch (ApiException ex)
+        {
+            employeeOptions = new();
+            status.Error(ex.Message);
+        }
+    }
+
+    private async Task OnDepartmentChanged(ChangeEventArgs ev)
+    {
+        departmentName = ev.Value?.ToString() ?? string.Empty;
+        employeeIdString = string.Empty;
+        await LoadEmployeeOptions();
+    }
+
+    private void OnEmployeeSelected(ChangeEventArgs ev)
+    {
+        employeeIdString = ev.Value?.ToString() ?? string.Empty;
     }
 
     private void CloseEditor() => editing = null;
@@ -189,6 +228,8 @@
         isEdit = false;
         editing = new ExitPermitForm();
         employeeIdString = string.Empty;
+        departmentName = string.Empty;
+        _ = LoadEmployeeOptions();
     }
 
     private void OpenEdit(ExitPermitDto l)
@@ -204,6 +245,8 @@
             Notes = l.Notes
         };
         employeeIdString = string.Empty;
+        departmentName = string.Empty;
+        _ = LoadEmployeeOptions();
         status.Info("Editing record: re-select the employee.");
     }
 
@@ -284,9 +327,9 @@
         public Guid Id { get; set; }
         public DateOnly ExitPermitDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public int Type { get; set; }
-        [System.ComponentModel.DataAnnotations.Range(1, 12, ErrorMessage = "Hours must be between 1 and 12.")]
-        public int Houers { get; set; } = 1;
-        public string Notes { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.Range(0.1, 3.5, ErrorMessage = "Hours must be between 0.1 and 3.5.")]
+        public double Houers { get; set; }
+            public string Notes { get; set; } = string.Empty;
     }
 
     private bool CanView => Easy("Hr.ExitPermits.View");

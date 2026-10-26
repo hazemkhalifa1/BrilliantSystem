@@ -11,7 +11,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Dtos
         public DateOnly ExitPermitDate { get; set; }
         public ExitPermitType Type { get; set; }
         public RequestStatus Stutas { get; set; }
-        public int Houers { get; set; }
+        public double Houers { get; set; }
         public string Notes { get; set; } = string.Empty;
         public string EmployeeName { get; set; } = string.Empty;
 

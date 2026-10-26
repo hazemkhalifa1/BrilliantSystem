@@ -731,8 +731,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("ExitPermitDate")
                         .HasColumnType("date");
 
-                    b.Property<int>("Houers")
-                        .HasColumnType("int");
+                    b.Property<double>("Houers")
+                        .HasColumnType("float");
 
                     b.Property<string>("Notes")
                         .IsRequired()
@@ -1469,15 +1469,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("GeneralManagerId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("InstallationDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("InstallationDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Note")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("OfferValidity")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("OfferValidity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Payments")
                         .IsRequired()
@@ -1486,8 +1488,12 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("SupplyDate")
-                        .HasColumnType("datetime2");
+                    b.Property<Guid>("SalesEngineerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SupplyDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("TechEngineerId")
                         .HasColumnType("uniqueidentifier");
@@ -1516,6 +1522,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasIndex("GeneralManagerId");
 
                     b.HasIndex("ProjectId");
+
+                    b.HasIndex("SalesEngineerId");
 
                     b.HasIndex("TechEngineerId");
 
@@ -2577,6 +2585,12 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BrilliantSystem.Domain.Entities.Employee", "SalesEngineer")
+                        .WithMany()
+                        .HasForeignKey("SalesEngineerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("BrilliantSystem.Domain.Entities.Employee", "TechEngineer")
                         .WithMany()
                         .HasForeignKey("TechEngineerId")
@@ -2669,6 +2683,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("GeneralManager");
 
                     b.Navigation("Project");
+
+                    b.Navigation("SalesEngineer");
 
                     b.Navigation("SheetOfferAreas");
 

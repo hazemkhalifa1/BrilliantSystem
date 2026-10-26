@@ -157,6 +157,7 @@
 
         @if (loading)
         {
+            <div class="table-wrap">
             <table class="table table--skeleton" aria-hidden="true">
                 <thead><tr><th style="width:52px"></th><th>@Loc.T("projects.thProject")</th><th>@Loc.T("projects.thCustomer")</th><th>@Loc.T("projects.thDescription")</th><th style="width:210px"></th></tr></thead>
                 <tbody>
@@ -172,6 +173,7 @@
                     }
                 </tbody>
             </table>
+            </div>
         }
         else if (items.Count == 0)
         {
@@ -195,6 +197,7 @@
         }
         else
         {
+            <div class="table-wrap">
             <table class="table table--customers table--center">
                 <thead>
                     <tr>
@@ -228,6 +231,7 @@
                     }
                 </tbody>
             </table>
+            </div>
 
             <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@total" TotalPages="@totalPages"
                    OnPageChanged="GoToAsync" />

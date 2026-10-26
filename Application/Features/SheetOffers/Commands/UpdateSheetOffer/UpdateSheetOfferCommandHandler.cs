@@ -1,6 +1,5 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.SheetOffers.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetOffer
 {
-    public class UpdateSheetOfferCommandHandler : IQueryHandler<UpdateSheetOfferCommand, SheetOfferDto>
+    public class UpdateSheetOfferCommandHandler : IQueryHandler<UpdateSheetOfferCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateSheetOfferCommandHandler> _logger;
@@ -19,7 +18,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SheetOfferDto> Handle(UpdateSheetOfferCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateSheetOfferCommand request, CancellationToken cancellationToken)
         {
             var oldEntity = await _unitOfWork.Repository<SheetOffer>()
                 .Query(s => s.Id == request.Id)
@@ -43,11 +42,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 throw new Exception("Failed to Update SheetOffer");
             }
 
-            return await _unitOfWork.Repository<SheetOffer>()
-                .Query(s => s.Id == oldEntity.Id)
-                .Select(SheetOfferDto.ToDto)
-                .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new Exception("Failed to load updated SheetOffer");
+            return true;
         }
     }
 }

@@ -1,13 +1,11 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.SheetOffers.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetOffer
 {
-    public class CreateSheetOfferCommandHandler : IQueryHandler<CreateSheetOfferCommand, SheetOfferDto>
+    public class CreateSheetOfferCommandHandler : IQueryHandler<CreateSheetOfferCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateSheetOfferCommandHandler> _logger;
@@ -18,7 +16,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
             _logger = logger;
         }
 
-        public async Task<SheetOfferDto> Handle(CreateSheetOfferCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateSheetOfferCommand request, CancellationToken cancellationToken)
         {
             var entity = CreateSheetOfferCommand.ToEntity(request);
 
@@ -32,11 +30,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                 throw new Exception("Failed to create SheetOffer");
             }
 
-            return await _unitOfWork.Repository<SheetOffer>()
-                .Query(s => s.Id == entity.Id)
-                .Select(SheetOfferDto.ToDto)
-                .FirstOrDefaultAsync(cancellationToken)
-                ?? throw new Exception("Failed to load created SheetOffer");
+            return true;
         }
     }
 }

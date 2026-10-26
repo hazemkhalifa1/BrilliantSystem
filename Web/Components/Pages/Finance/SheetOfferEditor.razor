@@ -72,8 +72,8 @@
                     </div>
                     <div class="field field--grow">
                         <label class="label">@Loc.T("sheetOffers.techEngineer") *</label>
-                        <SearchableSelect TItem="EmployeeDto"
-                                          Items="employeeOptions"
+                        <SearchableSelect TItem="EmployeeNameDto"
+                                          Items="@(employeeOptions.Where(e=>e.DepartmentName.Contains("Technical Office")).ToList())"
                                           IdOf="IdOfEmployee"
                                           LabelOf="LabelEmployee"
                                           @bind-Value="form.TechEngineerId"
@@ -82,8 +82,8 @@
                     </div>
                     <div class="field field--grow">
                         <label class="label">@Loc.T("sheetOffers.generalManager") *</label>
-                        <SearchableSelect TItem="EmployeeDto"
-                                          Items="employeeOptions"
+                        <SearchableSelect TItem="EmployeeNameDto"
+                                          Items="@(employeeOptions.Where(e=>e.DepartmentName.Contains("CEO")).ToList())"
                                           IdOf="IdOfEmployee"
                                           LabelOf="LabelEmployee"
                                           @bind-Value="form.GeneralManagerId"
@@ -91,24 +91,60 @@
                                           EmptyText="@Loc.T("sheetOffers.noMatches")" />
                     </div>
                     <div class="field field--grow">
+                        <label class="label">@Loc.T("sheetOffers.salesEngineer") *</label>
+                        <SearchableSelect TItem="EmployeeNameDto"
+                                          Items="@(employeeOptions.Where(e=>e.DepartmentName.Contains("Sales")).ToList())"
+                                          IdOf="IdOfEmployee"
+                                          LabelOf="LabelEmployee"
+                                          @bind-Value="form.SalesEngineerId"
+                                          Placeholder="@Loc.T("sheetOffers.selectEmployee")"
+                                          EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                    </div>
+                    <div class="field field--grow">
                         <label class="label">@Loc.T("sheetOffers.warranty")</label>
-                        <InputText @bind-Value="form.Warranty" class="input" />
+                        <InputSelect @bind-Value="form.Warranty" class="input" style="white-space: pre-line;">
+                            <option>@Loc.T("sheetOffers.selectWarranty")</option>
+                            <option>
+                                12 months against manufacturing defects only and not other defects or malfunctions&#10;that may arise as a result of misuse or an inevitable result of not performing the required maintenance.
+                            </option>
+                        </InputSelect>
                     </div>
                     <div class="field field--grow">
                         <label class="label">@Loc.T("sheetOffers.payments")</label>
-                        <InputText @bind-Value="form.Payments" class="input" />
-                    </div>
-                    <div class="field">
-                        <label class="label">@Loc.T("sheetOffers.installationDate")</label>
-                        <InputDate @bind-Value="form.InstallationDate" class="input mono" />
+                        <InputSelect @bind-Value="form.Payments" class="input">
+                            <option>@Loc.T("sheetOffers.selectPayments")</option>
+                            <option>
+                                50% down payment,30% Upon delivery,20% after installation
+                            </option>
+                            <option>
+                                50% down payment,40% Upon delivery,10% after installation
+                            </option>
+                            <option>
+                                70% Down Payment, 30% Upon Delivery
+                            </option>
+                            <option>
+                                100% on delivery
+                            </option>
+                        </InputSelect>
                     </div>
                     <div class="field">
                         <label class="label">@Loc.T("sheetOffers.supplyDate")</label>
-                        <InputDate @bind-Value="form.SupplyDate" class="input mono" />
+                        <SuggestInput @bind-Value="form.SupplyDate" class="input"
+                            Options="supplyDates"
+                            Placeholder="@Loc.T("sheetOffers.selectSupplyDate")" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("sheetOffers.installationDate")</label>
+                    <SuggestInput @bind-Value="form.InstallationDate" class="input"
+                                 Options="supplyDates"
+                                 Placeholder="@Loc.T("sheetOffers.selectSupplyDate")" />
                     </div>
                     <div class="field">
                         <label class="label">@Loc.T("sheetOffers.offerValidity")</label>
-                        <InputDate @bind-Value="form.OfferValidity" class="input mono" />
+                        <InputSelect @bind-Value="form.OfferValidity" class="input">
+                            <option>@Loc.T("sheetOffers.selectOfferValidity")</option>
+                            <option>1-2 Working days from site delivery</option>
+                        </InputSelect>
                     </div>
                 </div>
                 <div class="field field--wide" style="margin-top:12px;">
@@ -182,7 +218,11 @@
                                             </div>
                                             <div class="field">
                                                 <label class="label">@Loc.T("sheetOffers.units")</label>
-                                                <InputText @bind-Value="item.Units" class="input" />
+                                                <InputSelect @bind-Value="item.Units" class="input">
+                                                    <option>@Loc.T("sheetOffers.selectUnits")</option>
+                                                    <option>No.</option>
+                                                    <option>Ls.</option>
+                                                </InputSelect>
                                             </div>
                                             <div class="field ao-line__del">
                                                 <label class="label">&nbsp;</label>
@@ -259,9 +299,16 @@
 
     private readonly List<ProjectNameDto> projectOptions = new();
     private readonly List<ProductNameDto> productOptions = new();
-    private readonly List<EmployeeDto> employeeOptions = new();
+    private readonly List<EmployeeNameDto> employeeOptions = new();
 
     private OfferForm form = new();
+
+    private readonly List<string> supplyDates = new()
+    {
+        "3-5 Working days from down payment & PO.",
+        "10-15 Working days from down payment & PO.",
+        "20-30 Working days from down payment & PO."
+    };
 
     private bool CanCreate => AuthState.CurrentUser?.HasClaim("permission", "Finance.SheetOffers.Create") ?? false;
     private bool CanUpdate => AuthState.CurrentUser?.HasClaim("permission", "Finance.SheetOffers.Update") ?? false;
@@ -271,8 +318,8 @@
     private static string LabelProject(ProjectNameDto p) => p.Name;
     private static Guid IdOfProduct(ProductNameDto p) => p.Id;
     private static string LabelProduct(ProductNameDto p) => p.Name;
-    private static Guid IdOfEmployee(EmployeeDto e) => e.Id;
-    private static string LabelEmployee(EmployeeDto e) => e.Name;
+    private static Guid IdOfEmployee(EmployeeNameDto e) => e.Id;
+    private static string LabelEmployee(EmployeeNameDto e) => e.Name;
 
     private static decimal ItemTotal(ItemForm i) => i.Quantity * (i.Price ?? 0m);
     private static decimal AreaTotal(AreaForm a) => a.Items.Sum(ItemTotal);
@@ -289,11 +336,11 @@
         {
             var projects = await ProjectApi.GetNamesAsync();
             var products = await Products.GetNamesAsync();
-            var employees = await Employees.GetAllAsync(pageSize: 500);
+            var employees = await Employees.GetNamesAsync();
 
             projectOptions.AddRange(projects ?? new List<ProjectNameDto>());
             productOptions.AddRange(products ?? new List<ProductNameDto>());
-            employeeOptions.AddRange(employees?.Items ?? new List<EmployeeDto>());
+            employeeOptions.AddRange(employees ?? new List<EmployeeNameDto>());
 
             if (isEdit)
             {
@@ -330,6 +377,7 @@
             ProjectId = dto.ProjectId == Guid.Empty ? null : dto.ProjectId,
             TechEngineerId = dto.TechEngineerId == Guid.Empty ? null : dto.TechEngineerId,
             GeneralManagerId = dto.GeneralManagerId == Guid.Empty ? null : dto.GeneralManagerId,
+            SalesEngineerId = dto.SalesEngineerId == Guid.Empty ? null : dto.SalesEngineerId,
             Warranty = dto.Warranty,
             Payments = dto.Payments,
             InstallationDate = dto.InstallationDate,
@@ -425,12 +473,13 @@
             TotalPriceIncVAT = IncVat,
             Warranty = form.Warranty ?? string.Empty,
             Payments = form.Payments ?? string.Empty,
-            InstallationDate = form.InstallationDate,
-            SupplyDate = form.SupplyDate,
-            OfferValidity = form.OfferValidity,
+            InstallationDate = form.InstallationDate??string.Empty,
+            SupplyDate = form.SupplyDate??string.Empty,
+            OfferValidity = form.OfferValidity??string.Empty,
             Note = form.Note ?? string.Empty,
             TechEngineerId = form.TechEngineerId!.Value,
             GeneralManagerId = form.GeneralManagerId!.Value,
+            SalesEngineerId = form.SalesEngineerId!.Value,
             ProjectId = form.ProjectId!.Value,
             SheetOfferAreas = form.Areas.Select(a => new SheetOfferAreaRequest
             {
@@ -457,8 +506,8 @@
 
             status.Success(isEdit ? Loc.T("sheetOffers.updated") : Loc.T("sheetOffers.created"));
 
-            if (saved is not null)
-                Nav.NavigateTo($"/finance/sheet-offers/{saved.Id}");
+            if (saved)
+                Nav.NavigateTo($"/finance/sheet-offers/{Id}");
             else
                 Nav.NavigateTo("/finance/sheet-offers");
         }
@@ -477,11 +526,12 @@
         public Guid? ProjectId { get; set; }
         public Guid? TechEngineerId { get; set; }
         public Guid? GeneralManagerId { get; set; }
+        public Guid? SalesEngineerId { get; set; }
         public string? Warranty { get; set; }
         public string? Payments { get; set; }
-        public DateTime InstallationDate { get; set; } = DateTime.Today;
-        public DateTime SupplyDate { get; set; } = DateTime.Today;
-        public DateTime OfferValidity { get; set; } = DateTime.Today;
+        public string? InstallationDate { get; set; }
+        public string? SupplyDate { get; set; }
+        public string? OfferValidity { get; set; }
         public string? Note { get; set; }
         public List<AreaForm> Areas { get; set; } = new();
     }

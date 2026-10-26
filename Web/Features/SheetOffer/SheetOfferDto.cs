@@ -15,15 +15,17 @@ public class SheetOfferDto
     public decimal TotalPriceIncVAT { get; set; }
     public string Warranty { get; set; } = string.Empty;
     public string Payments { get; set; } = string.Empty;
-    public DateTime InstallationDate { get; set; }
-    public DateTime SupplyDate { get; set; }
-    public DateTime OfferValidity { get; set; }
+    public string InstallationDate { get; set; } = string.Empty;
+    public string SupplyDate { get; set; } = string.Empty;
+    public string OfferValidity { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;
     public string TechEngineerName { get; set; } = string.Empty;
     public string GeneralManagerName { get; set; } = string.Empty;
+    public string SalesEngineerName { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public Guid TechEngineerId { get; set; }
     public Guid GeneralManagerId { get; set; }
+    public Guid SalesEngineerId { get; set; }
     public Guid ProjectId { get; set; }
     public List<SheetOfferAreaDto> SheetOfferAreaDtos { get; set; } = new();
 }
@@ -66,12 +68,13 @@ public class SheetOfferSaveRequest
     public decimal TotalPriceIncVAT { get; set; }
     public string Warranty { get; set; } = string.Empty;
     public string Payments { get; set; } = string.Empty;
-    public DateTime InstallationDate { get; set; }
-    public DateTime SupplyDate { get; set; }
-    public DateTime OfferValidity { get; set; }
+    public string InstallationDate { get; set; } = string.Empty;
+    public string SupplyDate { get; set; } = string.Empty;
+    public string OfferValidity { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;
     public Guid TechEngineerId { get; set; }
     public Guid GeneralManagerId { get; set; }
+    public Guid SalesEngineerId { get; set; }
     public Guid ProjectId { get; set; }
     public List<SheetOfferAreaRequest> SheetOfferAreas { get; set; } = new();
 }

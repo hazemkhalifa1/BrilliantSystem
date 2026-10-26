@@ -78,9 +78,9 @@
                     <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.generalManager")</label><div>@offer.GeneralManagerName</div></div>
                     <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.warranty")</label><div>@offer.Warranty</div></div>
                     <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.payments")</label><div>@offer.Payments</div></div>
-                    <div class="field"><label class="label">@Loc.T("sheetOffers.installationDate")</label><div class="mono">@offer.InstallationDate.ToString("dd MMM yyyy")</div></div>
-                    <div class="field"><label class="label">@Loc.T("sheetOffers.supplyDate")</label><div class="mono">@offer.SupplyDate.ToString("dd MMM yyyy")</div></div>
-                    <div class="field"><label class="label">@Loc.T("sheetOffers.offerValidity")</label><div class="mono">@offer.OfferValidity.ToString("dd MMM yyyy")</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.installationDate")</label><div>@offer.InstallationDate</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.supplyDate")</label><div>@offer.SupplyDate</div></div>
+                    <div class="field field--grow"><label class="label">@Loc.T("sheetOffers.offerValidity")</label><div>@offer.OfferValidity</div></div>
                 </div>
                 @if (!string.IsNullOrWhiteSpace(offer.Note))
                 {

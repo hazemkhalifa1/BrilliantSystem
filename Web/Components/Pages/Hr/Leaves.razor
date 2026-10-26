@@ -5,6 +5,7 @@
 @inject LocalizationService Loc
 @inject LeaveService Api
 @inject EmployeeService Employees
+@inject DepartmentService Departments
 
 <PageTitle>Leave Records // Brilliant System</PageTitle>
 
@@ -35,18 +36,29 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("leaves.editTitle") : @Loc.T("leaves.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+            <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
                         <div class="field">
+                            <label class="label">@Loc.T("leaves.department")</label>
+                            <select class="input mono" value="@departmentName" @onchange="OnDepartmentChanged">
+                                <option value="">@Loc.T("leaves.allDepartments")</option>
+                                @foreach (var d in departmentOptions)
+                                {
+                                    <option value="@d.Name">@d.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="field">
                             <label class="label">@Loc.T("leaves.employee") *</label>
-                            <InputSelect @bind-Value="employeeIdString" class="input mono">
+                            <select class="input mono" value="@employeeIdString" @onchange="OnEmployeeSelected">
                                 <option value="">@Loc.T("leaves.selectEmployee")</option>
                                 @foreach (var e in employeeOptions)
                                 {
-                                    <option value="@e.Id.ToString()">@e.Name (@e.DepartmentName)</option>
+                                    <option value="@e.Id.ToString()">@e.Name</option>
                                 }
-                            </InputSelect>
+                            </select>
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.date") *</label>
@@ -149,7 +161,8 @@
     };
 
     private List<LeaveRecordDto> items = new();
-    private List<EmployeeDto> employeeOptions = new();
+    private List<EmployeeNameDto> employeeOptions = new();
+    private List<DepartmentDto> departmentOptions = new();
 
     private bool loading = true;
     private string search = string.Empty;
@@ -160,17 +173,44 @@
     private LeaveForm? editing;
     private bool isEdit;
     private string employeeIdString = string.Empty;
+    private string departmentName = string.Empty;
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { employeeOptions = (await Employees.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        try { departmentOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new(); }
         catch { }
+        await LoadEmployeeOptions();
         await Load();
     }
 
     private void CloseEditor() => editing = null;
+
+    private async Task LoadEmployeeOptions()
+    {
+        try
+        {
+            employeeOptions = (await Employees.GetNamesAsync(string.IsNullOrWhiteSpace(departmentName) ? null : departmentName)) ?? new();
+        }
+        catch (ApiException ex)
+        {
+            employeeOptions = new();
+            status.Error(ex.Message);
+        }
+    }
+
+    private async Task OnDepartmentChanged(ChangeEventArgs ev)
+    {
+        departmentName = ev.Value?.ToString() ?? string.Empty;
+        employeeIdString = string.Empty;
+        await LoadEmployeeOptions();
+    }
+
+    private void OnEmployeeSelected(ChangeEventArgs ev)
+    {
+        employeeIdString = ev.Value?.ToString() ?? string.Empty;
+    }
 
     private async Task Load()
     {
@@ -191,6 +231,8 @@
         isEdit = false;
         editing = new LeaveForm();
         employeeIdString = string.Empty;
+        departmentName = string.Empty;
+        _ = LoadEmployeeOptions();
     }
 
     private void OpenEdit(LeaveRecordDto l)
@@ -207,6 +249,8 @@
             Notes = l.Notes
         };
         employeeIdString = l.EmployeeId.ToString();
+        departmentName = string.Empty;
+        _ = LoadEmployeeOptions();
         status.Info("Editing record: re-select the employee (API does not return their ID).");
     }
 

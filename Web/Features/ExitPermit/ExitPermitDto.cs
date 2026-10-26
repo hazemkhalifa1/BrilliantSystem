@@ -7,7 +7,7 @@ public class ExitPermitDto
     public DateOnly ExitPermitDate { get; set; }
     public int Type { get; set; }
     public int Stutas { get; set; }
-    public int Houers { get; set; }
+    public double Houers { get; set; }
     public string Notes { get; set; } = string.Empty;
     public string EmployeeName { get; set; } = string.Empty;
 }

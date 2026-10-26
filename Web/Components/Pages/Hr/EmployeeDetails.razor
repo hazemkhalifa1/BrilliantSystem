@@ -401,6 +401,7 @@
                     <table class="table table--center">
                         <thead>
                             <tr>
+                                <th>@Loc.T("attendance.thEmployeeCode")</th>
                                 <th>@Loc.T("attendance.thDate")</th>
                                 <th>@Loc.T("attendance.thTimeIn")</th>
                                 <th>@Loc.T("attendance.thTimeOut")</th>
@@ -413,6 +414,7 @@
                             @foreach (var log in dailyItems)
                             {
                                 <tr>
+                                    <td class="mono">@log.EmployeeCode</td>
                                     <td class="mono">
                                         @log.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) -
                                         @log.Date.ToString("dddd", Loc.IsArabic ? new CultureInfo("ar-EG") : new CultureInfo("en-US"))
