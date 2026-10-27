@@ -117,6 +117,7 @@
 .so-col-qty   { width: 62px; }
 .so-col-total { width: 128px; }
 .so-col-del   { width: 34px; }
+.so-col-tools { width: 58px; }
 
 .so-area-row td {
     background: var(--so-blue);
@@ -340,6 +341,62 @@
 .so-area-row .so-del--area { color: #ffffff; }
 .so-del--area:hover { background: rgba(255, 255, 255, .25); color: #fff; }
 
+/* ---------- manual page breaks (Excel-style row breaks) ---------- */
+
+/* marker drawn on screen only — it turns into a real page break when printing */
+.so-break-row td {
+    border: 0;
+    border-top: 1px dashed #98a2b3;
+    background: #f4f6fa;
+    color: #7c8698;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-align: center;
+    padding: 2px 6px;
+}
+
+.so-area-tools,
+.so-item-tools {
+    text-align: center;
+    white-space: nowrap;
+    padding: 2px 3px !important;
+}
+
+.so-item-tools .so-del { font-size: 12px; }
+
+.so-breakbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    margin-inline-end: 2px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .55;
+    vertical-align: middle;
+}
+
+.so-breakbtn:hover { opacity: 1; background: rgba(68, 114, 196, .18); }
+
+.so-breakbtn.is-on {
+    opacity: 1;
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--so-blue-dark);
+}
+
+.so-area-row .so-breakbtn.is-on { color: var(--so-blue-dark); }
+
 /* add row / add area */
 .so-addrow td {
     border: 1px solid var(--so-line);
@@ -467,6 +524,14 @@
     .so-terms tr,
     .so-sign tr { break-inside: avoid; page-break-inside: avoid; }
 
+    /* manual page breaks: the dashed marker is screen-only, the break itself is real */
+    .so-break-row { display: none !important; }
+
+    .so-sheet tr.so-pagebreak {
+        break-before: page;
+        page-break-before: always;
+    }
+
     .so-area-row td {
         background: #4472c4 !important;
         color: #fff !important;
@@ -490,5 +555,6 @@
     .so-addrow,
     .so-addbar,
     .so-del,
+    .so-breakbtn,
     .so-area-sub { display: none !important; }
 }

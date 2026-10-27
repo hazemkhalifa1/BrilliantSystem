@@ -106,7 +106,7 @@
                         <col class="so-col-unit" />
                         <col class="so-col-qty" />
                         <col class="so-col-total" />
-                        <col class="so-col-del" />
+                        <col class="so-col-tools" />
                     </colgroup>
                     <thead>
                         <tr>
@@ -129,10 +129,26 @@
 
                         @foreach (var area in form.Areas)
                         {
-                            <tr class="so-area-row">
-                                <td colspan="6">
+                            @if (area.PageBreakBefore)
+                            {
+                                <tr class="so-break-row">
+                                    <td colspan="7">@Loc.T("sheetOffers.pageBreak")</td>
+                                </tr>
+                            }
+
+                            <tr class="so-area-row @(area.PageBreakBefore ? "so-pagebreak" : "")">
+                                <td colspan="5">
                                     <InputText @bind-Value="area.AreaName" class="so-input so-area-input"
                                                placeholder="@Loc.T("sheetOffers.areaName")" />
+                                </td>
+                                <td class="so-area-tools">
+                                    <button type="button"
+                                            class="so-breakbtn @(area.PageBreakBefore ? "is-on" : "")"
+                                            title="@Loc.T("sheetOffers.pageBreakHint")"
+                                            aria-pressed="@area.PageBreakBefore"
+                                            @onclick="() => ToggleAreaBreak(area)">
+                                        <span aria-hidden="true">&#8623;</span>
+                                    </button>
                                 </td>
                                 <td class="so-area-del">
                                     <button type="button" class="so-del so-del--area" title="@Loc.T("sheetOffers.removeArea")"
@@ -146,6 +162,12 @@
                             @for (var i = 0; i < area.Items.Count; i++)
                             {
                                 var item = area.Items[i];
+                                @if (item.PageBreakBefore)
+                                {
+                                    <tr class="so-break-row">
+                                        <td colspan="7">@Loc.T("sheetOffers.pageBreak")</td>
+                                    </tr>
+                                }
                                 <tr class="so-area-sub">
                                     <td colspan="7">
                                         <div class="so-area-sub__inner">
@@ -160,7 +182,7 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr class="so-item">
+                                <tr class="so-item @(item.PageBreakBefore ? "so-pagebreak" : "")">
                                     <td class="so-no">@(i + 1)</td>
                                     <td class="so-desc">
                                         <SearchableSelect TItem="ProductNameDto"
@@ -189,7 +211,14 @@
                                         <InputNumber @bind-Value="item.Quantity" class="so-input so-input--num" />
                                     </td>
                                     <td class="so-num">@ItemTotal(item).ToString("N2")</td>
-                                    <td>
+                                    <td class="so-item-tools">
+                                        <button type="button"
+                                                class="so-breakbtn @(item.PageBreakBefore ? "is-on" : "")"
+                                                title="@Loc.T("sheetOffers.pageBreakHint")"
+                                                aria-pressed="@item.PageBreakBefore"
+                                                @onclick="() => ToggleItemBreak(item)">
+                                            <span aria-hidden="true">&#8623;</span>
+                                        </button>
                                         <button type="button" class="so-del" title="@Loc.T("sheetOffers.removeItem")"
                                                 @onclick="() => RemoveItem(area, item)">
                                             X
@@ -218,7 +247,7 @@
 
                         <tr class="so-addrow">
                             <td colspan="7">
-                                <button type="button" class="so-addbtn" @onclick="AddArea">+ @Loc.T("sheetOffers.addArea")</button>
+                                <button type="button" class="so-addbtn" @onclick="AddArea">@Loc.T("sheetOffers.addArea")</button>
                             </td>
                         </tr>
                     </tbody>
@@ -492,10 +521,12 @@
             Areas = dto.SheetOfferAreaDtos.Select(a => new AreaForm
             {
                 AreaName = a.AreaName,
+                PageBreakBefore = a.PageBreakBefore,
                 Items = a.SheetOfferAreaItemDtos.Select(i => new ItemForm
                 {
                     Supply = i.Supply,
                     WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
+                    PageBreakBefore = i.PageBreakBefore,
                     ProductId = i.ProductId == Guid.Empty ? null : i.ProductId,
                     Quantity = Norm(i.Quantity),
                     Price = Norm(i.Price),
@@ -514,6 +545,12 @@
     private void AddItem(AreaForm area) => area.Items.Add(new ItemForm());
 
     private void RemoveItem(AreaForm area, ItemForm item) => area.Items.Remove(item);
+
+    /// <summary>Manual page break before an area — prints it on a fresh page (Excel row break).</summary>
+    private void ToggleAreaBreak(AreaForm area) => area.PageBreakBefore = !area.PageBreakBefore;
+
+    /// <summary>Manual page break before a single item — prints it on a fresh page (Excel row break).</summary>
+    private void ToggleItemBreak(ItemForm item) => item.PageBreakBefore = !item.PageBreakBefore;
 
     private async Task Submit()
     {
@@ -588,10 +625,12 @@
             SheetOfferAreas = form.Areas.Select(a => new SheetOfferAreaRequest
             {
                 AreaName = a.AreaName.Trim(),
+                PageBreakBefore = a.PageBreakBefore,
                 SheetOfferAreaItems = a.Items.Select(i => new SheetOfferAreaItemRequest
                 {
                     Supply = i.Supply ?? string.Empty,
                     WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
+                    PageBreakBefore = i.PageBreakBefore,
                     ProductId = i.ProductId!.Value,
                     Quantity = i.Quantity,
                     Price = i.Price ?? 0m,
@@ -662,6 +701,7 @@
     private sealed class AreaForm
     {
         public string AreaName { get; set; } = string.Empty;
+        public bool PageBreakBefore { get; set; }
         public List<ItemForm> Items { get; set; } = new();
     }
 
@@ -669,6 +709,7 @@
     {
         public string? Supply { get; set; }
         public bool WithIsolationsAndInstallations { get; set; }
+        public bool PageBreakBefore { get; set; }
         public Guid? ProductId { get; set; }
         public decimal Quantity { get; set; } = 1;
         public decimal? Price { get; set; }

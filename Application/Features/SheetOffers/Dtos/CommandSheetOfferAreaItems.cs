@@ -7,6 +7,9 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public decimal Price { get; set; }
         public string Supply { get; set; } = string.Empty;
         public bool WithIsolationsAndInstallations { get; set; }
+
+        /// <summary>Manual page break before this item (like Excel row breaks).</summary>
+        public bool PageBreakBefore { get; set; }
         public string Units { get; set; } = string.Empty;
     }
 }

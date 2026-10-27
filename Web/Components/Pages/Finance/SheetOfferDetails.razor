@@ -108,7 +108,14 @@
                         {
                             @foreach (var area in offer.SheetOfferAreaDtos)
                             {
-                                <tr class="so-area-row">
+                                @if (area.PageBreakBefore)
+                                {
+                                    <tr class="so-break-row">
+                                        <td colspan="6">@Loc.T("sheetOffers.pageBreak")</td>
+                                    </tr>
+                                }
+
+                                <tr class="so-area-row @(area.PageBreakBefore ? "so-pagebreak" : "")">
                                     <td colspan="6">@area.AreaName</td>
                                 </tr>
 
@@ -123,7 +130,13 @@
                                     @for (var i = 0; i < area.SheetOfferAreaItemDtos.Count; i++)
                                     {
                                         var item = area.SheetOfferAreaItemDtos[i];
-                                        <tr class="so-item">
+                                        @if (item.PageBreakBefore)
+                                        {
+                                            <tr class="so-break-row">
+                                                <td colspan="6">@Loc.T("sheetOffers.pageBreak")</td>
+                                            </tr>
+                                        }
+                                        <tr class="so-item @(item.PageBreakBefore ? "so-pagebreak" : "")">
                                             <td class="so-no">@(i + 1)</td>
                                             <td class="so-desc">
                                                 @if (!string.IsNullOrWhiteSpace(item.Supply))

@@ -49,10 +49,12 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                 SheetOfferAreas = command.SheetOfferAreas.Select(a => new SheetOfferArea
                 {
                     AreaName = a.AreaName,
+                    PageBreakBefore = a.PageBreakBefore,
                     SheetOfferAreaItems = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItem
                     {
                         Supply = i.Supply,
                         WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
+                        PageBreakBefore = i.PageBreakBefore,
                         ProductId = i.ProductId,
                         Quantity = i.Quantity,
                         Price = i.Price,

@@ -12,6 +12,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public decimal Price { get; set; }
         public string Supply { get; set; } = string.Empty;
         public bool WithIsolationsAndInstallations { get; set; }
+        public bool PageBreakBefore { get; set; }
         public string Units { get; set; } = string.Empty;
         public decimal TotalPrice { get; set; }
 
@@ -25,6 +26,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                 Price = i.Price,
                 Supply = i.Supply,
                 WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
+                PageBreakBefore = i.PageBreakBefore,
                 Units = i.Units,
                 TotalPrice = i.TotalPrice
             };

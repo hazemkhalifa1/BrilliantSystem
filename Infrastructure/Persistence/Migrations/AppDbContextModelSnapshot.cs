@@ -2616,6 +2616,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                                 .IsRequired()
                                 .HasColumnType("nvarchar(max)");
 
+                            b1.Property<bool>("PageBreakBefore")
+                                .HasColumnType("bit");
+
                             b1.HasKey("SheetOfferId", "Id");
 
                             b1.ToTable("SheetOfferArea");
@@ -2636,6 +2639,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                                         .HasColumnType("int");
 
                                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b2.Property<int>("Id"));
+
+                                    b2.Property<bool>("PageBreakBefore")
+                                        .HasColumnType("bit");
 
                                     b2.Property<decimal>("Price")
                                         .HasPrecision(18, 4)

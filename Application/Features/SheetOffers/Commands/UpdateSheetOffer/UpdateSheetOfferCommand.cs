@@ -51,6 +51,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 var newArea = new SheetOfferArea
                 {
                     AreaName = area.AreaName,
+                    PageBreakBefore = area.PageBreakBefore,
                 };
                 foreach (var item in area.SheetOfferAreaItems)
                 {
@@ -58,6 +59,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                     {
                         Supply = item.Supply,
                         WithIsolationsAndInstallations = item.WithIsolationsAndInstallations,
+                        PageBreakBefore = item.PageBreakBefore,
                         ProductId = item.ProductId,
                         Quantity = item.Quantity,
                         Price = item.Price,
