@@ -8,6 +8,14 @@ public record GetProductsQuery : IQuery<PagedResult<ProductDto>>
     public Guid? BrandId { get; set; }
     public string? Search { get; set; }
 
+    /// <summary>Optional product type filter: FinalProduct or SparePart.</summary>
+    public string? ProductType { get; set; }
+
+    /// <summary>Column key to order by: name, internalcode, externalcode, brand, type, purchaseprice, sellingprice, stock.</summary>
+    public string? SortBy { get; set; }
+
+    public bool SortDescending { get; set; }
+
     public int Page { get; set; } = 1;
 
     public int PageSize { get; set; } = 20;

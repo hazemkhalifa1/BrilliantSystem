@@ -23,7 +23,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .HasForeignKey(p => p.BrandId)
                    .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Property(e => e.Price)
+            builder.Property(e => e.PurchasePrice)
+                   .HasPrecision(18, 4);
+
+            builder.Property(e => e.SellingPrice)
                    .HasPrecision(18, 4);
         }
     }

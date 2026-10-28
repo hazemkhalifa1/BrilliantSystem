@@ -37,7 +37,8 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductCardBy
 
             if (!request.CanViewPrice)
             {
-                product.Price = 0;
+                product.PurchasePrice = 0;
+                product.SellingPrice = 0;
             }
 
             return product;

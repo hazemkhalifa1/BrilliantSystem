@@ -62,8 +62,12 @@
             @if (CanViewPrice)
             {
                 <div class="spec-box">
-                    <span class="spec-box__label mono">@Loc.T("productDetails.unitPrice")</span>
-                    <span class="spec-box__value mono">@card.Price.ToString("N2")</span>
+                    <span class="spec-box__label mono">@Loc.T("productDetails.purchasePrice")</span>
+                    <span class="spec-box__value mono">@card.PurchasePrice.ToString("N2")</span>
+                </div>
+                <div class="spec-box spec-box--blue">
+                    <span class="spec-box__label mono">@Loc.T("productDetails.sellingPrice")</span>
+                    <span class="spec-box__value mono">@card.SellingPrice.ToString("N2")</span>
                 </div>
             }
             <div class="spec-box spec-box--red">

@@ -12,7 +12,8 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
         public string ExternalCode { get; set; } = string.Empty;
         public string ProductType { get; set; } = string.Empty;
         public string InternalCode { get; set; } = string.Empty;
-        public decimal Price { get; set; }
+        public decimal PurchasePrice { get; set; }
+        public decimal SellingPrice { get; set; }
         public string BrandName { get; set; } = string.Empty;
         public decimal Stock { get; set; }
 
@@ -30,7 +31,8 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                 InternalCode = p.InternalCode,
                 BrandName = p.Brand != null ? p.Brand.Name : string.Empty,
                 ProductType = p.ProductType.ToString(),
-                Price = p.Price,
+                PurchasePrice = p.PurchasePrice,
+                SellingPrice = p.SellingPrice,
                 TransactionDtos = p.Transactions.Select(t => new TransactionDto
                 {
                     Id = t.Id.ToString(),

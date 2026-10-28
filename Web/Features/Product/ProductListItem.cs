@@ -7,7 +7,8 @@ public class ProductListItem
     public string Description { get; set; } = string.Empty;
     public string ExternalCode { get; set; } = string.Empty;
     public string InternalCode { get; set; } = string.Empty;
-    public decimal Price { get; set; }
+    public decimal PurchasePrice { get; set; }
+    public decimal SellingPrice { get; set; }
     public string BrandName { get; set; } = string.Empty;
     public Guid BrandId { get; set; }
     public string ProductType { get; set; } = string.Empty;
@@ -15,11 +16,13 @@ public class ProductListItem
 }
 
 /// <summary>
-/// Mirrors Application.Features.Common.Dtos.ItemNameDto (GET api/Products/names).
+/// Mirrors Application.Features.Products.Dtos.ProductNameDto (GET api/Products/names).
 /// </summary>
 public class ProductNameDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
+    public int Type { get; set; }
+    public decimal SellingPrice { get; set; }
 }

@@ -35,7 +35,7 @@
                     <label class="label">@Loc.T("bomEdit.finalProduct") *</label>
                     <InputSelect @bind-Value="finalProductIdString" class="input mono">
                         <option value="">@Loc.T("bomEdit.selectFinal")</option>
-                        @foreach (var p in productOptions)
+                        @foreach (var p in productOptions.Where(p => p.ProductType == "FinalProduct"))
                         {
                             <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
                         }
@@ -52,7 +52,7 @@
                         <div class="stock-row">
                             <InputSelect @bind-Value="item.ComponentProductId" class="input mono stock-row__wh">
                                 <option value="">@Loc.T("bomEdit.selectComponent")</option>
-                                @foreach (var p in productOptions)
+                                @foreach (var p in productOptions.Where(p => p.ProductType == "SparePart"))
                                 {
                                     <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
                                 }

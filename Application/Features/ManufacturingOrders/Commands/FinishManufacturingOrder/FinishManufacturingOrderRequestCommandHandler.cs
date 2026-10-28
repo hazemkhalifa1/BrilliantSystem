@@ -76,7 +76,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                     Quantity = manufacturingOrder.Quantity,
                     ProductId = manufacturingOrder.BOMList.FinalProductId,
                     WarehouseId = request.WareHouseId,
-                    Price = manufacturingOrder.BOMList.BOMListItems.Sum(i => i.Quantity * i.ComponentProduct.Price)
+                    Price = manufacturingOrder.BOMList.BOMListItems.Sum(i => i.Quantity * i.ComponentProduct.PurchasePrice)
                 };
 
                 addOrder.OrderItems = new List<AddOrderItem> { orderItem };

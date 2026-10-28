@@ -7,14 +7,29 @@ public class ProductService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Products/count", ct) ?? 0;
 
-    public Task<PagedDto<ProductListItem>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
-        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+    /// <summary>
+    /// Paged product list with search, brand/type filters and server-side sorting.
+    /// </summary>
+    public Task<PagedDto<ProductListItem>?> GetAllAsync(
+        string? search = null,
+        int page = 1,
+        int pageSize = 20,
+        Guid? brandId = null,
+        string? productType = null,
+        string? sortBy = null,
+        bool sortDescending = false,
+        CancellationToken ct = default)
+        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{BuildQuery(search, page, pageSize, brandId, productType, sortBy, sortDescending)}", ct);
 
     /// <summary>
     /// Lightweight Id + Name list (GET api/Products/names) for dropdowns.
+    /// Pass 0 for final products only, 1 for spare parts only, or null for everything.
     /// </summary>
-    public Task<List<ProductNameDto>?> GetNamesAsync(CancellationToken ct = default)
-        => api.GetAsync<List<ProductNameDto>>("Products/names", ct);
+    public Task<List<ProductNameDto>?> GetNamesAsync(int? productType = null, CancellationToken ct = default)
+    {
+        var url = productType.HasValue ? $"Products/names?productType={productType.Value}" : "Products/names";
+        return api.GetAsync<List<ProductNameDto>>(url, ct);
+    }
 
     public Task<ProductCard?> GetCardAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<ProductCard>($"Products/{id}", ct);
@@ -28,14 +43,42 @@ public class ProductService(ApiClient api)
     public Task<byte[]> ExportAsync(Guid id, CancellationToken ct = default)
         => api.GetFileAsync($"Products/{id}/export", ct);
 
-    public Task<byte[]> ExportAllAsync(string? search = null, CancellationToken ct = default)
-    {
-        var url = string.IsNullOrWhiteSpace(search)
-            ? "Products/export"
-            : $"Products/export?search={Uri.EscapeDataString(search)}";
-        return api.GetFileAsync(url, ct);
-    }
+    /// <summary>
+    /// Excel export honouring the same filters and sort as the on-screen table.
+    /// </summary>
+    public Task<byte[]> ExportAllAsync(
+        string? search = null,
+        Guid? brandId = null,
+        string? productType = null,
+        string? sortBy = null,
+        bool sortDescending = false,
+        CancellationToken ct = default)
+        => api.GetFileAsync($"Products/export?{BuildQuery(search, 1, 0, brandId, productType, sortBy, sortDescending, includePaging: false)}", ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Products/{id}", ct);
+
+    private static string BuildQuery(
+        string? search,
+        int page,
+        int pageSize,
+        Guid? brandId,
+        string? productType,
+        string? sortBy,
+        bool sortDescending,
+        bool includePaging = true)
+    {
+        var qs = new List<string>();
+        if (!string.IsNullOrWhiteSpace(search)) qs.Add($"search={Uri.EscapeDataString(search.Trim())}");
+        if (brandId.HasValue && brandId.Value != Guid.Empty) qs.Add($"brandId={brandId.Value}");
+        if (!string.IsNullOrWhiteSpace(productType)) qs.Add($"type={Uri.EscapeDataString(productType)}");
+        if (!string.IsNullOrWhiteSpace(sortBy)) qs.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
+        if (sortDescending) qs.Add("sortDesc=true");
+        if (includePaging)
+        {
+            qs.Add($"page={page}");
+            qs.Add($"pageSize={pageSize}");
+        }
+        return string.Join("&", qs);
+    }
 };

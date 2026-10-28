@@ -189,7 +189,8 @@
                                                           Items="productOptions"
                                                           IdOf="IdOfProduct"
                                                           LabelOf="LabelProduct"
-                                                          @bind-Value="item.ProductId"
+                                                          Value="item.ProductId"
+                                                          ValueChanged="v => OnProductPicked(item, v)"
                                                           Placeholder="@Loc.T("sheetOffers.selectProduct")"
                                                           EmptyText="@Loc.T("sheetOffers.noMatches")" />
                                         @if (ProductDescriptionOf(item) is { Length: > 0 } productDescription)
@@ -432,6 +433,20 @@
     /// <summary>Description of the selected product, printed under its name like the Excel sheet.</summary>
     private string ProductDescriptionOf(ItemForm item)
         => productOptions.FirstOrDefault(p => p.Id == item.ProductId)?.Description ?? string.Empty;
+
+    /// <summary>
+    /// Picking a product fills the unit price with its SellingPrice (the offer
+    /// price), and the user can still override it on the line.
+    /// </summary>
+    private void OnProductPicked(ItemForm item, Guid? productId)
+    {
+        item.ProductId = productId;
+
+        if (productId is not { } id || id == Guid.Empty) return;
+
+        var product = productOptions.FirstOrDefault(p => p.Id == id);
+        if (product is not null) item.Price = product.SellingPrice;
+    }
     private static Guid IdOfEmployee(EmployeeNameDto e) => e.Id;
     private static string LabelEmployee(EmployeeNameDto e) => e.Name;
 
@@ -469,7 +484,7 @@
         try
         {
             var projects = await ProjectApi.GetNamesAsync();
-            var products = await Products.GetNamesAsync();
+            var products = await Products.GetNamesAsync(0);
             var employees = await Employees.GetNamesAsync();
 
             projectOptions.AddRange(projects ?? new List<ProjectNameDto>());

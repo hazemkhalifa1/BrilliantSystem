@@ -47,11 +47,41 @@ window.brilliant = {
   printDocument: function (title) {
     var prev = document.title;
     if (title) document.title = title;
+
+    var done = false;
+    var run = function () {
+      if (done) return;
+      try {
+        window.print();
+      } finally {
+        done = true;
+        document.title = prev;
+      }
+    };
+
+    // The sheet is image and font heavy: printing before the banner/logos and
+    // the webfonts are ready can produce a half-empty (or blank) first page.
+    var pending = [];
     try {
-      window.print();
-    } finally {
-      document.title = prev;
-    }
+      if (document.fonts && document.fonts.ready) pending.push(document.fonts.ready);
+      var imgs = Array.prototype.slice.call(document.images || []);
+      for (var i = 0; i < imgs.length; i++) {
+        (function (img) {
+          if (img.complete) return;
+          pending.push(new Promise(function (res) {
+            img.addEventListener('load', res);
+            img.addEventListener('error', res);
+          }));
+        })(imgs[i]);
+      }
+    } catch (e) { /* ignore — print anyway */ }
+
+    if (!pending.length) { run(); return; }
+
+    var printed = false;
+    var once = function () { if (printed) return; printed = true; run(); };
+    Promise.all(pending).then(once, once);
+    setTimeout(once, 700); // a broken image must never block printing
   },
   getSidebarCollapsed: function () {
     try { return localStorage.getItem('brilliant.sidebarCollapsed') === '1'; }

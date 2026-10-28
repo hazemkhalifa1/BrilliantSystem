@@ -1,4 +1,4 @@
-﻿@page "/products"
+@page "/products"
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
@@ -80,8 +80,12 @@
                         @if (CanViewPrice)
                         {
                             <div class="field">
-                                <label class="label">@Loc.T("products.price") *</label>
-                                <InputNumber @bind-Value="editing.Price" class="input mono" />
+                                <label class="label">@Loc.T("products.purchasePrice")</label>
+                                <InputNumber @bind-Value="editing.PurchasePrice" class="input mono" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("products.sellingPrice") *</label>
+                                <InputNumber @bind-Value="editing.SellingPrice" class="input mono" />
                             </div>
                         }
                         <div class="field">
@@ -126,11 +130,41 @@
     }
 
     <section class="panel">
-        <div class="panel__head">
-            <span class="mono">@Loc.T("products.results", items.Count, page)</span>
-            <div class="searchbox">
-                <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
-                       @oninput="OnSearchInput" />
+        <div class="panel__head panel__head--filters">
+            <span class="mono">
+                @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
+            </span>
+            <div class="toolbar toolbar--filters">
+                <select class="input input--sm mono filter-select" value="@typeFilter" @onchange="OnTypeChanged"
+                        aria-label='@Loc.T("products.filterType")'>
+                    <option value="">@Loc.T("products.allTypes")</option>
+                    <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
+                    <option value="SparePart">@Loc.T("products.sparePart")</option>
+                </select>
+                <select class="input input--sm mono filter-select filter-select--brand" value="@brandFilter" @onchange="OnBrandChanged"
+                        aria-label='@Loc.T("products.filterBrand")'>
+                    <option value="">@Loc.T("products.allBrands")</option>
+                    @foreach (var b in brandOptions)
+                    {
+                        <option value="@b.Id">@b.Name</option>
+                    }
+                </select>
+                <span class="toolbar__label mono">@Loc.T("products.perPage")</span>
+                <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged"
+                        aria-label='@Loc.T("products.perPage")'>
+                    @foreach (var size in PageSizes)
+                    {
+                        <option value="@size">@size</option>
+                    }
+                </select>
+                <div class="searchbox">
+                    <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
+                           @oninput="OnSearchInput" />
+                </div>
+                @if (hasFilters)
+                {
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
+                }
             </div>
         </div>
 
@@ -140,22 +174,58 @@
         }
         else if (items.Count == 0)
         {
-            <div class="empty mono">@Loc.T("products.noProducts")</div>
+            <div class="empty mono">@(hasFilters ? Loc.T("products.noMatch") : Loc.T("products.noProducts"))</div>
         }
         else
         {
-            <div class="table-wrap"><table class="table table--center">
+            <div class="table-wrap"><table class="table table--center table--sortable">
                 <thead>
                     <tr>
-                        <th>@Loc.T("products.thName")</th>
-                        <th>@Loc.T("products.thInternalCode")</th>
-                        <th>@Loc.T("products.thBrand")</th>
-                        <th>@Loc.T("products.thType")</th>
+                        <th aria-sort='@AriaSort("name")'>
+                            <button type="button" class='th-sort @SortClass("name")' @onclick='() => ToggleSort("name")'
+                                    title='@Loc.T("products.sortBy", Loc.T("products.thName"))'>
+                                <span>@Loc.T("products.thName")</span><span class='th-sort__mark @SortMark("name")'></span>
+                            </button>
+                        </th>
+                        <th aria-sort='@AriaSort("internalcode")'>
+                            <button type="button" class='th-sort @SortClass("internalcode")' @onclick='() => ToggleSort("internalcode")'
+                                    title='@Loc.T("products.sortBy", Loc.T("products.thInternalCode"))'>
+                                <span>@Loc.T("products.thInternalCode")</span><span class='th-sort__mark @SortMark("internalcode")'></span>
+                            </button>
+                        </th>
+                        <th aria-sort='@AriaSort("brand")'>
+                            <button type="button" class='th-sort @SortClass("brand")' @onclick='() => ToggleSort("brand")'
+                                    title='@Loc.T("products.sortBy", Loc.T("products.thBrand"))'>
+                                <span>@Loc.T("products.thBrand")</span><span class='th-sort__mark @SortMark("brand")'></span>
+                            </button>
+                        </th>
+                        <th aria-sort='@AriaSort("type")'>
+                            <button type="button" class='th-sort @SortClass("type")' @onclick='() => ToggleSort("type")'
+                                    title='@Loc.T("products.sortBy", Loc.T("products.thType"))'>
+                                <span>@Loc.T("products.thType")</span><span class='th-sort__mark @SortMark("type")'></span>
+                            </button>
+                        </th>
                         @if (CanViewPrice)
                         {
-                            <th>@Loc.T("products.thPrice")</th>
+                            <th aria-sort='@AriaSort("purchaseprice")'>
+                                <button type="button" class='th-sort @SortClass("purchaseprice")' @onclick='() => ToggleSort("purchaseprice")'
+                                        title='@Loc.T("products.sortBy", Loc.T("products.thPurchasePrice"))'>
+                                    <span>@Loc.T("products.thPurchasePrice")</span><span class='th-sort__mark @SortMark("purchaseprice")'></span>
+                                </button>
+                            </th>
+                            <th aria-sort='@AriaSort("sellingprice")'>
+                                <button type="button" class='th-sort @SortClass("sellingprice")' @onclick='() => ToggleSort("sellingprice")'
+                                        title='@Loc.T("products.sortBy", Loc.T("products.thSellingPrice"))'>
+                                    <span>@Loc.T("products.thSellingPrice")</span><span class='th-sort__mark @SortMark("sellingprice")'></span>
+                                </button>
+                            </th>
                         }
-                        <th>@Loc.T("products.thStock")</th>
+                        <th aria-sort='@AriaSort("stock")'>
+                            <button type="button" class='th-sort @SortClass("stock")' @onclick='() => ToggleSort("stock")'
+                                    title='@Loc.T("products.sortBy", Loc.T("products.thStock"))'>
+                                <span>@Loc.T("products.thStock")</span><span class='th-sort__mark @SortMark("stock")'></span>
+                            </button>
+                        </th>
                         @if(CanUpdate||CanDelete){<th>@Loc.T("products.thActions")</th>}
                     </tr>
                 </thead>
@@ -169,7 +239,8 @@
                             <td><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
                             @if (CanViewPrice)
                             {
-                                <td class="mono">@p.Price.ToString("N2")</td>
+                                <td class="mono">@p.PurchasePrice.ToString("N2")</td>
+                                <td class="mono">@p.SellingPrice.ToString("N2")</td>
                             }
                             <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
                             @if(CanUpdate||CanDelete){
@@ -182,9 +253,10 @@
                     }
                 </tbody>
             </table></div>
-        }
 
-        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+            <Pager Page="page" PageSize="pageSize" TotalCount="total" TotalPages="totalPages"
+                   OnPageChanged="GoToPage" />
+        }
     </section>
     }
 </div>
@@ -202,9 +274,24 @@
     private bool loading = true;
     private bool exporting;
     private string search = string.Empty;
+
     private int page = 1;
-    private bool hasNext;
-    private const int PageSize = 20;
+    private int pageSize = 20;
+    private int total;
+    private int totalPages;
+    private static readonly int[] PageSizes = { 10, 20, 50, 100 };
+
+    private string typeFilter = string.Empty;
+    private string brandFilter = string.Empty;
+    private string sortBy = "name";
+    private bool sortDescending;
+
+    private bool hasFilters => !string.IsNullOrWhiteSpace(search)
+                               || !string.IsNullOrWhiteSpace(typeFilter)
+                               || !string.IsNullOrWhiteSpace(brandFilter);
+
+    private Guid? BrandFilterId
+        => Guid.TryParse(brandFilter, out var id) && id != Guid.Empty ? id : null;
 
     private ProductForm? editing;
     private bool isEdit;
@@ -226,12 +313,31 @@
         loading = true;
         try
         {
-            var res = await Api.GetAllAsync(search, page, PageSize);
+            var res = await Api.GetAllAsync(
+                search,
+                page,
+                pageSize,
+                brandId: BrandFilterId,
+                productType: string.IsNullOrWhiteSpace(typeFilter) ? null : typeFilter,
+                sortBy: sortBy,
+                sortDescending: sortDescending);
+
             items = res?.Items ?? new();
-            hasNext = res?.HasNext ?? false;
+            total = res?.TotalCount ?? 0;
+            totalPages = res?.TotalPages ?? 0;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
-        finally { loading = false; StateHasChanged(); }
+        finally { loading = false; }
+
+        // a delete on the last page can leave us past the end
+        if (page > 1 && totalPages > 0 && page > totalPages)
+        {
+            page = totalPages;
+            await Load();
+            return;
+        }
+
+        StateHasChanged();
     }
 
     private async Task ExportExcel()
@@ -241,7 +347,12 @@
         StateHasChanged();
         try
         {
-            var bytes = await Api.ExportAllAsync(string.IsNullOrWhiteSpace(search) ? null : search);
+            var bytes = await Api.ExportAllAsync(
+                string.IsNullOrWhiteSpace(search) ? null : search,
+                BrandFilterId,
+                string.IsNullOrWhiteSpace(typeFilter) ? null : typeFilter,
+                sortBy,
+                sortDescending);
             var base64 = Convert.ToBase64String(bytes);
             var fileName = $"Products_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -269,7 +380,8 @@
             Description = p.Description,
             ExternalCode = p.ExternalCode,
             InternalCode = p.InternalCode,
-            Price = p.Price,
+            PurchasePrice = p.PurchasePrice,
+            SellingPrice = p.SellingPrice,
             ProductType = p.ProductType,
             BrandName = p.BrandName,
             BrandId = p.BrandId
@@ -304,7 +416,8 @@
                 Description = editing.Description,
                 ExternalCode = editing.ExternalCode,
                 InternalCode = editing.InternalCode,
-                Price = editing.Price,
+                PurchasePrice = editing.PurchasePrice,
+                SellingPrice = editing.SellingPrice,
                 BrandId = editing.BrandId,
                 ProductType = editing.ProductType,
                 ProductWarehouseDtos = editing.StockRows
@@ -338,6 +451,65 @@
 
     private async Task GoToPage(int p) { page = p; await Load(); }
 
+    private async Task ToggleSort(string column)
+    {
+        if (string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase))
+        {
+            sortDescending = !sortDescending;
+        }
+        else
+        {
+            sortBy = column;
+            sortDescending = false;
+        }
+
+        page = 1;
+        await Load();
+    }
+
+    private string SortMark(string column)
+        => string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase)
+            ? (sortDescending ? "is-desc" : "is-asc")
+            : "is-none";
+
+    private string SortClass(string column)
+        => string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase) ? "th-sort--active" : string.Empty;
+
+    private string AriaSort(string column)
+        => string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase)
+            ? (sortDescending ? "descending" : "ascending")
+            : "none";
+
+    private async Task OnTypeChanged(ChangeEventArgs e)
+    {
+        typeFilter = e.Value?.ToString() ?? string.Empty;
+        page = 1;
+        await Load();
+    }
+
+    private async Task OnBrandChanged(ChangeEventArgs e)
+    {
+        brandFilter = e.Value?.ToString() ?? string.Empty;
+        page = 1;
+        await Load();
+    }
+
+    private async Task OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size) && size > 0) pageSize = size;
+        page = 1;
+        await Load();
+    }
+
+    private async Task ClearFilters()
+    {
+        search = string.Empty;
+        typeFilter = string.Empty;
+        brandFilter = string.Empty;
+        page = 1;
+        await Load();
+    }
+
     private Timer? debounce;
     private void OnSearchInput(ChangeEventArgs e)
     {
@@ -361,7 +533,8 @@
         public string Description { get; set; } = string.Empty;
         public string ExternalCode { get; set; } = string.Empty;
         public string InternalCode { get; set; } = string.Empty;
-        public decimal Price { get; set; }
+        public decimal PurchasePrice { get; set; }
+        public decimal SellingPrice { get; set; }
         public string ProductType { get; set; } = "FinalProduct";
         public string BrandName { get; set; } = string.Empty;
         public Guid BrandId { get; set; }

@@ -1,12 +1,20 @@
+@inject LocalizationService Loc
+@implements IDisposable
+
 <div class="pager">
     <span class="pager__label mono">
-        @(TotalCount >= 0
-            ? $"SHOWING {FirstRow}-{LastRow} OF {TotalCount}"
-            : $"PAGE {Page}")
+        @if (TotalCount >= 0)
+        {
+            @Loc.T("pager.showing", FirstRow, LastRow, TotalCount)
+        }
+        else
+        {
+            @Loc.T("pager.page", Page)
+        }
     </span>
 
     <div class="pager__nav">
-        <button type="button" class="btn btn--ghost btn--sm" disabled="@(Page <= 1)" @onclick="() => Go(Page - 1)">&larr; PREV</button>
+        <button type="button" class="btn btn--ghost btn--sm" disabled="@(Page <= 1)" @onclick="() => Go(Page - 1)"><span class="pager__arrow">&larr;</span> @Loc.T("common.prev")</button>
 
         @if (TotalPages > 0)
         {
@@ -25,7 +33,7 @@
             }
         }
 
-        <button type="button" class="btn btn--ghost btn--sm" disabled="@(!CanNext)" @onclick="() => Go(Page + 1)">NEXT &rarr;</button>
+        <button type="button" class="btn btn--ghost btn--sm" disabled="@(!CanNext)" @onclick="() => Go(Page + 1)">@Loc.T("common.next") <span class="pager__arrow">&rarr;</span></button>
     </div>
 </div>
 
@@ -36,6 +44,10 @@
     [Parameter] public int TotalPages { get; set; }
     [Parameter] public int PageSize { get; set; } = 20;
     [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public void Dispose() => Loc.OnLanguageChanged -= StateHasChanged;
 
     private bool CanNext => TotalPages > 0 ? Page < TotalPages : HasNext;
 

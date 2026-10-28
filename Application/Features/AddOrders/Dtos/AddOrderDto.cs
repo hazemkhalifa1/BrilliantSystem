@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.AddOrders.Dtos
                          Quantity = item.Quantity,
                          CostPrice = item.Price,
                          NewPrice = ao.Request.Status == RequestStatus.InProgress ?
-                         ((item.Product.Price * totalStock)
+                         ((item.Product.PurchasePrice * totalStock)
                                     + (item.Quantity * (item.Price ?? 0m)))
                                    / (item.Quantity + totalStock) :
                          item.NewPrice,

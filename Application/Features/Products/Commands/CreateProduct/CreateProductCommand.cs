@@ -9,7 +9,8 @@ namespace BrilliantSystem.Application.Features.Products.Commands
         public string Description { get; set; } = string.Empty;
         public string ExternalCode { get; set; } = string.Empty;
         public string InternalCode { get; set; } = string.Empty;
-        public decimal Price { get; set; }
+        public decimal PurchasePrice { get; set; }
+        public decimal SellingPrice { get; set; }
         public Guid BrandId { get; set; }
         public string ProductType { get; set; } = string.Empty;
         public List<ProductWarehouseCommandForProductDto> ProductWarehouseDtos { get; set; } = new List<ProductWarehouseCommandForProductDto>();

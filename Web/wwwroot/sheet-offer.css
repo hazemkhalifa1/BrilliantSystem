@@ -149,19 +149,24 @@
 
 .so-desc__name { display: block; }
 
+/* the description carries real technical content (model, air flow, motor...),
+   so it is rendered as full-strength black text, not as a muted caption */
 .so-desc__productdesc {
     display: block;
+    margin-top: 2px;
     font-weight: 400;
-    font-size: 11.5px;
-    color: #444;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #0f0f0f;
     white-space: pre-wrap;
 }
 
 .so-desc__flag {
     display: block;
-    font-weight: 400;
-    font-size: 11.5px;
-    color: #444;
+    margin-top: 2px;
+    font-weight: 500;
+    font-size: 12px;
+    color: #1a1a1a;
 }
 
 .so-num {
@@ -493,9 +498,33 @@
 }
 
 @media print {
-    @page { size: A4 portrait; margin: 10mm; }
+    @page { size: A4 portrait; margin: 8mm; }
 
-    html, body { background: #fff !important; }
+    html,
+    body {
+        background: #fff !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    /* the app shell is a flex layout sized to the viewport; printing it as-is
+       can clip everything outside the on-screen box (which is what produced
+       blank pages, especially in RTL). Flatten it to a plain block flow. */
+    .shell,
+    .content,
+    .page {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+    }
 
     .sidebar,
     .content__head,
@@ -505,19 +534,40 @@
     .notif-wrap,
     .menu-btn { display: none !important; }
 
-    .content { padding: 0 !important; }
-    .page { padding: 0 !important; }
-
-    .so-scroll { overflow: visible !important; padding: 0 !important; }
+    /* drop the horizontal scroll container entirely: a scrollport prints only
+       its visible slice, and in RTL that slice can be empty */
+    .so-scroll {
+        display: contents !important;
+        overflow: visible !important;
+        padding: 0 !important;
+    }
 
     .so-doc {
-        max-width: none;
-        margin: 0;
-        border: 0;
-        box-shadow: none;
-        font-size: 10pt;
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
         min-width: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        font-size: 9.5pt;
     }
+
+    /* a touch tighter than screen so a typical single-area offer stays on one
+       A4 page instead of spilling a footer onto page 2 */
+    .so-sheet th,
+    .so-sheet td { padding: 3px 6px; }
+    .so-desc { padding: 5px 7px !important; }
+
+    /* keep every colour of the sheet (banner, blue area rows, red labels) */
+    .so-doc,
+    .so-doc * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .so-doc img { max-width: 100% !important; height: auto !important; }
 
     .so-sheet thead { display: table-header-group; }
     .so-sheet tr,
@@ -535,21 +585,25 @@
     .so-area-row td {
         background: #4472c4 !important;
         color: #fff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
     }
 
     .so-sheet thead th,
     .so-total-row td,
     .so-terms__note {
         background: #d9d9d9 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
     }
 
     .so-terms__note { background: #a5a5a5 !important; }
     .so-terms__k,
     .so-sign__name { color: #c00000 !important; }
+
+    /* the product description is content, not a caption — print it black */
+    .so-desc__productdesc,
+    .so-desc__flag {
+        color: #000 !important;
+        font-size: 9.5pt;
+        line-height: 1.4;
+    }
 
     .so-input,
     .so-addrow,

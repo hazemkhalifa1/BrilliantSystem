@@ -8,7 +8,8 @@ namespace BrilliantSystem.Domain.Entities
         public string ExternalCode { get; set; } = string.Empty;
         public ProductType ProductType { get; set; }
         public string InternalCode { get; set; } = string.Empty;
-        public decimal Price { get; set; }
+        public decimal PurchasePrice { get; set; }
+        public decimal SellingPrice { get; set; }
         public string Description { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
         public Brand Brand { get; set; } = null!;

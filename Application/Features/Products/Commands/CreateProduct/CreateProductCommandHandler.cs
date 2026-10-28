@@ -41,7 +41,8 @@ namespace BrilliantSystem.Application.Features.Products.Commands
                 Description = request.Description,
                 ExternalCode = request.ExternalCode,
                 InternalCode = request.InternalCode,
-                Price = request.Price,
+                PurchasePrice = request.PurchasePrice,
+                SellingPrice = request.SellingPrice,
                 BrandId = request.BrandId,
                 ProductType = Enum.TryParse<ProductType>(request.ProductType, out var productType) ? productType : throw new ArgumentException($"Invalid product type: {request.ProductType}")
             };

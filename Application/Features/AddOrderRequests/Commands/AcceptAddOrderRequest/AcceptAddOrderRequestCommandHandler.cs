@@ -100,7 +100,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                         throw new ConflictException("Some item prices were changed. Confirm to proceed.");
                     }
 
-                    product.Value.Price = requestOI.NewPrice;
+                    product.Value.PurchasePrice = requestOI.NewPrice;
                     _unitOfWork.Repository<Product>().Update(product.Value);
 
                     item.NewPrice = requestOI.NewPrice;

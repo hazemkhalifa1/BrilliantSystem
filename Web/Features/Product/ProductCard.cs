@@ -7,7 +7,8 @@ public class ProductCard
     public string Description { get; set; } = string.Empty;
     public string ExternalCode { get; set; } = string.Empty;
     public string InternalCode { get; set; } = string.Empty;
-    public decimal Price { get; set; }
+    public decimal PurchasePrice { get; set; }
+    public decimal SellingPrice { get; set; }
     public string BrandName { get; set; } = string.Empty;
     public string ProductType { get; set; } = string.Empty;
     public decimal Stock { get; set; }

@@ -15,8 +15,8 @@
                 var itemIdx = idx;
                 <button type="button"
                         class="account-suggest__item @(itemIdx == active ? "account-suggest__item--active" : null)"
+                        @onmousedown="() => Select(itemIdx)"
                         @onmousedown:preventDefault
-                        @onclick="() => Select(itemIdx)"
                         @onmouseover="() => active = itemIdx">
                     @Results[idx]
                 </button>

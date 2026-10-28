@@ -1,6 +1,5 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Products.Commands;
 using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Application.Features.Products.Queries;
@@ -8,6 +7,7 @@ using BrilliantSystem.Application.Features.Products.Queries.GetProductCardById;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductNames;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductsCount;
 using BrilliantSystem.Domain.Common;
+using BrilliantSystem.Domain.Enums;
 using ClosedXML.Excel;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -19,12 +19,19 @@ public class ProductsController : BaseAPIController
 {
     private bool CanViewPrice => User.HasClaim(Permissions.ClaimType, Permissions.Products.ViewPrice);
 
+    /// <summary>
+    /// Lightweight Id/Name lookup for dropdowns. Pass <paramref name="productType"/>
+    /// (0 = FinalProduct, 1 = SparePart) to narrow the list; omit it for all products.
+    /// </summary>
     [HttpGet("names")]
     [Authorize(Policy = Permissions.Products.View)]
     [ProducesResponseType(typeof(ApiResponse<List<ProductNameDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<List<ProductNameDto>>>> GetNames(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ApiResponse<List<ProductNameDto>>>> GetNames(
+        [FromQuery] ProductType? productType = null,
+        CancellationToken cancellationToken = default)
     {
-        var result = await Mediator.Send(new GetProductNamesQuery(), cancellationToken);
+        var result = await Mediator.Send(new GetProductNamesQuery(productType), cancellationToken);
         return Ok(ApiResponse<List<ProductNameDto>>.SuccessResult(result));
     }
 
@@ -77,12 +84,15 @@ public class ProductsController : BaseAPIController
         ws1.Cell("B7").Value = result.ProductType;
         if (CanViewPrice)
         {
-            ws1.Cell("A8").Value = "Unit Price";
-            ws1.Cell("B8").Value = result.Price;
+            ws1.Cell("A8").Value = "Unit Purchase Price";
+            ws1.Cell("B8").Value = result.PurchasePrice;
             ws1.Cell("B8").Style.NumberFormat.Format = "#,##0.00";
-            ws1.Cell("A9").Value = "Total Stock";
-            ws1.Cell("B9").Value = result.Stock;
-            ws1.Cell("B9").Style.NumberFormat.Format = "#,##0";
+            ws1.Cell("A9").Value = "Unit Selling Price";
+            ws1.Cell("B9").Value = result.SellingPrice;
+            ws1.Cell("B9").Style.NumberFormat.Format = "#,##0.00";
+            ws1.Cell("A10").Value = "Total Stock";
+            ws1.Cell("B10").Value = result.Stock;
+            ws1.Cell("B10").Style.NumberFormat.Format = "#,##0";
         }
         else
         {
@@ -91,7 +101,7 @@ public class ProductsController : BaseAPIController
             ws1.Cell("B8").Style.NumberFormat.Format = "#,##0";
         }
 
-        for (int i = 3; i <= (CanViewPrice ? 9 : 8); i++)
+        for (int i = 3; i <= (CanViewPrice ? 10 : 8); i++)
         {
             ws1.Range($"A{i}:B{i}").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
             ws1.Range($"A{i}:B{i}").Style.Border.InsideBorder = XLBorderStyleValues.Thin;
@@ -202,12 +212,26 @@ public class ProductsController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<PagedResult<ProductDto>>>> GetProducts(
         [FromQuery] string? search = null,
+        [FromQuery] Guid? brandId = null,
+        [FromQuery] string? type = null,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] bool sortDesc = false,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
         var result = await Mediator.Send(
-            new GetProductsQuery { Search = search, Page = page, PageSize = pageSize, CanViewPrice = CanViewPrice },
+            new GetProductsQuery
+            {
+                Search = search,
+                BrandId = brandId,
+                ProductType = type,
+                SortBy = sortBy,
+                SortDescending = sortDesc,
+                Page = page,
+                PageSize = pageSize,
+                CanViewPrice = CanViewPrice
+            },
             cancellationToken);
 
         return Ok(ApiResponse<PagedResult<ProductDto>>.SuccessResult(result));
@@ -216,19 +240,39 @@ public class ProductsController : BaseAPIController
     [HttpGet("export")]
     [Authorize(Policy = Permissions.Products.View)]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-    public async Task<IActionResult> ExportAll([FromQuery] string? search, CancellationToken cancellationToken)
+    public async Task<IActionResult> ExportAll(
+        [FromQuery] string? search,
+        [FromQuery] Guid? brandId,
+        [FromQuery] string? type,
+        [FromQuery] string? sortBy,
+        [FromQuery] bool sortDesc,
+        CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(
-            new GetProductsQuery { Search = search, Page = 1, PageSize = int.MaxValue, CanViewPrice = CanViewPrice },
+            new GetProductsQuery
+            {
+                Search = search,
+                BrandId = brandId,
+                ProductType = type,
+                SortBy = sortBy,
+                SortDescending = sortDesc,
+                Page = 1,
+                PageSize = int.MaxValue,
+                CanViewPrice = CanViewPrice
+            },
             cancellationToken);
 
-        var products = result.Items.OrderBy(p => p.Name).ToList();
+        var products = result.Items.ToList();
 
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add("Products");
 
         var headers = new List<string> { "NO.", "NAME", "INTERNAL CODE", "EXTERNAL CODE", "BRAND", "TYPE" };
-        if (CanViewPrice) headers.Add("PRICE");
+        if (CanViewPrice)
+        {
+            headers.Add("PURCHASE PRICE");
+            headers.Add("SELLING PRICE");
+        }
         headers.Add("STOCK");
 
         ws.Range(1, 1, 1, headers.Count).Merge();
@@ -251,7 +295,8 @@ public class ProductsController : BaseAPIController
             cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
         }
 
-        var priceCol = headers.Count - 1;
+        var purchaseCol = CanViewPrice ? headers.Count - 2 : 0;
+        var sellingCol = CanViewPrice ? headers.Count - 1 : 0;
         var stockCol = headers.Count;
         var r = 3;
         foreach (var p in products)
@@ -266,9 +311,12 @@ public class ProductsController : BaseAPIController
             ws.Cell(r, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
             if (CanViewPrice)
             {
-                ws.Cell(r, priceCol).Value = p.Price;
-                ws.Cell(r, priceCol).Style.NumberFormat.Format = "#,##0.00";
-                ws.Cell(r, priceCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                ws.Cell(r, purchaseCol).Value = p.PurchasePrice;
+                ws.Cell(r, purchaseCol).Style.NumberFormat.Format = "#,##0.00";
+                ws.Cell(r, purchaseCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                ws.Cell(r, sellingCol).Value = p.SellingPrice;
+                ws.Cell(r, sellingCol).Style.NumberFormat.Format = "#,##0.00";
+                ws.Cell(r, sellingCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
             }
             ws.Cell(r, stockCol).Value = p.Stock;
             ws.Cell(r, stockCol).Style.NumberFormat.Format = "#,##0";
@@ -284,8 +332,12 @@ public class ProductsController : BaseAPIController
         ws.Column(4).Width = 30;
         ws.Column(5).Width = 20;
         ws.Column(6).Width = 14;
-        ws.Column(7).Width = CanViewPrice ? 14 : 12;
-        if (CanViewPrice) ws.Column(8).Width = 12;
+        ws.Column(7).Width = CanViewPrice ? 16 : 12;
+        if (CanViewPrice)
+        {
+            ws.Column(8).Width = 16;
+            ws.Column(9).Width = 12;
+        }
 
         using var ms = new MemoryStream();
         wb.SaveAs(ms);
@@ -302,7 +354,7 @@ public class ProductsController : BaseAPIController
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        if (!CanViewPrice) result.Price = 0;
+        if (!CanViewPrice) { result.PurchasePrice = 0; result.SellingPrice = 0; }
         return Ok(ApiResponse<ProductDto>.SuccessResult(result, "Product created."));
     }
 
@@ -319,7 +371,7 @@ public class ProductsController : BaseAPIController
         command.Id = id;
         command.PreservePrice = !CanViewPrice;
         var result = await Mediator.Send(command, cancellationToken);
-        if (!CanViewPrice) result.Price = 0;
+        if (!CanViewPrice) { result.PurchasePrice = 0; result.SellingPrice = 0; }
         return Ok(ApiResponse<ProductDto>.SuccessResult(result, "Product updated."));
     }
 

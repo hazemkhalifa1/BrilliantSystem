@@ -17,16 +17,25 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductNames
 
         public async Task<List<ProductNameDto>> Handle(GetProductNamesQuery request, CancellationToken cancellationToken)
         {
-            var listProductNames = await _unitOfWork.Repository<Product>().Query()
+            var query = _unitOfWork.Repository<Product>().Query();
+
+            if (request.ProductType.HasValue)
+            {
+                var productType = request.ProductType.Value;
+                query = query.Where(p => p.ProductType == productType);
+            }
+
+            return await query
                 .OrderBy(p => p.Name)
                 .Select(p => new ProductNameDto
                 {
                     Id = p.Id,
                     Name = p.Name,
-                    Description = p.Description
-                }).ToListAsync(cancellationToken);
-
-            return listProductNames;
+                    Type = p.ProductType,
+                    Description = p.Description,
+                    SellingPrice = p.SellingPrice
+                })
+                .ToListAsync(cancellationToken);
         }
     }
 }

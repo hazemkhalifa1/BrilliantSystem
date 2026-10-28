@@ -76,9 +76,8 @@
                             <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
                         </div>
                         <div class="field">
-                            <label class="label">@Loc.T("employees.email") *</label>
+                            <label class="label">@Loc.T("employees.email")</label>
                             <InputText @bind-Value="editing.Email" class="input" />
-                            <ValidationMessage For="() => editing.Email" class="field__error" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("employees.employeeCode") *</label>
@@ -424,9 +423,7 @@
         if (!Guid.TryParse(deptIdString, out var deptId)) { formError = Loc.T("employees.department") + " is required."; return; }
         if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
         if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
-
         if (string.IsNullOrWhiteSpace(editing.EmployeeCode)) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
-        if (string.IsNullOrWhiteSpace(editing.Email)) { formError = Loc.T("employees.email") + " is required."; return; }
 
         var req = new EmployeeSaveRequest
         {

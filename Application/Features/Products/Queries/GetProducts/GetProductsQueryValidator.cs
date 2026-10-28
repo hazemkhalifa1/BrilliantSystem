@@ -4,6 +4,11 @@ namespace BrilliantSystem.Application.Features.Products.Queries;
 
 public sealed class GetProductsQueryValidator : AbstractValidator<GetProductsQuery>
 {
+    private static readonly string[] SortableColumns =
+    {
+        "name", "internalcode", "externalcode", "brand", "type", "purchaseprice", "sellingprice", "stock"
+    };
+
     public GetProductsQueryValidator()
     {
         RuleFor(x => x.Page)
@@ -15,5 +20,15 @@ public sealed class GetProductsQueryValidator : AbstractValidator<GetProductsQue
 
         RuleFor(x => x.Search)
             .MaximumLength(100).WithMessage("Search must not exceed 100 characters.");
+
+        RuleFor(x => x.ProductType)
+            .Must(t => string.IsNullOrWhiteSpace(t)
+                       || t.Trim().Equals("FinalProduct", StringComparison.OrdinalIgnoreCase)
+                       || t.Trim().Equals("SparePart", StringComparison.OrdinalIgnoreCase))
+            .WithMessage("Type must be FinalProduct or SparePart.");
+
+        RuleFor(x => x.SortBy)
+            .Must(s => string.IsNullOrWhiteSpace(s) || SortableColumns.Contains(s.Trim().ToLowerInvariant()))
+            .WithMessage("Unknown sort column.");
     }
 }
