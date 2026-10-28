@@ -132,7 +132,16 @@
                             @if (area.PageBreakBefore)
                             {
                                 <tr class="so-break-row">
-                                    <td colspan="7">@Loc.T("sheetOffers.pageBreak")</td>
+                                    <td colspan="7">
+                                        <span class="so-break-row__label">@Loc.T("sheetOffers.pageBreak")</span>
+                                        <button type="button" class="so-break-row__remove"
+                                                title="@Loc.T("sheetOffers.removePageBreak")"
+                                                aria-label="@Loc.T("sheetOffers.removePageBreak")"
+                                                @onclick="() => ClearAreaBreak(area)">
+                                            <span aria-hidden="true">✕</span>
+                                            <span>@Loc.T("common.remove")</span>
+                                        </button>
+                                    </td>
                                 </tr>
                             }
 
@@ -144,7 +153,7 @@
                                 <td class="so-area-tools">
                                     <button type="button"
                                             class="so-breakbtn @(area.PageBreakBefore ? "is-on" : "")"
-                                            title="@Loc.T("sheetOffers.pageBreakHint")"
+                                            title="@(area.PageBreakBefore ? Loc.T("sheetOffers.removePageBreak") : Loc.T("sheetOffers.pageBreakHint"))"
                                             aria-pressed="@area.PageBreakBefore"
                                             @onclick="() => ToggleAreaBreak(area)">
                                         <span aria-hidden="true">&#8623;</span>
@@ -165,7 +174,16 @@
                                 @if (item.PageBreakBefore)
                                 {
                                     <tr class="so-break-row">
-                                        <td colspan="7">@Loc.T("sheetOffers.pageBreak")</td>
+                                        <td colspan="7">
+                                            <span class="so-break-row__label">@Loc.T("sheetOffers.pageBreak")</span>
+                                            <button type="button" class="so-break-row__remove"
+                                                    title="@Loc.T("sheetOffers.removePageBreak")"
+                                                    aria-label="@Loc.T("sheetOffers.removePageBreak")"
+                                                    @onclick="() => ClearItemBreak(item)">
+                                                <span aria-hidden="true">✕</span>
+                                                <span>@Loc.T("common.remove")</span>
+                                            </button>
+                                        </td>
                                     </tr>
                                 }
                                 <tr class="so-area-sub">
@@ -215,7 +233,7 @@
                                     <td class="so-item-tools">
                                         <button type="button"
                                                 class="so-breakbtn @(item.PageBreakBefore ? "is-on" : "")"
-                                                title="@Loc.T("sheetOffers.pageBreakHint")"
+                                                title="@(item.PageBreakBefore ? Loc.T("sheetOffers.removePageBreak") : Loc.T("sheetOffers.pageBreakHint"))"
                                                 aria-pressed="@item.PageBreakBefore"
                                                 @onclick="() => ToggleItemBreak(item)">
                                             <span aria-hidden="true">&#8623;</span>
@@ -566,6 +584,12 @@
 
     /// <summary>Manual page break before a single item — prints it on a fresh page (Excel row break).</summary>
     private void ToggleItemBreak(ItemForm item) => item.PageBreakBefore = !item.PageBreakBefore;
+
+    /// <summary>Drops the break marker above an area (the ✕ on the dashed marker row).</summary>
+    private void ClearAreaBreak(AreaForm area) => area.PageBreakBefore = false;
+
+    /// <summary>Drops the break marker above an item (the ✕ on the dashed marker row).</summary>
+    private void ClearItemBreak(ItemForm item) => item.PageBreakBefore = false;
 
     private async Task Submit()
     {
