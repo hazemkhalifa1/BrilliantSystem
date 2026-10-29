@@ -20,6 +20,7 @@ public class EmployeeDto
     public string ContractType { get; set; } = string.Empty;
     public bool SocialInsurance { get; set; }
     public bool MedicalGovInsurance { get; set; }
+    public bool Have30 { get; set; }
     public string Status { get; set; } = string.Empty;
     public decimal AnnualBalance { get; set; }
     public decimal Salary { get; set; }

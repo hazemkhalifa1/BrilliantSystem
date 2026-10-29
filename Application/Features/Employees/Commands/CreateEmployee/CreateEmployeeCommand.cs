@@ -16,6 +16,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         public string EmployeeCode { get; set; } = null!;
         public bool IsDisability { get; set; }
         public Guid ShiftId { get; set; }
+        public bool Have30 { get; set; }
         public DateTime HiringDate { get; set; }
         public DateTime Birthday { get; set; }
         public ContractType ContractType { get; set; }
@@ -47,7 +48,8 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 Status = command.Status,
                 Salary = command.Salary,
                 HiringDocTypeId = command.HiringDocTypeId,
-                DepartmentId = command.DepartmentId
+                DepartmentId = command.DepartmentId,
+                Have30 = command.Have30
             };
         }
     }

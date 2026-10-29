@@ -60,12 +60,14 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
                     PageBreakBefore = a.PageBreakBefore,
                     SheetOfferAreaItemDtos = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItemDto
                     {
+                        Code = i.Code,
+                        Description = i.Description,
                         Supply = i.Supply,
                         WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                         PageBreakBefore = i.PageBreakBefore,
                         ProductId = i.ProductId,
-                        ProductName = i.Product.Name,
-                        ProductDescription = i.Product.Description,
+                        ProductName = i.Product != null ? i.Product.Name : string.Empty,
+                        ProductDescription = i.Product != null ? i.Product.Description : string.Empty,
                         Quantity = i.Quantity,
                         Price = i.Price,
                         Units = i.Units,

@@ -1,6 +1,5 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.SheetOffers;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +24,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 .Query(s => s.Id == request.Id)
                 .Include(s => s.SheetOfferAreas)
                     .ThenInclude(a => a.SheetOfferAreaItems)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
 
             if (oldEntity is null)
@@ -43,7 +43,17 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 .Select(p => p.ProjectNum)
                 .FirstOrDefaultAsync(cancellationToken);
 
-            oldEntity.Code = SheetOfferCode.Next(previousCode, request.Date.Year, projectNum);
+            if (request.IsNewRev)
+            {
+                oldEntity.Code = SheetOfferCode.Next(previousCode, request.Date.Year, projectNum);
+                oldEntity.Id = Guid.NewGuid();
+                await _unitOfWork.Repository<SheetOffer>().AddAsync(oldEntity);
+            }
+            else
+            {
+                _unitOfWork.Repository<SheetOffer>().Update(oldEntity);
+            }
+
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 

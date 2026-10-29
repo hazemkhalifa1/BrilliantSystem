@@ -14,6 +14,7 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
         public decimal TotalPriceExVAT { get; set; }
         public decimal VAT14 { get; set; }
         public decimal TotalPriceIncVAT { get; set; }
+        public bool IsNewRev { get; set; }
         public string Warranty { get; set; } = string.Empty;
         public string Payments { get; set; } = string.Empty;
         public string InstallationDate { get; set; } = string.Empty;
@@ -57,6 +58,8 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
                 {
                     newArea.SheetOfferAreaItems.Add(new SheetOfferAreaItem
                     {
+                        Code = item.Code,
+                        Description = item.Description,
                         Supply = item.Supply,
                         WithIsolationsAndInstallations = item.WithIsolationsAndInstallations,
                         PageBreakBefore = item.PageBreakBefore,

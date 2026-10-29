@@ -12,23 +12,17 @@ namespace BrilliantSystem.Domain.Enums
         S,
         [Display(Name = "UnPaid")]
         U,
-        [Display(Name = "Half-unPaid")]
-        HU,
-        [Display(Name = "Half-Cas")]
-        HC,
-        [Display(Name = "Half-Ann")]
-        HA,
         [Display(Name = "Maternity")]
-        MT,
+        MT = 7,
         [Display(Name = "Marriage")]
-        MR,
+        MR = 8,
         [Display(Name = "Mortality")]
-        MO,
+        MO = 9,
         [Display(Name = "Milatery")]
-        MI,
+        MI = 10,
         [Display(Name = "Haj")]
-        J,
+        J = 11,
         [Display(Name = "Compensatory")]
-        CO,
+        CO = 12,
     }
 }

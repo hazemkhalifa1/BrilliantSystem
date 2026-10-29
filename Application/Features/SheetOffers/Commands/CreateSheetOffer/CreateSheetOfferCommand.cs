@@ -52,6 +52,8 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.CreateSheetO
                     PageBreakBefore = a.PageBreakBefore,
                     SheetOfferAreaItems = a.SheetOfferAreaItems.Select(i => new SheetOfferAreaItem
                     {
+                        Code = i.Code,
+                        Description = i.Description,
                         Supply = i.Supply,
                         WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                         PageBreakBefore = i.PageBreakBefore,

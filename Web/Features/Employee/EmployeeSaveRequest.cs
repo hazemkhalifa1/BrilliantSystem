@@ -14,6 +14,7 @@ public class EmployeeSaveRequest
     public DateTime Birthday { get; set; }
     public DateTime HiringDate { get; set; } = DateTime.Today;
     public int ContractType { get; set; }
+    public bool Have30 { get; set; }
     public bool SocialInsurance { get; set; }
     public bool MedicalGovInsurance { get; set; }
     public int Status { get; set; }

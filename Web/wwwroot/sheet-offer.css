@@ -117,7 +117,7 @@
 .so-col-qty   { width: 62px; }
 .so-col-total { width: 128px; }
 .so-col-del   { width: 34px; }
-.so-col-tools { width: 58px; }
+.so-col-tools { width: 84px; }
 
 .so-area-row td {
     background: var(--so-blue);
@@ -148,6 +148,25 @@
 }
 
 .so-desc__name { display: block; }
+
+/* sub items (1.1, 1.2 ...) sit under their item: lighter, indented row */
+.so-item--sub td { background: #fbfcfe; }
+
+.so-item--sub .so-no {
+    font-weight: 600;
+    color: #5b6472;
+    padding-inline-start: 10px;
+}
+
+.so-item--sub .so-desc {
+    font-weight: 500;
+    padding-inline-start: 22px !important;
+}
+
+.so-subdesc { width: 100%; }
+
+/* the small "+" that adds a sub item to a row */
+.so-breakbtn--add { font-size: 13px; font-weight: 700; }
 
 /* the description carries real technical content (model, air flow, motor...),
    so it is rendered as full-strength black text, not as a muted caption */

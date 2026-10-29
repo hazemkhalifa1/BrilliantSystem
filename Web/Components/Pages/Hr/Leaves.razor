@@ -155,7 +155,6 @@
     private static readonly (int Value, string Label)[] Reasons =
     {
         (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
-        (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
         (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
         (10, "MILITARY"), (11, "HAJ"), (12, "COMPENSATORY")
     };
@@ -256,7 +255,7 @@
 
     private static int ReasonIndex(string name)
     {
-        var names = new[] { "A", "C", "S", "U", "HU", "HC", "HA", "MT", "MR", "MO", "MI", "J" };
+        var names = new[] { "A", "C", "S", "U", "MT", "MR", "MO", "MI", "J" };
         for (int i = 0; i < names.Length; i++)
             if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase)) return i;
         return 0;
@@ -315,7 +314,7 @@
         public DateOnly LeaveDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public DateOnly ToDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public int Reason { get; set; }
-        [Range(0.5, 364.99, ErrorMessage = "Days must be between 0.5 and 365.")]
+        [Range(0.1, 364.99, ErrorMessage = "Days must be between 0.1 and 364.99.")]
         public decimal Days { get; set; }
         public string Notes { get; set; } = string.Empty;
     }

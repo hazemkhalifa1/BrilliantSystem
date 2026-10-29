@@ -143,6 +143,7 @@
                             <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> @Loc.T("employees.disability")</label>
                             <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> @Loc.T("employees.socialInsurance")</label>
                             <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> @Loc.T("employees.medicalGov")</label>
+                            <label class="check"><InputCheckbox @bind-Value="editing.Have30" /> @Loc.T("employees.have30")</label>
                         </div>
 
                         @if ((isEdit && CanEditSalary) || (!isEdit && CanAddSalary))
@@ -493,6 +494,7 @@
             Birthday = employee.Birthday,
             SocialInsurance = employee.SocialInsurance,
             MedicalGovInsurance = employee.MedicalGovInsurance,
+            Have30 = employee.Have30,
             Salary = employee.Salary,
             Imprest = employee.Imprest
         };
@@ -550,6 +552,7 @@
             HiringDate = editing.HiringDate,
             ContractType = editing.ContractType,
             SocialInsurance = editing.SocialInsurance,
+            Have30 = editing.Have30,
             MedicalGovInsurance = editing.MedicalGovInsurance,
             Status = editing.Status,
             Salary = editing.Salary,
@@ -586,6 +589,7 @@
         public DateTime Birthday { get; set; } = DateTime.Today;
         public int ContractType { get; set; }
         public bool SocialInsurance { get; set; }
+        public bool Have30 { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public int Status { get; set; }
         public decimal Salary { get; set; }

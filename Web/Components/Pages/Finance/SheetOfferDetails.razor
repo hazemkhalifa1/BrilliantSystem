@@ -136,21 +136,24 @@
                                                 <td colspan="6">@Loc.T("sheetOffers.pageBreak")</td>
                                             </tr>
                                         }
-                                        <tr class="so-item @(item.PageBreakBefore ? "so-pagebreak" : "")">
-                                            <td class="so-no">@(i + 1)</td>
+                                        <tr class="so-item @(item.ProductId is null ? "so-item--sub" : "") @(item.PageBreakBefore ? "so-pagebreak" : "")">
+                                            <td class="so-no">@(string.IsNullOrWhiteSpace(item.Code) ? (i + 1).ToString() : item.Code)</td>
                                             <td class="so-desc">
                                                 @if (!string.IsNullOrWhiteSpace(item.Supply))
                                                 {
                                                     <span class="so-desc__supply">@item.Supply</span>
                                                 }
-                                                <span class="so-desc__name">@item.ProductName</span>
-                                                @if (!string.IsNullOrWhiteSpace(item.ProductDescription))
+                                                @if (item.ProductId is null)
                                                 {
-                                                    <span class="so-desc__productdesc">@item.ProductDescription</span>
+                                                    <span class="so-desc__name">@item.Description</span>
                                                 }
-                                                @if (item.WithIsolationsAndInstallations)
+                                                else
                                                 {
-                                                    <span class="so-desc__flag">@Loc.T("sheetOffers.withIsolations")</span>
+                                                    <span class="so-desc__name">@item.ProductName</span>
+                                                    @if (!string.IsNullOrWhiteSpace(item.ProductDescription))
+                                                    {
+                                                        <span class="so-desc__productdesc">@item.ProductDescription</span>
+                                                    }
                                                 }
                                             </td>
                                             <td class="so-num">@item.Price.ToString("N2")</td>

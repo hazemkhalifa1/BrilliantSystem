@@ -47,6 +47,10 @@
             </button>
             <button type="button" class="btn btn--ghost btn--sm" @onclick="Back">@Loc.T("common.cancel")</button>
             <button type="button" class="btn btn--ghost btn--sm" @onclick="AddArea">@Loc.T("sheetOffers.addArea")</button>
+            <label class="so-check">
+                <InputCheckbox @bind-Value="form.IsNewRev" />
+                <span>@Loc.T("sheetOffers.isNewRev")</span>
+            </label>
             <span class="so-toolbar__spacer"></span>
             <span class="mono muted">@Loc.T("sheetOffers.areasCount", form.Areas.Count)</span>
         </div>
@@ -186,34 +190,42 @@
                                         </td>
                                     </tr>
                                 }
-                                <tr class="so-area-sub">
-                                    <td colspan="7">
-                                        <div class="so-area-sub__inner">
-                                            <div class="so-area-sub__supply">
-                                                <InputText @bind-Value="item.Supply" class="so-input"
-                                                           placeholder="@Loc.T("sheetOffers.supplyPlaceholder")" />
+
+                                @if (!item.IsSubItem)
+                                {
+                                    <tr class="so-area-sub">
+                                        <td colspan="7">
+                                            <div class="so-area-sub__inner">
+                                                <div class="so-area-sub__supply">
+                                                    <InputText @bind-Value="item.Supply" class="so-input"
+                                                               placeholder="@Loc.T("sheetOffers.supplyPlaceholder")" />
+                                                </div>
                                             </div>
-                                            <label class="so-check">
-                                                <InputCheckbox @bind-Value="item.WithIsolationsAndInstallations" />
-                                                <span>@Loc.T("sheetOffers.withIsolations")</span>
-                                            </label>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr class="so-item @(item.PageBreakBefore ? "so-pagebreak" : "")">
-                                    <td class="so-no">@(i + 1)</td>
+                                        </td>
+                                    </tr>
+                                }
+                                <tr class="so-item @(item.IsSubItem ? "so-item--sub" : "") @(item.PageBreakBefore ? "so-pagebreak" : "")">
+                                    <td class="so-no">@RowCode(item, i)</td>
                                     <td class="so-desc">
-                                        <SearchableSelect TItem="ProductNameDto"
-                                                          Items="productOptions"
-                                                          IdOf="IdOfProduct"
-                                                          LabelOf="LabelProduct"
-                                                          Value="item.ProductId"
-                                                          ValueChanged="v => OnProductPicked(item, v)"
-                                                          Placeholder="@Loc.T("sheetOffers.selectProduct")"
-                                                          EmptyText="@Loc.T("sheetOffers.noMatches")" />
-                                        @if (ProductDescriptionOf(item) is { Length: > 0 } productDescription)
+                                        @if (item.IsSubItem)
                                         {
-                                            <span class="so-desc__productdesc">@productDescription</span>
+                                            <InputText @bind-Value="item.Description" class="so-input so-subdesc"
+                                                       placeholder="@Loc.T("sheetOffers.subItemPlaceholder")" />
+                                        }
+                                        else
+                                        {
+                                            <SearchableSelect TItem="ProductNameDto"
+                                                              Items="productOptions"
+                                                              IdOf="IdOfProduct"
+                                                              LabelOf="LabelProduct"
+                                                              Value="item.ProductId"
+                                                              ValueChanged="v => OnProductPicked(item, v)"
+                                                              Placeholder="@Loc.T("sheetOffers.selectProduct")"
+                                                              EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                                            @if (ProductDescriptionOf(item) is { Length: > 0 } productDescription)
+                                            {
+                                                <span class="so-desc__productdesc">@productDescription</span>
+                                            }
                                         }
                                     </td>
                                     <td>
@@ -238,6 +250,15 @@
                                                 @onclick="() => ToggleItemBreak(item)">
                                             <span aria-hidden="true">&#8623;</span>
                                         </button>
+                                        @if (!item.IsSubItem)
+                                        {
+                                            <button type="button" class="so-breakbtn so-breakbtn--add"
+                                                    title="@Loc.T("sheetOffers.addSubItem")"
+                                                    aria-label="@Loc.T("sheetOffers.addSubItem")"
+                                                    @onclick="() => AddSubItem(area, item)">
+                                                <span aria-hidden="true">+</span>
+                                            </button>
+                                        }
                                         <button type="button" class="so-del" title="@Loc.T("sheetOffers.removeItem")"
                                                 @onclick="() => RemoveItem(area, item)">
                                             X
@@ -557,16 +578,20 @@
                 PageBreakBefore = a.PageBreakBefore,
                 Items = a.SheetOfferAreaItemDtos.Select(i => new ItemForm
                 {
+                    Code = i.Code,
+                    Description = i.Description ?? string.Empty,
+                    IsSubItem = i.ProductId is null,
                     Supply = i.Supply,
-                    WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                     PageBreakBefore = i.PageBreakBefore,
-                    ProductId = i.ProductId == Guid.Empty ? null : i.ProductId,
+                    ProductId = i.ProductId is { } pid && pid != Guid.Empty ? pid : null,
                     Quantity = Norm(i.Quantity),
                     Price = Norm(i.Price),
                     Units = i.Units
                 }).ToList()
             }).ToList()
         };
+
+        foreach (var area in form.Areas) RecomputeCodes(area);
 
         if (form.Areas.Count == 0) AddArea();
     }
@@ -575,9 +600,55 @@
 
     private void RemoveArea(AreaForm area) => form.Areas.Remove(area);
 
-    private void AddItem(AreaForm area) => area.Items.Add(new ItemForm());
+    private void AddItem(AreaForm area)
+    {
+        area.Items.Add(new ItemForm());
+        RecomputeCodes(area);
+    }
 
-    private void RemoveItem(AreaForm area, ItemForm item) => area.Items.Remove(item);
+    /// <summary>Inserts a description-only row right under the given item (1.1, 1.2 ...).</summary>
+    private void AddSubItem(AreaForm area, ItemForm parent)
+    {
+        var at = area.Items.IndexOf(parent);
+        if (at < 0) return;
+
+        // place it after the parent's existing sub items
+        at++;
+        while (at < area.Items.Count && area.Items[at].IsSubItem) at++;
+
+        area.Items.Insert(at, new ItemForm { IsSubItem = true, Quantity = 1 });
+        RecomputeCodes(area);
+    }
+
+    private void RemoveItem(AreaForm area, ItemForm item)
+    {
+        area.Items.Remove(item);
+        RecomputeCodes(area);
+    }
+
+    /// <summary>Numbers the rows as 1, 1.1, 1.2, 2 ... and stores it in Code.</summary>
+    private static void RecomputeCodes(AreaForm area)
+    {
+        var main = 0;
+        var sub = 0;
+        foreach (var item in area.Items)
+        {
+            if (item.IsSubItem)
+            {
+                sub++;
+                item.Code = $"{main}.{sub}";
+            }
+            else
+            {
+                main++;
+                sub = 0;
+                item.Code = main.ToString();
+            }
+        }
+    }
+
+    private static string RowCode(ItemForm item, int index)
+        => string.IsNullOrWhiteSpace(item.Code) ? (index + 1).ToString() : item.Code;
 
     /// <summary>Manual page break before an area — prints it on a fresh page (Excel row break).</summary>
     private void ToggleAreaBreak(AreaForm area) => area.PageBreakBefore = !area.PageBreakBefore;
@@ -623,12 +694,23 @@
             for (var ii = 0; ii < area.Items.Count; ii++)
             {
                 var item = area.Items[ii];
-                if (item.ProductId is null || item.ProductId == Guid.Empty)
+                if (item.IsSubItem)
+                {
+                    if (string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        item.Error = Loc.T("sheetOffers.subItemDescriptionRequired");
+                        invalid = true;
+                        continue;
+                    }
+                }
+                else if (item.ProductId is null || item.ProductId == Guid.Empty)
                 {
                     item.Error = Loc.T("sheetOffers.productRequired");
                     invalid = true;
+                    continue;
                 }
-                else if (item.Quantity <= 0)
+
+                if (item.Quantity <= 0)
                 {
                     item.Error = Loc.T("sheetOffers.qtyMustBePositive");
                     invalid = true;
@@ -650,6 +732,7 @@
             Code = isEdit ? form.Code.Trim() : string.Empty,
             TotalPriceExVAT = ExVat,
             VAT14 = Vat,
+            IsNewRev = form.IsNewRev,
             TotalPriceIncVAT = IncVat,
             Warranty = form.Warranty ?? string.Empty,
             Payments = form.Payments ?? string.Empty,
@@ -667,10 +750,11 @@
                 PageBreakBefore = a.PageBreakBefore,
                 SheetOfferAreaItems = a.Items.Select(i => new SheetOfferAreaItemRequest
                 {
+                    Code = i.Code,
+                    Description = i.Description ?? string.Empty,
                     Supply = i.Supply ?? string.Empty,
-                    WithIsolationsAndInstallations = i.WithIsolationsAndInstallations,
                     PageBreakBefore = i.PageBreakBefore,
-                    ProductId = i.ProductId!.Value,
+                    ProductId = i.IsSubItem ? null : i.ProductId,
                     Quantity = i.Quantity,
                     Price = i.Price ?? 0m,
                     Units = i.Units ?? string.Empty
@@ -697,20 +781,7 @@
 
             // Create returns the generated code, so resolve the new offer by it
             // to land on the freshly created document instead of the list.
-            var target = Id;
-            if (!isEdit && newCode is { Length: > 0 } code)
-            {
-                var found = await Api.GetPagedAsync(code, 1, 20);
-                target = found?.Items
-                    .Where(o => string.Equals(o.Code, code, StringComparison.OrdinalIgnoreCase))
-                    .OrderByDescending(o => o.Date)
-                    .Select(o => (Guid?)o.Id)
-                    .FirstOrDefault();
-            }
-
-            Nav.NavigateTo(target is { } id && id != Guid.Empty
-                ? $"/finance/sheet-offers/{id}"
-                : "/finance/sheet-offers");
+            Nav.NavigateTo("/finance/sheet-offers");
         }
         catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
         finally { submitting = false; StateHasChanged(); }
@@ -729,6 +800,7 @@
         public Guid? GeneralManagerId { get; set; }
         public Guid? SalesEngineerId { get; set; }
         public string? Warranty { get; set; }
+        public bool IsNewRev { get; set; } = false;
         public string? Payments { get; set; }
         public string? InstallationDate { get; set; }
         public string? SupplyDate { get; set; }
@@ -746,8 +818,13 @@
 
     private sealed class ItemForm
     {
+        /// <summary>"1", "1.1", "1.2" ... kept so the rows can be ordered.</summary>
+        public string Code { get; set; } = string.Empty;
+        public string? Description { get; set; }
+
+        /// <summary>Sub items have no product: they are described by a free-text string.</summary>
+        public bool IsSubItem { get; set; }
         public string? Supply { get; set; }
-        public bool WithIsolationsAndInstallations { get; set; }
         public bool PageBreakBefore { get; set; }
         public Guid? ProductId { get; set; }
         public decimal Quantity { get; set; } = 1;

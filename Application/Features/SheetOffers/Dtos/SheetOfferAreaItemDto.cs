@@ -5,7 +5,12 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
 {
     public class SheetOfferAreaItemDto
     {
-        public Guid ProductId { get; set; }
+        /// <summary>"1", "1.1", "1.2", "2" ...</summary>
+        public string Code { get; set; } = string.Empty;
+
+        /// <summary>Free-text description for sub items (no product).</summary>
+        public string Description { get; set; } = string.Empty;
+        public Guid? ProductId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public string ProductDescription { get; set; } = string.Empty;
         public decimal Quantity { get; set; }
@@ -19,9 +24,11 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Dtos
         public static Expression<Func<SheetOfferAreaItem, SheetOfferAreaItemDto>> ToDto =>
             i => new SheetOfferAreaItemDto
             {
+                Code = i.Code,
+                Description = i.Description,
                 ProductId = i.ProductId,
-                ProductName = i.Product.Name,
-                ProductDescription = i.Product.Description,
+                ProductName = i.Product != null ? i.Product.Name : string.Empty,
+                ProductDescription = i.Product != null ? i.Product.Description : string.Empty,
                 Quantity = i.Quantity,
                 Price = i.Price,
                 Supply = i.Supply,

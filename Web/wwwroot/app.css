@@ -596,6 +596,88 @@ html[dir="rtl"] .table tbody tr:hover {
 .row--clickable { cursor: pointer; }
 .row--details > td { background: var(--container-low); border-top: 2px dashed var(--surface-dim); }
 
+/* ===== Sheet offers list: revisions collapsed under the newest one ===== */
+.sof-code {
+    white-space: nowrap;
+    text-align: start !important;
+    padding-inline: 12px 8px !important;
+}
+
+.sof-code__main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* the small triangle that expands the older revisions of the same code */
+.sof-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 2px solid var(--primary);
+    background: var(--container-lowest);
+    color: var(--primary);
+    font-size: 9px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sof-toggle:hover { background: var(--primary); color: var(--on-primary); }
+.sof-toggle.is-open { background: var(--primary); color: var(--on-primary); }
+
+/* keeps the codes of single offers aligned with the ones that can expand */
+.sof-toggle--blank {
+    border-color: transparent;
+    background: none;
+    cursor: default;
+}
+
+/* "LATEST · 3 older revisions" under the current code */
+.sof-code__tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-start: 28px;
+    margin-top: 3px;
+}
+
+.sof-badge {
+    padding: 1px 5px;
+    border: 1px solid var(--secondary);
+    color: var(--secondary);
+    background: var(--secondary-fixed);
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+}
+
+.sof-more {
+    color: var(--outline);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+}
+
+/* dates and totals stay on one line so the columns keep their width */
+.sof-date, .sof-money { white-space: nowrap; }
+
+/* an older revision, shown under its newest one */
+.sof-rev {
+    background: var(--container-low);
+    color: var(--on-surface-variant);
+}
+
+.sof-rev > td {
+    background: transparent;
+    font-size: 13px;
+}
+
+.sof-rev > td.sof-code b { font-weight: 600; }
+.sof-rev:hover { background: var(--container); }
+
 .table--nested { border: 2px solid var(--primary); margin: 8px; width: calc(100% - 16px); }
 .table--nested th { background: var(--tertiary-accent); color: #ffffff; border-bottom: 2px solid var(--primary); }
 

@@ -17,6 +17,7 @@ namespace BrilliantSystem.Domain.Entities
         public DateTime BirthDay { get; set; }
         public ContractType ContractType { get; set; }
         public bool SocialInsurance { get; set; }
+        public bool Have30 { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
         public decimal Salary { get; set; }
@@ -69,12 +70,14 @@ namespace BrilliantSystem.Domain.Entities
         {
             if (IsDisability)
                 return 45;
-            else if (/*GetAge() >= 50 || */GetServiceMonths() >= 120)
+            else if (Have30)
+                return 30;
+            else if (GetServiceMonths() >= 120)
                 return 30;
             else if (GetServiceMonths() < 6)
                 return 0;
             else if (GetServiceMonths() < 12)
-                if (HiringDate.Year == DateTime.Now.Year)
+                if (HiringDate.Year == DateTime.Now.Year || HiringDate.AddMonths(6).Year == DateTime.Now.Year)
                     return 15;
                 else
                     return 21;

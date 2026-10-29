@@ -28,7 +28,14 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
 
                     item.HasOne(i => i.Product)
                         .WithMany()
-                        .HasForeignKey(i => i.ProductId);
+                        .HasForeignKey(i => i.ProductId)
+                        .IsRequired(false);
+
+                    item.Property(e => e.Code)
+                        .HasMaxLength(20);
+
+                    item.Property(e => e.Description)
+                        .HasMaxLength(1000);
 
                     item.Property(e => e.Price)
                         .HasPrecision(18, 4);

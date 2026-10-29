@@ -30,11 +30,11 @@
         <section class="kpis">
             <div class="kpi kpi--ink">
                 <span class="kpi__label mono">@Loc.T("sheetOffers.total")</span>
-                <span class="kpi__value">@(loading && total == 0 ? "…" : total.ToString("N0"))</span>
+                <span class="kpi__value">@(loading && totalOffers == 0 ? "…" : totalOffers.ToString("N0"))</span>
             </div>
             <div class="kpi">
                 <span class="kpi__label mono">@Loc.T("sheetOffers.showing")</span>
-                <span class="kpi__value">@(total == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
+                <span class="kpi__value">@(totalFamilies == 0 ? "0" : $"{firstRow}-{lastRow}")</span>
             </div>
             <div class="kpi">
                 <span class="kpi__label mono">@Loc.T("sheetOffers.page")</span>
@@ -88,7 +88,7 @@
                 </table>
                 </div>
             }
-            else if (items.Count == 0)
+            else if (families.Count == 0)
             {
                 <div class="empty empty--rich">
                     <div class="empty__icon mono">[]</div>
@@ -123,26 +123,85 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var o in items)
+                        @foreach (var family in families)
                         {
-                            <tr class="row--clickable" @onclick="() => OpenDetails(o.Id)">
-                                <td class="mono"><b>@o.Code</b></td>
-                                <td class="cell-trunc" title="@o.Entity">@o.Entity</td>
-                                <td class="cell-trunc" title="@o.CustomerName">@o.CustomerName</td>
-                                <td class="mono">@o.Date.ToString("dd MMM yyyy")</td>
-                                <td class="mono">@o.TotalPriceIncVAT.ToString("N2")</td>
+                            var current = family.Current!;
+                            var older = family.Older.ToList();
+                            var hasOlder = older.Count > 0;
+                            var isOpen = expanded.Contains(family.Key);
+
+                            @* the newest revision — always visible *@
+                            <tr class="row--clickable" @onclick="() => OpenDetails(current.Id)">
+                                <td class="mono sof-code">
+                                    <div class="sof-code__main">
+                                        @if (hasOlder)
+                                        {
+                                            <button type="button"
+                                                    class="sof-toggle @(isOpen ? "is-open" : "")"
+                                                    aria-expanded="@isOpen"
+                                                    title="@(isOpen
+                                                        ? Loc.T("sheetOffers.collapseRevisions")
+                                                        : Loc.T("sheetOffers.expandRevisions", older.Count))"
+                                                    @onclick="() => ToggleFamily(family.Key)"
+                                                    @onclick:stopPropagation="true">
+                                                <span aria-hidden="true">@(isOpen ? "▲" : "▼")</span>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="sof-toggle sof-toggle--blank" aria-hidden="true"></span>
+                                        }
+                                        <b>@current.Code</b>
+                                    </div>
+                                    @if (hasOlder)
+                                    {
+                                        <div class="sof-code__tags">
+                                            <span class="sof-badge mono">@Loc.T("sheetOffers.latest")</span>
+                                            <span class="sof-more mono">@Loc.T("sheetOffers.olderRevisions", older.Count)</span>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="cell-trunc" title="@current.Entity">@current.Entity</td>
+                                <td class="cell-trunc" title="@current.CustomerName">@current.CustomerName</td>
+                                <td class="mono sof-date">@current.Date.ToString("dd MMM yyyy")</td>
+                                <td class="mono sof-money">@current.TotalPriceIncVAT.ToString("N2")</td>
                                 <td class="actions">
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(o.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
-                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(o.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
-                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(o)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(current.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
+                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(current.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
+                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(current)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
                                 </td>
                             </tr>
+
+                            @* the older revisions, collapsed under it *@
+                            @if (hasOlder && isOpen)
+                            {
+                                @foreach (var rev in older)
+                                {
+                                    <tr class="row--clickable sof-rev" @onclick="() => OpenDetails(rev.Id)">
+                                        <td class="mono sof-code">
+                                            <div class="sof-code__main">
+                                                <span class="sof-toggle sof-toggle--blank" aria-hidden="true"></span>
+                                                <b>@rev.Code</b>
+                                            </div>
+                                        </td>
+                                        <td class="cell-trunc" title="@rev.Entity">@rev.Entity</td>
+                                        <td class="cell-trunc" title="@rev.CustomerName">@rev.CustomerName</td>
+                                        <td class="mono sof-date">@rev.Date.ToString("dd MMM yyyy")</td>
+                                        <td class="mono sof-money">@rev.TotalPriceIncVAT.ToString("N2")</td>
+                                        <td class="actions">
+                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(rev.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
+                                            @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(rev.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
+                                            @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(rev)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
+                                        </td>
+                                    </tr>
+                                }
+                            }
                         }
                     </tbody>
                 </table>
                 </div>
 
-                <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@total" TotalPages="@totalPages"
+                <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@totalFamilies" TotalPages="@totalPages"
                        OnPageChanged="GoToAsync" />
             }
         </section>
@@ -156,19 +215,30 @@
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
-    private List<SheetOfferDto> items = new();
+    /// <summary>Offers grouped by project: newest revision first, older ones nested.</summary>
+    private List<SheetOfferFamilyDto> families = new();
+
+    /// <summary>Keys of the groups the user expanded (older revisions shown).</summary>
+    private readonly HashSet<string> expanded = new();
+
     private bool loading = true;
     private string search = string.Empty;
 
     private int pageNumber = 1;
     private int pageSize = 25;
-    private int total;
+
+    /// <summary>Number of groups on the pager.</summary>
+    private int totalFamilies;
+
+    /// <summary>Number of offers including every older revision.</summary>
+    private int totalOffers;
+
     private int totalPages;
 
-    private int firstRow => total == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
-    private int lastRow => Math.Min(pageNumber * pageSize, total);
+    private int firstRow => totalFamilies == 0 ? 0 : (pageNumber - 1) * pageSize + 1;
+    private int lastRow => Math.Min(pageNumber * pageSize, totalFamilies);
     private string SearchCaption => string.IsNullOrWhiteSpace(search)
-        ? Loc.T("sheetOffers.records", total)
+        ? Loc.T("sheetOffers.groups", totalFamilies, totalOffers)
         : Loc.T("sheetOffers.filtered", search.Trim());
 
     private bool CanView => Easy("Finance.SheetOffers.View");
@@ -190,26 +260,34 @@
         try
         {
             var result = await Api.GetPagedAsync(search: search, page: pageNumber, pageSize: pageSize);
-            items = result?.Items ?? new();
-            total = result?.TotalCount ?? 0;
+            families = result?.Items ?? new();
+            totalFamilies = result?.TotalFamilies ?? 0;
+            totalOffers = result?.TotalOffers ?? 0;
             totalPages = result?.TotalPages ?? 0;
             lastAppliedSearch = appliedSearch;
 
-            if (items.Count == 0 && pageNumber > 1)
+            if (families.Count == 0 && pageNumber > 1)
             {
                 pageNumber = 1;
                 await LoadAsync();
+                return;
             }
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
 
+    /// <summary>Show/hide the older revisions of an offer.</summary>
+    private void ToggleFamily(string key)
+    {
+        if (!expanded.Add(key)) expanded.Remove(key);
+    }
+
     private string lastAppliedSearch = string.Empty;
 
     private async Task GoToAsync(int target)
     {
-        if (target == pageNumber && !loading && items.Count > 0 && search == lastAppliedSearch) { return; }
+        if (target == pageNumber && !loading && families.Count > 0 && search == lastAppliedSearch) { return; }
         pageNumber = target;
         await LoadAsync();
     }
@@ -239,7 +317,7 @@
 
     private void OpenDetails(Guid id) => Navigation.NavigateTo($"/finance/sheet-offers/{id}");
 
-    private Task AskDelete(SheetOfferDto o)
+    private Task AskDelete(SheetOfferListItemDto o)
     {
         if (!CanDelete) return Task.CompletedTask;
         return InvokeAsync(() => confirm.Show(Loc.T("sheetOffers.deleteTitle"), Loc.T("sheetOffers.deleteConfirm", o.Code), async () =>
@@ -249,7 +327,7 @@
                 await Api.DeleteAsync(o.Id);
                 status.Success(Loc.T("sheetOffers.deleted"));
 
-                if (items.Count == 1 && pageNumber > 1) pageNumber--;
+                if (families.Count == 1 && pageNumber > 1) pageNumber--;
                 await LoadAsync();
             }
             catch (ApiException ex) { status.Error(ex.Message); }

@@ -588,6 +588,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Have30")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("HiringDate")
                         .HasColumnType("datetime2");
 
@@ -2644,6 +2647,16 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b2.Property<int>("Id"));
 
+                                    b2.Property<string>("Code")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("nvarchar(20)");
+
+                                    b2.Property<string>("Description")
+                                        .IsRequired()
+                                        .HasMaxLength(1000)
+                                        .HasColumnType("nvarchar(1000)");
+
                                     b2.Property<bool>("PageBreakBefore")
                                         .HasColumnType("bit");
 
@@ -2651,7 +2664,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                                         .HasPrecision(18, 4)
                                         .HasColumnType("decimal(18,4)");
 
-                                    b2.Property<Guid>("ProductId")
+                                    b2.Property<Guid?>("ProductId")
                                         .HasColumnType("uniqueidentifier");
 
                                     b2.Property<decimal>("Quantity")
@@ -2677,9 +2690,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                                     b2.HasOne("BrilliantSystem.Domain.Entities.Product", "Product")
                                         .WithMany()
-                                        .HasForeignKey("ProductId")
-                                        .OnDelete(DeleteBehavior.Cascade)
-                                        .IsRequired();
+                                        .HasForeignKey("ProductId");
 
                                     b2.WithOwner("SheetOfferArea")
                                         .HasForeignKey("SheetOfferAreaSheetOfferId", "SheetOfferAreaId");

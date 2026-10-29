@@ -20,6 +20,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public DateTime BirthDay { get; set; }
         public ContractType ContractType { get; set; }
         public bool SocialInsurance { get; set; }
+        public bool Have30 { get; set; }
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
         public decimal Salary { get; set; }
@@ -46,6 +47,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             entity.MedicalGovInsurance = command.MedicalGovInsurance;
             entity.Status = command.Status;
             entity.Salary = command.Salary;
+            entity.Have30 = command.Have30;
             entity.Imprest = command.Imprest;
             entity.HiringDocTypeId = command.HiringDocTypeId;
             entity.DepartmentId = command.DepartmentId;

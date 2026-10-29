@@ -27,7 +27,6 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
         }
 
-
         [HttpGet("count")]
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
