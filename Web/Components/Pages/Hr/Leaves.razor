@@ -1,4 +1,4 @@
-﻿@page "/hr/leaves"
+@page "/hr/leaves"
 @using System.ComponentModel.DataAnnotations
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
@@ -62,7 +62,7 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.date") *</label>
-                            <InputDate @bind-Value="editing.LeaveDate" class="input mono" placeholder="dd-MM-yyyy" />
+                            <InputDate @bind-Value="editing.LeaveDate" @bind-Value:after="SyncToDate" class="input mono" placeholder="dd-MM-yyyy" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.reason") *</label>
@@ -75,11 +75,12 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.days") *</label>
-                            <InputNumber @bind-Value="editing.Days" class="input mono" />
+                            <InputNumber @bind-Value="editing.Days" @bind-Value:after="SyncToDate" class="input mono" />
                         </div>
                             <div class="field">
                                 <label class="label">@Loc.T("leaves.ToDate") *</label>
-                                <InputDate @bind-Value="editing.ToDate" class="input mono" placeholder="dd-MM-yyyy" />
+                                <InputDate @bind-Value="editing.ToDate" class="input mono" placeholder="dd-MM-yyyy"
+                                           title="@Loc.T("leaves.toDateAutoHint")" />
                             </div>
                         <div class="field field--grow field--wide">
                             <label class="label">@Loc.T("leaves.notes")</label>
@@ -185,6 +186,19 @@
     }
 
     private void CloseEditor() => editing = null;
+
+    /// <summary>
+    /// To date follows leave date + days while they are being entered; it stays
+    /// editable, so a manually typed value is kept and saved as-is.
+    /// </summary>
+    private void SyncToDate()
+    {
+        if (editing is null) return;
+        editing.ToDate = ComputeToDate(editing.LeaveDate, editing.Days);
+    }
+
+    private static DateOnly ComputeToDate(DateOnly leaveDate, decimal days)
+        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)days));
 
     private async Task LoadEmployeeOptions()
     {
