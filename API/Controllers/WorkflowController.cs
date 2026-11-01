@@ -5,6 +5,7 @@ using BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow;
 using BrilliantSystem.Application.Features.Workflows.Dtos;
 using BrilliantSystem.Application.Features.Workflows.Queries.GetAllWorkflows;
 using BrilliantSystem.Application.Features.Workflows.Queries.GetWorkflowById;
+using BrilliantSystem.Application.Features.Workflows.Queries.GetWorkflowsCount;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -41,6 +42,16 @@ namespace BrilliantSystem.Api.Controllers
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<WorkflowDto>>.SuccessResult(result));
+        }
+
+        [HttpGet("count")]
+        [Authorize(Policy = Permissions.Workflows.View)]
+        [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<int>>> GetWorkflowsCount(
+            CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(new GetWorkflowsCountQuery(), cancellationToken);
+            return Ok(ApiResponse<int>.SuccessResult(result));
         }
 
         [HttpGet("{id:guid}")]

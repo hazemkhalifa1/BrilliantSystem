@@ -240,7 +240,7 @@
             </div>
         }
 
-        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+        <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
     </section>
     }
 </div>
@@ -263,7 +263,7 @@
     private string search = string.Empty;
     private int page = 1;
     private bool hasNext;
-    private const int PageSize = 20;
+    private int pageSize = 20;
     private string fromDateStr = string.Empty;
     private string toDateStr = string.Empty;
 
@@ -286,7 +286,7 @@
         {
             DateOnly? from = DateOnly.TryParse(fromDateStr, out var f) ? f : null;
             DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
-            var paged = await Api.GetAllAsync(search, page, PageSize, from, to);
+            var paged = await Api.GetAllAsync(search, page, pageSize, from, to);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
         }
@@ -471,6 +471,8 @@
         }));
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
 
     private Timer? debounce;
     private void OnSearchInput(ChangeEventArgs ev)

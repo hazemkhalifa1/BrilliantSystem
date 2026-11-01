@@ -435,7 +435,7 @@
             }
 
             <Pager Page="@dailyPage" PageSize="@dailyPageSize" TotalCount="@dailyTotal"
-                   TotalPages="@dailyTotalPages" OnPageChanged="OnDailyPageChanged" />
+                   TotalPages="@dailyTotalPages" OnPageChanged="OnDailyPageChanged" OnPageSizeChanged="OnPageSizeChanged" />
         </section>
     }
 </div>
@@ -705,6 +705,13 @@
     private async Task OnDailyPageChanged(int p)
     {
         dailyPage = p;
+        await LoadDailyAsync();
+    }
+
+    private async Task OnPageSizeChanged(int size)
+    {
+        dailyPageSize = size;
+        dailyPage = 1;
         await LoadDailyAsync();
     }
 

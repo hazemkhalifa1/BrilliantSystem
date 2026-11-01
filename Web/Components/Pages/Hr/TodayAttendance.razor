@@ -86,7 +86,7 @@
                 </div>
 
                 <Pager Page="@todayPage" PageSize="@todayPageSize" TotalCount="@todayCount"
-                       TotalPages="@todayTotalPages" OnPageChanged="GoTodayPage" />
+                       TotalPages="@todayTotalPages" OnPageChanged="GoTodayPage" OnPageSizeChanged="OnPageSizeChanged" />
             }
         </section>
     }
@@ -239,6 +239,13 @@
     private async Task GoTodayPage(int p)
     {
         todayPage = p;
+        await LoadTodayAsync();
+    }
+
+    private async Task OnPageSizeChanged(int size)
+    {
+        todayPageSize = size;
+        todayPage = 1;
         await LoadTodayAsync();
     }
 

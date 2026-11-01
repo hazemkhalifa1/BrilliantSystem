@@ -243,7 +243,8 @@
                    TotalPages="@users.TotalPages"
                    HasNext="@users.HasNext"
                    PageSize="@users.PageSize"
-                   OnPageChanged="OnPageChanged" />
+                   OnPageChanged="OnPageChanged"
+                   OnPageSizeChanged="OnPageSizeChanged" />
         }
     </section>
 </div>
@@ -256,6 +257,7 @@
     public ConfirmDialog confirm = default!;
 
     private PagedDto<UserDto> users = new();
+    private int pageSize = 20;
     private List<RoleDto> roles = new();
     private List<EmployeeDto> employeeOptions = new();
     private bool loading = true;
@@ -290,7 +292,7 @@
         loading = true;
         try
         {
-            users = (await Api.GetAllAsync(search, page, 20)) ?? new();
+            users = (await Api.GetAllAsync(search, page, pageSize)) ?? new();
             employeeOptions = (await EmployeeApi.GetAllAsync(pageSize: 1000))?.Items ?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -298,6 +300,8 @@
     }
 
     private async Task OnPageChanged(int page) => await Load(page);
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; await Load(1); }
 
     private void OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {

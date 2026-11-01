@@ -73,7 +73,8 @@
                    TotalPages="@requests.TotalPages"
                    HasNext="@requests.HasNext"
                    PageSize="@requests.PageSize"
-                   OnPageChanged="OnPageChanged" />
+                   OnPageChanged="OnPageChanged"
+                   OnPageSizeChanged="OnPageSizeChanged" />
         }
     </section>
 </div>
@@ -85,6 +86,7 @@
     [Inject] private NavigationManager Nav { get; set; } = default!;
 
     private PagedDto<RequestDto> requests = new();
+    private int pageSize = 20;
     private bool loading = true;
     private string? search;
     private string? typeFilter;
@@ -121,13 +123,15 @@
         try
         {
             int? type = int.TryParse(typeFilter, out var t) ? t : null;
-            requests = (await Api.GetAllAsync(search, type, page, 20)) ?? new();
+            requests = (await Api.GetAllAsync(search, type, page, pageSize)) ?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
 
     private async Task OnPageChanged(int page) => await Load(page);
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; await Load(1); }
 
     private void OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {

@@ -20,40 +20,38 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
 
         public async Task<bool> Handle(UpdateSheetOfferCommand request, CancellationToken cancellationToken)
         {
-            var oldEntity = await _unitOfWork.Repository<SheetOffer>()
+            var existing = await _unitOfWork.Repository<SheetOffer>()
                 .Query(s => s.Id == request.Id)
                 .Include(s => s.SheetOfferAreas)
                     .ThenInclude(a => a.SheetOfferAreaItems)
-                .AsNoTracking()
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
-            if (oldEntity is null)
+            if (existing is null)
             {
                 _logger.LogError("SheetOffer With Id {Id} Not Found", request.Id);
                 throw new NotFoundException("SheetOffer is not found");
             }
-            oldEntity.SheetOfferAreas.Clear();
-
-            // Revision bumps on every edit: BE-QI-YY-ProjectNum-RevNN
-            var previousCode = oldEntity.Code;
-            UpdateSheetOfferCommand.ToEntity(request, ref oldEntity);
-
-            var projectNum = await _unitOfWork.Repository<Project>()
-                .Query(p => p.Id == request.ProjectId)
-                .Select(p => p.ProjectNum)
-                .FirstOrDefaultAsync(cancellationToken);
 
             if (request.IsNewRev)
             {
-                oldEntity.Code = SheetOfferCode.Next(previousCode, request.Date.Year, projectNum);
-                oldEntity.Id = Guid.NewGuid();
-                await _unitOfWork.Repository<SheetOffer>().AddAsync(oldEntity);
+                var previousCode = existing.Code;
+
+                var projectNum = await _unitOfWork.Repository<Project>()
+                    .Query(p => p.Id == request.ProjectId)
+                    .Select(p => p.ProjectNum)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                var newRev = new SheetOffer();           // Id هيتولد جديد
+                UpdateSheetOfferCommand.ToEntity(request, ref newRev);
+                newRev.Code = SheetOfferCode.Next(previousCode, request.Date.Year, projectNum);
+
+                await _unitOfWork.Repository<SheetOffer>().AddAsync(newRev);
             }
             else
             {
-                _unitOfWork.Repository<SheetOffer>().Update(oldEntity);
+                // ToEntity بتعمل Clear() جوّاها، فمش محتاج تعملها هنا
+                UpdateSheetOfferCommand.ToEntity(request, ref existing);
             }
-
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 

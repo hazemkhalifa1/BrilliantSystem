@@ -13,6 +13,21 @@
         }
     </span>
 
+    @if (OnPageSizeChanged.HasDelegate)
+    {
+        <div class="pager__size">
+            <label class="pager__size-label mono" for="@($"{_uid}-size")">@Loc.T("pager.perPage")</label>
+            <select id="@($"{_uid}-size")" class="input input--sm mono pager__size-select" value="@PageSize" @onchange="OnSizeChanged">
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+    }
+
     <div class="pager__nav">
         <button type="button" class="btn btn--ghost btn--sm" disabled="@(Page <= 1)" @onclick="() => Go(Page - 1)"><span class="pager__arrow">&larr;</span> @Loc.T("common.prev")</button>
 
@@ -44,6 +59,9 @@
     [Parameter] public int TotalPages { get; set; }
     [Parameter] public int PageSize { get; set; } = 20;
     [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+    [Parameter] public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    private readonly string _uid = Guid.NewGuid().ToString("N");
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
@@ -85,5 +103,11 @@
     {
         if (page < 1 || (TotalPages > 0 && page > TotalPages)) return;
         await OnPageChanged.InvokeAsync(page);
+    }
+
+    private async Task OnSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size) && size != PageSize)
+            await OnPageSizeChanged.InvokeAsync(size);
     }
 }

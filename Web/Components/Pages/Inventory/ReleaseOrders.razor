@@ -86,7 +86,7 @@
                 </table>
             </div>
 
-            <Pager Page="page" HasNext="hasNext" TotalCount="totalCount" OnPageChanged="GoToPage" />
+            <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" TotalCount="totalCount" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
         }
     </section>
 </div>
@@ -103,7 +103,7 @@
     private int page = 1;
     private int totalCount;
     private bool hasNext;
-    private const int PageSize = 20;
+    private int pageSize = 20;
 
     private bool CanView => AuthState.CurrentUser.Has("Inventory.ReleaseOrders.View");
     private bool CanCreate => AuthState.CurrentUser.Has("Inventory.ReleaseOrders.Create");
@@ -150,7 +150,7 @@
         loading = true;
         try
         {
-            var paged = await Api.GetAllAsync(search, page, PageSize);
+            var paged = await Api.GetAllAsync(search, page, pageSize);
             items = paged?.Items ?? new();
             totalCount = paged?.TotalCount ?? 0;
             hasNext = paged?.HasNext ?? false;
@@ -164,6 +164,8 @@
     }
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
 
     private Timer? debounce;
     private void OnSearchInput(ChangeEventArgs ev)

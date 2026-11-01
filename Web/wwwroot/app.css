@@ -1806,6 +1806,12 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 
 .pager__gap { color: var(--outline); padding: 0 2px; }
 
+.pager__size { display: flex; align-items: center; gap: 8px; }
+
+.pager__size-label { font-size: 10px; font-weight: 700; color: var(--outline); letter-spacing: .04em; }
+
+.pager__size-select { width: auto; padding: 4px 8px; height: 30px; }
+
 /* ---- Administration (roles & users) ---- */
 
 .align-r { text-align: right; }

@@ -77,7 +77,8 @@
                    TotalPages="@workflows.TotalPages"
                    HasNext="@workflows.HasNext"
                    PageSize="@workflows.PageSize"
-                   OnPageChanged="OnPageChanged" />
+                   OnPageChanged="OnPageChanged"
+                   OnPageSizeChanged="OnPageSizeChanged" />
         }
     </section>
 </div>
@@ -92,6 +93,7 @@
     [Inject] private NavigationManager Nav { get; set; } = default!;
 
     private PagedDto<WorkflowDto> workflows = new();
+    private int pageSize = 20;
     private bool loading = true;
     private string? search;
 
@@ -124,13 +126,15 @@
         loading = true;
         try
         {
-            workflows = (await Api.GetAllAsync(search, page, 20)) ?? new();
+            workflows = (await Api.GetAllAsync(search, page, pageSize)) ?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
     }
 
     private async Task OnPageChanged(int page) => await Load(page);
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; await Load(1); }
 
     private void OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {

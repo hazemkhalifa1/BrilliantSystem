@@ -31,12 +31,6 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeave
                 throw new NotFoundException("LeaveRecord is not found");
             }
 
-            if (_unitOfWork.Repository<LeaveRecord>().Query().Any(x => x.LeaveDate == oldEntity.LeaveDate && x.EmployeeId == oldEntity.EmployeeId && x.ToDate == oldEntity.ToDate && x.Days == oldEntity.Days))
-            {
-                _logger.LogError("This leave record already exists");
-                throw new ArgumentException("This leave record already exists");
-            }
-
             UpdateLeaveRecordCommand.ToEntity(request, ref oldEntity);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);

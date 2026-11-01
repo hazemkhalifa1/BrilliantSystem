@@ -191,7 +191,7 @@
             if (Has("Inventory.Products.View")) try { productCount = await Products.GetCountAsync(); productsOk=true; productsMsg = Loc.T("home.records", productCount); } catch (Exception ex) { productsMsg = Trunc(ex.Message); }
             if (Has("Inventory.Warehouses.View")) try { warehouseCount = await Warehouses.GetCountAsync(); warehousesOk=true; warehousesMsg = Loc.T("home.records", warehouseCount); } catch (Exception ex) { warehousesMsg = Trunc(ex.Message); }
             if (Has("Hr.Employees.View")) try { employeeCount = await Employees.GetCountAsync(); employeesOk=true; employeesMsg = Loc.T("home.records", employeeCount); } catch (Exception ex) { employeesMsg = Trunc(ex.Message); }
-            if (Has("Manufacturing.Bom.View")) try { var b = await Boms.GetAllAsync(pageSize: 20); bomCount = b?.Items.Count ?? 0; bomsOk=true; bomsMsg = Loc.T("home.records", bomCount); } catch (Exception ex) { bomsMsg = Trunc(ex.Message); }
+            if (Has("Manufacturing.Bom.View")) try { bomCount = await Boms.GetCountAsync(); bomsOk = true; bomsMsg = Loc.T("home.records", bomCount); } catch (Exception ex) { bomsMsg = Trunc(ex.Message); }
             if (Has("Requests.View")) try
             {
                 var count = await Requests.GetCountAsync();
@@ -202,7 +202,7 @@
                 else if(requestsPending>0) requestsMsg = Loc.T("home.pendingOfTotal", requestsPending, requestsTotal);
                 else requestsMsg = Loc.T("home.total", requestsTotal);
             } catch (Exception ex) { requestsMsg = Trunc(ex.Message); }
-            if (Has("Workflows.View")) try { var wf = await Workflows.GetAllAsync(pageSize: 20); workflowCount = wf?.TotalCount ?? wf?.Items.Count ?? 0; workflowsOk=true; workflowsMsg = Loc.T("home.records", workflowCount); } catch (Exception ex) { workflowsMsg = Trunc(ex.Message); }
+            if (Has("Workflows.View")) try { workflowCount = await Workflows.GetCountAsync(); workflowsOk=true; workflowsMsg = Loc.T("home.records", workflowCount); } catch (Exception ex) { workflowsMsg = Trunc(ex.Message); }
         }
         finally { loading = false; StateHasChanged(); }
     }

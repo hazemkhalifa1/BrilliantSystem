@@ -6,6 +6,7 @@ using BrilliantSystem.Application.Features.BOMLists.Commands.UpdateBOMList;
 using BrilliantSystem.Application.Features.BOMLists.Dtos;
 using BrilliantSystem.Application.Features.BOMLists.Queries.GetAllBOMLists;
 using BrilliantSystem.Application.Features.BOMLists.Queries.GetBOMListById;
+using BrilliantSystem.Application.Features.BOMLists.Queries.GetBOMListsCount;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -40,6 +41,15 @@ namespace BrilliantSystem.Api.Controllers
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<BOMListDto>>.SuccessResult(result));
+        }
+
+        [HttpGet("count")]
+        [Authorize(Policy = Permissions.Bom.View)]
+        [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<int>>> GetBOMListsCount(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetBOMListsCountQuery(), cancellationToken);
+            return Ok(ApiResponse<int>.SuccessResult(result));
         }
 
         [HttpPost]

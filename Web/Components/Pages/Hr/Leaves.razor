@@ -142,7 +142,7 @@
             </table></div>
         }
 
-        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+        <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
     </section>
     }
 </div>
@@ -168,7 +168,7 @@
     private string search = string.Empty;
     private int page = 1;
     private bool hasNext;
-    private const int PageSize = 50;
+    private int pageSize = 50;
 
     private LeaveForm? editing;
     private bool isEdit;
@@ -198,7 +198,7 @@
     }
 
     private static DateOnly ComputeToDate(DateOnly leaveDate, decimal days)
-        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)days));
+        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)days-1));
 
     private async Task LoadEmployeeOptions()
     {
@@ -230,7 +230,7 @@
         loading = true;
         try
         {
-            var paged = await Api.GetAllAsync(search, page, PageSize);
+            var paged = await Api.GetAllAsync(search, page, pageSize);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
         }
@@ -248,7 +248,7 @@
         _ = LoadEmployeeOptions();
     }
 
-    private void OpenEdit(LeaveRecordDto l)
+    private async Task OpenEdit(LeaveRecordDto l)
     {
         if (!CanUpdate) return;
         isEdit = true;
@@ -262,18 +262,30 @@
             Notes = l.Notes
         };
         employeeIdString = l.EmployeeId.ToString();
+
+        // The record itself has no department; resolve it from the employee
+        // options (already loaded with DepartmentName).
         departmentName = string.Empty;
-        _ = LoadEmployeeOptions();
-        status.Info("Editing record: re-select the employee (API does not return their ID).");
+        await LoadEmployeeOptions();
+        var emp = employeeOptions.FirstOrDefault(e => e.Id == l.EmployeeId);
+        departmentName = emp?.DepartmentName ?? string.Empty;
     }
 
-    private static int ReasonIndex(string name)
+    /// <summary>Maps the LeaveReason enum name returned by the API to its numeric value.</summary>
+    private static int ReasonIndex(string name) => name?.Trim().ToUpperInvariant() switch
     {
-        var names = new[] { "A", "C", "S", "U", "MT", "MR", "MO", "MI", "J" };
-        for (int i = 0; i < names.Length; i++)
-            if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase)) return i;
-        return 0;
-    }
+        "A"  => 0,
+        "C"  => 1,
+        "S"  => 2,
+        "U"  => 3,
+        "MT" => 7,
+        "MR" => 8,
+        "MO" => 9,
+        "MI" => 10,
+        "J"  => 11,
+        "CO" => 12,
+        _ => 0
+    };
 
     private async Task Save()
     {
@@ -313,6 +325,8 @@
     }
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
 
     private Timer? debounce;
     private void OnSearchInput(ChangeEventArgs ev)

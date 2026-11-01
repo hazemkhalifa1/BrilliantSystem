@@ -100,7 +100,7 @@
                 </div>
 
                 <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@totalCount"
-                       TotalPages="@totalPages" OnPageChanged="GoToPage" />
+                       TotalPages="@totalPages" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
             }
         </section>
     }
@@ -160,6 +160,13 @@
     private async Task GoToPage(int p)
     {
         pageNumber = p;
+        await LoadAsync();
+    }
+
+    private async Task OnPageSizeChanged(int size)
+    {
+        pageSize = size;
+        pageNumber = 1;
         await LoadAsync();
     }
 

@@ -15,6 +15,8 @@ public class BomService(ApiClient api)
 
     public Task<BomListDto?> UpdateAsync(Guid id, BomSaveRequest req, CancellationToken ct = default)
         => api.PutAsync<BomSaveRequest, BomListDto>($"BOMList/{id}", req, ct);
+    public async Task<int> GetCountAsync(CancellationToken ct = default)
+    => await api.GetAsync<int?>("BOMList/count", ct) ?? 0;
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"BOMList/{id}", ct);

@@ -139,7 +139,7 @@
                 </table></div>
             }
 
-            <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+            <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
         </section>
     }
 </div>
@@ -165,7 +165,7 @@
     private string? dateSearchStr;
     private int page = 1;
     private bool hasNext;
-    private const int PageSize = 20;
+    private int pageSize = 20;
 
     private ExitPermitForm? editing;
     private bool isEdit;
@@ -214,7 +214,7 @@
         loading = true;
         try
         {
-            var paged = await Api.GetAllAsync(search, dateSearch, null, page, PageSize);
+            var paged = await Api.GetAllAsync(search, dateSearch, null, page, pageSize);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
         }
@@ -287,6 +287,8 @@
     }
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
 
     private Timer? debounce;
     private void OnSearchInput(ChangeEventArgs ev)

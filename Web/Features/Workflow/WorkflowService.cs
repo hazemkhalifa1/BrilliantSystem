@@ -13,6 +13,9 @@ public class WorkflowService(ApiClient api)
     public Task CreateAsync(CreateWorkflowRequest req, CancellationToken ct = default)
         => api.PostAsync<CreateWorkflowRequest, bool>("Workflow", req, ct);
 
+    public async Task<int> GetCountAsync(CancellationToken ct = default)
+    => await api.GetAsync<int?>("Workflow/count", ct) ?? 0;
+
     public Task UpdateAsync(Guid id, UpdateWorkflowRequest req, CancellationToken ct = default)
         => api.PutAsync<UpdateWorkflowRequest, bool>($"Workflow/{id}", req, ct);
 

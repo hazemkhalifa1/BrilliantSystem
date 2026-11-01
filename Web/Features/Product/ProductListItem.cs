@@ -15,9 +15,6 @@ public class ProductListItem
     public decimal Stock { get; set; }
 }
 
-/// <summary>
-/// Mirrors Application.Features.Products.Dtos.ProductNameDto (GET api/Products/names).
-/// </summary>
 public class ProductNameDto
 {
     public Guid Id { get; set; }

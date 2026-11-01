@@ -230,6 +230,7 @@ public sealed class LocalizationService
             ["products.sortBy"] = "SORT BY {0}",
             ["pager.showing"] = "SHOWING {0}-{1} OF {2}",
             ["pager.page"] = "PAGE {0}",
+            ["pager.perPage"] = "PER PAGE",
             // brands
             ["brands.kicker"] = "INVENTORY // MANUFACTURERS",
             ["brands.title"] = "BRANDS",
@@ -2439,6 +2440,7 @@ public sealed class LocalizationService
             ["products.sortBy"] = "ترتيب حسب {0}",
             ["pager.showing"] = "عرض {0}-{1} من {2}",
             ["pager.page"] = "صفحة {0}",
+            ["pager.perPage"] = "لكل صفحة",
             ["brands.kicker"] = "المخزون // المصنعون",
             ["brands.title"] = "العلامات التجارية",
             ["brands.new"] = "+ علامة جديدة",

@@ -157,7 +157,7 @@
             </table></div>
         }
 
-        <Pager Page="page" HasNext="hasNext" OnPageChanged="GoToPage" />
+        <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
     </section>
     }
 </div>
@@ -177,7 +177,7 @@
     private string search = string.Empty;
     private int page = 1;
     private bool hasNext;
-    private const int PageSize = 20;
+    private int pageSize = 20;
 
     private WarehouseForm? editing;
     private bool isEdit;
@@ -224,8 +224,8 @@
         loading = true;
         try
         {
-            items = await Api.GetAllAsync(search, page, PageSize) ?? new();
-            hasNext = items.Count == PageSize;
+            items = await Api.GetAllAsync(search, page, pageSize) ?? new();
+            hasNext = items.Count == pageSize;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
@@ -300,6 +300,8 @@
     }
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
 
     private Timer? debounce;
     private void OnSearchInput(ChangeEventArgs e)
