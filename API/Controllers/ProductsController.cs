@@ -3,6 +3,8 @@ using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Products.Commands;
 using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Application.Features.Products.Queries;
+using BrilliantSystem.Application.Features.Products.Queries.ExportProducts;
+using BrilliantSystem.Application.Features.Products.Queries.GetProductById;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductCardById;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductNames;
 using BrilliantSystem.Application.Features.Products.Queries.GetProductsCount;
@@ -37,12 +39,12 @@ public class ProductsController : BaseAPIController
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = Permissions.Products.View)]
-    [ProducesResponseType(typeof(ApiResponse<ProductCardDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<ProductCardDto>>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<ProductDto>>> GetById(Guid id, CancellationToken cancellationToken)
     {
-        var result = await Mediator.Send(new GetProductCardByIdQuery { Id = id, CanViewPrice = CanViewPrice }, cancellationToken);
-        return Ok(ApiResponse<ProductCardDto>.SuccessResult(result));
+        var result = await Mediator.Send(new GetProductByIdQuery(id, CanViewPrice), cancellationToken);
+        return Ok(ApiResponse<ProductDto>.SuccessResult(result));
     }
 
     [HttpGet("{id:guid}/export")]
@@ -209,8 +211,8 @@ public class ProductsController : BaseAPIController
 
     [HttpGet]
     [Authorize(Policy = Permissions.Products.View)]
-    [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<PagedResult<ProductDto>>>> GetProducts(
+    [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductIndexDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<ProductIndexDto>>>> GetProducts(
         [FromQuery] string? search = null,
         [FromQuery] Guid? brandId = null,
         [FromQuery] string? type = null,
@@ -234,7 +236,7 @@ public class ProductsController : BaseAPIController
             },
             cancellationToken);
 
-        return Ok(ApiResponse<PagedResult<ProductDto>>.SuccessResult(result));
+        return Ok(ApiResponse<PagedResult<ProductIndexDto>>.SuccessResult(result));
     }
 
     [HttpGet("export")]
@@ -248,21 +250,17 @@ public class ProductsController : BaseAPIController
         [FromQuery] bool sortDesc,
         CancellationToken cancellationToken)
     {
-        var result = await Mediator.Send(
-            new GetProductsQuery
+        var products = await Mediator.Send(
+            new ExportProductsQuery
             {
                 Search = search,
                 BrandId = brandId,
                 ProductType = type,
                 SortBy = sortBy,
                 SortDescending = sortDesc,
-                Page = 1,
-                PageSize = int.MaxValue,
                 CanViewPrice = CanViewPrice
             },
             cancellationToken);
-
-        var products = result.Items.ToList();
 
         using var wb = new XLWorkbook();
         var ws = wb.Worksheets.Add("Products");

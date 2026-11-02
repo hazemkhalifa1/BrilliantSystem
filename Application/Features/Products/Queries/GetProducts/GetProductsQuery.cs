@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Products.Dtos;
 
 namespace BrilliantSystem.Application.Features.Products.Queries;
 
-public record GetProductsQuery : IQuery<PagedResult<ProductDto>>
+public record GetProductsQuery : IQuery<PagedResult<ProductIndexDto>>
 {
     public Guid? BrandId { get; set; }
     public string? Search { get; set; }

@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Products.Queries;
 
-public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, PagedResult<ProductDto>>
+public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, PagedResult<ProductIndexDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
     public GetProductsQueryHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-    public async Task<PagedResult<ProductDto>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResult<ProductIndexDto>> Handle(GetProductsQuery request, CancellationToken cancellationToken)
     {
         var query = _unitOfWork.Repository<Product>().Query();
 
@@ -66,7 +66,7 @@ public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Pa
             .Include(p => p.Brand)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
-            .Select(ProductDto.MapToResponse)
+            .Select(ProductIndexDto.MapToResponse)
             .ToListAsync(cancellationToken);
 
         if (!request.CanViewPrice)
@@ -78,7 +78,7 @@ public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Pa
             }
         }
 
-        return new PagedResult<ProductDto>
+        return new PagedResult<ProductIndexDto>
         {
             Items = products,
             Page = request.Page,

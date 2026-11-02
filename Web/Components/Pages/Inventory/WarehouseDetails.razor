@@ -1,0 +1,99 @@
+@page "/warehouses/{Id:guid}"
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject WarehouseService Api
+@inject NavigationManager Nav
+
+<PageTitle>@(warehouse?.Name ?? Loc.T("warehouseDetails.notFound")) // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("warehouseDetails.kicker")</div>
+            <h1 class="page__title">@(string.IsNullOrEmpty(warehouse?.Name) ? "..." : warehouse!.Name.ToUpper())</h1>
+        </div>
+        <div class="coa-head-actions" style="gap: 14px;">
+            <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("warehouseDetails.back")</button>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("warehouseDetails.notFound")</div>
+    }
+    else if (loading)
+    {
+        <div class="empty mono">@Loc.T("warehouseDetails.loading")</div>
+    }
+    else if (warehouse is null)
+    {
+        <div class="empty mono">@Loc.T("warehouseDetails.notFound")</div>
+    }
+    else
+    {
+        <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("warehouses.name")</span>
+                <span class="spec-box__value">@warehouse.Name</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("warehouses.location")</span>
+                <span class="spec-box__value">@warehouse.Location</span>
+            </div>
+            <div class="spec-box spec-box--red">
+                <span class="spec-box__label mono">@Loc.T("warehouseDetails.totalStock")</span>
+                <span class="spec-box__value mono">@WarehouseStock.ToString("N2")</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("warehouseDetails.stockDistribution")</span></div>
+            @if (warehouse.ProductWarehouseDtos.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("warehouses.emptyWarehouse")</div>
+            }
+            else
+            {
+                <div class="table-wrap"><table class="table table--center">
+                    <thead><tr><th>@Loc.T("warehouses.thProduct")</th><th>@Loc.T("warehouses.thStock")</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in warehouse.ProductWarehouseDtos)
+                        {
+                            <tr><td>@s.ProductName</td><td class="mono">@s.Stock.ToString("N2")</td></tr>
+                        }
+                    </tbody>
+                </table></div>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    [Parameter] public Guid Id { get; set; }
+
+    public StatusBar status = default!;
+    private WarehouseCard? warehouse;
+
+    private bool loading = true;
+
+    private decimal WarehouseStock => warehouse?.ProductWarehouseDtos.Sum(s => s.Stock) ?? 0m;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        // GET api/Warehouses/{id} — GetWarehouseByIdQueryHandler
+        try { warehouse = await Api.GetByIdAsync(Id); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/warehouses");
+
+    private bool CanView => Easy("Inventory.Warehouses.View");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+}

@@ -16,8 +16,8 @@ public class WarehouseService(ApiClient api)
     public Task<List<WarehouseNameDto>?> GetNamesAsync(CancellationToken ct = default)
         => api.GetAsync<List<WarehouseNameDto>>("Warehouses/names", ct);
 
-    public Task<WarehouseDetails?> GetByIdAsync(Guid id, CancellationToken ct = default)
-        => api.GetAsync<WarehouseDetails>($"Warehouses/{id}", ct);
+    public Task<WarehouseCard?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => api.GetAsync<WarehouseCard>($"Warehouses/{id}", ct);
 
     public Task<byte[]> ExportAsync(string? search = null, CancellationToken ct = default)
     {
@@ -26,11 +26,11 @@ public class WarehouseService(ApiClient api)
         return api.GetFileAsync(url, ct);
     }
 
-    public Task<WarehouseDetails?> CreateAsync(WarehouseCreateRequest req, CancellationToken ct = default)
-        => api.PostAsync<WarehouseCreateRequest, WarehouseDetails>("Warehouses", req, ct);
+    public Task<WarehouseCard?> CreateAsync(WarehouseCreateRequest req, CancellationToken ct = default)
+        => api.PostAsync<WarehouseCreateRequest, WarehouseCard>("Warehouses", req, ct);
 
-    public Task<WarehouseDetails?> UpdateAsync(Guid id, WarehouseUpdateRequest req, CancellationToken ct = default)
-        => api.PutAsync<WarehouseUpdateRequest, WarehouseDetails>($"Warehouses/{id}", req, ct);
+    public Task<WarehouseCard?> UpdateAsync(Guid id, WarehouseUpdateRequest req, CancellationToken ct = default)
+        => api.PutAsync<WarehouseUpdateRequest, WarehouseCard>($"Warehouses/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Warehouses/{id}", ct);

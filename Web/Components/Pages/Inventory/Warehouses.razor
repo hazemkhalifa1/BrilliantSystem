@@ -4,6 +4,7 @@
 @inject LocalizationService Loc
 @inject WarehouseService Api
 @inject ProductService Products
+@inject NavigationManager Nav
 @inject IJSRuntime JS
 
 <PageTitle>@Loc.T("warehouses.title") // Brilliant System</PageTitle>
@@ -110,13 +111,13 @@
         }
         else
         {
-            <div class="table-wrap"><table class="table table--center table--expand">
+            <div class="table-wrap"><table class="table table--center table--sortable">
                 <thead><tr><th>@Loc.T("warehouses.thName")</th><th>@Loc.T("warehouses.thLocation")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("warehouses.thActions")</th>}</tr></thead>
                 <tbody>
                     @foreach (var w in items)
                     {
-                        <tr class="row--clickable" @onclick="() => ToggleDetails(w.Id)">
-                            <td>@w.Name <span class="mono muted">@detailsIcon(w.Id)</span></td>
+                        <tr class="row--clickable" @onclick="() => GoToDetails(w.Id)">
+                            <td><NavLink href="@($"warehouses/{w.Id}")" class="link">@w.Name</NavLink></td>
                             <td>@w.Location</td>
                             @if(CanUpdate||CanDelete){
                             <td class="actions" @onclick:stopPropagation="true">
@@ -125,33 +126,6 @@
                             </td>
                             }
                         </tr>
-                        @if (expandedId == w.Id && details.TryGetValue(w.Id, out var det))
-                        {
-                            <tr class="row--details">
-                                <td colspan="3">
-                                    @if (det == null)
-                                    {
-                                        <span class="mono muted">@Loc.T("warehouses.loadingNested")</span>
-                                    }
-                                    else if (det.ProductWarehouseDtos.Count == 0)
-                                    {
-                                        <span class="mono muted">@Loc.T("warehouses.emptyWarehouse")</span>
-                                    }
-                                    else
-                                    {
-                                        <table class="table table--nested">
-                                            <thead><tr><th>@Loc.T("warehouses.thProduct")</th><th>@Loc.T("warehouses.thStock")</th></tr></thead>
-                                            <tbody>
-                                                @foreach (var s in det.ProductWarehouseDtos)
-                                                {
-                                                    <tr><td>@s.ProductName</td><td class="mono">@s.Stock.ToString("N2")</td></tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    }
-                                </td>
-                            </tr>
-                        }
                     }
                 </tbody>
             </table></div>
@@ -171,8 +145,6 @@
 
     private List<WarehouseDto> items = new();
     private List<ProductListItem> productOptions = new();
-    private readonly Dictionary<Guid, WarehouseDetails?> details = new();
-    private Guid? expandedId;
     private bool loading = true;
     private string search = string.Empty;
     private int page = 1;
@@ -208,16 +180,7 @@
         await Load();
     }
 
-    private string detailsIcon(Guid id) => expandedId == id ? "[-]" : "[+]";
-
-    private async Task ToggleDetails(Guid id)
-    {
-        if (expandedId == id) { expandedId = null; return; }
-        expandedId = id;
-        details[id] = null;
-        try { details[id] = await Api.GetByIdAsync(id); }
-        catch (ApiException ex) { status.Error(ex.Message); }
-    }
+    private void GoToDetails(Guid id) => Nav.NavigateTo($"warehouses/{id}");
 
     private async Task Load()
     {

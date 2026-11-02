@@ -31,8 +31,20 @@ public class ProductService(ApiClient api)
         return api.GetAsync<List<ProductNameDto>>(url, ct);
     }
 
+    /// <summary>
+    /// Full product (GET api/Products/{id}) — the paged list endpoint no longer
+    /// returns Description/ExternalCode (ProductIndexDto), so the edit form
+    /// pulls the full row from here.
+    /// </summary>
+    public Task<ProductListItem?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => api.GetAsync<ProductListItem>($"Products/{id}", ct);
+
+    /// <summary>
+    /// Product card (GET api/Products/card/{id}) with stock distribution and
+    /// transaction log — used by the product details page.
+    /// </summary>
     public Task<ProductCard?> GetCardAsync(Guid id, CancellationToken ct = default)
-        => api.GetAsync<ProductCard>($"Products/{id}", ct);
+        => api.GetAsync<ProductCard>($"Products/card/{id}", ct);
 
     public Task<ProductListItem?> CreateAsync(ProductSaveRequest req, CancellationToken ct = default)
         => api.PostAsync<ProductSaveRequest, ProductListItem>("Products", req, ct);

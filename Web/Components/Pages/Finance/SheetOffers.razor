@@ -70,22 +70,22 @@
             @if (loading)
             {
                 <div class="table-wrap">
-                <table class="table table--skeleton" aria-hidden="true">
-                    <thead><tr><th style="width:52px"></th><th>@Loc.T("sheetOffers.thCode")</th><th>@Loc.T("sheetOffers.thCustomer")</th><th>@Loc.T("sheetOffers.thDate")</th><th>@Loc.T("sheetOffers.thTotal")</th><th style="width:210px"></th></tr></thead>
-                    <tbody>
-                        @for (var i = 0; i < Math.Min(pageSize, 12); i++)
-                        {
-                            <tr class="skel-row">
-                                <td><span class="skel skel--text" style="width:70%"></span></td>
-                                <td><span class="skel skel--text" style="width:@(60 + (i * 17) % 35)%"></span></td>
-                                <td><span class="skel skel--text" style="width:@(50 + (i * 23) % 40)%"></span></td>
-                                <td><span class="skel skel--text" style="width:@(55 + (i * 13) % 40)%"></span></td>
-                                <td><span class="skel skel--text" style="width:60%"></span></td>
-                                <td><span class="skel skel--text" style="width:80%"></span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                    <table class="table table--skeleton" aria-hidden="true">
+                        <thead><tr><th style="width:52px"></th><th>@Loc.T("sheetOffers.thCode")</th><th>@Loc.T("sheetOffers.thCustomer")</th><th>@Loc.T("sheetOffers.thDate")</th><th>@Loc.T("sheetOffers.thTotal")</th><th style="width:210px"></th></tr></thead>
+                        <tbody>
+                            @for (var i = 0; i < Math.Min(pageSize, 12); i++)
+                            {
+                                <tr class="skel-row">
+                                    <td><span class="skel skel--text" style="width:70%"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(60 + (i * 17) % 35)%"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(50 + (i * 23) % 40)%"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(55 + (i * 13) % 40)%"></span></td>
+                                    <td><span class="skel skel--text" style="width:60%"></span></td>
+                                    <td><span class="skel skel--text" style="width:80%"></span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             }
             else if (families.Count == 0)
@@ -111,94 +111,112 @@
             else
             {
                 <div class="table-wrap">
-                <table class="table table--center">
-                    <thead>
-                        <tr>
-                            <th>@Loc.T("sheetOffers.thCode")</th>
-                            <th>@Loc.T("sheetOffers.thEntity")</th>
-                            <th>@Loc.T("sheetOffers.thCustomer")</th>
-                            <th>@Loc.T("sheetOffers.thDate")</th>
-                            <th>@Loc.T("sheetOffers.thTotal")</th>
-                            <th style="width:210px">@Loc.T("sheetOffers.thActions")</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var family in families)
-                        {
-                            var current = family.Current!;
-                            var older = family.Older.ToList();
-                            var hasOlder = older.Count > 0;
-                            var isOpen = expanded.Contains(family.Key);
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("sheetOffers.thCode")</th>
+                                <th>@Loc.T("sheetOffers.thEntity")</th>
+                                <th>@Loc.T("sheetOffers.thCustomer")</th>
+                                <th>@Loc.T("sheetOffers.thSalesEngineer")</th>
+                                <th>@Loc.T("sheetOffers.thTechEngineer")</th>
+                                <th>@Loc.T("sheetOffers.thDate")</th>
+                                <th>@Loc.T("sheetOffers.thTotal")</th>
+                                <th style="width:210px">@Loc.T("sheetOffers.thActions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var family in families)
+                            {
+                                var current = family.Current!;
+                                var older = family.Older.ToList();
+                                var hasOlder = older.Count > 0;
+                                var isOpen = expanded.Contains(family.Key);
 
-                            @* the newest revision — always visible *@
-                            <tr class="row--clickable" @onclick="() => OpenDetails(current.Id)">
-                                <td class="mono sof-code">
-                                    <div class="sof-code__main">
+                                @* the newest revision — always visible *@
+                                <tr class="row--clickable" @onclick="() => OpenDetails(current.Id)">
+                                    <td class="mono sof-code">
+                                        <div class="sof-code__main">
+                                            @if (hasOlder)
+                                            {
+                                                <button type="button"
+                                                        class="sof-toggle @(isOpen ? "is-open" : "")"
+                                                        aria-expanded="@isOpen"
+                                                        title="@(isOpen
+                                                                                                            ? Loc.T("sheetOffers.collapseRevisions")
+                                                                                                        : Loc.T("sheetOffers.expandRevisions", older.Count))"
+                                                        @onclick="() => ToggleFamily(family.Key)"
+                                                        @onclick:stopPropagation="true">
+                                                    <span aria-hidden="true">@(isOpen ? "▲" : "▼")</span>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="sof-toggle sof-toggle--blank" aria-hidden="true"></span>
+                                            }
+                                            <b>@current.Code</b>
+                                        </div>
                                         @if (hasOlder)
                                         {
-                                            <button type="button"
-                                                    class="sof-toggle @(isOpen ? "is-open" : "")"
-                                                    aria-expanded="@isOpen"
-                                                    title="@(isOpen
-                                                        ? Loc.T("sheetOffers.collapseRevisions")
-                                                        : Loc.T("sheetOffers.expandRevisions", older.Count))"
-                                                    @onclick="() => ToggleFamily(family.Key)"
-                                                    @onclick:stopPropagation="true">
-                                                <span aria-hidden="true">@(isOpen ? "▲" : "▼")</span>
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <span class="sof-toggle sof-toggle--blank" aria-hidden="true"></span>
-                                        }
-                                        <b>@current.Code</b>
-                                    </div>
-                                    @if (hasOlder)
-                                    {
-                                        <div class="sof-code__tags">
-                                            <span class="sof-badge mono">@Loc.T("sheetOffers.latest")</span>
-                                            <span class="sof-more mono">@Loc.T("sheetOffers.olderRevisions", older.Count)</span>
-                                        </div>
-                                    }
-                                </td>
-                                <td class="cell-trunc" title="@current.Entity">@current.Entity</td>
-                                <td class="cell-trunc" title="@current.CustomerName">@current.CustomerName</td>
-                                <td class="mono sof-date">@current.Date.ToString("dd MMM yyyy")</td>
-                                <td class="mono sof-money">@current.TotalPriceIncVAT.ToString("N2")</td>
-                                <td class="actions">
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(current.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
-                                    @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(current.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
-                                    @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(current)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
-                                </td>
-                            </tr>
-
-                            @* the older revisions, collapsed under it *@
-                            @if (hasOlder && isOpen)
-                            {
-                                @foreach (var rev in older)
-                                {
-                                    <tr class="row--clickable sof-rev" @onclick="() => OpenDetails(rev.Id)">
-                                        <td class="mono sof-code">
-                                            <div class="sof-code__main">
-                                                <span class="sof-toggle sof-toggle--blank" aria-hidden="true"></span>
-                                                <b>@rev.Code</b>
+                                            <div class="sof-code__tags">
+                                                <span class="sof-badge mono">@Loc.T("sheetOffers.latest")</span>
+                                                <span class="sof-more mono">@Loc.T("sheetOffers.olderRevisions", older.Count)</span>
                                             </div>
-                                        </td>
-                                        <td class="cell-trunc" title="@rev.Entity">@rev.Entity</td>
-                                        <td class="cell-trunc" title="@rev.CustomerName">@rev.CustomerName</td>
-                                        <td class="mono sof-date">@rev.Date.ToString("dd MMM yyyy")</td>
-                                        <td class="mono sof-money">@rev.TotalPriceIncVAT.ToString("N2")</td>
-                                        <td class="actions">
-                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(rev.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
-                                            @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(rev.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>}
-                                            @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(rev)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>}
-                                        </td>
-                                    </tr>
+                                        }
+                                    </td>
+                                    <td class="cell-trunc" title="@current.Entity">@current.Entity</td>
+                                    <td class="cell-trunc" title="@current.CustomerName">@current.CustomerName</td>
+                                    <td class="cell-trunc" title="@current.SalesEngineer">@current.SalesEngineer</td>
+                                    <td class="cell-trunc" title="@current.TechEngineer">@current.TechEngineer</td>
+                                    <td class="mono sof-date">@current.Date.ToString("dd MMM yyyy")</td>
+                                    <td class="mono sof-money">@current.TotalPriceIncVAT.ToString("N2")</td>
+                                    <td class="actions">
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(current.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
+                                        @if (CanUpdate)
+                                        {
+                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(current.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>
+                                        }
+                                        @if (CanDelete)
+                                        {
+                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(current)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>
+                                        }
+                                    </td>
+                                </tr>
+
+                                @* the older revisions, collapsed under it *@
+                                @if (hasOlder && isOpen)
+                                {
+                                    @foreach (var rev in older)
+                                    {
+                                        <tr class="row--clickable sof-rev" @onclick="() => OpenDetails(rev.Id)">
+                                            <td class="mono sof-code">
+                                                <div class="sof-code__main">
+                                                    <span class="sof-toggle sof-toggle--blank" aria-hidden="true"></span>
+                                                    <b>@rev.Code</b>
+                                                </div>
+                                            </td>
+                                            <td class="cell-trunc" title="@rev.Entity">@rev.Entity</td>
+                                            <td class="cell-trunc" title="@rev.CustomerName">@rev.CustomerName</td>
+                                            <td class="cell-trunc" title="@rev.SalesEngineer">@rev.SalesEngineer</td>
+                                            <td class="cell-trunc" title="@rev.TechEngineer">@rev.TechEngineer</td>
+                                            <td class="mono sof-date">@rev.Date.ToString("dd MMM yyyy")</td>
+                                            <td class="mono sof-money">@rev.TotalPriceIncVAT.ToString("N2")</td>
+                                            <td class="actions">
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenDetails(rev.Id)" @onclick:stopPropagation="true">@Loc.T("sheetOffers.details")</button>
+                                                @if (CanUpdate)
+                                                {
+                                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(rev.Id)" @onclick:stopPropagation="true">@Loc.T("common.edit")</button>
+                                                }
+                                                @if (CanDelete)
+                                                {
+                                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(rev)" @onclick:stopPropagation="true">@Loc.T("common.delete")</button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
                                 }
                             }
-                        }
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
                 </div>
 
                 <Pager Page="@pageNumber" PageSize="@pageSize" TotalCount="@totalFamilies" TotalPages="@totalPages"

@@ -119,6 +119,8 @@ public class SheetOfferListItemDto
     public Guid ProjectId { get; set; }
     public string Code { get; set; } = string.Empty;
     public string Entity { get; set; } = string.Empty;
+    public string SalesEngineer { get; set; } = string.Empty;
+    public string TechEngineer { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public DateTime Date { get; set; }
     public decimal TotalPriceIncVAT { get; set; }

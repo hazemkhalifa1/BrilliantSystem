@@ -46,6 +46,7 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("products.editTitle") : @Loc.T("products.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
@@ -270,7 +271,7 @@
 
     private List<ProductListItem> items = new();
     private List<BrandDto> brandOptions = new();
-    private List<WarehouseDto> warehouseOptions = new();
+    private List<WarehouseNameDto> warehouseOptions = new();
     private bool loading = true;
     private bool exporting;
     private string search = string.Empty;
@@ -302,7 +303,7 @@
         try
         {
             brandOptions = (await Brands.GetAllAsync(pageSize: 200))?.Items ?? new();
-            warehouseOptions = await Warehouses.GetAllAsync(pageSize: 200) ?? new();
+            warehouseOptions = await Warehouses.GetNamesAsync() ?? new();
         }
         catch { }
         await Load();
@@ -389,6 +390,19 @@
 
         try
         {
+            // The paged list no longer returns Description/ExternalCode (ProductIndexDto),
+            // so pull the full product to avoid wiping them on save.
+            var full = await Api.GetByIdAsync(p.Id);
+            if (full is not null)
+            {
+                editing.Description = full.Description;
+                editing.ExternalCode = full.ExternalCode;
+            }
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+
+        try
+        {
             var stockRows = await StockApi.GetAllAsync(p.Id.ToString());
             if (stockRows?.Items is not null)
                 foreach (var s in stockRows.Items)
@@ -396,8 +410,6 @@
                         editing.StockRows.Add(new StockRowInput { WarehouseId = s.WarehouseId, Stock = s.Stock });
         }
         catch (ApiException ex) { status.Error(ex.Message); }
-
-        status.Info($"Editing '{p.Name}'. Note: API does not expose a GET-by-id DTO with brand id / stock rows; re-save stock rows manually.");
     }
 
     private void AddStockRow() => editing?.StockRows.Add(new StockRowInput());
