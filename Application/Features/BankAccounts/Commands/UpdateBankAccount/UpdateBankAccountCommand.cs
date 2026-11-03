@@ -1,9 +1,8 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.BankAccounts.Dtos;
 
 namespace BrilliantSystem.Application.Features.BankAccounts.Commands.UpdateBankAccount
 {
-    public record UpdateBankAccountCommand : ICommand<BankAccountDto>
+    public record UpdateBankAccountCommand : ICommand<bool>
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;

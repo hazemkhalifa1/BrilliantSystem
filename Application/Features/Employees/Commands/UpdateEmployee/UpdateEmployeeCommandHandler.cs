@@ -3,6 +3,7 @@ using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -11,13 +12,15 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
     public class UpdateEmployeeCommandHandler : IQueryHandler<UpdateEmployeeCommand, EmployeeDto>
     {
         private readonly ILogger<UpdateEmployeeCommandHandler> _logger;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly IUnitOfWork _unitOfWork;
 
 
-        public UpdateEmployeeCommandHandler(ILogger<UpdateEmployeeCommandHandler> logger, IUnitOfWork unitOfWork)
+        public UpdateEmployeeCommandHandler(ILogger<UpdateEmployeeCommandHandler> logger, IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager)
         {
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _userManager = userManager;
         }
 
         public async Task<EmployeeDto> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
@@ -46,15 +49,17 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
                 }
             }
 
+            if (request.Email != oldEntity.Email && oldEntity.ApplicationUserId is not null)
+            {
+                var appUser = await _userManager.FindByIdAsync(oldEntity.ApplicationUserId.ToString());
+                if (appUser is null) throw new KeyNotFoundException("Application user not found");
+                appUser.Email = request.Email;
+                await _userManager.UpdateNormalizedEmailAsync(appUser);
+            }
 
             UpdateEmployeeCommand.ToEntity(request, ref oldEntity);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
-
-            // SaveChanges returns the number of rows actually changed. For an
-            // update loaded through a tracked query, 0 rows means the submitted
-            // values are identical to the current record (idempotent save),
-            // which is a legitimate success, not a failure.
             if (result < 0)
             {
                 _logger.LogError("Failed to Update Employee");

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Projects.Commands;
 
-public sealed class CreateProjectCommandHandler : ICommandHandler<CreateProjectCommand, ProjectResponse>
+public sealed class CreateProjectCommandHandler : ICommandHandler<CreateProjectCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreateProjectCommandHandler> _logger;
@@ -19,7 +19,7 @@ public sealed class CreateProjectCommandHandler : ICommandHandler<CreateProjectC
         _logger = logger;
     }
 
-    public async Task<ProjectResponse> Handle(CreateProjectCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(CreateProjectCommand request, CancellationToken cancellationToken)
     {
         var customerExists = await _unitOfWork.Repository<Customer>()
             .ExistsAsync(c => c.Id == request.CustomerId, cancellationToken);
@@ -48,11 +48,7 @@ public sealed class CreateProjectCommandHandler : ICommandHandler<CreateProjectC
         await _unitOfWork.Repository<Project>().AddAsync(project, cancellationToken);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return await _unitOfWork.Repository<Project>()
-            .Query(p => p.Id == project.Id)
-            .AsNoTracking()
-            .Select(ProjectResponse.MapToResponse)
-            .FirstAsync(cancellationToken);
+        return true;
     }
 
     private async Task<int> NextProjectNumAsync(CancellationToken cancellationToken)

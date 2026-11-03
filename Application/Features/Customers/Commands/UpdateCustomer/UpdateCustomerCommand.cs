@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Customers.Responses;
 
 namespace BrilliantSystem.Application.Features.Customers.Commands;
 
-public sealed class UpdateCustomerCommand : ICommand<CustomerResponse>
+public sealed class UpdateCustomerCommand : ICommand<bool>
 {
     public Guid Id { get; set; }
 

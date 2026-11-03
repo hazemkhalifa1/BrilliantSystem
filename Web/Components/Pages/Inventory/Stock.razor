@@ -131,8 +131,8 @@
     public ConfirmDialog confirm = default!;
 
     private List<StockRow> items = new();
-    private List<ProductListItem> productOptions = new();
-    private List<WarehouseDto> warehouseOptions = new();
+    private List<ProductNameDto> productOptions = new();
+    private List<WarehouseNameDto> warehouseOptions = new();
 
     private bool loading = true;
     private string search = string.Empty;
@@ -150,8 +150,8 @@
         if (!firstRender) return;
         try
         {
-            productOptions = (await Products.GetAllAsync(pageSize: 500))?.Items ?? new();
-            warehouseOptions = await Warehouses.GetAllAsync(pageSize: 200) ?? new();
+            productOptions = (await Products.GetNamesAsync()) ?? new();
+            warehouseOptions = await Warehouses.GetNamesAsync() ?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         await Load();

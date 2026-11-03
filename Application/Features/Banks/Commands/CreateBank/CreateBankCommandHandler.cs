@@ -1,5 +1,4 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Banks.Dtos;
 using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -8,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Banks.Commands.CreateBank
 {
-    public class CreateBankCommandHandler : ICommandHandler<CreateBankCommand, BankDto>
+    public class CreateBankCommandHandler : ICommandHandler<CreateBankCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateBankCommandHandler> _logger;
@@ -21,7 +20,7 @@ namespace BrilliantSystem.Application.Features.Banks.Commands.CreateBank
             _accountService = accountService;
         }
 
-        public async Task<BankDto> Handle(CreateBankCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateBankCommand request, CancellationToken cancellationToken)
         {
             var bank = new Bank { Name = request.Name };
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
@@ -50,7 +49,7 @@ namespace BrilliantSystem.Application.Features.Banks.Commands.CreateBank
 
             }
 
-            return BankDto.FromEntity.Compile()(bank);
+            return true;
         }
     }
 }

@@ -26,7 +26,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Dtos
                 Description = j.Description,
                 DocNum = j.DocNum,
                 SourceType = j.SourceType,
-                PostedByUserName = j.CreatedByUser.FirstName,
+                PostedByUserName = j.CreatedByUser.FullName,
                 Lines = j.Lines.Select(l => new JournalEntryLineDto
                 {
                     Id = l.Id,

@@ -20,11 +20,11 @@ public class CustomerService(ApiClient api)
     public Task<List<CustomerNameDto>?> GetNamesAsync(CancellationToken ct = default)
         => api.GetAsync<List<CustomerNameDto>>("Customers/names", ct);
 
-    public Task<CustomerDto?> CreateAsync(CustomerSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<CustomerSaveRequest, CustomerDto>("Customers", req, ct);
+    public Task<bool> CreateAsync(CustomerSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<CustomerSaveRequest, bool>("Customers", req, ct);
 
-    public Task<CustomerDto?> UpdateAsync(Guid id, CustomerSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<CustomerSaveRequest, CustomerDto>($"Customers/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, CustomerSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<CustomerSaveRequest, bool>($"Customers/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Customers/{id}", ct);

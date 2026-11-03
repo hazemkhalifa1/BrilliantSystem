@@ -21,8 +21,7 @@ public sealed class GetUsersQueryHandler : IQueryHandler<GetUsersQuery, PagedRes
         {
             var search = request.Search.Trim();
             query = query.Where(u =>
-                (u.FirstName != null && u.FirstName.Contains(search))
-                || (u.LastName != null && u.LastName.Contains(search))
+                (u.FullName != null && u.FullName.Contains(search))
                 || (u.Email != null && u.Email.Contains(search))
                 || (u.PhoneNumber != null && u.PhoneNumber.Contains(search)));
         }
@@ -30,8 +29,7 @@ public sealed class GetUsersQueryHandler : IQueryHandler<GetUsersQuery, PagedRes
         var totalCount = await query.CountAsync(cancellationToken);
 
         var users = await query
-            .OrderBy(u => u.FirstName)
-            .ThenBy(u => u.LastName)
+            .OrderBy(u => u.FullName)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .ToListAsync(cancellationToken);
@@ -56,8 +54,7 @@ public sealed class GetUsersQueryHandler : IQueryHandler<GetUsersQuery, PagedRes
         => new()
         {
             Id = user.Id,
-            FirstName = user.FirstName,
-            LastName = user.LastName,
+            FullName = user.FullName,
             Email = user.Email ?? string.Empty,
             PhoneNumber = user.PhoneNumber ?? string.Empty,
             IsActive = user.IsActive,

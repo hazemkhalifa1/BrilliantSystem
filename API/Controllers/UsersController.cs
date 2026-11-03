@@ -1,5 +1,6 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Users.Commands.CreateUser;
 using BrilliantSystem.Application.Features.Users.Commands.DeleteUser;
 using BrilliantSystem.Application.Features.Users.Commands.ResetPassword;
@@ -7,6 +8,7 @@ using BrilliantSystem.Application.Features.Users.Commands.UpdateUser;
 using BrilliantSystem.Application.Features.Users.Dtos;
 using BrilliantSystem.Application.Features.Users.Queries.GetUserById;
 using BrilliantSystem.Application.Features.Users.Queries.GetUsers;
+using BrilliantSystem.Application.Features.Users.Queries.GetUsersNames;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -43,22 +45,31 @@ public class UsersController : BaseAPIController
 
     [HttpPost]
     [Authorize(Policy = Permissions.Users.Create)]
-    [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<UserDto>>> Create(
+    public async Task<ActionResult<ApiResponse<bool>>> Create(
         [FromBody] CreateUserCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<UserDto>.SuccessResult(result, "User created."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "User created."));
+    }
+
+    [HttpGet("names")]
+    [Authorize(Policy = Permissions.Users.View)]
+    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetUsersNames(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetUsersNamesQuery(), cancellationToken);
+        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Users.Update)]
-    [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<UserDto>>> Update(
+    public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
         [FromBody] UpdateUserCommand command,
         CancellationToken cancellationToken)
@@ -66,7 +77,7 @@ public class UsersController : BaseAPIController
         command.Id = id;
         command.CurrentUserId = CurrentUserId;
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<UserDto>.SuccessResult(result, "User updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "User updated."));
     }
 
     [HttpPost("{id:guid}/reset-password")]

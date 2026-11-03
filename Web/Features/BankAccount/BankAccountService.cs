@@ -23,11 +23,11 @@ public class BankAccountService(ApiClient api)
     public Task<BankAccountDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<BankAccountDto>($"BankAccounts/{id}", ct);
 
-    public Task<BankAccountDto?> CreateAsync(BankAccountSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<BankAccountSaveRequest, BankAccountDto>("BankAccounts", req, ct);
+    public Task<bool> CreateAsync(BankAccountSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<BankAccountSaveRequest, bool>("BankAccounts", req, ct);
 
-    public Task<BankAccountDto?> UpdateAsync(Guid id, BankAccountSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<BankAccountSaveRequest, BankAccountDto>($"BankAccounts/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, BankAccountSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<BankAccountSaveRequest, bool>($"BankAccounts/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"BankAccounts/{id}", ct);

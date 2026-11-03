@@ -7,7 +7,7 @@ using System.Security.Claims;
 
 namespace BrilliantSystem.Application.Features.Roles.Commands.UpdateRole;
 
-public sealed class UpdateRoleCommandHandler : ICommandHandler<UpdateRoleCommand, RoleDto>
+public sealed class UpdateRoleCommandHandler : ICommandHandler<UpdateRoleCommand, bool>
 {
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly UserManager<Domain.Entities.ApplicationUser> _userManager;
@@ -20,7 +20,7 @@ public sealed class UpdateRoleCommandHandler : ICommandHandler<UpdateRoleCommand
         _userManager = userManager;
     }
 
-    public async Task<RoleDto> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
         var role = await _roleManager.FindByIdAsync(request.Id.ToString());
         if (role is null)
@@ -60,9 +60,7 @@ public sealed class UpdateRoleCommandHandler : ICommandHandler<UpdateRoleCommand
             await _roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, permission));
         }
 
-        var users = await _userManager.GetUsersInRoleAsync(role.Name!);
-
-        return new RoleDto { Id = role.Id, Name = role.Name!, IsSystem = false, UserCount = users.Count };
+        return true;
     }
 
     private static IEnumerable<string> DistinctValidPermissions(IEnumerable<string> names)

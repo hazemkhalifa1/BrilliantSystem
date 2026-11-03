@@ -7,7 +7,7 @@ using System.Security.Claims;
 
 namespace BrilliantSystem.Application.Features.Roles.Commands.CreateRole;
 
-public sealed class CreateRoleCommandHandler : ICommandHandler<CreateRoleCommand, RoleDto>
+public sealed class CreateRoleCommandHandler : ICommandHandler<CreateRoleCommand, bool>
 {
     private readonly RoleManager<IdentityRole<Guid>> _roleManager;
     private readonly UserManager<Domain.Entities.ApplicationUser> _userManager;
@@ -20,7 +20,7 @@ public sealed class CreateRoleCommandHandler : ICommandHandler<CreateRoleCommand
         _userManager = userManager;
     }
 
-    public async Task<RoleDto> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
     {
         var name = request.Name.Trim();
 
@@ -47,9 +47,7 @@ public sealed class CreateRoleCommandHandler : ICommandHandler<CreateRoleCommand
             await _roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, permission));
         }
 
-        var users = await _userManager.GetUsersInRoleAsync(role.Name!);
-
-        return new RoleDto { Id = role.Id, Name = role.Name!, IsSystem = false, UserCount = users.Count };
+        return true;
     }
 
     private static IEnumerable<string> DistinctValidPermissions(IEnumerable<string> names)

@@ -1,5 +1,4 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Banks.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -7,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Banks.Commands.UpdateBank
 {
-    public class UpdateBankCommandHandler : ICommandHandler<UpdateBankCommand, BankDto>
+    public class UpdateBankCommandHandler : ICommandHandler<UpdateBankCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateBankCommandHandler> _logger;
@@ -18,7 +17,7 @@ namespace BrilliantSystem.Application.Features.Banks.Commands.UpdateBank
             _logger = logger;
         }
 
-        public async Task<BankDto> Handle(UpdateBankCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateBankCommand request, CancellationToken cancellationToken)
         {
             var bank = await _unitOfWork.Repository<Bank>()
                 .Query(b => b.Id == request.Id)
@@ -55,7 +54,7 @@ namespace BrilliantSystem.Application.Features.Banks.Commands.UpdateBank
                 throw new Exception("Failed to update the bank.");
             }
 
-            return BankDto.FromEntity.Compile()(bank);
+            return true;
         }
     }
 }

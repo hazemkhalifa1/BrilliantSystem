@@ -13,8 +13,8 @@ public class DepartmentService(ApiClient api)
     public Task<DepartmentDto?> CreateAsync(string name, Guid? managerId = null, CancellationToken ct = default)
         => api.PostAsync<NameManagerRequest, DepartmentDto>("Department", new NameManagerRequest(name, managerId), ct);
 
-    public Task<DepartmentDto?> UpdateAsync(Guid id, string name, Guid? managerId = null, CancellationToken ct = default)
-        => api.PutAsync<NameManagerRequest, DepartmentDto>($"Department/{id}", new NameManagerRequest(name, managerId), ct);
+    public Task<bool?> UpdateAsync(Guid id, string name, Guid? managerId = null, CancellationToken ct = default)
+        => api.PutAsync<NameManagerRequest, bool?>($"Department/{id}", new NameManagerRequest(name, managerId), ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Department/{id}", ct);

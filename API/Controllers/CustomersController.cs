@@ -53,29 +53,29 @@ public class CustomersController : BaseAPIController
 
     [HttpPost]
     [Authorize(Policy = Permissions.Customers.Create)]
-    [ProducesResponseType(typeof(ApiResponse<CustomerResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<CustomerResponse>>> Create(
+    public async Task<ActionResult<ApiResponse<bool>>> Create(
         [FromBody] CreateCustomerCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<CustomerResponse>.SuccessResult(result, "Customer created."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Customer created."));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Customers.Update)]
-    [ProducesResponseType(typeof(ApiResponse<CustomerResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<CustomerResponse>>> Update(
+    public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
         [FromBody] UpdateCustomerCommand command,
         CancellationToken cancellationToken)
     {
         command.Id = id;
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<CustomerResponse>.SuccessResult(result, "Customer updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Customer updated."));
     }
 
     [HttpDelete("{id:guid}")]

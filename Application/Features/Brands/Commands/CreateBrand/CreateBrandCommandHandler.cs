@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Brands.Commands.CreateBrand
 {
-    public class CreateBrandCommandHandler : ICommandHandler<CreateBrandCommand, BrandDto>
+    public class CreateBrandCommandHandler : ICommandHandler<CreateBrandCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateBrandCommandHandler> _logger;
@@ -17,7 +17,7 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.CreateBrand
             _logger = logger;
         }
 
-        public async Task<BrandDto> Handle(CreateBrandCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateBrandCommand request, CancellationToken cancellationToken)
         {
             var brand = new Brand() { Name = request.Name };
             await _unitOfWork.Repository<Brand>().AddAsync(brand);
@@ -25,10 +25,9 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.CreateBrand
             if (result <= 0)
             {
                 _logger.LogError("Failed to create brand");
-                throw new Exception("Failed to create brand");
+                return false;
             }
-            var Dto = BrandDto.FromEntity.Compile()(brand);
-            return Dto;
+            return true;
         }
     }
 }

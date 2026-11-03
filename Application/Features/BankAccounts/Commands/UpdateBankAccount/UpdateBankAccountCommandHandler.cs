@@ -1,6 +1,5 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.BankAccounts.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.BankAccounts.Commands.UpdateBankAccount
 {
-    public class UpdateBankAccountCommandHandler : ICommandHandler<UpdateBankAccountCommand, BankAccountDto>
+    public class UpdateBankAccountCommandHandler : ICommandHandler<UpdateBankAccountCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateBankAccountCommandHandler> _logger;
@@ -19,7 +18,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.UpdateBankA
             _logger = logger;
         }
 
-        public async Task<BankAccountDto> Handle(UpdateBankAccountCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateBankAccountCommand request, CancellationToken cancellationToken)
         {
             if (!await _unitOfWork.Repository<Bank>().ExistsAsync(b => b.Id == request.BankId, cancellationToken))
             {
@@ -80,10 +79,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.UpdateBankA
                 throw new Exception("Failed to update the bank account.");
             }
 
-            var dto = BankAccountDto.FromEntity.Compile()(bankAccount);
-            var bankName = await _unitOfWork.Repository<Bank>().Query(b => b.Id == bankAccount.BankId).Select(b => b.Name).FirstOrDefaultAsync(cancellationToken);
-            dto.BankName = bankName ?? string.Empty;
-            return dto;
+            return true;
         }
     }
 }

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
 {
-    public class UpdateBrandCommandHandler : ICommandHandler<UpdateBrandCommand, BrandDto>
+    public class UpdateBrandCommandHandler : ICommandHandler<UpdateBrandCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateBrandCommandHandler> _logger;
@@ -19,7 +19,7 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
             _logger = logger;
         }
 
-        public async Task<BrandDto> Handle(UpdateBrandCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateBrandCommand request, CancellationToken cancellationToken)
         {
             var brand = await _unitOfWork.Repository<Brand>().Query(b => b.Id == request.Id).FirstOrDefaultAsync();
             if (brand == null)
@@ -38,12 +38,10 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
             if (result <= 0)
             {
                 _logger.LogError("Failed to update the brand.");
-                throw new Exception("Failed to update the brand.");
+                return false;
             }
 
-            var Dto = BrandDto.FromEntity.Compile()(brand);
-
-            return Dto;
+            return true;
         }
     }
 }

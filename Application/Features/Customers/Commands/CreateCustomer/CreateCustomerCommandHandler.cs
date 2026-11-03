@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Customers.Commands;
 
-public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerCommand, CustomerResponse>
+public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreateCustomerCommandHandler> _logger;
@@ -21,7 +21,7 @@ public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustome
         _accounService = accounService;
     }
 
-    public async Task<CustomerResponse> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
         if (await _unitOfWork.Repository<Customer>().ExistsAsync(
                 c => c.Email == request.Email, cancellationToken))
@@ -64,6 +64,6 @@ public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustome
             throw;
 
         }
-        return CustomerResponse.MapToResponse.Compile()(customer);
+        return true;
     }
 }

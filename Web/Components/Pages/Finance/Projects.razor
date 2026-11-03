@@ -389,13 +389,28 @@
         };
         try
         {
-            var saved = isEdit
-                ? await Api.UpdateAsync(editing.Id, req)
-                : await Api.CreateAsync(req);
+            bool saved;
+            var targetId = editing.Id;
+            if (isEdit)
+            {
+                saved = await Api.UpdateAsync(editing.Id, req) == true;
+            }
+            else
+            {
+                saved = await Api.CreateAsync(req) == true;
+                if (saved && selectedFiles.Count > 0)
+                {
+                    // Create now returns just a flag. The newest project (highest
+                    // ProjectNum) sits first on page 1 of the default list, so
+                    // fetch it there to attach the selected files.
+                    var newest = (await Api.GetPagedAsync(search: null, page: 1, pageSize: 1))?.Items?.FirstOrDefault();
+                    if (newest is null) saved = false; else targetId = newest.Id;
+                }
+            }
 
             var filesOk = true;
-            if (selectedFiles.Count > 0 && saved is not null)
-                filesOk = await UploadSelectedAsync(saved.Id);
+            if (selectedFiles.Count > 0 && saved)
+                filesOk = await UploadSelectedAsync(targetId);
 
             if (filesOk)
                 status.Success(isEdit ? Loc.T("projects.updated") : Loc.T("projects.created"));

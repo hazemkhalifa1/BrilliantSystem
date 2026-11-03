@@ -10,11 +10,11 @@ public class BrandService(ApiClient api)
     public Task<BrandDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<BrandDto>($"Brand/{id}", ct);
 
-    public Task<BrandDto?> CreateAsync(string name, CancellationToken ct = default)
-        => api.PostAsync<Dictionary<string, object>, BrandDto>("Brand", new Dictionary<string, object> { ["name"] = name }, ct);
+    public Task<bool> CreateAsync(string name, CancellationToken ct = default)
+        => api.PostAsync<Dictionary<string, object>, bool>("Brand", new Dictionary<string, object> { ["name"] = name }, ct);
 
-    public Task<BrandDto?> UpdateAsync(Guid id, string name, CancellationToken ct = default)
-        => api.PutAsync<Dictionary<string, object>, BrandDto>($"Brand/{id}", new Dictionary<string, object> { ["name"] = name }, ct);
+    public Task<bool> UpdateAsync(Guid id, string name, CancellationToken ct = default)
+        => api.PutAsync<Dictionary<string, object>, bool>($"Brand/{id}", new Dictionary<string, object> { ["name"] = name }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Brand/{id}", ct);

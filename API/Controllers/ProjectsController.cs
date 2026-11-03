@@ -56,29 +56,29 @@ public class ProjectsController : BaseAPIController
 
     [HttpPost]
     [Authorize(Policy = Permissions.Projects.Create)]
-    [ProducesResponseType(typeof(ApiResponse<ProjectResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<ProjectResponse>>> Create(
+    public async Task<ActionResult<ApiResponse<bool>>> Create(
         [FromBody] CreateProjectCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<ProjectResponse>.SuccessResult(result, "Project created."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Project created."));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Projects.Update)]
-    [ProducesResponseType(typeof(ApiResponse<ProjectResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<ProjectResponse>>> Update(
+    public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
         [FromBody] UpdateProjectCommand command,
         CancellationToken cancellationToken)
     {
         command.Id = id;
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<ProjectResponse>.SuccessResult(result, "Project updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Project updated."));
     }
 
     [HttpDelete("{id:guid}")]
@@ -94,16 +94,16 @@ public class ProjectsController : BaseAPIController
     [HttpPost("{id:guid}/files")]
     [Authorize(Policy = Permissions.Projects.Update)]
     [RequestSizeLimit(52_428_800)]
-    [ProducesResponseType(typeof(ApiResponse<ProjectResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<ProjectResponse>>> UploadFiles(
+    public async Task<ActionResult<ApiResponse<bool>>> UploadFiles(
         Guid id,
         [FromForm] List<IFormFile> files,
         CancellationToken cancellationToken)
     {
         if (files is null || files.Count == 0)
-            return BadRequest(ApiResponse<ProjectResponse>.FailureResult("No files were provided."));
+            return BadRequest(ApiResponse<bool>.FailureResult("No files were provided."));
 
         // Fail fast (404) before writing anything to disk.
         await Mediator.Send(new GetProjectByIdQuery { Id = id }, cancellationToken);
@@ -131,13 +131,13 @@ public class ProjectsController : BaseAPIController
         }
 
         if (inputs.Count == 0)
-            return BadRequest(ApiResponse<ProjectResponse>.FailureResult("No files were provided."));
+            return BadRequest(ApiResponse<bool>.FailureResult("No files were provided."));
 
         var result = await Mediator.Send(
             new AddProjectFilesCommand { ProjectId = id, Files = inputs },
             cancellationToken);
 
-        return Ok(ApiResponse<ProjectResponse>.SuccessResult(result, "Files uploaded."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Files uploaded."));
     }
 
     [HttpDelete("{id:guid}/files/{fileId:int}")]

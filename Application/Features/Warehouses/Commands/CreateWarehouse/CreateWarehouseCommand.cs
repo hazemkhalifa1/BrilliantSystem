@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Warehouses.Dtos;
 
 namespace BrilliantSystem.Application.Features.Warehouses.Commands;
 
-public sealed class CreateWarehouseCommand : ICommand<WarehouseDetailsDto>
+public sealed class CreateWarehouseCommand : ICommand<bool>
 {
     public string Name { get; set; } = string.Empty;
     public string Location { get; set; } = string.Empty;

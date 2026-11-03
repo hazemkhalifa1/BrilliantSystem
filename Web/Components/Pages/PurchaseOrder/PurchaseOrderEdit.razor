@@ -168,7 +168,7 @@
     private string? description;
 
     private readonly List<SupplierNameDto> supplierOptions = new();
-    private readonly List<ProductListItem> productOptions = new();
+    private readonly List<ProductNameDto> productOptions = new();
     private readonly List<Line> lines = new();
 
     private bool CanCreate => AuthState.CurrentUser?.HasClaim("permission", "Purchasing.Orders.Create") ?? false;
@@ -183,9 +183,9 @@
         try
         {
             var suppliers = await Suppliers.GetNamesAsync();
-            var products = await Products.GetAllAsync(pageSize: 500);
+            var products = await Products.GetNamesAsync();
             supplierOptions.AddRange(suppliers ?? new List<SupplierNameDto>());
-            productOptions.AddRange(products?.Items ?? new List<ProductListItem>());
+            productOptions.AddRange(products ?? new List<ProductNameDto>());
             AddLine();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -194,7 +194,7 @@
         StateHasChanged();
     }
 
-    private static string ProductLabel(ProductListItem p) => $"{p.Name} [{p.ExternalCode}]";
+    private static string ProductLabel(ProductNameDto p) => $"{p.Name}";
 
     private static decimal LineTotal(Line line) => line.Quantity * (line.Price ?? 0m);
 

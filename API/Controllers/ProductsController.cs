@@ -345,23 +345,22 @@ public class ProductsController : BaseAPIController
 
     [HttpPost]
     [Authorize(Policy = Permissions.Products.Create)]
-    [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<ProductDto>>> Create(
+    public async Task<ActionResult<ApiResponse<bool>>> Create(
         [FromBody] CreateProductCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        if (!CanViewPrice) { result.PurchasePrice = 0; result.SellingPrice = 0; }
-        return Ok(ApiResponse<ProductDto>.SuccessResult(result, "Product created."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Product created."));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Products.Update)]
-    [ProducesResponseType(typeof(ApiResponse<ProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<ProductDto>>> Update(
+    public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
         [FromBody] UpdateProductCommand command,
         CancellationToken cancellationToken)
@@ -369,8 +368,7 @@ public class ProductsController : BaseAPIController
         command.Id = id;
         command.PreservePrice = !CanViewPrice;
         var result = await Mediator.Send(command, cancellationToken);
-        if (!CanViewPrice) { result.PurchasePrice = 0; result.SellingPrice = 0; }
-        return Ok(ApiResponse<ProductDto>.SuccessResult(result, "Product updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Product updated."));
     }
 
     [HttpDelete("{id:guid}")]

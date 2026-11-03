@@ -29,7 +29,7 @@ public class WarehousesController : BaseAPIController
     [Authorize(Policy = Permissions.Warehouses.View)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<ActionResult<ApiResponse<bool>>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var request = new GetWarehouseByIdQuery { Id = id };
         var result = await Mediator.Send(request, cancellationToken);
@@ -171,26 +171,26 @@ public class WarehousesController : BaseAPIController
     [HttpPost]
     [Authorize(Policy = Permissions.Warehouses.Create)]
     [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> Create(
+    public async Task<ActionResult<ApiResponse<bool>>> Create(
         [FromBody] CreateWarehouseCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result, "Warehouse created."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Warehouse created."));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Warehouses.Update)]
-    [ProducesResponseType(typeof(ApiResponse<WarehouseDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<WarehouseDetailsDto>>> Update(
+    public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
         [FromBody] UpdateWarehouseCommand command,
         CancellationToken cancellationToken)
     {
         command.Id = id;
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<WarehouseDetailsDto>.SuccessResult(result, "Warehouse updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Warehouse updated."));
     }
 
     [HttpDelete("{id:guid}")]

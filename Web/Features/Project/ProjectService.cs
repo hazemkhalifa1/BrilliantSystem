@@ -21,17 +21,17 @@ public class ProjectService(ApiClient api)
     public Task<List<ProjectNameDto>?> GetNamesAsync(CancellationToken ct = default)
         => api.GetAsync<List<ProjectNameDto>>("Projects/names", ct);
 
-    public Task<ProjectDto?> CreateAsync(ProjectSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<ProjectSaveRequest, ProjectDto>("Projects", req, ct);
+    public Task<bool> CreateAsync(ProjectSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<ProjectSaveRequest, bool>("Projects", req, ct);
 
-    public Task<ProjectDto?> UpdateAsync(Guid id, ProjectSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<ProjectSaveRequest, ProjectDto>($"Projects/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, ProjectSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<ProjectSaveRequest, bool>($"Projects/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Projects/{id}", ct);
 
     /// <summary>Uploads one or more attachments to an existing project.</summary>
-    public Task<ProjectDto?> AddFilesAsync(Guid id, IReadOnlyList<ProjectUploadFile> files, CancellationToken ct = default)
+    public Task<bool> AddFilesAsync(Guid id, IReadOnlyList<ProjectUploadFile> files, CancellationToken ct = default)
     {
         var form = new MultipartFormDataContent();
         foreach (var f in files)
@@ -41,7 +41,7 @@ public class ProjectService(ApiClient api)
                 part.Headers.ContentType = new MediaTypeHeaderValue(f.ContentType);
             form.Add(part, "files", f.FileName);
         }
-        return api.PostMultipartAsync<ProjectDto>(HttpMethod.Post, $"Projects/{id}/files", form, ct);
+        return api.PostMultipartAsync<bool>(HttpMethod.Post, $"Projects/{id}/files", form, ct);
     }
 
     /// <summary>Deletes a single attachment from a project.</summary>

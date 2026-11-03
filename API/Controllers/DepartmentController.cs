@@ -66,7 +66,7 @@ namespace BrilliantSystem.Api.Controllers
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<DepartmentDto>.SuccessResult(result, "Department updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Department updated."));
         }
 
         [HttpDelete("{id:guid}")]

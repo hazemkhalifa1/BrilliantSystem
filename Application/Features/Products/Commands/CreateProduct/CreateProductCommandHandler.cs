@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Products.Commands
 {
-    public class CreateProductCommandHandler : ICommandHandler<CreateProductCommand, ProductDto>
+    public class CreateProductCommandHandler : ICommandHandler<CreateProductCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateProductCommandHandler> _logger;
@@ -19,7 +19,7 @@ namespace BrilliantSystem.Application.Features.Products.Commands
             _logger = logger;
         }
 
-        public async Task<ProductDto> Handle(CreateProductCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateProductCommand request, CancellationToken cancellationToken)
         {
             if (await _unitOfWork.Repository<Product>().ExistsAsync(
                     p => p.ExternalCode == request.ExternalCode, cancellationToken))
@@ -62,10 +62,10 @@ namespace BrilliantSystem.Application.Features.Products.Commands
             if (result <= 0)
             {
                 _logger.LogError("Failed to create product");
-                throw new Exception("Failed to create product");
+                return false;
             }
 
-            return ProductDto.MapToResponse.Compile()(product);
+            return true;
         }
     }
 }

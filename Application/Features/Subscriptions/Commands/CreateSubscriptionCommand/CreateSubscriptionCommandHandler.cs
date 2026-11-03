@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BrilliantSystem.Application.Features.Subscriptions.Commands;
 
-public sealed class CreateSubscriptionCommandHandler : ICommandHandler<CreateSubscriptionCommand, SubscriptionResponse>
+public sealed class CreateSubscriptionCommandHandler : ICommandHandler<CreateSubscriptionCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserManager<ApplicationUser> _userManager;
@@ -18,7 +18,7 @@ public sealed class CreateSubscriptionCommandHandler : ICommandHandler<CreateSub
         _userManager = userManager;
     }
 
-    public async Task<SubscriptionResponse> Handle(CreateSubscriptionCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(CreateSubscriptionCommand request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(request.UserId, out var userId))
         {
@@ -49,6 +49,6 @@ public sealed class CreateSubscriptionCommandHandler : ICommandHandler<CreateSub
         await _unitOfWork.Repository<NotificationSubscription>().AddAsync(subscription, cancellationToken);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return SubscriptionResponse.MapToResponse(subscription);
+        return true;
     }
 }

@@ -38,29 +38,29 @@ public class RolesController : BaseAPIController
 
     [HttpPost]
     [Authorize(Policy = Permissions.Roles.Create)]
-    [ProducesResponseType(typeof(ApiResponse<RoleDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<RoleDto>>> Create(
+    public async Task<ActionResult<ApiResponse<bool>>> Create(
         [FromBody] CreateRoleCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<RoleDto>.SuccessResult(result, "Role created."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Role created."));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Permissions.Roles.Update)]
-    [ProducesResponseType(typeof(ApiResponse<RoleDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<ApiResponse<RoleDto>>> Update(
+    public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
         [FromBody] UpdateRoleCommand command,
         CancellationToken cancellationToken)
     {
         command.Id = id;
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<RoleDto>.SuccessResult(result, "Role updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Role updated."));
     }
 
     [HttpDelete("{id:guid}")]

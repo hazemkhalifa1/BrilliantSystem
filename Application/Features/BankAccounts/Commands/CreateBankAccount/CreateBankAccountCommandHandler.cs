@@ -1,6 +1,5 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.BankAccounts.Dtos;
 using BrilliantSystem.Application.Features.Banks.Dtos;
 using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
@@ -11,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankAccount
 {
-    public class CreateBankAccountCommandHandler : ICommandHandler<CreateBankAccountCommand, BankAccountDto>
+    public class CreateBankAccountCommandHandler : ICommandHandler<CreateBankAccountCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAccountService _accountService;
@@ -24,7 +23,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankA
             _accountService = accountService;
         }
 
-        public async Task<BankAccountDto> Handle(CreateBankAccountCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateBankAccountCommand request, CancellationToken cancellationToken)
         {
             var bank = await _unitOfWork.Repository<Bank>().Query(b => b.Id == request.BankId).Select(BankDto.FromEntity).FirstOrDefaultAsync(cancellationToken);
 
@@ -68,9 +67,7 @@ namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankA
                 throw;
             }
 
-            var dto = BankAccountDto.FromEntity.Compile()(bankAccount);
-            dto.BankName = bank.Name;
-            return dto;
+            return true;
         }
     }
 }

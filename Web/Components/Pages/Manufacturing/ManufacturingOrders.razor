@@ -110,7 +110,7 @@
 
     [Inject] private CustomAuthStateProvider AuthState { get; set; } = default!;
 
-    private List<WarehouseDto> warehouses = new();
+    private List<WarehouseNameDto> warehouses = new();
     private List<ManufacturingOrderDto> items = new();
     private bool loading = true;
     private string search = string.Empty;
@@ -189,7 +189,7 @@
 
         // Optional dependency: without Inventory.Warehouses.View the dialog
         // simply has no warehouse to pick, which must not break the page.
-        try { warehouses = await Warehouses.GetAllAsync(pageSize: 500) ?? new(); }
+        try { warehouses = await Warehouses.GetNamesAsync() ?? new(); }
         catch (ApiException ex) when (ex.StatusCode == 403)
         {
             warehouses = new();

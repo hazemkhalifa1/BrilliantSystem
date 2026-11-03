@@ -35,7 +35,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Queries.GetJournal
                     || (l.Description != null && l.Description.Contains(search))
                     || (l.JournalEntry.Description != null && l.JournalEntry.Description.Contains(search))
                     || (l.JournalEntry.CreatedByUser != null
-                        && (l.JournalEntry.CreatedByUser.FirstName + " " + l.JournalEntry.CreatedByUser.LastName).Contains(search)));
+                        && l.JournalEntry.CreatedByUser.FullName.Contains(search)));
             }
 
             var totalCount = await query.CountAsync(cancellationToken);
@@ -61,7 +61,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Queries.GetJournal
                     Date = l.JournalEntry.Date,
                     Description = l.JournalEntry.Description,
                     SourceType = l.JournalEntry.SourceType.ToString(),
-                    PostedByUserName = l.JournalEntry.CreatedByUser.FirstName,
+                    PostedByUserName = l.JournalEntry.CreatedByUser.FullName,
                     AccountId = l.AccountId,
                     AccountName = l.Account.Name,
                     PartialAccountName = pa,

@@ -13,11 +13,11 @@ public class RoleService(ApiClient api)
     public Task<RoleDetailsDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<RoleDetailsDto>($"Roles/{id}", ct);
 
-    public Task<RoleDto?> CreateAsync(RoleSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<RoleSaveRequest, RoleDto>("Roles", req, ct);
+    public Task<bool> CreateAsync(RoleSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<RoleSaveRequest, bool>("Roles", req, ct);
 
-    public Task<RoleDto?> UpdateAsync(Guid id, RoleSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<RoleSaveRequest, RoleDto>($"Roles/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, RoleSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<RoleSaveRequest, bool>($"Roles/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Roles/{id}", ct);

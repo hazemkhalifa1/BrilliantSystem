@@ -45,14 +45,14 @@ public class NotificationsController : BaseAPIController
     }
 
     [HttpPut("subscription")]
-    [ProducesResponseType(typeof(ApiResponse<SubscriptionResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<SubscriptionResponse>>> UpdateSubscription(
+    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<bool>>> UpdateSubscription(
         [FromBody] UpdateSubscriptionCommand command,
         CancellationToken cancellationToken)
     {
         command.UserId = CurrentUserId;
         var result = await Mediator.Send(command, cancellationToken);
-        return Ok(ApiResponse<SubscriptionResponse>.SuccessResult(result, "Subscription updated."));
+        return Ok(ApiResponse<bool>.SuccessResult(result, "Subscription updated."));
     }
 
     [HttpGet("subscription")]

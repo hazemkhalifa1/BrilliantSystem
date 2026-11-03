@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Subscriptions.Responses;
 
 namespace BrilliantSystem.Application.Features.Subscriptions.Commands;
 
-public sealed class CreateSubscriptionCommand : ICommand<SubscriptionResponse>
+public sealed class CreateSubscriptionCommand : ICommand<bool>
 {
     public string UserId { get; set; } = string.Empty;
     public bool IsEmailEnabled { get; set; } = true;

@@ -13,11 +13,11 @@ public class BankService(ApiClient api)
     public Task<BankDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<BankDto>($"Banks/{id}", ct);
 
-    public Task<BankDto?> CreateAsync(string name, CancellationToken ct = default)
-        => api.PostAsync<Dictionary<string, object>, BankDto>("Banks", new Dictionary<string, object> { ["name"] = name }, ct);
+    public Task<bool> CreateAsync(string name, CancellationToken ct = default)
+        => api.PostAsync<Dictionary<string, object>, bool>("Banks", new Dictionary<string, object> { ["name"] = name }, ct);
 
-    public Task<BankDto?> UpdateAsync(Guid id, string name, CancellationToken ct = default)
-        => api.PutAsync<Dictionary<string, object>, BankDto>($"Banks/{id}", new Dictionary<string, object> { ["name"] = name }, ct);
+    public Task<bool> UpdateAsync(Guid id, string name, CancellationToken ct = default)
+        => api.PutAsync<Dictionary<string, object>, bool>($"Banks/{id}", new Dictionary<string, object> { ["name"] = name }, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Banks/{id}", ct);

@@ -45,30 +45,30 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPost]
         [Authorize(Policy = Permissions.BankAccounts.Create)]
-        [ProducesResponseType(typeof(ApiResponse<BankAccountDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<BankAccountDto>>> Create(
+        public async Task<ActionResult<ApiResponse<bool>>> Create(
             [FromBody] CreateBankAccountCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<BankAccountDto>.SuccessResult(result, "Bank account created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Bank account created."));
         }
 
         [HttpPut("{id:guid}")]
         [Authorize(Policy = Permissions.BankAccounts.Update)]
-        [ProducesResponseType(typeof(ApiResponse<BankAccountDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<BankAccountDto>>> Update(
+        public async Task<ActionResult<ApiResponse<bool>>> Update(
             Guid id,
             [FromBody] UpdateBankAccountCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<BankAccountDto>.SuccessResult(result, "Bank account updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Bank account updated."));
         }
 
         [HttpDelete("{id:guid}")]

@@ -1,9 +1,9 @@
-﻿using System.Security.Claims;
-using BrilliantSystem.Domain.Common;
+﻿using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Security.Claims;
 
 namespace BrilliantSystem.Infrastructure.Persistence;
 
@@ -60,8 +60,7 @@ public static class DbInitializer
                 Id = Guid.NewGuid(),
                 UserName = adminEmail,
                 Email = adminEmail,
-                FirstName = "System",
-                LastName = "Administrator",
+                FullName = "System Administrator",
                 CreatedAt = DateTime.UtcNow,
             };
 

@@ -43,7 +43,7 @@
                         <DataAnnotationsValidator />
 
                         <div class="form-grid">
-                            <div class="field">
+@*                             <div class="field">
                                 <label class="label">@Loc.T("users.firstName") *</label>
                                 <InputText @bind-Value="editForm.FirstName" class="input" />
                                 <ValidationMessage For="() => editForm.FirstName" class="field__error" />
@@ -57,18 +57,18 @@
                                 <label class="label">@Loc.T("users.email") *</label>
                                 <InputText @bind-Value="editForm.Email" class="input" />
                                 <ValidationMessage For="() => editForm.Email" class="field__error" />
-                            </div>
+                            </div> 
                             <div class="field">
                                 <label class="label">@Loc.T("users.phone")</label>
                                 <InputText @bind-Value="editForm.PhoneNumber" class="input" placeholder="@Loc.T("users.phonePh")" />
-                            </div>
+                            </div>*@
                             <div class="field">
                                 <label class="label">@Loc.T("users.employee")</label>
                                 <InputSelect @bind-Value="editForm.EmployeeId" class="input mono">
                                     <option value="">@Loc.T("users.none")</option>
                                     @foreach (var e in employeeOptions)
                                     {
-                                        <option value="@e.Id">@($"{e.Name} [{e.EmployeeCode}]")</option>
+                                        <option value="@e.Id">@($"{e.Name}")</option>
                                     }
                                 </InputSelect>
                             </div>
@@ -259,7 +259,7 @@
     private PagedDto<UserDto> users = new();
     private int pageSize = 20;
     private List<RoleDto> roles = new();
-    private List<EmployeeDto> employeeOptions = new();
+    private List<EmployeeNameDto> employeeOptions = new();
     private bool loading = true;
     private string? search;
 
@@ -293,7 +293,7 @@
         try
         {
             users = (await Api.GetAllAsync(search, page, pageSize)) ?? new();
-            employeeOptions = (await EmployeeApi.GetAllAsync(pageSize: 1000))?.Items ?? new();
+            employeeOptions = (await EmployeeApi.GetNamesAsync())?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
@@ -338,10 +338,6 @@
         editForm = new UserForm
         {
             Id = u.Id,
-            FirstName = u.FirstName,
-            LastName = u.LastName,
-            Email = u.Email,
-            PhoneNumber = u.PhoneNumber,
             IsActive = u.IsActive,
             EmployeeId = u.EmployeeId?.ToString() ?? ""
         };
@@ -364,10 +360,10 @@
         {
             var req = new UserSaveRequest
             {
-                FirstName = editForm.FirstName.Trim(),
-                LastName = editForm.LastName.Trim(),
-                Email = editForm.Email.Trim(),
-                PhoneNumber = editForm.PhoneNumber?.Trim() ?? string.Empty,
+                // FirstName = editForm.FirstName.Trim(),
+                // LastName = editForm.LastName.Trim(),
+                // Email = editForm.Email.Trim(),
+                // PhoneNumber = editForm.PhoneNumber?.Trim() ?? string.Empty,
                 Password = editForm.Password,
                 IsActive = editForm.IsActive,
                 EmployeeId = string.IsNullOrEmpty(editForm.EmployeeId) ? (Guid?)null : Guid.Parse(editForm.EmployeeId),
@@ -446,17 +442,17 @@
     {
         public Guid Id { get; set; }
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "First name is required.")]
-        public string FirstName { get; set; } = string.Empty;
+        // [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "First name is required.")]
+        // public string FirstName { get; set; } = string.Empty;
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Last name is required.")]
-        public string LastName { get; set; } = string.Empty;
+        // [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Last name is required.")]
+        // public string LastName { get; set; } = string.Empty;
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
-        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
-        public string Email { get; set; } = string.Empty;
+        // [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
+        // [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
+        // public string Email { get; set; } = string.Empty;
 
-        public string? PhoneNumber { get; set; }
+        // public string? PhoneNumber { get; set; }
         public string Password { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
         public string EmployeeId { get; set; } = string.Empty;

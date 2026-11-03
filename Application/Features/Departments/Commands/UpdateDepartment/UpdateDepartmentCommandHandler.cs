@@ -1,6 +1,5 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.Departments.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Departments.Commands.UpdateDepartment
 {
-    public class UpdateDepartmentCommandHandler : IQueryHandler<UpdateDepartmentCommand, DepartmentDto>
+    public class UpdateDepartmentCommandHandler : IQueryHandler<UpdateDepartmentCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateDepartmentCommandHandler> _logger;
@@ -19,7 +18,7 @@ namespace BrilliantSystem.Application.Features.Departments.Commands.UpdateDepart
             _logger = logger;
         }
 
-        public async Task<DepartmentDto> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
         {
             var oldEntity = await _unitOfWork.Repository<Department>()
                 .Query(d => d.Id == request.Id)
@@ -41,7 +40,7 @@ namespace BrilliantSystem.Application.Features.Departments.Commands.UpdateDepart
                 throw new Exception("Failed to Update Department");
             }
 
-            return DepartmentDto.ToDto.Compile()(oldEntity);
+            return true;
         }
     }
 }

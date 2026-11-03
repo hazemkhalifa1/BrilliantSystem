@@ -54,16 +54,16 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPut("{id:guid}")]
         [Authorize(Policy = Permissions.ManufacturingOrders.Update)]
-        [ProducesResponseType(typeof(ApiResponse<ManufacturingOrderDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ApiResponse<ManufacturingOrderDto>>> Update(
+        public async Task<ActionResult<ApiResponse<bool>>> Update(
             Guid id,
             [FromBody] UpdateManufacturingOrderCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<ManufacturingOrderDto>.SuccessResult(result, "ManufacturingOrder updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "ManufacturingOrder updated."));
         }
     }
 }

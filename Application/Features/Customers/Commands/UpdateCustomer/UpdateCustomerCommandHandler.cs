@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Customers.Commands;
 
-public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustomerCommand, CustomerResponse>
+public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustomerCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<UpdateCustomerCommandHandler> _logger;
@@ -19,7 +19,7 @@ public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustome
         _logger = logger;
     }
 
-    public async Task<CustomerResponse> Handle(UpdateCustomerCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateCustomerCommand request, CancellationToken cancellationToken)
     {
         var customer = await _unitOfWork.Repository<Customer>()
                 .Query(c => c.Id == request.Id)
@@ -76,6 +76,6 @@ public sealed class UpdateCustomerCommandHandler : ICommandHandler<UpdateCustome
         _unitOfWork.Repository<Customer>().Update(customer);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return CustomerResponse.MapToResponse.Compile()(customer);
+        return true;
     }
 }

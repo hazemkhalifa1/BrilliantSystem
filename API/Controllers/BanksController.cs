@@ -44,29 +44,29 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPost]
         [Authorize(Policy = Permissions.Banks.Create)]
-        [ProducesResponseType(typeof(ApiResponse<BankDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<BankDto>>> Create(
+        public async Task<ActionResult<ApiResponse<bool>>> Create(
             [FromBody] CreateBankCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<BankDto>.SuccessResult(result, "Bank created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Bank created."));
         }
 
         [HttpPut("{id:guid}")]
         [Authorize(Policy = Permissions.Banks.Update)]
-        [ProducesResponseType(typeof(ApiResponse<BankDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<BankDto>>> Update(
+        public async Task<ActionResult<ApiResponse<bool>>> Update(
             Guid id,
             [FromBody] UpdateBankCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<BankDto>.SuccessResult(result, "Bank updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Bank updated."));
         }
 
         [HttpDelete("{id:guid}")]

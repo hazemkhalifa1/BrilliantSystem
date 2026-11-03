@@ -9,12 +9,7 @@ namespace BrilliantSystem.Domain.Entities;
 /// </summary>
 public class ApplicationUser : IdentityUser<Guid>
 {
-    public string FirstName { get; set; } = string.Empty;
-
-    public string LastName { get; set; } = string.Empty;
-
-    /// <summary>Convenience computed property.</summary>
-    public string FullName => $"{FirstName} {LastName}".Trim();
+    public string FullName { get; set; } = string.Empty;
 
     /// <summary>UTC timestamp of when the account was created.</summary>
     public DateTime CreatedAt { get; set; }

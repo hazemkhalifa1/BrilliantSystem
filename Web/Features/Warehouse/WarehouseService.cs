@@ -26,11 +26,11 @@ public class WarehouseService(ApiClient api)
         return api.GetFileAsync(url, ct);
     }
 
-    public Task<WarehouseCard?> CreateAsync(WarehouseCreateRequest req, CancellationToken ct = default)
-        => api.PostAsync<WarehouseCreateRequest, WarehouseCard>("Warehouses", req, ct);
+    public Task<bool> CreateAsync(WarehouseCreateRequest req, CancellationToken ct = default)
+        => api.PostAsync<WarehouseCreateRequest, bool>("Warehouses", req, ct);
 
-    public Task<WarehouseCard?> UpdateAsync(Guid id, WarehouseUpdateRequest req, CancellationToken ct = default)
-        => api.PutAsync<WarehouseUpdateRequest, WarehouseCard>($"Warehouses/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, WarehouseUpdateRequest req, CancellationToken ct = default)
+        => api.PutAsync<WarehouseUpdateRequest, bool>($"Warehouses/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Warehouses/{id}", ct);

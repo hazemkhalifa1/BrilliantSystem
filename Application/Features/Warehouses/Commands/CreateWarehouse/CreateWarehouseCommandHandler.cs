@@ -1,17 +1,16 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Warehouses.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 
 namespace BrilliantSystem.Application.Features.Warehouses.Commands;
 
-public sealed class CreateWarehouseCommandHandler : ICommandHandler<CreateWarehouseCommand, WarehouseDetailsDto>
+public sealed class CreateWarehouseCommandHandler : ICommandHandler<CreateWarehouseCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
 
     public CreateWarehouseCommandHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-    public async Task<WarehouseDetailsDto> Handle(CreateWarehouseCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(CreateWarehouseCommand request, CancellationToken cancellationToken)
     {
         var warehouse = new Warehouse
         {
@@ -25,8 +24,13 @@ public sealed class CreateWarehouseCommandHandler : ICommandHandler<CreateWareho
         };
 
         await _unitOfWork.Repository<Warehouse>().AddAsync(warehouse, cancellationToken);
-        await _unitOfWork.CompleteAsync(cancellationToken);
+        var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return WarehouseDetailsDto.MapToResponse.Compile()(warehouse);
+        if (result <= 0)
+        {
+            throw new Exception("Failed to create warehouse.");
+        }
+
+        return true;
     }
 }

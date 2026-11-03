@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Projects.Commands;
 
-public sealed class AddProjectFilesCommandHandler : ICommandHandler<AddProjectFilesCommand, ProjectResponse>
+public sealed class AddProjectFilesCommandHandler : ICommandHandler<AddProjectFilesCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<AddProjectFilesCommandHandler> _logger;
@@ -19,7 +19,7 @@ public sealed class AddProjectFilesCommandHandler : ICommandHandler<AddProjectFi
         _logger = logger;
     }
 
-    public async Task<ProjectResponse> Handle(AddProjectFilesCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(AddProjectFilesCommand request, CancellationToken cancellationToken)
     {
         var project = await _unitOfWork.Repository<Project>()
             .Query(p => p.Id == request.ProjectId)
@@ -43,10 +43,6 @@ public sealed class AddProjectFilesCommandHandler : ICommandHandler<AddProjectFi
         _unitOfWork.Repository<Project>().Update(project);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return await _unitOfWork.Repository<Project>()
-            .Query(p => p.Id == project.Id)
-            .AsNoTracking()
-            .Select(ProjectResponse.MapToResponse)
-            .FirstAsync(cancellationToken);
+        return true;
     }
 }

@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Warehouses.Commands;
 
-public sealed class UpdateWarehouseCommandHandler : ICommandHandler<UpdateWarehouseCommand, WarehouseDetailsDto>
+public sealed class UpdateWarehouseCommandHandler : ICommandHandler<UpdateWarehouseCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
 
     public UpdateWarehouseCommandHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-    public async Task<WarehouseDetailsDto> Handle(UpdateWarehouseCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateWarehouseCommand request, CancellationToken cancellationToken)
     {
         var warehouse = await _unitOfWork.Repository<Warehouse>()
                 .Query(w => w.Id == request.Id)
@@ -61,6 +61,6 @@ public sealed class UpdateWarehouseCommandHandler : ICommandHandler<UpdateWareho
         _unitOfWork.Repository<Warehouse>().Update(warehouse);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return WarehouseDetailsDto.MapToResponse.Compile()(warehouse);
+        return true;
     }
 }

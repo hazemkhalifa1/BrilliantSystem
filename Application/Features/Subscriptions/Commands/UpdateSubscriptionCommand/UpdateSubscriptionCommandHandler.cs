@@ -11,7 +11,7 @@ namespace BrilliantSystem.Application.Features.Subscriptions.Commands;
 /// Upserts the user's notification subscription: creates it on first
 /// update, otherwise toggles the requested flags. In-app is always on.
 /// </summary>
-public sealed class UpdateSubscriptionCommandHandler : ICommandHandler<UpdateSubscriptionCommand, SubscriptionResponse>
+public sealed class UpdateSubscriptionCommandHandler : ICommandHandler<UpdateSubscriptionCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserManager<ApplicationUser> _userManager;
@@ -22,7 +22,7 @@ public sealed class UpdateSubscriptionCommandHandler : ICommandHandler<UpdateSub
         _userManager = userManager;
     }
 
-    public async Task<SubscriptionResponse> Handle(UpdateSubscriptionCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateSubscriptionCommand request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(request.UserId, out var userId))
         {
@@ -58,6 +58,6 @@ public sealed class UpdateSubscriptionCommandHandler : ICommandHandler<UpdateSub
 
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return SubscriptionResponse.MapToResponse(subscription);
+        return true;
     }
 }

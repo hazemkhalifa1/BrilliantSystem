@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Customers.Responses;
 
 namespace BrilliantSystem.Application.Features.Customers.Commands;
 
-public sealed class CreateCustomerCommand : ICommand<CustomerResponse>
+public sealed class CreateCustomerCommand : ICommand<bool>
 {
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;

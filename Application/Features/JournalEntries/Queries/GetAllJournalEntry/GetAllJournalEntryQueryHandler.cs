@@ -30,7 +30,7 @@ namespace BrilliantSystem.Application.Features.JournalEntries.Queries.GetAllJour
             if (!string.IsNullOrEmpty(search))
             {
                 query = query.Where(j =>
-                    (j.CreatedByUser.FirstName + " " + j.CreatedByUser.LastName).Contains(search)
+                    j.CreatedByUser.FullName.Contains(search)
                     || (j.Description != null && j.Description.Contains(search))
                     || j.Lines.Any(l =>
                         (l.Description != null && l.Description.Contains(search))

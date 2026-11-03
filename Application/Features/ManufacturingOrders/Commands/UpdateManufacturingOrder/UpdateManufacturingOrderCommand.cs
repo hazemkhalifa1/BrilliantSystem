@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.ManufacturingOrders.Dtos;
 
 namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.UpdateManufacturingOrder
 {
-    public record UpdateManufacturingOrderCommand : ICommand<ManufacturingOrderDto>
+    public record UpdateManufacturingOrderCommand : ICommand<bool>
     {
         public Guid Id { get; set; }
         public Guid BOMListId { get; set; }

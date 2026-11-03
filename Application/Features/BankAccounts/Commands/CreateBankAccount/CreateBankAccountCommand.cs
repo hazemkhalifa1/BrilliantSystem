@@ -1,9 +1,8 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.BankAccounts.Dtos;
 
 namespace BrilliantSystem.Application.Features.BankAccounts.Commands.CreateBankAccount
 {
-    public record CreateBankAccountCommand : ICommand<BankAccountDto>
+    public record CreateBankAccountCommand : ICommand<bool>
     {
         public string Name { get; set; } = string.Empty;
         public decimal Balance { get; set; }

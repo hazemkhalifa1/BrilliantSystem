@@ -87,7 +87,7 @@
                     {
                         <tr>
                             <td>@d.Name</td>
-                            <td class="mono">@(d.ManagerId.HasValue ? employeeNames.GetValueOrDefault(d.ManagerId.Value, "—") : "—")</td>
+                            <td class="mono">@(d.ManagerName)</td>
                             @if(CanUpdate||CanDelete){
                             <td class="actions">
                                 @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(d)">@Loc.T("common.edit")</button>}
@@ -118,7 +118,7 @@
     private string managerIdString = "";
 
     private List<EmployeeDto> departmentEmployees = new();
-    private Dictionary<Guid, string> employeeNames = new();
+    private List<EmployeeNameDto> employeeNames = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -134,14 +134,7 @@
             var result = await Api.GetAllAsync(pageSize: 200);
             items = result?.Items ?? new();
 
-            var empResult = await EmployeeApi.GetAllAsync(pageSize: 500);
-            var allEmployees = empResult?.Items ?? new();
-            employeeNames = allEmployees.ToDictionary(e => e.Id, e => e.Name);
-
-            foreach (var d in items.Where(d => d.ManagerId.HasValue && !employeeNames.ContainsKey(d.ManagerId.Value)))
-            {
-                employeeNames[d.ManagerId.Value] = d.ManagerId.Value.ToString();
-            }
+            var employeeNames = await EmployeeApi.GetNamesAsync();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }

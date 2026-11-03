@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BrilliantSystem.Application.Features.Users.Commands.UpdateUser;
 
-public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, UserDto>
+public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand, bool>
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
@@ -24,7 +24,7 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<UserDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByIdAsync(request.Id.ToString());
         if (user is null)
@@ -48,19 +48,18 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
         {
             throw new ConflictException("You cannot remove the Admin role from your own account.");
         }
-        if (request.EmployeeId.HasValue)
-        {
-            var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(request.EmployeeId.Value, cancellationToken);
-            if (employee is not null)
-            {
-                user.EmployeeId = employee.Id;
-                employee.ApplicationUserId = user.Id;
-            }
-        }
 
-        user.FirstName = request.FirstName.Trim();
-        user.LastName = request.LastName.Trim();
-        user.PhoneNumber = request.PhoneNumber?.Trim();
+        var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(request.EmployeeId, cancellationToken);
+        if (employee is null)
+        {
+            throw new NotFoundException(nameof(Employee), request.EmployeeId);
+        }
+        user.EmployeeId = employee.Id;
+        employee.ApplicationUserId = user.Id;
+
+
+        user.FullName = employee.Name.Trim();
+        user.PhoneNumber = employee.PersonalPhoneNumber?.Trim();
         user.IsActive = request.IsActive;
 
         var updateResult = await _userManager.UpdateAsync(user);
@@ -81,8 +80,7 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
             await _userManager.RemoveFromRoleAsync(user, roleName);
         }
 
-        var roles = await _userManager.GetRolesAsync(user);
-        return GetUsersQueryHandler.ToDto(user, roles);
+        return true;
     }
 
     private async Task<IEnumerable<string>> RequestedExistingRoles(IEnumerable<string> roleNames)

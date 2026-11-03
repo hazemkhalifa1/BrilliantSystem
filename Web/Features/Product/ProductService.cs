@@ -46,11 +46,11 @@ public class ProductService(ApiClient api)
     public Task<ProductCard?> GetCardAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<ProductCard>($"Products/card/{id}", ct);
 
-    public Task<ProductListItem?> CreateAsync(ProductSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<ProductSaveRequest, ProductListItem>("Products", req, ct);
+    public Task<bool> CreateAsync(ProductSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<ProductSaveRequest, bool>("Products", req, ct);
 
-    public Task<ProductListItem?> UpdateAsync(Guid id, ProductSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<ProductSaveRequest, ProductListItem>($"Products/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, ProductSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<ProductSaveRequest, bool>($"Products/{id}", req, ct);
 
     public Task<byte[]> ExportAsync(Guid id, CancellationToken ct = default)
         => api.GetFileAsync($"Products/{id}/export", ct);

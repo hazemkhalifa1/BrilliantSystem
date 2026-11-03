@@ -35,9 +35,9 @@
                     <label class="label">@Loc.T("bomEdit.finalProduct") *</label>
                     <InputSelect @bind-Value="finalProductIdString" class="input mono">
                         <option value="">@Loc.T("bomEdit.selectFinal")</option>
-                        @foreach (var p in productOptions.Where(p => p.ProductType == "FinalProduct"))
+                        @foreach (var p in productOptions.Where(p => p.Type == 0))
                         {
-                            <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
+                            <option value="@p.Id">@($"{p.Name}")</option>
                         }
                     </InputSelect>
                 </div>
@@ -52,9 +52,9 @@
                         <div class="stock-row">
                             <InputSelect @bind-Value="item.ComponentProductId" class="input mono stock-row__wh">
                                 <option value="">@Loc.T("bomEdit.selectComponent")</option>
-                                @foreach (var p in productOptions.Where(p => p.ProductType == "SparePart"))
+                                @foreach (var p in productOptions.Where(p => p.Type == 1))
                                 {
-                                    <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
+                                    <option value="@p.Id">@($"{p.Name}")</option>
                                 }
                             </InputSelect>
                             <InputNumber @bind-Value="item.Quantity" class="input mono" />
@@ -115,7 +115,7 @@
     private string name = string.Empty;
     private string finalProductIdString = string.Empty;
 
-    private List<ProductListItem> productOptions = new();
+    private List<ProductNameDto> productOptions = new();
     private List<BomRow> items = new();
     private List<BomListItemDto> savedItems = new();
     private readonly BomFormModel formModel = new();
@@ -123,7 +123,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { productOptions = (await Products.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        try { productOptions = (await Products.GetNamesAsync()) ?? new(); }
         catch (ApiException ex) { status.Error(ex.Message); }
 
         if (Id is not null && Id != Guid.Empty)

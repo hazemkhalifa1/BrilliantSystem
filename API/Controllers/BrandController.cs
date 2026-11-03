@@ -44,29 +44,29 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPost]
         [Authorize(Policy = Permissions.Brands.Create)]
-        [ProducesResponseType(typeof(ApiResponse<BrandDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<BrandDto>>> Create(
+        public async Task<ActionResult<ApiResponse<bool>>> Create(
             [FromBody] CreateBrandCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<BrandDto>.SuccessResult(result, "Brand created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Brand created."));
         }
 
         [HttpPut("{id:guid}")]
         [Authorize(Policy = Permissions.Brands.Update)]
-        [ProducesResponseType(typeof(ApiResponse<BrandDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<BrandDto>>> Update(
+        public async Task<ActionResult<ApiResponse<bool>>> Update(
             Guid id,
             [FromBody] UpdateBrandCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<BrandDto>.SuccessResult(result, "Brand updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Brand updated."));
         }
 
         [HttpDelete("{id:guid}")]

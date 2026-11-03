@@ -3,26 +3,37 @@ using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Users.Dtos;
 using BrilliantSystem.Application.Features.Users.Queries.GetUsers;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Users.Commands.CreateUser;
 
-public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, UserDto>
+public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand, bool>
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly RoleManager<IdentityRole<Guid>> _roleManager;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<CreateUserCommandHandler> _logger;
 
     public CreateUserCommandHandler(
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole<Guid>> roleManager)
+        IUnitOfWork unitOfWork,
+        ILogger<CreateUserCommandHandler> logger)
     {
         _userManager = userManager;
-        _roleManager = roleManager;
+        _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
-    public async Task<UserDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        var email = request.Email.Trim();
+        var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(request.EmployeeId);
+        if (employee is null)
+        {
+            _logger.LogWarning("Employee With Id :{EmployeeId} Not Found", request.EmployeeId);
+            throw new KeyNotFoundException($"Employee With Id :{request.EmployeeId} Not Found");
+        }
+        var email = employee.Email.Trim();
 
         if (await _userManager.FindByEmailAsync(email) is not null)
         {
@@ -34,14 +45,14 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
             Id = Guid.NewGuid(),
             UserName = email,
             Email = email,
-            FirstName = request.FirstName.Trim(),
-            LastName = request.LastName.Trim(),
-            PhoneNumber = request.PhoneNumber?.Trim(),
+            FullName = employee.Name.Trim(),
+            PhoneNumber = employee.PersonalPhoneNumber?.Trim(),
             EmployeeId = request.EmployeeId,
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
         };
-
+        employee.ApplicationUserId = user.Id;
+        _unitOfWork.Repository<Employee>().Update(employee);
         var createResult = await _userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
@@ -50,20 +61,6 @@ public sealed class CreateUserCommandHandler : ICommandHandler<CreateUserCommand
 
         await _userManager.AddToRolesAsync(user, request.Roles);
 
-        var roles = await _userManager.GetRolesAsync(user);
-        return GetUsersQueryHandler.ToDto(user, roles);
-    }
-
-    private async Task<IEnumerable<string>> RequestedExistingRoles(IEnumerable<string> roleNames)
-    {
-        var result = new List<string>();
-        foreach (var roleName in roleNames.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            if (await _roleManager.RoleExistsAsync(roleName))
-            {
-                result.Add(roleName);
-            }
-        }
-        return result;
+        return true;
     }
 }

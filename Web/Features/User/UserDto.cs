@@ -13,3 +13,9 @@ public class UserDto
     public DateTime CreatedAt { get; set; }
     public List<string> Roles { get; set; } = [];
 }
+
+public class UsersNamesDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}

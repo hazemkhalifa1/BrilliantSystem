@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Warehouses.Dtos;
 
 namespace BrilliantSystem.Application.Features.Warehouses.Commands;
 
-public sealed class UpdateWarehouseCommand : ICommand<WarehouseDetailsDto>
+public sealed class UpdateWarehouseCommand : ICommand<bool>
 {
     public Guid Id { get; set; }
     public List<ProductWarehouseCommandForWarehouseDto> ProductWarehouseDtos { get; set; } = new List<ProductWarehouseCommandForWarehouseDto>();

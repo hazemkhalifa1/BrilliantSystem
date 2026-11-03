@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Projects.Responses;
 
 namespace BrilliantSystem.Application.Features.Projects.Commands;
 
-public sealed class UpdateProjectCommand : ICommand<ProjectResponse>
+public sealed class UpdateProjectCommand : ICommand<bool>
 {
     public Guid Id { get; set; }
 

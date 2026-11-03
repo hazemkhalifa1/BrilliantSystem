@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Products.Dtos;
 
 namespace BrilliantSystem.Application.Features.Products.Commands;
 
-public sealed class UpdateProductCommand : ICommand<ProductDto>
+public sealed class UpdateProductCommand : ICommand<bool>
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;

@@ -8,13 +8,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Products.Commands;
 
-public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductCommand, ProductDto>
+public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductCommand, bool>
 {
     private readonly IUnitOfWork _unitOfWork;
 
     public UpdateProductCommandHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-    public async Task<ProductDto> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
         var product = await _unitOfWork.Repository<Product>()
                 .Query(p => p.Id == request.Id)
@@ -80,6 +80,6 @@ public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductC
         _unitOfWork.Repository<Product>().Update(product);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return ProductDto.MapToResponse.Compile()(product);
+        return true;
     }
 }

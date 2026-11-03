@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Projects.Responses;
 
 namespace BrilliantSystem.Application.Features.Projects.Commands;
 
-public sealed class AddProjectFilesCommand : ICommand<ProjectResponse>
+public sealed class AddProjectFilesCommand : ICommand<bool>
 {
     public Guid ProjectId { get; set; }
 

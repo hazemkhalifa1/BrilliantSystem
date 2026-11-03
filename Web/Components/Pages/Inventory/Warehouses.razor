@@ -47,6 +47,7 @@
                 </div>
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <StatusBar @ref="status" />
                         <DataAnnotationsValidator />
                         <div class="field">
                             <label class="label">@Loc.T("warehouses.name") *</label>
@@ -73,7 +74,7 @@
                                         <option value="">@Loc.T("warehouses.selectProduct")</option>
                                         @foreach (var p in productOptions)
                                         {
-                                            <option value="@p.Id">@($"{p.Name} [{p.InternalCode}]")</option>
+                                            <option value="@p.Id">@($"{p.Name}")</option>
                                         }
                                     </InputSelect>
                                     <InputNumber @bind-Value="row.Stock" class="input mono" />
@@ -144,7 +145,7 @@
     public ConfirmDialog confirm = default!;
 
     private List<WarehouseDto> items = new();
-    private List<ProductListItem> productOptions = new();
+    private List<ProductNameDto> productOptions = new();
     private bool loading = true;
     private string search = string.Empty;
     private int page = 1;
@@ -175,7 +176,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { productOptions = (await Products.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        try { productOptions = (await Products.GetNamesAsync())?? new(); }
         catch { }
         await Load();
     }

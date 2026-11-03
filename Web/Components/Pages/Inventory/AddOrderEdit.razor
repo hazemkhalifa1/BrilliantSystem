@@ -84,7 +84,7 @@
                                         <option value="">@Loc.T("aoEdit.selectProduct")</option>
                                         @foreach (var p in productOptions)
                                         {
-                                            <option value="@p.Id">@ProductLabel(p)</option>
+                                            <option value="@p.Id">@p.Name</option>
                                         }
                                     </InputSelect>
                                 </div>
@@ -116,7 +116,6 @@
                                 </div>
 
                                 <div class="ao-line__meta">
-                                    <span class="mono muted">@Loc.T("aoEdit.stock", StockOf(line.ProductId).ToString("N0"))</span>
                                     <span class="mono">@Loc.T("aoEdit.lineTotal", LineTotal(line).ToString("N2"))</span>
                                 </div>
 
@@ -178,8 +177,8 @@
     private string? formError;
     private DateOnly? arrivedDate = DateOnly.FromDateTime(DateTime.Now);
 
-    private readonly List<ProductListItem> productOptions = new();
-    private readonly List<WarehouseDto> warehouseOptions = new();
+    private readonly List<ProductNameDto> productOptions = new();
+    private readonly List<WarehouseNameDto> warehouseOptions = new();
     private readonly List<Line> lines = new();
 
     private bool CanEdit => AuthState.CurrentUser?.HasClaim("permission", "Inventory.AddOrders.Edit") ?? false;
@@ -195,10 +194,8 @@
         loading = true;
         try
         {
-            var products = await Products.GetAllAsync(pageSize: 500);
-            var warehouses = await Warehouses.GetAllAsync(pageSize: 500);
-            productOptions.AddRange(products?.Items ?? new List<ProductListItem>());
-            warehouseOptions.AddRange(warehouses ?? new List<WarehouseDto>());
+            var productOptions = await Products.GetNamesAsync();
+            var warehouseOptions = await Warehouses.GetNamesAsync();
 
             order = await Api.GetByIdAsync(Id);
             if (order is not null)
@@ -223,12 +220,6 @@
         loading = false;
         StateHasChanged();
     }
-
-    private static string ProductLabel(ProductListItem p)
-        => $"{p.Name} [{p.ExternalCode}]";
-
-    private decimal StockOf(Guid productId)
-        => productOptions.FirstOrDefault(p => p.Id == productId)?.Stock ?? 0m;
 
     private static decimal LineTotal(Line line) => line.Quantity * (line.Price ?? 0m);
 

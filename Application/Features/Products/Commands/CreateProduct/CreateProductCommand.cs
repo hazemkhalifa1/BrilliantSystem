@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Products.Dtos;
 
 namespace BrilliantSystem.Application.Features.Products.Commands
 {
-    public record CreateProductCommand : ICommand<ProductDto>
+    public record CreateProductCommand : ICommand<bool>
     {
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;

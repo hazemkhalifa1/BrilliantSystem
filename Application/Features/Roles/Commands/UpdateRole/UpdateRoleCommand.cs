@@ -3,7 +3,7 @@ using BrilliantSystem.Application.Features.Roles.Dtos;
 
 namespace BrilliantSystem.Application.Features.Roles.Commands.UpdateRole;
 
-public record UpdateRoleCommand : ICommand<RoleDto>
+public record UpdateRoleCommand : ICommand<bool>
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;

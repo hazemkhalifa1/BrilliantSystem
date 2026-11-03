@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.UpdateManufacturingOrder
 {
-    public class UpdateManufacturingOrderCommandHandler : ICommandHandler<UpdateManufacturingOrderCommand, ManufacturingOrderDto>
+    public class UpdateManufacturingOrderCommandHandler : ICommandHandler<UpdateManufacturingOrderCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateManufacturingOrderCommandHandler> _logger;
@@ -19,7 +19,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Upda
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<ManufacturingOrderDto> Handle(UpdateManufacturingOrderCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateManufacturingOrderCommand request, CancellationToken cancellationToken)
         {
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
@@ -57,7 +57,7 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Upda
 
                 await trans.CommitAsync(cancellationToken);
 
-                return ManufacturingOrderDto.ToDto.Compile()(oldEntity);
+                return true;
             }
             catch
             {
