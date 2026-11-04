@@ -202,6 +202,13 @@
                 <span class="spec-box__label mono">@Loc.T("employeeDetails.serviceTime")</span>
                 <span class="spec-box__value mono">@(YearsOfService > 0 ? $"{YearsOfService} {Loc.T("employeeDetails.years")} , " : "")@(MonthOfService % 12) @Loc.T("employeeDetails.month")</span>
             </div>
+            @if (requiredDocs.Count > 0)
+            {
+                <div class="spec-box @(docsOnFile >= requiredDocs.Count ? "spec-box--blue" : "")">
+                    <span class="spec-box__label mono">@Loc.T("employeeDetails.docStatus")</span>
+                    <span class="spec-box__value mono">@docsOnFile / @requiredDocs.Count @(docsOnFile >= requiredDocs.Count ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</span>
+                </div>
+            }
             @if (CanViewSalary)
             {
                 <div class="spec-box spec-box--red">
@@ -275,7 +282,7 @@
                                 <th>@Loc.T("employeeDetails.document")</th>
                                 <th>@Loc.T("common.status")</th>
                                 <th>@Loc.T("employeeDetails.fileName")</th>
-                                <th>@Loc.T("employeeDetails.preview")</th>
+                                @* <th>@Loc.T("employeeDetails.preview")</th> *@
                                 <th>@Loc.T("employeeDetails.upload")</th>
                                 @if (CanDeleteDoc)
                                 {
@@ -325,22 +332,12 @@
                                             }
                                         }
                                     </td>
-                                    <td>
-                                        @if (up is not null && !up.NoNeed)
-                                        {
-                                            <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
-                                                @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
-                                            </button>
-                                        }
-                                        else
-                                        {
-                                            <span class="muted">—</span>
-                                        }
-                                    </td>
                                     <td class="actions">
                                         @if (CanUploadDoc)
                                         {
                                             <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
+                                            <input class="input input--sm" style="width:150px" placeholder="@Loc.T("employeeDetails.notesPh")"
+                                                   value="@GetDocNotes(doc.Id)" @oninput="e => SetDocNotes(doc.Id, e)" />
                                             @if (up is null)
                                             {
                                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskNoNeed(doc)"
@@ -357,8 +354,11 @@
                                     @if (CanDeleteDoc)
                                     {
                                         <td>
-                                            @if (up is not null)
+                                            @if (up is not null&& !up.NoNeed)
                                             {
+                                                <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
+                                                    @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                                </button>
                                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteDoc(up)" disabled="@(deleting == up.Id)">
                                                     @(deleting == up.Id ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
                                                 </button>
@@ -643,11 +643,21 @@
     private HiringDocTypeDto? docType;
     private List<HiringDocItem> requiredDocs => docType?.HiringDocDtos ?? new();
     private List<EmployeeHiringDocDto> uploadedDocs = new();
+    // Docs completion for the top status card: a doc is settled when it has a
+    // record — an uploaded file OR a "not needed" marker.
+    private int docsOnFile => uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId));
     private bool docLoading;
     private Guid? uploading;
     private Guid? deleting;
     private Guid? noNeedSetting;
     private Guid? previewing;
+    // Per-row free-form note captured with the file upload / "not needed" mark.
+    private Dictionary<Guid, string> docNotes = new();
+
+    private string GetDocNotes(Guid docId) => docNotes.TryGetValue(docId, out var v) ? v : string.Empty;
+
+    private void SetDocNotes(Guid docId, ChangeEventArgs ev)
+        => docNotes[docId] = ev.Value?.ToString() ?? string.Empty;
     private string? previewUrl;
     private string previewTitle = string.Empty;
 
@@ -786,17 +796,19 @@
         try
         {
             var existing = uploadedDocs.FirstOrDefault(u => u.HiringDocId == hiringDocId);
+            docNotes.TryGetValue(hiringDocId, out var notes);
             EmployeeHiringDocDto? res;
             if (existing is not null)
             {
-                res = await EmpDocs.UpdateAsync(existing.Id, employee!.Id, hiringDocId, file);
+                res = await EmpDocs.UpdateAsync(existing.Id, employee!.Id, hiringDocId, file, notes);
                 status.Success(res is null ? "Document updated." : $"Updated: {res.HiringDocName}");
             }
             else
             {
-                res = await EmpDocs.UploadAsync(employee!.Id, hiringDocId, file);
+                res = await EmpDocs.UploadAsync(employee!.Id, hiringDocId, file, notes);
                 status.Success(res is null ? "Document uploaded." : $"Uploaded: {res.HiringDocName}");
             }
+            docNotes.Remove(hiringDocId);
             await LoadDocsAsync();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -836,7 +848,8 @@
                 StateHasChanged();
                 try
                 {
-                    await EmpDocs.MarkNoNeedAsync(employee.Id, doc.Id);
+                    await EmpDocs.MarkNoNeedAsync(employee.Id, doc.Id, GetDocNotes(doc.Id));
+                    docNotes.Remove(doc.Id);
                     status.Success(Loc.T("employeeDetails.noNeedSet"));
                     await LoadDocsAsync();
                 }
