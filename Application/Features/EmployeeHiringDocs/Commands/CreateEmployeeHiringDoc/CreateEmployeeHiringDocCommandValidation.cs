@@ -13,7 +13,11 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Creat
                 .NotEmpty();
 
             RuleFor(x => x.File)
-                .NotNull().WithMessage("File is required.");
+                .NotNull().When(x => !x.NoNeed)
+                .WithMessage("File is required unless the document is marked as not needed.");
+
+            RuleFor(x => x.Notes)
+                .MaximumLength(500).WithMessage("Notes cannot exceed 500 characters.");
         }
     }
 }

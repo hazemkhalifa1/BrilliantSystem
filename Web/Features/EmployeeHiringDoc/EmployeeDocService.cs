@@ -15,19 +15,37 @@ public class EmployeeDocService(ApiClient api)
         return api.GetAsync<PagedDto<EmployeeHiringDocDto>>($"EmployeeHiringDocs?{string.Join("&", qs)}", ct);
     }
 
-    public async Task<EmployeeHiringDocDto?> UploadAsync(Guid employeeId, Guid hiringDocId, IBrowserFile file, CancellationToken ct = default)
+    public async Task<EmployeeHiringDocDto?> UploadAsync(Guid employeeId, Guid hiringDocId, IBrowserFile file, string? notes = null, CancellationToken ct = default)
     {
         var buffer = await ReadFullyAsync(file, 10 * 1024 * 1024, ct);
         using var content = new MultipartFormDataContent
         {
             { new StringContent(employeeId.ToString()), "employeeId" },
             { new StringContent(hiringDocId.ToString()), "hiringDocId" },
+            { new StringContent("false"), "noNeed" },
+            { new StringContent(notes ?? string.Empty), "notes" },
             { new StreamContent(buffer), "file", file.Name }
         };
         return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct);
     }
 
-    public async Task<EmployeeHiringDocDto?> UpdateAsync(Guid id, Guid employeeId, Guid hiringDocId, IBrowserFile file, CancellationToken ct = default)
+    /// <summary>
+    /// Marks a required doc as "not needed" for this employee — a doc record
+    /// without any stored file.
+    /// </summary>
+    public Task<EmployeeHiringDocDto?> MarkNoNeedAsync(Guid employeeId, Guid hiringDocId, string? notes = null, CancellationToken ct = default)
+    {
+        using var content = new MultipartFormDataContent
+        {
+            { new StringContent(employeeId.ToString()), "employeeId" },
+            { new StringContent(hiringDocId.ToString()), "hiringDocId" },
+            { new StringContent("true"), "noNeed" },
+            { new StringContent(notes ?? string.Empty), "notes" }
+        };
+        return api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct);
+    }
+
+    public async Task<EmployeeHiringDocDto?> UpdateAsync(Guid id, Guid employeeId, Guid hiringDocId, IBrowserFile file, string? notes = null, CancellationToken ct = default)
     {
         var buffer = await ReadFullyAsync(file, 10 * 1024 * 1024, ct);
         using var content = new MultipartFormDataContent
@@ -35,6 +53,8 @@ public class EmployeeDocService(ApiClient api)
             { new StringContent(id.ToString()), "id" },
             { new StringContent(employeeId.ToString()), "employeeId" },
             { new StringContent(hiringDocId.ToString()), "hiringDocId" },
+            { new StringContent("false"), "noNeed" },
+            { new StringContent(notes ?? string.Empty), "notes" },
             { new StreamContent(buffer), "file", file.Name }
         };
         return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Put, $"EmployeeHiringDocs/{id}", content, ct);

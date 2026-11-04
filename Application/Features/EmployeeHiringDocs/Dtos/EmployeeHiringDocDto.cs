@@ -12,6 +12,8 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos
         public string HiringDocName { get; set; } = string.Empty;
         public string FilePath { get; set; } = string.Empty;
         public DateTime? UploadDate { get; set; }
+        public bool NoNeed { get; set; }
+        public string Notes { get; set; } = string.Empty;
 
         public static Expression<Func<EmployeeHiringDoc, EmployeeHiringDocDto>> ToDto =>
             ehd => new EmployeeHiringDocDto
@@ -22,7 +24,9 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos
                 EmployeeName = ehd.Employee.Name,
                 HiringDocName = ehd.HiringDoc.Name,
                 FilePath = ehd.FilePath,
-                UploadDate = ehd.UploadDate
+                UploadDate = ehd.UploadDate,
+                NoNeed = ehd.NoNeed,
+                Notes = ehd.Notes
             };
 
         public static EmployeeHiringDocDto FromEntity(EmployeeHiringDoc ehd) =>
@@ -32,7 +36,9 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos
                 EmployeeId = ehd.EmployeeId,
                 HiringDocId = ehd.HiringDocId,
                 FilePath = ehd.FilePath,
-                UploadDate = ehd.UploadDate
+                UploadDate = ehd.UploadDate,
+                NoNeed = ehd.NoNeed,
+                Notes = ehd.Notes
             };
 
     }

@@ -3,7 +3,6 @@ using BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos;
 using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.CreateEmployeeHiringDoc
@@ -12,23 +11,24 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Creat
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateEmployeeHiringDocCommandHandler> _logger;
-        private readonly IWebHostEnvironment _env;
 
         public CreateEmployeeHiringDocCommandHandler(
             IUnitOfWork unitOfWork,
-            ILogger<CreateEmployeeHiringDocCommandHandler> logger,
-            IWebHostEnvironment env)
+            ILogger<CreateEmployeeHiringDocCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
-            _env = env;
+
         }
 
         public async Task<EmployeeHiringDocDto> Handle(CreateEmployeeHiringDocCommand request, CancellationToken cancellationToken)
         {
-            var FilePath = DocumentSetting.UploadFile(request.File, "employee-hiring-docs");
+            // A "not needed" doc record is stored without any uploaded file.
+            var filePath = request.NoNeed
+                ? string.Empty
+                : DocumentSetting.UploadFile(request.File, "employee-hiring-docs");
 
-            var entity = CreateEmployeeHiringDocCommand.ToEntity(request, FilePath);
+            var entity = CreateEmployeeHiringDocCommand.ToEntity(request, filePath);
 
             await _unitOfWork.Repository<EmployeeHiringDoc>().AddAsync(entity, cancellationToken);
 

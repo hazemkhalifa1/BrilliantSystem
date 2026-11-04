@@ -38,10 +38,22 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Updat
                 throw new NotFoundException("EmployeeHiringDoc is not found");
             }
 
-            var filePath = DocumentSetting.UploadFile(request.File, "employee-hiring-docs");
+            // A "not needed" doc record has no stored file: drop the old one when
+            // switching, otherwise upload the replacement.
+            string filePath;
+            if (request.NoNeed)
+            {
+                if (!string.IsNullOrWhiteSpace(oldEntity.FilePath))
+                    DocumentSetting.DeleteFile(oldEntity.FilePath);
+                filePath = string.Empty;
+            }
+            else
+            {
+                filePath = DocumentSetting.UploadFile(request.File, "employee-hiring-docs");
 
-            if (oldEntity.FilePath is not null)
-                DocumentSetting.DeleteFile(oldEntity.FilePath);
+                if (!string.IsNullOrWhiteSpace(oldEntity.FilePath))
+                    DocumentSetting.DeleteFile(oldEntity.FilePath);
+            }
 
             UpdateEmployeeHiringDocCommand.ToEntity(request, ref oldEntity, filePath);
 

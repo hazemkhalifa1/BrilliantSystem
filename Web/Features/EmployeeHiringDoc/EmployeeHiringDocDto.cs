@@ -9,4 +9,6 @@ public class EmployeeHiringDocDto
     public string HiringDocName { get; set; } = string.Empty;
     public string FilePath { get; set; } = string.Empty;
     public DateTime? UploadDate { get; set; }
+    public bool NoNeed { get; set; }
+    public string Notes { get; set; } = string.Empty;
 }

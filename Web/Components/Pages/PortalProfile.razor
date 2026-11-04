@@ -92,7 +92,7 @@
         <section class="panel">
             <div class="panel__head">
                 <span class="mono">@Loc.T("portalProfile.requiredDocs")</span>
-                <span class="mono">@Loc.T("portalProfile.onFileCount", uploadedDocs.Count(e => requiredDocs.Any(d => d.Id == e.HiringDocId)), requiredDocs.Count)</span>
+                <span class="mono">@Loc.T("portalProfile.onFileCount", uploadedDocs.Count(e => !e.NoNeed && requiredDocs.Any(d => d.Id == e.HiringDocId)), requiredDocs.Count)</span>
             </div>
 
             @if (docLoading)
@@ -128,6 +128,10 @@
                                     {
                                         <span class="badge badge--red mono">@Loc.T("portalProfile.missing")</span>
                                     }
+                                    else if (up.NoNeed)
+                                    {
+                                        <span class="badge badge--black mono">@Loc.T("employeeDetails.noNeed")</span>
+                                    }
                                     else
                                     {
                                         <span class="badge badge--blue mono">@Loc.T("portalProfile.onFile")</span>
@@ -137,6 +141,10 @@
                                     @if (up is null)
                                     {
                                         <span class="muted">—</span>
+                                    }
+                                    else if (up.NoNeed)
+                                    {
+                                        <span class="muted">@up.Notes</span>
                                     }
                                     else
                                     {
@@ -148,7 +156,7 @@
                                     }
                                 </td>
                                 <td>
-                                    @if (up is not null)
+                                    @if (up is not null && !up.NoNeed)
                                     {
                                         <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
                                             @(previewing == up.Id ? Loc.T("portalProfile.opening") : Loc.T("portalProfile.preview"))

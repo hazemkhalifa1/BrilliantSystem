@@ -9,7 +9,9 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Creat
     {
         public Guid EmployeeId { get; set; }
         public Guid HiringDocId { get; set; }
-        public IFormFile File { get; set; } = null!;
+        public bool NoNeed { get; set; }
+        public string? Notes { get; set; }
+        public IFormFile? File { get; set; }
 
         public static EmployeeHiringDoc ToEntity(CreateEmployeeHiringDocCommand command, string filePath)
         {
@@ -18,7 +20,9 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Creat
                 EmployeeId = command.EmployeeId,
                 HiringDocId = command.HiringDocId,
                 FilePath = filePath,
-                UploadDate = DateTime.UtcNow
+                NoNeed = command.NoNeed,
+                Notes = command.Notes ?? string.Empty,
+                UploadDate = command.NoNeed ? null : DateTime.UtcNow
             };
         }
     }
