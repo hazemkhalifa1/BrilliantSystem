@@ -19,6 +19,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeName
         {
             var EmployeesNames = _unitOfWork.Repository<Employee>().Query(e => (string.IsNullOrEmpty(request.DepartmentName) || e.Department.Name == request.DepartmentName))
                 .Select(e => new EmployeeNameDto { Id = e.Id, Name = e.Name, DepartmentName = e.Department.Name })
+                .OrderBy(e => e.Name)
                 .ToListAsync(cancellationToken);
 
             return EmployeesNames;

@@ -20,6 +20,12 @@
         public int ValueInMinutes { get; set; }
     }
 
+    public class ShiftName
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+    }
+
     public class ExceptionDayDto
     {
         public DayOfWeek Day { get; set; }

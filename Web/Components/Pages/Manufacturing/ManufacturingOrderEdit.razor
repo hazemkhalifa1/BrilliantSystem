@@ -33,7 +33,7 @@
                         <option value="">@Loc.T("moEdit.selectBomList")</option>
                         @foreach (var b in bomOptions)
                         {
-                            <option value="@b.Id">@($"{b.Name} [{b.FinalProductName}]")</option>
+                            <option value="@b.Id">@($"{b.Name}")</option>
                         }
                     </InputSelect>
                 </div>
@@ -77,13 +77,13 @@
     private string notes = string.Empty;
     private string productName = string.Empty;
 
-    private List<BomListDto> bomOptions = new();
+    private List<BomListNames> bomOptions = new();
     private readonly ManufacturingOrderFormModel formModel = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { bomOptions = (await Boms.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        try { bomOptions = (await Boms.GetNamesAsync() ?? new()); }
         catch (ApiException ex) { status.Error(ex.Message); }
 
         if (Id is not null && Id != Guid.Empty)

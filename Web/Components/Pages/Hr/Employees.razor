@@ -255,9 +255,9 @@
     public ConfirmDialog confirm = default!;
 
     private List<EmployeeDto> items = new();
-    private List<DepartmentDto> deptOptions = new();
-    private List<HiringDocTypeDto> docTypeOptions = new();
-    private List<ShiftDto> shiftOptions = new();
+    private List<DepartmentNameDto> deptOptions = new();
+    private List<HiringDocTypeNameDto> docTypeOptions = new();
+    private List<ShiftName> shiftOptions = new();
 
     private bool loading = true;
     private string search = string.Empty;
@@ -331,9 +331,9 @@
         if (!firstRender) return;
         try
         {
-            deptOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new();
-            docTypeOptions = (await DocTypes.GetAllAsync(pageSize: 200))?.Items ?? new();
-            shiftOptions = (await Shifts.GetAllAsync(pageSize: 200))?.Items ?? new();
+            deptOptions = (await Departments.GetNamesAsync()) ?? new();
+            docTypeOptions = (await DocTypes.GetNamesAsync()) ?? new();
+            shiftOptions = (await Shifts.GetShiftNamesAsync()) ?? new();
         }
         catch { }
         await Load();

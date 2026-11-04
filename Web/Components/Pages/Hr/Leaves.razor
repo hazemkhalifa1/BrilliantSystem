@@ -162,7 +162,7 @@
 
     private List<LeaveRecordDto> items = new();
     private List<EmployeeNameDto> employeeOptions = new();
-    private List<DepartmentDto> departmentOptions = new();
+    private List<DepartmentNameDto> departmentOptions = new();
 
     private bool loading = true;
     private string search = string.Empty;
@@ -179,7 +179,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { departmentOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new(); }
+        try { departmentOptions = (await Departments.GetNamesAsync()) ?? new(); }
         catch { }
         await LoadEmployeeOptions();
         await Load();

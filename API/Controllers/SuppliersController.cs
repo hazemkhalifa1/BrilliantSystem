@@ -9,24 +9,23 @@ using BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers;
 using BrilliantSystem.Application.Features.Suppliers.Queries.GetSupplierById;
 using BrilliantSystem.Application.Features.Suppliers.Queries.GetSupplierNames;
 using BrilliantSystem.Domain.Common;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BrilliantSystem.Api.Controllers
 {
-public class SuppliersController : BaseAPIController
-{
-    [HttpGet("names")]
-    [Authorize(Policy = Permissions.Suppliers.View)]
-    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+    public class SuppliersController : BaseAPIController
     {
-        var result = await Mediator.Send(new GetSupplierNamesQuery(), cancellationToken);
-        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
-    }
+        [HttpGet("names")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetSupplierNamesQuery(), cancellationToken);
+            return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+        }
 
-    [HttpGet("{id:guid}")]
+        [HttpGet("{id:guid}")]
         [Authorize(Policy = Permissions.Suppliers.View)]
         [ProducesResponseType(typeof(ApiResponse<SupplierDetalisDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]

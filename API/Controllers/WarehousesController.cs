@@ -17,7 +17,7 @@ public class WarehousesController : BaseAPIController
 {
 
     [HttpGet("names")]
-    [Authorize(Policy = Permissions.Warehouses.View)]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
     {

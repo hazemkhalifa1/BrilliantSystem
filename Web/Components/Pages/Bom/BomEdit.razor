@@ -33,13 +33,13 @@
                 </div>
                 <div class="field">
                     <label class="label">@Loc.T("bomEdit.finalProduct") *</label>
-                    <InputSelect @bind-Value="finalProductIdString" class="input mono">
-                        <option value="">@Loc.T("bomEdit.selectFinal")</option>
-                        @foreach (var p in productOptions.Where(p => p.Type == 0))
-                        {
-                            <option value="@p.Id">@($"{p.Name}")</option>
-                        }
-                    </InputSelect>
+                    <SearchableSelect TItem="ProductNameDto"
+                                      Items="finalProductOptions"
+                                      IdOf="IdOfProduct"
+                                      LabelOf="LabelProduct"
+                                      @bind-Value="finalProductId"
+                                      Placeholder="@Loc.T("bomEdit.selectFinal")"
+                                      EmptyText="@Loc.T("bomEdit.noProducts")" />
                 </div>
 
                 <div class="field field--wide section-divider">
@@ -50,13 +50,13 @@
                     @foreach (var item in items)
                     {
                         <div class="stock-row">
-                            <InputSelect @bind-Value="item.ComponentProductId" class="input mono stock-row__wh">
-                                <option value="">@Loc.T("bomEdit.selectComponent")</option>
-                                @foreach (var p in productOptions.Where(p => p.Type == 1))
-                                {
-                                    <option value="@p.Id">@($"{p.Name}")</option>
-                                }
-                            </InputSelect>
+                            <SearchableSelect TItem="ProductNameDto"
+                                              Items="componentOptions"
+                                              IdOf="IdOfProduct"
+                                              LabelOf="LabelProduct"
+                                              @bind-Value="item.ComponentProductId"
+                                              Placeholder="@Loc.T("bomEdit.selectComponent")"
+                                              EmptyText="@Loc.T("bomEdit.noProducts")" />
                             <InputNumber @bind-Value="item.Quantity" class="input mono" />
                             <button type="button" class="btn btn--danger btn--sm" @onclick="() => items.Remove(item)">X</button>
                         </div>
@@ -113,9 +113,10 @@
         ? AuthState.CurrentUser.Has("Manufacturing.Bom.Update")
         : AuthState.CurrentUser.Has("Manufacturing.Bom.Create");
     private string name = string.Empty;
-    private string finalProductIdString = string.Empty;
+    private Guid? finalProductId;
 
-    private List<ProductNameDto> productOptions = new();
+    private List<ProductNameDto> finalProductOptions = new();
+    private List<ProductNameDto> componentOptions = new();
     private List<BomRow> items = new();
     private List<BomListItemDto> savedItems = new();
     private readonly BomFormModel formModel = new();
@@ -123,7 +124,12 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        try { productOptions = (await Products.GetNamesAsync()) ?? new(); }
+        try
+        {
+            var products = (await Products.GetNamesAsync()) ?? new();
+            finalProductOptions = products.Where(p => p.Type == 0).ToList();
+            componentOptions = products.Where(p => p.Type == 1).ToList();
+        }
         catch (ApiException ex) { status.Error(ex.Message); }
 
         if (Id is not null && Id != Guid.Empty)
@@ -135,10 +141,10 @@
                 if (bom is not null)
                 {
                     name = bom.Name;
-                    finalProductIdString = bom.FinalProductId == Guid.Empty ? string.Empty : bom.FinalProductId.ToString();
+                    finalProductId = bom.FinalProductId == Guid.Empty ? null : bom.FinalProductId;
                     savedItems = bom.BOMListItemDtos;
                     foreach (var it in savedItems)
-                        items.Add(new BomRow { ComponentProductId = it.ComponentProductId.ToString(), Quantity = it.Quantity });
+                        items.Add(new BomRow { ComponentProductId = it.ComponentProductId, Quantity = it.Quantity });
                 }
             }
             catch (ApiException ex) { status.Error(ex.Message); }
@@ -149,6 +155,9 @@
     }
 
     private void AddItem() => items.Add(new BomRow());
+
+    private static Guid IdOfProduct(ProductNameDto p) => p.Id;
+    private static string LabelProduct(ProductNameDto p) => p.Name;
 
     private async Task Save()
     {
@@ -161,30 +170,25 @@
         try
         {
             if (string.IsNullOrWhiteSpace(name)) throw new ApiException(Loc.T("bomEdit.nameRequired"));
-            if (!Guid.TryParse(finalProductIdString, out var finalId)) throw new ApiException(Loc.T("bomEdit.finalRequired"));
+            if (finalProductId is null || finalProductId == Guid.Empty) throw new ApiException(Loc.T("bomEdit.finalRequired"));
 
             var components = new List<BomItemInput>();
             for (int i = 0; i < items.Count; i++)
             {
-                if (!Guid.TryParse(items[i].ComponentProductId, out var comp))
+                if (items[i].ComponentProductId is null)
                     throw new ApiException(Loc.T("bomEdit.componentRequired", i + 1));
                 if (items[i].Quantity <= 0)
                     throw new ApiException(Loc.T("bomEdit.qtyMustBePositive", i + 1));
-                components.Add(new BomItemInput { ComponentProductId = comp, Quantity = items[i].Quantity });
+                components.Add(new BomItemInput { ComponentProductId = items[i].ComponentProductId.Value, Quantity = items[i].Quantity });
             }
 
-            var req = new BomSaveRequest { Name = name, FinalProductId = finalId, BOMListItems = components };
+            var req = new BomSaveRequest { Name = name, FinalProductId = finalProductId.Value, BOMListItems = components };
 
             if (isEdit && Id is not null)
                 await Api.UpdateAsync(Id.Value, req);
             else
             {
                 var created = await Api.CreateAsync(req);
-                if (created is not null)
-                {
-                    Nav.NavigateTo($"/bom/{created.Id}");
-                    return;
-                }
             }
 
             status.Success(Loc.T("bomEdit.saved"));
@@ -201,7 +205,7 @@
 
     private sealed class BomRow
     {
-        public string ComponentProductId { get; set; } = string.Empty;
+        public Guid? ComponentProductId { get; set; }
         public decimal Quantity { get; set; }
     }
 }

@@ -21,7 +21,7 @@ namespace BrilliantSystem.Api.Controllers
     {
         public class AddOrderAcceptPayload
         {
-            public List<Application.Features.AddOrderRequests.Commands.AcceptAddOrderRequest.UpdateAddOrderItemDto>? Items { get; set; }
+            public List<UpdateAddOrderItemDto>? Items { get; set; }
             public bool ConfirmPriceChanges { get; set; }
         }
 

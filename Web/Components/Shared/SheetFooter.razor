@@ -1,0 +1,43 @@
+@* Shared footer of the sheet offer document (details + editor).
+   Replaces the old sheet-footer.png with real markup: CSS airmail
+   stripe, distributor logos strip, editable contact block. The whole
+   document is intentionally LTR even when the UI is Arabic. *@
+<div class="so-foot">
+    <div class="so-foot__stripe" aria-hidden="true">@for (var i = 0; i < 12; i++) { <span></span> }</div>
+    <img class="so-foot__partners" src="brand/sheet-partners.png"
+         alt="Brilliant Engineering — official distributors" draggable="false" />
+    <div class="so-foot__contact">
+        <div class="so-foot__col">
+            <div class="so-foot__row">
+                <svg class="so-foot__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="11" fill="#333f92" />
+                    <path d="M12 5.5a4.4 4.4 0 0 0-4.4 4.4c0 3.3 4.4 8.6 4.4 8.6s4.4-5.3 4.4-8.6A4.4 4.4 0 0 0 12 5.5zm0 6.2a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="#ffffff" />
+                </svg>
+                <span class="so-foot__text">Building 13, South El-Ahyaa District, opposite El-Wahat Road, 6th of October City, Giza, Egypt 12566</span>
+            </div>
+            <div class="so-foot__row">
+                <svg class="so-foot__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="11" fill="#333f92" />
+                    <path d="M9.5 5.2h5a1 1 0 0 1 1 1v11.6a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V6.2a1 1 0 0 1 1-1zm1.6 1a.5.5 0 0 0 0 1h1.8a.5.5 0 0 0 0-1zM12 17.9a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z" fill="#ffffff" />
+                </svg>
+                <span class="so-foot__text">(+2) 012 290 177 82&nbsp;&nbsp;-&nbsp;&nbsp;(+2) 012 846 281 11</span>
+            </div>
+        </div>
+        <div class="so-foot__col">
+            <div class="so-foot__row">
+                <svg class="so-foot__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="11" fill="#333f92" />
+                    <path d="M6 8.2c0-.7.5-1.2 1.2-1.2h9.6c.7 0 1.2.5 1.2 1.2v7.6c0 .7-.5 1.2-1.2 1.2H7.2A1.2 1.2 0 0 1 6 15.8zm1.7.3l4.3 3.4 4.3-3.4z" fill="#ffffff" />
+                </svg>
+                <span class="so-foot__text">
+                <span class="so-foot__line"><a href="mailto:Ayman.Gaber@brilliant-eng.com">Ayman.Gaber@brilliant-eng.com</a></span>
+                    <span class="so-foot__line"><a href="mailto:info@brilliant-eng.com">info@brilliant-eng.com</a></span>
+                </span>
+            </div>
+        </div>
+        <figure class="so-foot__qr">
+            <img src="brand/qr-products.png" alt="Scan for Brilliant Engineering products" draggable="false" />
+            <figcaption class="so-foot__qrcap">www.brilliant-eng.com</figcaption>
+        </figure>
+    </div>
+</div>

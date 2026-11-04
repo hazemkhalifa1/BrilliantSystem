@@ -13,6 +13,9 @@ public class DepartmentService(ApiClient api)
     public Task<DepartmentDto?> CreateAsync(string name, Guid? managerId = null, CancellationToken ct = default)
         => api.PostAsync<NameManagerRequest, DepartmentDto>("Department", new NameManagerRequest(name, managerId), ct);
 
+    public Task<List<DepartmentNameDto>?> GetNamesAsync(CancellationToken ct = default)
+        => api.GetAsync<List<DepartmentNameDto>>($"Department/Name", ct);
+
     public Task<bool?> UpdateAsync(Guid id, string name, Guid? managerId = null, CancellationToken ct = default)
         => api.PutAsync<NameManagerRequest, bool?>($"Department/{id}", new NameManagerRequest(name, managerId), ct);
 

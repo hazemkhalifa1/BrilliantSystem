@@ -12,6 +12,8 @@ namespace BrilliantSystem.Domain.Entities
         public decimal SellingPrice { get; set; }
         public string Description { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
+        public Guid CategoryId { get; set; }
+        public ProductCategory Category { get; set; } = null!;
         public Brand Brand { get; set; } = null!;
         public List<ProductWarehouse> ProductWarehouses { get; set; } = new List<ProductWarehouse>();
         public List<InventoryTransactions> Transactions { get; set; } = new List<InventoryTransactions>();

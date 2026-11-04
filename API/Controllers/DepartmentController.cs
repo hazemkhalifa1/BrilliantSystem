@@ -1,11 +1,13 @@
 ﻿using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Departments.Commands.CreateDepartment;
 using BrilliantSystem.Application.Features.Departments.Commands.DeleteDepartment;
 using BrilliantSystem.Application.Features.Departments.Commands.UpdateDepartment;
 using BrilliantSystem.Application.Features.Departments.Dtos;
 using BrilliantSystem.Application.Features.Departments.Queries.GetAllDepartment;
 using BrilliantSystem.Application.Features.Departments.Queries.GetDepartmentsById;
+using BrilliantSystem.Application.Features.Departments.Queries.GetDepartmentsNames;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -52,6 +54,16 @@ namespace BrilliantSystem.Api.Controllers
         {
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<DepartmentDto>.SuccessResult(result, "Department created."));
+        }
+
+        [HttpGet("Name")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetDepartmentsNames(
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetDepartmentsNamesQuery(), cancellationToken);
+            return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
         }
 
         [HttpPut("{id:guid}")]

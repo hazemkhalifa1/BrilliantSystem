@@ -10,6 +10,9 @@ public class HiringDocTypeService(ApiClient api)
     public Task<PagedDto<HiringDocTypeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
         => api.GetAsync<PagedDto<HiringDocTypeDto>>($"HiringDocTypes?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
+    public Task<List<HiringDocTypeNameDto>?> GetNamesAsync(CancellationToken ct = default)
+        => api.GetAsync<List<HiringDocTypeNameDto>>("HiringDocTypes/names", ct);
+
     public Task<HiringDocTypeDto?> CreateAsync(HiringDocTypeSaveRequest req, CancellationToken ct = default)
         => api.PostAsync<HiringDocTypeSaveRequest, HiringDocTypeDto>("HiringDocTypes", req, ct);
 

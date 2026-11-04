@@ -56,7 +56,7 @@ public class UsersController : BaseAPIController
     }
 
     [HttpGet("names")]
-    [Authorize(Policy = Permissions.Users.View)]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetUsersNames(CancellationToken cancellationToken)
     {

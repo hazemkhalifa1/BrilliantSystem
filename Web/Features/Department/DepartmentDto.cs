@@ -7,3 +7,9 @@ public class DepartmentDto
     public Guid? ManagerId { get; set; }
     public string ManagerName { get; set; } = string.Empty;
 }
+
+public class DepartmentNameDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; }
+}

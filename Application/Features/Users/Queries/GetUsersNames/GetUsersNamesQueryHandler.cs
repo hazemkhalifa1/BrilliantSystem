@@ -19,7 +19,7 @@ namespace BrilliantSystem.Application.Features.Users.Queries.GetUsersNames
 
         public async Task<List<ItemNameDto>> Handle(GetUsersNamesQuery request, CancellationToken cancellationToken)
         {
-            var users = await _userManager.Users.Select(u => new ItemNameDto
+            var users = await _userManager.Users.OrderBy(u => u.FullName).Select(u => new ItemNameDto
             {
                 Id = u.Id,
                 Name = u.FullName

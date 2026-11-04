@@ -26,7 +26,7 @@ public class ProductsController : BaseAPIController
     /// (0 = FinalProduct, 1 = SparePart) to narrow the list; omit it for all products.
     /// </summary>
     [HttpGet("names")]
-    [Authorize(Policy = Permissions.Products.View)]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<List<ProductNameDto>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<List<ProductNameDto>>>> GetNames(

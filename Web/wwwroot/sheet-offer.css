@@ -238,7 +238,103 @@
 .so-sign .account-picker > .input { text-align: center; font-weight: 700; }
 .so-sign .account-picker__list { text-align: start; }
 
-.so-foot { display: block; width: 100%; height: auto; }
+/* ---------- document footer (was one big PNG — now real markup) ---------- */
+
+.so-foot {
+    display: block;
+    padding: 14px 1% 12px;
+    color: #333f92;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/* airmail stripe: alternating red/navy slanted segments */
+.so-foot__stripe {
+    display: flex;
+    height: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.so-foot__stripe span {
+    flex: 1 1 0;
+    margin-right: 14px;
+    transform: skewX(-22deg);
+}
+
+.so-foot__stripe span:nth-child(odd) { background: #d7202c; }
+.so-foot__stripe span:nth-child(even) { background: #232e6e; }
+
+/* distributor logos strip (cropped out of the old sheet-footer.png) */
+.so-foot__partners {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.so-foot__contact {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr auto;
+    gap: 12px 30px;
+    padding-top: 12px;
+}
+
+.so-foot__col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.so-foot__row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.so-foot__icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+}
+
+.so-foot__text {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .01em;
+}
+
+.so-foot__line { display: block; }
+
+.so-foot__text a { color: inherit; text-decoration: none; }
+
+@media (max-width: 900px) {
+    .so-foot__contact { grid-template-columns: 1fr; }
+    .so-foot__qr { justify-self: start; }
+}
+
+/* products-page QR code in the footer corner */
+.so-foot__qr {
+    margin: 0;
+    align-self: center;
+}
+
+.so-foot__qr img {
+    display: block;
+    width: 88px;
+    height: auto;
+}
+
+.so-foot__qrcap {
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: #333f92;
+}
 
 /* ============================================================
    EDITOR MODE

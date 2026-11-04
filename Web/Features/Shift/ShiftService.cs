@@ -10,6 +10,9 @@ namespace BrilliantSystem.Web.Services
         public Task<ShiftDto?> CreateAsync(ShiftSaveRequest request, CancellationToken ct = default)
             => api.PostAsync<ShiftSaveRequest, ShiftDto>("Shift", request, ct);
 
+        public Task<List<ShiftName>?> GetShiftNamesAsync(CancellationToken ct = default)
+            => api.GetAsync<List<ShiftName>>("Shift/names", ct);
+
         public Task<ShiftDto?> UpdateAsync(Guid id, ShiftSaveRequest request, CancellationToken ct = default)
             => api.PutAsync<ShiftSaveRequest, ShiftDto>($"Shift/{id}", request, ct);
 

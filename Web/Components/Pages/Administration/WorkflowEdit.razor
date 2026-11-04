@@ -162,8 +162,8 @@
     private string name = string.Empty;
     private string requestType = string.Empty;
 
-    private List<DepartmentDto> departmentOptions = new();
-    private List<RoleDto> roleOptions = new();
+    private List<DepartmentNameDto> departmentOptions = new();
+    private List<RoleNamesDto> roleOptions = new();
     private List<UsersNamesDto> userOptions = new();
     private List<StepRow> steps = new();
     private readonly WorkflowFormModel formModel = new();
@@ -173,8 +173,8 @@
         if (!firstRender) return;
         try
         {
-            departmentOptions = (await Departments.GetAllAsync(pageSize: 500))?.Items ?? new();
-            roleOptions = await Roles.GetAllAsync() ?? new();
+            departmentOptions = (await Departments.GetNamesAsync()) ?? new();
+            roleOptions = await Roles.GetNamesAsync() ?? new();
             userOptions = (await Users.GetNamesAsync()) ?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }

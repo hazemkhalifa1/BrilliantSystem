@@ -467,9 +467,9 @@
     private string deptIdString = string.Empty;
     private string docTypeIdString = string.Empty;
     private string shiftIdString = string.Empty;
-    private List<DepartmentDto> deptOptions = new();
-    private List<HiringDocTypeDto> docTypeOptions = new();
-    private List<ShiftDto> shiftOptions = new();
+    private List<DepartmentNameDto> deptOptions = new();
+    private List<HiringDocTypeNameDto> docTypeOptions = new();
+    private List<ShiftName> shiftOptions = new();
 
     private void OpenEdit()
     {
@@ -631,9 +631,9 @@
 
         try
         {
-            deptOptions = (await Departments.GetAllAsync(pageSize: 200))?.Items ?? new();
-            docTypeOptions = (await DocTypes.GetAllAsync(pageSize: 200))?.Items ?? new();
-            shiftOptions = (await Shifts.GetAllAsync(pageSize: 200))?.Items ?? new();
+            deptOptions = (await Departments.GetNamesAsync()) ?? new();
+            docTypeOptions = (await DocTypes.GetNamesAsync()) ?? new();
+            shiftOptions = (await Shifts.GetShiftNamesAsync())?? new();
         }
         catch { }
 
@@ -645,8 +645,6 @@
         catch { }
 
         if (employee is not null) await LoadDocsAsync();
-
-        if (employee is not null) await LoadDailyAsync();
 
         loading = false;
         StateHasChanged();

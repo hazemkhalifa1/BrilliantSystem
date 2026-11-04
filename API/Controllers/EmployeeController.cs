@@ -37,7 +37,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("names")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<List<EmployeeNameDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<List<EmployeeNameDto>>>> GetNames(
             [FromQuery] string? departmentName = null,

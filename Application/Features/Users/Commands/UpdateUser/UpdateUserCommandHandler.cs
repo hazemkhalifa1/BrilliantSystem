@@ -1,10 +1,10 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.Users.Dtos;
-using BrilliantSystem.Application.Features.Users.Queries.GetUsers;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 namespace BrilliantSystem.Application.Features.Users.Commands.UpdateUser;
 
@@ -49,18 +49,36 @@ public sealed class UpdateUserCommandHandler : ICommandHandler<UpdateUserCommand
             throw new ConflictException("You cannot remove the Admin role from your own account.");
         }
 
-        var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(request.EmployeeId, cancellationToken);
-        if (employee is null)
+        var employees = await _unitOfWork.Repository<Employee>().Query(e => (e.Id == request.EmployeeId) || e.Id == user.EmployeeId).ToListAsync(cancellationToken);
+
+        var oldEmployee = employees.FirstOrDefault(e => e.Id == user.EmployeeId);
+        if (oldEmployee is null)
+        {
+            throw new NotFoundException(nameof(Employee), user.Id);
+        }
+        oldEmployee.ApplicationUserId = null;
+
+        var newEmployee = employees.FirstOrDefault(e => e.Id == request.EmployeeId);
+        if (newEmployee is null)
         {
             throw new NotFoundException(nameof(Employee), request.EmployeeId);
         }
-        user.EmployeeId = employee.Id;
-        employee.ApplicationUserId = user.Id;
+        if (String.IsNullOrEmpty(newEmployee.Email))
+        {
+            var EmailValidation = new ValidationError
+            {
+                PropertyName = "Employee Email",
+                ErrorMessage = $"{newEmployee.Name} Dosen't Have Email"
+            };
+            throw new ApiValidationExceptionResponse(HttpStatusCode.BadRequest, new List<ValidationError> { EmailValidation });
+        }
 
-
-        user.FullName = employee.Name.Trim();
-        user.PhoneNumber = employee.PersonalPhoneNumber?.Trim();
+        user.EmployeeId = newEmployee.Id;
+        newEmployee.ApplicationUserId = user.Id;
+        user.FullName = newEmployee.Name.Trim();
+        user.PhoneNumber = newEmployee.PersonalPhoneNumber?.Trim();
         user.IsActive = request.IsActive;
+        user.Email = newEmployee.Email;
 
         var updateResult = await _userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)

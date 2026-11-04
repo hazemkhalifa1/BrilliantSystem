@@ -1,11 +1,13 @@
 ﻿using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Shifts.Commands.CreateShift;
 using BrilliantSystem.Application.Features.Shifts.Commands.DeleteShift;
 using BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift;
 using BrilliantSystem.Application.Features.Shifts.Dtos;
 using BrilliantSystem.Application.Features.Shifts.Queries.GetAllShift;
 using BrilliantSystem.Application.Features.Shifts.Queries.GetShiftsById;
+using BrilliantSystem.Application.Features.Shifts.Queries.GetShitsNames;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -52,6 +54,16 @@ namespace BrilliantSystem.Api.Controllers
         {
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<ShiftDto>.SuccessResult(result, "Shift created."));
+        }
+
+        [HttpGet("names")]
+        [Authorize(Policy = Permissions.Shifts.View)]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<ItemNameDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<IEnumerable<ItemNameDto>>>> GetShiftNames(
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetShitsNamesQuery(), cancellationToken);
+            return Ok(ApiResponse<IEnumerable<ItemNameDto>>.SuccessResult(result));
         }
 
         [HttpPut("{id:guid}")]

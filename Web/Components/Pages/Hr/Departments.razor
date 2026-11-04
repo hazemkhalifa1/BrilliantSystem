@@ -51,7 +51,7 @@
                                     <option value="">@Loc.T("departments.none")</option>
                                     @foreach (var e in departmentEmployees)
                                     {
-                                        <option value="@e.Id">@e.Name (@e.EmployeeCode)</option>
+                                        <option value="@e.Id">@e.Name</option>
                                     }
                                 </InputSelect>
                             </div>
@@ -117,7 +117,7 @@
     private bool isEdit;
     private string managerIdString = "";
 
-    private List<EmployeeDto> departmentEmployees = new();
+    private List<EmployeeNameDto> departmentEmployees = new();
     private List<EmployeeNameDto> employeeNames = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -133,8 +133,6 @@
         {
             var result = await Api.GetAllAsync(pageSize: 200);
             items = result?.Items ?? new();
-
-            var employeeNames = await EmployeeApi.GetNamesAsync();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
@@ -160,8 +158,7 @@
 
         try
         {
-            var result = await EmployeeApi.GetByDepartmentAsync(d.Id);
-            departmentEmployees = result?.Items ?? new();
+            departmentEmployees = await EmployeeApi.GetNamesAsync(d.Name) ?? new();
         }
         catch { departmentEmployees = new(); }
 

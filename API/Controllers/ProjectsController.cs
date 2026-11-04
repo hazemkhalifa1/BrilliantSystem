@@ -1,6 +1,5 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Projects.Commands;
 using BrilliantSystem.Application.Features.Projects.Dtos;
 using BrilliantSystem.Application.Features.Projects.Queries;
@@ -30,7 +29,7 @@ public class ProjectsController : BaseAPIController
     }
 
     [HttpGet("names")]
-    [Authorize(Policy = Permissions.Projects.View)]
+    [Authorize]
     [ProducesResponseType(typeof(ApiResponse<List<ProjectNameDto>>), StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<List<ProjectNameDto>>>> GetNames(CancellationToken cancellationToken)
     {

@@ -1,11 +1,12 @@
 using BrilliantSystem.Api.Common;
-using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Roles.Commands.CreateRole;
 using BrilliantSystem.Application.Features.Roles.Commands.DeleteRole;
 using BrilliantSystem.Application.Features.Roles.Commands.UpdateRole;
 using BrilliantSystem.Application.Features.Roles.Dtos;
 using BrilliantSystem.Application.Features.Roles.Queries.GetRoleById;
 using BrilliantSystem.Application.Features.Roles.Queries.GetRoles;
+using BrilliantSystem.Application.Features.Roles.Queries.GetRolesNames;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -24,6 +25,15 @@ public class RolesController : BaseAPIController
     {
         var result = await Mediator.Send(new GetRolesQuery { Search = search }, cancellationToken);
         return Ok(ApiResponse<List<RoleDto>>.SuccessResult(result));
+    }
+
+    [HttpGet("names")]
+    [Authorize]
+    [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetRolesNames(CancellationToken cancellationToken)
+    {
+        var result = await Mediator.Send(new GetRolesNamesQuery(), cancellationToken);
+        return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
     }
 
     [HttpGet("{id:guid}")]

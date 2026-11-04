@@ -13,6 +13,9 @@ public class RoleService(ApiClient api)
     public Task<RoleDetailsDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<RoleDetailsDto>($"Roles/{id}", ct);
 
+    public Task<List<RoleNamesDto>?> GetNamesAsync(CancellationToken ct = default)
+        => api.GetAsync<List<RoleNamesDto>>("Roles/names", ct);
+
     public Task<bool> CreateAsync(RoleSaveRequest req, CancellationToken ct = default)
         => api.PostAsync<RoleSaveRequest, bool>("Roles", req, ct);
 
