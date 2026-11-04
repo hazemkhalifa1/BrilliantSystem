@@ -98,6 +98,7 @@ builder.Services.AddTransient<AuthApiService>(sp =>
 // ---- Module services ----
 builder.Services.AddScoped<BrandService>();
 builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<ProductCategoryService>();
 builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddScoped<StockService>();
 builder.Services.AddScoped<AddOrderService>();

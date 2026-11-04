@@ -48,6 +48,7 @@ public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Pa
             "internalcode" => desc ? query.OrderByDescending(p => p.InternalCode) : query.OrderBy(p => p.InternalCode),
             "externalcode" => desc ? query.OrderByDescending(p => p.ExternalCode) : query.OrderBy(p => p.ExternalCode),
             "brand" => desc ? query.OrderByDescending(p => p.Brand.Name) : query.OrderBy(p => p.Brand.Name),
+            "category" => desc ? query.OrderByDescending(p => p.Category.Name) : query.OrderBy(p => p.Category.Name),
             "type" => desc ? query.OrderByDescending(p => p.ProductType) : query.OrderBy(p => p.ProductType),
             "purchaseprice" => desc ? query.OrderByDescending(p => p.PurchasePrice) : query.OrderBy(p => p.PurchasePrice),
             "sellingprice" => desc ? query.OrderByDescending(p => p.SellingPrice) : query.OrderBy(p => p.SellingPrice),

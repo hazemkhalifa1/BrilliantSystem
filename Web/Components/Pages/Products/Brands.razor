@@ -3,6 +3,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject BrandService Api
+@inject ProductCategoryService Categories
 
 <PageTitle>@Loc.T("brands.title") // Brilliant System</PageTitle>
 
@@ -34,6 +35,7 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("brands.editTitle") : @Loc.T("brands.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />
@@ -47,6 +49,46 @@
                             <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("brands.cancel")</button>
                         </div>
                     </EditForm>
+
+                    @if (CanUpdate)
+                    {
+                        <div class="field field--wide brand-cats">
+                            <label class="label">@Loc.T("brands.categories")</label>
+
+                            @if (isEdit)
+                            {
+                                if (editCategories.Count == 0)
+                                {
+                                    <p class="mono muted">@Loc.T("brands.noCategories")</p>
+                                }
+                                @foreach (var c in editCategories)
+                                {
+                                    <div class="stock-row">
+                                        <span class="mono">@c.Name</span>
+                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategory(c)">@Loc.T("brands.del")</button>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="mono muted">@Loc.T("brands.categoriesPending")</p>
+                            }
+
+                            @foreach (var name in pendingCategories)
+                            {
+                                <div class="stock-row">
+                                    <span class="mono">@name</span>
+                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePending(name)">@Loc.T("brands.del")</button>
+                                </div>
+                            }
+
+                            <div class="stock-row">
+                                <input class="input mono" placeholder="@Loc.T("brands.categoryPlaceholder")"
+                                       value="@newCategoryName" @oninput="OnCategoryNameInput" />
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">@Loc.T("brands.addCategory")</button>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -100,6 +142,13 @@
     private BrandForm? editing;
     private bool isEdit;
 
+    // Categories managed inline from the brand: in edit mode they hit the API
+    // immediately (the brand already exists); in create mode they accumulate
+    // as pending names and are created right after the brand is saved.
+    private List<ProductCategoryDto> editCategories = new();
+    private List<string> pendingCategories = new();
+    private string newCategoryName = string.Empty;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
@@ -114,9 +163,26 @@
         finally { loading = false; StateHasChanged(); }
     }
 
-    private void OpenCreate() { if (!CanCreate) return; isEdit = false; editing = new BrandForm(); }
+    private void OpenCreate() { if (!CanCreate) return; isEdit = false; pendingCategories = new(); ResetCategoryInput(); editing = new BrandForm(); }
     private void CloseEditor() => editing = null;
-    private void OpenEdit(BrandDto b) { if (!CanUpdate) return; isEdit = true; editing = new BrandForm { Id = b.Id, Name = b.Name }; }
+
+    private void OpenEdit(BrandDto b)
+    {
+        if (!CanUpdate) return;
+        isEdit = true;
+        editCategories = new();
+        pendingCategories = new();
+        ResetCategoryInput();
+        editing = new BrandForm { Id = b.Id, Name = b.Name };
+        _ = LoadBrandCategories(b.Id);
+    }
+
+    private async Task LoadBrandCategories(Guid brandId)
+    {
+        try { editCategories = (await Categories.GetAllAsync(brandId: brandId, pageSize: 200))?.Items ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        StateHasChanged();
+    }
 
     private async Task Save()
     {
@@ -124,12 +190,68 @@
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
-            else await Api.CreateAsync(editing.Name);
+            else
+            {
+                await Api.CreateAsync(editing.Name);
+
+                // Find the just-created brand and materialize the pending categories.
+                if (pendingCategories.Count > 0)
+                {
+                    var created = (await Api.GetAllAsync(search: editing.Name, pageSize: 200))
+                        ?.Items?.FirstOrDefault(b => string.Equals(b.Name, editing.Name, StringComparison.OrdinalIgnoreCase));
+                    if (created is not null)
+                        foreach (var n in pendingCategories)
+                            await Categories.CreateAsync(n, created.Id);
+                }
+                pendingCategories = new();
+            }
             status.Success(isEdit ? Loc.T("brands.updated") : Loc.T("brands.created"));
             editing = null;
             await Load();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private async Task AddCategory()
+    {
+        var name = newCategoryName.Trim();
+        if (name.Length == 0) return;
+
+        if (isEdit)
+        {
+            if (editing is null) return;
+            if (editCategories.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            {
+                status.Error(Loc.T("products.categoryDuplicate"));
+                return;
+            }
+
+            try
+            {
+                await Categories.CreateAsync(name, editing.Id);
+                status.Success(Loc.T("brands.categoryCreated"));
+                newCategoryName = string.Empty;
+                await LoadBrandCategories(editing.Id);
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }
+        else
+        {
+            if (pendingCategories.Any(c => c.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            {
+                status.Error(Loc.T("products.categoryDuplicate"));
+                return;
+            }
+            pendingCategories.Add(name);
+            newCategoryName = string.Empty;
+            StateHasChanged();
+        }
+    }
+
+    private void RemovePending(string name)
+    {
+        pendingCategories.Remove(name);
+        StateHasChanged();
     }
 
     private Task AskDelete(BrandDto b)
@@ -141,6 +263,25 @@
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
     }
+
+    private Task AskDeleteCategory(ProductCategoryDto c)
+    {
+        if (editing is null) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("brands.deleteCategoryTitle"), Loc.T("brands.deleteCategoryConfirm", c.Name), async () =>
+        {
+            try
+            {
+                await Categories.DeleteAsync(c.Id);
+                status.Success(Loc.T("brands.categoryDeleted"));
+                await LoadBrandCategories(editing.Id);
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
+
+    private void OnCategoryNameInput(ChangeEventArgs e) => newCategoryName = e.Value?.ToString() ?? string.Empty;
+
+    private void ResetCategoryInput() => newCategoryName = string.Empty;
 
     private sealed class BrandForm
     {
@@ -155,4 +296,3 @@
     private bool CanDelete => Easy("Inventory.Brands.Delete");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 }
-

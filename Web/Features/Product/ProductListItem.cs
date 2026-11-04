@@ -11,6 +11,8 @@ public class ProductListItem
     public decimal SellingPrice { get; set; }
     public string BrandName { get; set; } = string.Empty;
     public Guid BrandId { get; set; }
+    public Guid? CategoryId { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
     public string ProductType { get; set; } = string.Empty;
     public decimal Stock { get; set; }
 }

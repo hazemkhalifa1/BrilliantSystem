@@ -26,6 +26,20 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.DeleteBrand
                 throw new Exception($"Brand with Id {request.Id} not found.");
             }
 
+            // Categories of this brand are cascade-deleted; the category→product FK is
+            // NO ACTION in the DB, so a category that still owns products would abort
+            // the whole delete. Surface it as a clear conflict instead.
+            var blockingCategory = await _unitOfWork.Repository<ProductCategory>().Query()
+                .Where(c => c.BrandId == request.Id && c.Products.Any())
+                .OrderBy(c => c.Name)
+                .Select(c => c.Name)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (blockingCategory != null)
+            {
+                throw new Exception($"Brand '{brand.Name}' cannot be deleted: category '{blockingCategory}' still has products.");
+            }
+
             _unitOfWork.Repository<Brand>().Delete(brand);
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
             return result > 0;

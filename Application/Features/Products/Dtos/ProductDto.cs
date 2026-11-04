@@ -15,6 +15,8 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
         public decimal SellingPrice { get; set; }
         public string BrandName { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
+        public Guid? CategoryId { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
         public decimal Stock { get; set; }
 
 
@@ -28,6 +30,8 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                 InternalCode = p.InternalCode,
                 BrandName = p.Brand != null ? p.Brand.Name : string.Empty,
                 BrandId = p.BrandId,
+                CategoryId = p.CategoryId,
+                CategoryName = p.Category != null ? p.Category.Name : string.Empty,
                 ProductType = p.ProductType.ToString(),
                 PurchasePrice = p.PurchasePrice,
                 SellingPrice = p.SellingPrice,
@@ -45,6 +49,8 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                 InternalCode = product.InternalCode,
                 BrandName = product.Brand != null ? product.Brand.Name : string.Empty,
                 BrandId = product.BrandId,
+                CategoryId = product.CategoryId,
+                CategoryName = product.Category != null ? product.Category.Name : string.Empty,
                 ProductType = product.ProductType.ToString(),
                 PurchasePrice = product.PurchasePrice,
                 SellingPrice = product.SellingPrice,

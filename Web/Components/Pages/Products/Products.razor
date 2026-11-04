@@ -5,6 +5,7 @@
 @inject ProductService Api
 @inject StockService StockApi
 @inject BrandService Brands
+@inject ProductCategoryService Categories
 @inject WarehouseService Warehouses
 @inject IJSRuntime JS
 
@@ -38,227 +39,260 @@
     }
     else
     {
-    @if (editing is not null)
-    {
-        <div class="modal-backdrop">
-            <div class="modal modal--wide" @onclick:stopPropagation="true">
-                <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? @Loc.T("products.editTitle") : @Loc.T("products.newTitle"))</span>
-                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
-                </div>
-                <StatusBar @ref="status" />
-                <div class="modal__body">
-                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                        <DataAnnotationsValidator />
-                        <div class="field">
-                            <label class="label">@Loc.T("products.name") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" />
-                            <ValidationMessage For="() => editing.Name" class="field__error" />
-                        </div>
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("products.description")</label>
-                            <InputTextArea @bind-Value="editing.Description" class="input" rows="3"
-                                           placeholder="@Loc.T("products.descriptionPlaceholder")" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("products.brand") *</label>
-                            <InputSelect @bind-Value="editing.BrandId" class="input mono">
-                                <option value="">@Loc.T("products.selectBrand")</option>
-                                @foreach (var b in brandOptions)
-                                {
-                                    <option value="@b.Id">@b.Name</option>
-                                }
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("products.externalCode")</label>
-                            <InputText @bind-Value="editing.ExternalCode" class="input mono" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("products.internalCode")</label>
-                            <InputText @bind-Value="editing.InternalCode" class="input mono" />
-                        </div>
-                        @if (CanViewPrice)
-                        {
+        @if (editing is not null)
+        {
+            <div class="modal-backdrop">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? @Loc.T("products.editTitle") : @Loc.T("products.newTitle"))</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <StatusBar @ref="status" />
+                    <div class="modal__body">
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
                             <div class="field">
-                                <label class="label">@Loc.T("products.purchasePrice")</label>
-                                <InputNumber @bind-Value="editing.PurchasePrice" class="input mono" />
+                                <label class="label">@Loc.T("products.name") *</label>
+                                <InputText @bind-Value="editing.Name" class="input" />
+                                <ValidationMessage For="() => editing.Name" class="field__error" />
+                            </div>
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("products.description")</label>
+                                <InputTextArea @bind-Value="editing.Description" class="input" rows="3"
+                                               placeholder="@Loc.T("products.descriptionPlaceholder")" />
                             </div>
                             <div class="field">
-                                <label class="label">@Loc.T("products.sellingPrice") *</label>
-                                <InputNumber @bind-Value="editing.SellingPrice" class="input mono" />
+                                <label class="label">@Loc.T("products.brand") *</label>
+                                <select class="input mono" value="@editing.BrandId" @onchange="OnFormBrandChanged">
+                                    <option value="">@Loc.T("products.selectBrand")</option>
+                                    @foreach (var b in brandOptions)
+                                    {
+                                        <option value="@b.Id">@b.Name</option>
+                                    }
+                                </select>
                             </div>
-                        }
-                        <div class="field">
-                            <label class="label">@Loc.T("products.type") *</label>
-                            <InputSelect @bind-Value="editing.ProductType" class="input mono">
-                                <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
-                                <option value="SparePart">@Loc.T("products.sparePart")</option>
-                            </InputSelect>
-                        </div>
-
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("products.initialStock")</label>
-                            @if (editing.StockRows.Count == 0)
+                            @if (formCategoryOptions is not null)
                             {
-                                <p class="mono muted">@Loc.T("products.noStockRows")</p>
-                            }
-                            @foreach (var row in editing.StockRows)
-                            {
-                                <div class="stock-row">
-                                    <InputSelect @bind-Value="row.WarehouseId" class="input mono stock-row__wh">
-                                        <option value="">@Loc.T("products.selectWarehouse")</option>
-                                        @foreach (var w in warehouseOptions)
+                                <div class="field">
+                                    <label class="label">@Loc.T("products.category")</label>
+                                    <select class="input mono" value="@editing.CategoryIdString" @onchange="OnFormCategoryChanged"
+                                            disabled="@(editing is null || editing.BrandId == Guid.Empty)">
+                                        <option value="">@Loc.T("products.selectCategory")</option>
+                                        @foreach (var c in formCategoryOptions)
                                         {
-                                            <option value="@w.Id">@w.Name</option>
+                                            <option value="@c.Id">@c.Name</option>
                                         }
-                                    </InputSelect>
-                                    <InputNumber @bind-Value="row.Stock" class="input mono" />
-                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.StockRows.Remove(row)">X</button>
+                                    </select>
                                 </div>
                             }
-                            <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">@Loc.T("products.addStockRow")</button>
-                        </div>
-
-                        <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">@Loc.T("products.save")</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("products.cancel")</button>
-                        </div>
-                    </EditForm>
-                </div>
-            </div>
-        </div>
-    }
-
-    <section class="panel">
-        <div class="panel__head panel__head--filters">
-            <span class="mono">
-                @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
-            </span>
-            <div class="toolbar toolbar--filters">
-                <select class="input input--sm mono filter-select" value="@typeFilter" @onchange="OnTypeChanged"
-                        aria-label='@Loc.T("products.filterType")'>
-                    <option value="">@Loc.T("products.allTypes")</option>
-                    <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
-                    <option value="SparePart">@Loc.T("products.sparePart")</option>
-                </select>
-                <select class="input input--sm mono filter-select filter-select--brand" value="@brandFilter" @onchange="OnBrandChanged"
-                        aria-label='@Loc.T("products.filterBrand")'>
-                    <option value="">@Loc.T("products.allBrands")</option>
-                    @foreach (var b in brandOptions)
-                    {
-                        <option value="@b.Id">@b.Name</option>
-                    }
-                </select>
-                <span class="toolbar__label mono">@Loc.T("products.perPage")</span>
-                <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged"
-                        aria-label='@Loc.T("products.perPage")'>
-                    @foreach (var size in PageSizes)
-                    {
-                        <option value="@size">@size</option>
-                    }
-                </select>
-                <div class="searchbox">
-                    <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
-                           @oninput="OnSearchInput" />
-                </div>
-                @if (hasFilters)
-                {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
-                }
-            </div>
-        </div>
-
-        @if (loading)
-        {
-            <div class="empty mono">@Loc.T("products.loading")</div>
-        }
-        else if (items.Count == 0)
-        {
-            <div class="empty mono">@(hasFilters ? Loc.T("products.noMatch") : Loc.T("products.noProducts"))</div>
-        }
-        else
-        {
-            <div class="table-wrap"><table class="table table--center table--sortable">
-                <thead>
-                    <tr>
-                        <th aria-sort='@AriaSort("name")'>
-                            <button type="button" class='th-sort @SortClass("name")' @onclick='() => ToggleSort("name")'
-                                    title='@Loc.T("products.sortBy", Loc.T("products.thName"))'>
-                                <span>@Loc.T("products.thName")</span><span class='th-sort__mark @SortMark("name")'></span>
-                            </button>
-                        </th>
-                        <th aria-sort='@AriaSort("internalcode")'>
-                            <button type="button" class='th-sort @SortClass("internalcode")' @onclick='() => ToggleSort("internalcode")'
-                                    title='@Loc.T("products.sortBy", Loc.T("products.thInternalCode"))'>
-                                <span>@Loc.T("products.thInternalCode")</span><span class='th-sort__mark @SortMark("internalcode")'></span>
-                            </button>
-                        </th>
-                        <th aria-sort='@AriaSort("brand")'>
-                            <button type="button" class='th-sort @SortClass("brand")' @onclick='() => ToggleSort("brand")'
-                                    title='@Loc.T("products.sortBy", Loc.T("products.thBrand"))'>
-                                <span>@Loc.T("products.thBrand")</span><span class='th-sort__mark @SortMark("brand")'></span>
-                            </button>
-                        </th>
-                        <th aria-sort='@AriaSort("type")'>
-                            <button type="button" class='th-sort @SortClass("type")' @onclick='() => ToggleSort("type")'
-                                    title='@Loc.T("products.sortBy", Loc.T("products.thType"))'>
-                                <span>@Loc.T("products.thType")</span><span class='th-sort__mark @SortMark("type")'></span>
-                            </button>
-                        </th>
-                        @if (CanViewPrice)
-                        {
-                            <th aria-sort='@AriaSort("purchaseprice")'>
-                                <button type="button" class='th-sort @SortClass("purchaseprice")' @onclick='() => ToggleSort("purchaseprice")'
-                                        title='@Loc.T("products.sortBy", Loc.T("products.thPurchasePrice"))'>
-                                    <span>@Loc.T("products.thPurchasePrice")</span><span class='th-sort__mark @SortMark("purchaseprice")'></span>
-                                </button>
-                            </th>
-                            <th aria-sort='@AriaSort("sellingprice")'>
-                                <button type="button" class='th-sort @SortClass("sellingprice")' @onclick='() => ToggleSort("sellingprice")'
-                                        title='@Loc.T("products.sortBy", Loc.T("products.thSellingPrice"))'>
-                                    <span>@Loc.T("products.thSellingPrice")</span><span class='th-sort__mark @SortMark("sellingprice")'></span>
-                                </button>
-                            </th>
-                        }
-                        <th aria-sort='@AriaSort("stock")'>
-                            <button type="button" class='th-sort @SortClass("stock")' @onclick='() => ToggleSort("stock")'
-                                    title='@Loc.T("products.sortBy", Loc.T("products.thStock"))'>
-                                <span>@Loc.T("products.thStock")</span><span class='th-sort__mark @SortMark("stock")'></span>
-                            </button>
-                        </th>
-                        @if(CanUpdate||CanDelete){<th>@Loc.T("products.thActions")</th>}
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var p in items)
-                    {
-                        <tr>
-                            <td><NavLink href="@($"products/{p.Id}")" class="link">@p.Name</NavLink></td>
-                            <td class="mono">@p.InternalCode</td>
-                            <td>@p.BrandName</td>
-                            <td><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
+                            <div class="field">
+                                <label class="label">@Loc.T("products.externalCode")</label>
+                                <InputText @bind-Value="editing.ExternalCode" class="input mono" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("products.internalCode")</label>
+                                <InputText @bind-Value="editing.InternalCode" class="input mono" />
+                            </div>
                             @if (CanViewPrice)
                             {
-                                <td class="mono">@p.PurchasePrice.ToString("N2")</td>
-                                <td class="mono">@p.SellingPrice.ToString("N2")</td>
+                                <div class="field">
+                                    <label class="label">@Loc.T("products.purchasePrice")</label>
+                                    <InputNumber @bind-Value="editing.PurchasePrice" class="input mono" />
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("products.sellingPrice") *</label>
+                                    <InputNumber @bind-Value="editing.SellingPrice" class="input mono" />
+                                </div>
                             }
-                            <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
-                            @if(CanUpdate||CanDelete){
-                            <td class="actions">
-                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)">@Loc.T("products.edit")</button>}
-                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)">@Loc.T("products.del")</button>}
-                            </td>
-                            }
-                        </tr>
-                    }
-                </tbody>
-            </table></div>
+                            <div class="field">
+                                <label class="label">@Loc.T("products.type") *</label>
+                                <InputSelect @bind-Value="editing.ProductType" class="input mono">
+                                    <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
+                                    <option value="SparePart">@Loc.T("products.sparePart")</option>
+                                </InputSelect>
+                            </div>
 
-            <Pager Page="page" PageSize="pageSize" TotalCount="total" TotalPages="totalPages"
-                   OnPageChanged="GoToPage" />
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("products.initialStock")</label>
+                                @if (editing.StockRows.Count == 0)
+                                {
+                                    <p class="mono muted">@Loc.T("products.noStockRows")</p>
+                                }
+                                @foreach (var row in editing.StockRows)
+                                {
+                                    <div class="stock-row">
+                                        <InputSelect @bind-Value="row.WarehouseId" class="input mono stock-row__wh">
+                                            <option value="">@Loc.T("products.selectWarehouse")</option>
+                                            @foreach (var w in warehouseOptions)
+                                            {
+                                                <option value="@w.Id">@w.Name</option>
+                                            }
+                                        </InputSelect>
+                                        <InputNumber @bind-Value="row.Stock" class="input mono" />
+                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.StockRows.Remove(row)">X</button>
+                                    </div>
+                                }
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">@Loc.T("products.addStockRow")</button>
+                            </div>
+
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("products.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("products.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
         }
-    </section>
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">
+                    @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
+                </span>
+                <div class="toolbar toolbar--filters">
+                    <select class="input input--sm mono filter-select" value="@typeFilter" @onchange="OnTypeChanged"
+                            aria-label='@Loc.T("products.filterType")'>
+                        <option value="">@Loc.T("products.allTypes")</option>
+                        <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
+                        <option value="SparePart">@Loc.T("products.sparePart")</option>
+                    </select>
+                    <select class="input input--sm mono filter-select filter-select--brand" value="@brandFilter" @onchange="OnBrandChanged"
+                            aria-label='@Loc.T("products.filterBrand")'>
+                        <option value="">@Loc.T("products.allBrands")</option>
+                        @foreach (var b in brandOptions)
+                        {
+                            <option value="@b.Id">@b.Name</option>
+                        }
+                    </select>
+                    <span class="toolbar__label mono">@Loc.T("products.perPage")</span>
+                    <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged"
+                            aria-label='@Loc.T("products.perPage")'>
+                        @foreach (var size in PageSizes)
+                        {
+                            <option value="@size">@size</option>
+                        }
+                    </select>
+                    <div class="searchbox">
+                        <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
+                               @oninput="OnSearchInput" />
+                    </div>
+                    @if (hasFilters)
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
+                    }
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <div class="empty mono">@Loc.T("products.loading")</div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@(hasFilters ? Loc.T("products.noMatch") : Loc.T("products.noProducts"))</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center table--sortable">
+                        <thead>
+                            <tr>
+                                <th aria-sort='@AriaSort("name")'>
+                                    <button type="button" class='th-sort @SortClass("name")' @onclick='() => ToggleSort("name")'
+                                            title='@Loc.T("products.sortBy", Loc.T("products.thName"))'>
+                                        <span>@Loc.T("products.thName")</span><span class='th-sort__mark @SortMark("name")'></span>
+                                    </button>
+                                </th>
+                                <th aria-sort='@AriaSort("internalcode")'>
+                                    <button type="button" class='th-sort @SortClass("internalcode")' @onclick='() => ToggleSort("internalcode")'
+                                            title='@Loc.T("products.sortBy", Loc.T("products.thInternalCode"))'>
+                                        <span>@Loc.T("products.thInternalCode")</span><span class='th-sort__mark @SortMark("internalcode")'></span>
+                                    </button>
+                                </th>
+                                <th aria-sort='@AriaSort("brand")'>
+                                    <button type="button" class='th-sort @SortClass("brand")' @onclick='() => ToggleSort("brand")'
+                                            title='@Loc.T("products.sortBy", Loc.T("products.thBrand"))'>
+                                        <span>@Loc.T("products.thBrand")</span><span class='th-sort__mark @SortMark("brand")'></span>
+                                    </button>
+                                </th>
+                                <th aria-sort='@AriaSort("category")'>
+                                    <button type="button" class='th-sort @SortClass("category")' @onclick='() => ToggleSort("category")'
+                                            title='@Loc.T("products.sortBy", Loc.T("products.thCategory"))'>
+                                        <span>@Loc.T("products.thCategory")</span><span class='th-sort__mark @SortMark("category")'></span>
+                                    </button>
+                                </th>
+                                <th aria-sort='@AriaSort("type")'>
+                                    <button type="button" class='th-sort @SortClass("type")' @onclick='() => ToggleSort("type")'
+                                            title='@Loc.T("products.sortBy", Loc.T("products.thType"))'>
+                                        <span>@Loc.T("products.thType")</span><span class='th-sort__mark @SortMark("type")'></span>
+                                    </button>
+                                </th>
+                                @if (CanViewPrice)
+                                {
+                                    <th aria-sort='@AriaSort("purchaseprice")'>
+                                        <button type="button" class='th-sort @SortClass("purchaseprice")' @onclick='() => ToggleSort("purchaseprice")'
+                                                title='@Loc.T("products.sortBy", Loc.T("products.thPurchasePrice"))'>
+                                            <span>@Loc.T("products.thPurchasePrice")</span><span class='th-sort__mark @SortMark("purchaseprice")'></span>
+                                        </button>
+                                    </th>
+                                    <th aria-sort='@AriaSort("sellingprice")'>
+                                        <button type="button" class='th-sort @SortClass("sellingprice")' @onclick='() => ToggleSort("sellingprice")'
+                                                title='@Loc.T("products.sortBy", Loc.T("products.thSellingPrice"))'>
+                                            <span>@Loc.T("products.thSellingPrice")</span><span class='th-sort__mark @SortMark("sellingprice")'></span>
+                                        </button>
+                                    </th>
+                                }
+                                <th aria-sort='@AriaSort("stock")'>
+                                    <button type="button" class='th-sort @SortClass("stock")' @onclick='() => ToggleSort("stock")'
+                                            title='@Loc.T("products.sortBy", Loc.T("products.thStock"))'>
+                                        <span>@Loc.T("products.thStock")</span><span class='th-sort__mark @SortMark("stock")'></span>
+                                    </button>
+                                </th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th>@Loc.T("products.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in items)
+                            {
+                                <tr>
+                                    <td><NavLink href="@($"products/{p.Id}")" class="link">@p.Name</NavLink></td>
+                                    <td class="mono">@p.InternalCode</td>
+                                    <td>@p.BrandName</td>
+                                    <td>@(string.IsNullOrWhiteSpace(p.CategoryName) ? "—" : p.CategoryName)</td>
+                                    <td><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
+                                    @if (CanViewPrice)
+                                    {
+                                        <td class="mono">@p.PurchasePrice.ToString("N2")</td>
+                                        <td class="mono">@p.SellingPrice.ToString("N2")</td>
+                                    }
+                                    <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td class="actions">
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(p)">@Loc.T("products.edit")</button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(p)">@Loc.T("products.del")</button>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <Pager Page="page" PageSize="pageSize" TotalCount="total" TotalPages="totalPages"
+                       OnPageChanged="GoToPage" />
+            }
+        </section>
     }
 </div>
 
@@ -296,6 +330,27 @@
 
     private ProductForm? editing;
     private bool isEdit;
+    private List<ProductCategoryName> formCategoryOptions = new();
+
+    private async Task<List<ProductCategoryName>> LoadCategoryOptions(Guid brandId)
+    {
+        if (brandId == Guid.Empty) return new();
+        return await Categories.GetNamesAsync(brandId) ?? new();
+    }
+
+    private async Task OnFormBrandChanged(ChangeEventArgs e)
+    {
+        if (editing is null) return;
+        editing.BrandId = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty;
+        editing.CategoryIdString = string.Empty;
+        formCategoryOptions = await LoadCategoryOptions(editing.BrandId);
+    }
+
+    private void OnFormCategoryChanged(ChangeEventArgs e)
+    {
+        if (editing is null) return;
+        editing.CategoryIdString = e.Value?.ToString() ?? string.Empty;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -367,6 +422,7 @@
     {
         if (!CanCreate) return;
         isEdit = false;
+        formCategoryOptions = new();
         editing = new ProductForm();
     }
 
@@ -374,6 +430,7 @@
     {
         if (!CanUpdate) return;
         isEdit = true;
+        formCategoryOptions = await LoadCategoryOptions(p.BrandId);
         editing = new ProductForm
         {
             Id = p.Id,
@@ -385,7 +442,8 @@
             SellingPrice = p.SellingPrice,
             ProductType = p.ProductType,
             BrandName = p.BrandName,
-            BrandId = p.BrandId
+            BrandId = p.BrandId,
+            CategoryIdString = p.CategoryId?.ToString() ?? string.Empty
         };
 
         try
@@ -397,6 +455,11 @@
             {
                 editing.Description = full.Description;
                 editing.ExternalCode = full.ExternalCode;
+                if (formCategoryOptions.Count == 0 && p.CategoryId.HasValue)
+                {
+                    // stale options (brand lost its categories since) — keep the saved value visible
+                    formCategoryOptions.Add(new ProductCategoryName { Id = p.CategoryId.Value, Name = full.CategoryName });
+                }
             }
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -422,6 +485,11 @@
             if (editing.BrandId == Guid.Empty)
                 throw new ApiException(Loc.T("products.brandRequired"));
 
+            // Brand defines categories -> must pick one; brand without categories -> brand only.
+            var categoryId = editing.CategoryId;
+            if (formCategoryOptions.Count > 0 && !categoryId.HasValue)
+                throw new ApiException(Loc.T("products.categoryRequired"));
+
             var req = new ProductSaveRequest
             {
                 Name = editing.Name,
@@ -431,6 +499,7 @@
                 PurchasePrice = editing.PurchasePrice,
                 SellingPrice = editing.SellingPrice,
                 BrandId = editing.BrandId,
+                CategoryId = categoryId,
                 ProductType = editing.ProductType,
                 ProductWarehouseDtos = editing.StockRows
                     .Where(r => r.WarehouseId != Guid.Empty)
@@ -550,6 +619,11 @@
         public string ProductType { get; set; } = "FinalProduct";
         public string BrandName { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
+        public string CategoryIdString { get; set; } = string.Empty;
+
+        public Guid? CategoryId
+            => Guid.TryParse(CategoryIdString, out var id) && id != Guid.Empty ? id : null;
+
         public List<StockRowInput> StockRows { get; set; } = new();
     }
 
