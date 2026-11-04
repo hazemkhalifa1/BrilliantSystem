@@ -44,14 +44,14 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPost]
         [Authorize(Policy = Permissions.Leaves.Create)]
-        [ProducesResponseType(typeof(ApiResponse<LeaveRecordDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<LeaveRecordDto>>> Create(
+        public async Task<ActionResult<ApiResponse<bool>>> Create(
             [FromBody] CreateLeaveRecordCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<LeaveRecordDto>.SuccessResult(result, "LeaveRecord created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "LeaveRecord created."));
         }
 
         [HttpPut("{id:guid}")]

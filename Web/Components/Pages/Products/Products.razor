@@ -71,7 +71,7 @@
                                     }
                                 </select>
                             </div>
-                            @if (formCategoryOptions is not null)
+                            @if (formCategoryOptions is not null && formCategoryOptions.Count >0)
                             {
                                 <div class="field">
                                     <label class="label">@Loc.T("products.category")</label>

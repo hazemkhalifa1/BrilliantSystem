@@ -1,13 +1,14 @@
 using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.HiringDocTypes.Commands.CreateHiringDocType;
 using BrilliantSystem.Application.Features.HiringDocTypes.Commands.DeleteHiringDocType;
 using BrilliantSystem.Application.Features.HiringDocTypes.Commands.UpdateHiringDocType;
 using BrilliantSystem.Application.Features.HiringDocTypes.Dtos;
 using BrilliantSystem.Application.Features.HiringDocTypes.Queries.GetAllHiringDocTypes;
 using BrilliantSystem.Application.Features.HiringDocTypes.Queries.GetHiringDocTypeById;
+using BrilliantSystem.Application.Features.HiringDocTypes.Queries.GetHiringDocTypesNames;
 using BrilliantSystem.Domain.Common;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -78,5 +79,16 @@ namespace BrilliantSystem.Api.Controllers
             await Mediator.Send(new DeleteHiringDocTypeCommand(id), cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(true, "HiringDocType deleted."));
         }
+
+        [HttpGet("names")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<IEnumerable<ItemNameDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<IEnumerable<ItemNameDto>>>> GetHiringDocTypesNames(
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetHiringDocTypesNamesQuery(), cancellationToken);
+            return Ok(ApiResponse<IEnumerable<ItemNameDto>>.SuccessResult(result));
+        }
+
     }
 }
