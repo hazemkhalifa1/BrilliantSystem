@@ -38,6 +38,23 @@ namespace BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.Delet
                 throw new Exception("Failed to delete EmployeeHiringDoc");
             }
 
+            // The database row is gone — remove the stored file too. Best effort:
+            // a locked/unwritable file must not roll back or fail the operation.
+            if (!string.IsNullOrWhiteSpace(employeeHiringDoc.FilePath))
+            {
+                try
+                {
+                    if (System.IO.File.Exists(employeeHiringDoc.FilePath))
+                        System.IO.File.Delete(employeeHiringDoc.FilePath);
+                }
+                catch (IOException ex)
+                {
+                    _logger.LogWarning(ex,
+                        "Deleted hiring doc {Id} but could not remove file '{FilePath}'.",
+                        request.Id, employeeHiringDoc.FilePath);
+                }
+            }
+
             return true;
         }
     }

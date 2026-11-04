@@ -277,6 +277,10 @@
                                 <th>@Loc.T("employeeDetails.fileName")</th>
                                 <th>@Loc.T("employeeDetails.preview")</th>
                                 <th>@Loc.T("employeeDetails.upload")</th>
+                                @if (CanDeleteDoc)
+                                {
+                                    <th>@Loc.T("employeeDetails.docActions")</th>
+                                }
                             </tr>
                         </thead>
                         <tbody>
@@ -331,6 +335,17 @@
                                             <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
                                         }
                                     </td>
+                                    @if (CanDeleteDoc)
+                                    {
+                                        <td>
+                                            @if (up is not null)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteDoc(up)" disabled="@(deleting == up.Id)">
+                                                    @(deleting == up.Id ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
+                                                </button>
+                                            }
+                                        </td>
+                                    }
                                 </tr>
                             }
                         </tbody>
@@ -453,12 +468,15 @@
     </div>
 }
 
+<ConfirmDialog @ref="confirm" OnClosed="@((_) => InvokeAsync(StateHasChanged))" />
+
 @code {
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
     [Parameter] public Guid Id { get; set; }
 
     public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
 
     private EmployeeForm? editing;
 
@@ -608,6 +626,7 @@
     private List<EmployeeHiringDocDto> uploadedDocs = new();
     private bool docLoading;
     private Guid? uploading;
+    private Guid? deleting;
     private Guid? previewing;
     private string? previewUrl;
     private string previewTitle = string.Empty;
@@ -764,6 +783,27 @@
         finally { uploading = null; StateHasChanged(); }
     }
 
+    private Task AskDeleteDoc(EmployeeHiringDocDto up)
+    {
+        if (!CanDeleteDoc || employee is null) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("employeeDetails.deleteFileTitle"),
+            Loc.T("employeeDetails.deleteFileConfirm", up.HiringDocName),
+            async () =>
+            {
+                deleting = up.Id;
+                StateHasChanged();
+                try
+                {
+                    await EmpDocs.DeleteAsync(up.Id);
+                    status.Success(Loc.T("employeeDetails.fileDeleted"));
+                    await LoadDocsAsync();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+                finally { deleting = null; StateHasChanged(); }
+            }));
+    }
+
     private static string FileNameOf(string path) =>
         string.IsNullOrEmpty(path) ? "-" : path[(path.LastIndexOf('\\') + 1)..];
 
@@ -811,6 +851,7 @@
     // The upload endpoint lives under the hiring-docs controller, so it is
     // guarded by the DocTypes permissions rather than the Employees ones.
     private bool CanUploadDoc => AdminOr("Hr.DocTypes.Create") || AdminOr("Hr.DocTypes.Update");
+    private bool CanDeleteDoc => AdminOr("Hr.DocTypes.Delete");
     private bool Easy(string p) => AdminOr(p);
     private bool AdminOr(string p) => AuthState.CurrentUser.Has(p);
 }

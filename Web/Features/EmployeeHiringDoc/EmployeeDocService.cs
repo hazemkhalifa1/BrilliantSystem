@@ -54,6 +54,9 @@ public class EmployeeDocService(ApiClient api)
         return buffer;
     }
 
+    public Task DeleteAsync(Guid id, CancellationToken ct = default)
+        => api.DeleteAsync($"EmployeeHiringDocs/{id}", ct);
+
     public Task<byte[]> GetFileAsync(Guid id, CancellationToken ct = default)
         => api.GetFileAsync($"EmployeeHiringDocs/{id}/file", ct);
 }
