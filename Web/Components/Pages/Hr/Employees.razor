@@ -15,6 +15,12 @@
             <div class="mono page__kicker">@Loc.T("employees.kicker")</div>
             <h1 class="page__title">@Loc.T("employees.title")</h1>
         </div>
+        @if (CanView)
+        {
+            <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAll"))
+            </button>
+        }
         @if (CanCreate)
         {
             <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("employees.new")</button>
@@ -250,6 +256,7 @@
 @code {
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private EmployeesListState ListState { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
 
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
@@ -471,6 +478,28 @@
         }));
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private bool exporting;
+    private async Task ExportExcel()
+    {
+        if (exporting) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            DateOnly? from = DateOnly.TryParse(fromDateStr, out var f) ? f : null;
+            DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
+            var bytes = await Api.ExportAsync(
+                string.IsNullOrWhiteSpace(search) ? null : search,
+                from, to);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
+    }
 
     private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
 

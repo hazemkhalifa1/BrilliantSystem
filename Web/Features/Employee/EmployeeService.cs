@@ -17,6 +17,19 @@ public class EmployeeService(ApiClient api)
 
     public Task<PagedDto<EmployeeDto>?> GetByDepartmentAsync(Guid departmentId, CancellationToken ct = default)
         => api.GetAsync<PagedDto<EmployeeDto>>($"Employee?departmentId={departmentId}&pageSize=500", ct);
+
+    /// <summary>
+    /// Excel export honouring the same search and date filters as the table.
+    /// </summary>
+    public Task<byte[]> ExportAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
+        if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
+        return api.GetFileAsync($"Employee/export{suffix}", ct);
+    }
     public Task<List<EmployeeNameDto>?> GetNamesAsync(string? departmentName = null, CancellationToken ct = default)
     {
         var query = string.IsNullOrWhiteSpace(departmentName)

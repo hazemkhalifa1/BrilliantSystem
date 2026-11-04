@@ -9,6 +9,7 @@ using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeNamesByDepartmentName;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Domain.Common;
+using ClosedXML.Excel;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -64,6 +65,103 @@ namespace BrilliantSystem.Api.Controllers
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result));
+        }
+
+        [HttpGet("export")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+        public async Task<IActionResult> Export(
+            [FromQuery] string? search = null,
+            [FromQuery] DateOnly? from = null,
+            [FromQuery] DateOnly? to = null,
+            CancellationToken cancellationToken = default)
+        {
+            var employees = new List<EmployeeDto>();
+            var page = 1;
+            while (page <= 200)
+            {
+                var batch = await Mediator.Send(
+                    new GetAllEmployeesQuery { Search = search, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
+                    cancellationToken);
+                employees.AddRange(batch.Items);
+                if (batch.Items.Count < 500) break;
+                page++;
+            }
+            // Same order as the on-screen table.
+            employees = employees.OrderBy(e => e.Name).ToList();
+
+            // Mirror the table: the salary column appears only for admins
+            // and users holding the salaries-view permission.
+            var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
+            var lastCol = canViewSalary ? 10 : 9;
+
+            using var wb = new XLWorkbook();
+            var ws = wb.Worksheets.Add("Employees");
+            ws.Range(1, 1, 1, lastCol).Merge();
+            ws.Cell(1, 1).Value = "EMPLOYEES";
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            var headers = new List<string> { "NO.", "NAME", "TITLE", "DEPARTMENT", "CODE", "LEVEL", "ATTENDANCE", "LATE", "STATUS" };
+            if (canViewSalary) headers.Add("SALARY");
+            for (var c = 0; c < headers.Count; c++)
+            {
+                var cell = ws.Cell(2, c + 1);
+                cell.Value = headers[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+
+            var r = 3;
+            for (var i = 0; i < employees.Count; i++)
+            {
+                var e = employees[i];
+                ws.Cell(r, 1).Value = i + 1;
+                ws.Cell(r, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 2).Value = e.Name;
+                ws.Cell(r, 3).Value = e.TitleSpec;
+                ws.Cell(r, 4).Value = e.DepartmentName;
+                ws.Cell(r, 5).Value = e.EmployeeCode;
+                ws.Cell(r, 6).Value = e.Level;
+                ws.Cell(r, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 7).Value = e.TotalAttendance;
+                ws.Cell(r, 7).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 8).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
+                ws.Cell(r, 8).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 9).Value = e.Status;
+                ws.Cell(r, 9).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                if (canViewSalary)
+                {
+                    ws.Cell(r, 10).Value = e.Salary;
+                    ws.Cell(r, 10).Style.NumberFormat.Format = "#,##0.00";
+                    ws.Cell(r, 10).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                }
+                ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                r++;
+            }
+            ws.Column(1).Width = 8;
+            ws.Column(2).Width = 35;
+            ws.Column(3).Width = 25;
+            ws.Column(4).Width = 30;
+            ws.Column(5).Width = 15;
+            ws.Column(6).Width = 12;
+            ws.Column(7).Width = 14;
+            ws.Column(8).Width = 12;
+            ws.Column(9).Width = 14;
+            if (canViewSalary) ws.Column(10).Width = 15;
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            var bytes = ms.ToArray();
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
         [HttpPost]
