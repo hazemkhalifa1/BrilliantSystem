@@ -276,7 +276,7 @@
             else
             {
                 <div class="table-wrap">
-                    <table class="table table--center">
+                    <table class="table table--center table--docs">
                         <thead>
                             <tr>
                                 <th>@Loc.T("employeeDetails.document")</th>
@@ -332,11 +332,12 @@
                                             }
                                         }
                                     </td>
-                                    <td class="actions">
+                                    <td>
+                                        <div class="actions">
                                         @if (CanUploadDoc)
                                         {
-                                            <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" />
-                                            <input class="input input--sm" style="width:150px" placeholder="@Loc.T("employeeDetails.notesPh")"
+                                            <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" style="width:195px" />
+                                            <input class="input input--sm" style="width:120px" placeholder="@Loc.T("employeeDetails.notesPh")"
                                                    value="@GetDocNotes(doc.Id)" @oninput="e => SetDocNotes(doc.Id, e)" />
                                             @if (up is null)
                                             {
@@ -350,10 +351,12 @@
                                         {
                                             <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
                                         }
+                                        </div>
                                     </td>
                                     @if (CanDeleteDoc)
                                     {
                                         <td>
+                                            <div class="actions">
                                             @if (up is not null&& !up.NoNeed)
                                             {
                                                 <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
@@ -363,6 +366,7 @@
                                                     @(deleting == up.Id ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
                                                 </button>
                                             }
+                                            </div>
                                         </td>
                                     }
                                 </tr>
@@ -858,8 +862,13 @@
             }));
     }
 
-    private static string FileNameOf(string path) =>
-        string.IsNullOrEmpty(path) ? "-" : path[(path.LastIndexOf('\\') + 1)..];
+    private static string FileNameOf(string path)
+    {
+        var name = string.IsNullOrEmpty(path) ? "-" : path[(path.LastIndexOf('\\') + 1)..];
+        // Physical names are stored as "guid-original.pdf" — show the readable part.
+        if (name.Length > 37 && Guid.TryParse(name[..36], out _)) name = name[37..];
+        return name;
+    }
 
     private async Task PreviewDoc(EmployeeHiringDocDto up)
     {
