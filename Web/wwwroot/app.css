@@ -553,8 +553,8 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
    with .col-extra. */
 @media (max-width: 1200px) {
     .col-extra { display: none; }
-    .table th, .table td { padding: 8px 6px; }
-    .table td.actions .btn { padding: 5px 8px; }
+    .table th, .table td { padding: 8px 5px; }
+    .table td.actions .btn { padding: 4px 7px; }
     /* keep the records toolbar (date filters + search) inside the panel */
     .toolbar .field--inline .input--sm { width: 118px; }
 }

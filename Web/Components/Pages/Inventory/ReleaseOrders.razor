@@ -52,9 +52,9 @@
                             <th>@Loc.T("roList.thProducts")</th>
                             <th>@Loc.T("roList.thQty")</th>
                             <th>@Loc.T("roList.thCustomer")</th>
-                            <th>@Loc.T("roList.thRelease")</th>
+                            <th class="col-extra">@Loc.T("roList.thRelease")</th>
                             <th>@Loc.T("roList.thStatus")</th>
-                            <th>@Loc.T("roList.thSubmitted")</th>
+                            <th class="col-extra">@Loc.T("roList.thSubmitted")</th>
                             <th class="align-r">@Loc.T("roList.thActions")</th>
                         </tr>
                     </thead>
@@ -66,9 +66,9 @@
                                 <td>@ProductNames(o)</td>
                                 <td class="mono">@o.ReleaseOrderItemDtos.Sum(i => i.Quantity).ToString("N0")</td>
                                 <td>@o.CustomerName</td>
-                                <td class="mono muted">@o.ReleaseDate.ToString("dd MMM yyyy")</td>
+                                <td class="mono muted col-extra">@o.ReleaseDate.ToString("dd MMM yyyy")</td>
                                 <td><RequestStatusBadge Status="o.Status" /></td>
-                                <td class="mono muted">@o.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                <td class="mono muted col-extra">@o.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
                                 <td class="actions align-r">
                                     @if (o.Status is 0 && CanEdit)
                                     {

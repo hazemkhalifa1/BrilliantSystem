@@ -45,7 +45,7 @@
         {
             <div class="table-wrap">
                 <table class="table table--expand table--center">
-                    <thead><tr><th>@Loc.T("moOrder.thNum")</th><th>@Loc.T("moOrder.thProduct")</th><th>@Loc.T("moOrder.thQty")</th><th>@Loc.T("moOrder.thPlanned")</th><th>@Loc.T("moOrder.thStatus")</th><th>@Loc.T("moOrder.thSource")</th><th class="align-r">@Loc.T("moOrder.thActions")</th></tr></thead>
+                    <thead><tr><th>@Loc.T("moOrder.thNum")</th><th>@Loc.T("moOrder.thProduct")</th><th>@Loc.T("moOrder.thQty")</th><th>@Loc.T("moOrder.thPlanned")</th><th>@Loc.T("moOrder.thStatus")</th><th class="col-extra">@Loc.T("moOrder.thSource")</th><th class="align-r">@Loc.T("moOrder.thActions")</th></tr></thead>
                     <tbody>
                         @foreach (var o in items)
                         {
@@ -55,7 +55,7 @@
                                 <td class="mono">@o.Quantity.ToString("N0")</td>
                                 <td class="mono muted">@(o.PlannedDate?.ToString("dd MMM yyyy") ?? "—")</td>
                                 <td><span class="badge badge--@StatusCss(o.Status) mono">@StatusLabel(o.Status)</span></td>
-                                <td class="mono muted">@(o.RequestId is not null ? Loc.T("moOrder.sourceRequest") : Loc.T("moOrder.sourceDirect"))</td>
+                                <td class="mono muted col-extra">@(o.RequestId is not null ? Loc.T("moOrder.sourceRequest") : Loc.T("moOrder.sourceDirect"))</td>
                                 <td class="actions align-r">
 @if (o.Status is 0 && CanUpdate)
                                      {

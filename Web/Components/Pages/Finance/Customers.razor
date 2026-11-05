@@ -168,7 +168,7 @@
                         <th>@Loc.T("customers.thClient")</th>
                         <th>@Loc.T("customers.thEmail")</th>
                         <th>@Loc.T("customers.thPhone")</th>
-                        <th>@Loc.T("customers.thAddress")</th>
+                        <th class="col-extra">@Loc.T("customers.thAddress")</th>
                         @if (CanView || CanUpdate || CanDelete){<th style="width:180px">@Loc.T("customers.thActions")</th>}
                     </tr>
                 </thead>
@@ -186,7 +186,7 @@
                             </td>
                             <td class="mono cell-trunc">@c.Email</td>
                             <td class="mono">@c.PhoneNumber</td>
-                            <td class="cell-trunc" title="@c.Address">@c.Address</td>
+                            <td class="cell-trunc col-extra" title="@c.Address">@c.Address</td>
                             @if (CanView || CanUpdate || CanDelete)
                             {
                                 <td class="actions">

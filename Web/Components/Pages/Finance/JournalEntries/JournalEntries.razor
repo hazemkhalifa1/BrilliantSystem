@@ -97,8 +97,8 @@
                             <th>@Loc.T("journal.thAccount")</th>
                         <th style="width:140px">@Loc.T("journal.thDr")</th>
                         <th style="width:140px">@Loc.T("journal.thCr")</th>
-                        <th>@Loc.T("journal.thNote")</th>
-                            <th style="width:110px">@Loc.T("journal.thPostedBy")</th>
+                        <th class="col-extra">@Loc.T("journal.thNote")</th>
+                            <th class="col-extra" style="width:110px">@Loc.T("journal.thPostedBy")</th>
                             <th style="width:90px">@Loc.T("journal.thActions")</th>
                         </tr>
                     </thead>
@@ -112,7 +112,7 @@
                             <td class="mono">@($"{l.AccountName} - {l.PartialAccountName} - {l.SubAccountName} - {l.MainAccountName}")</td>
                             <td class="mono">@(l.DebitAmount > 0 ? l.DebitAmount.ToString("N2") : "")</td>
                             <td class="mono">@(l.CreditAmount > 0 ? l.CreditAmount.ToString("N2") : "")</td>
-                            <td>
+                            <td class="col-extra">
                                 <div class="cust-cell"><span class="mono">@l.LineDescription</span>
                                     @if (!string.IsNullOrWhiteSpace(l.Description))
                                     {
@@ -120,7 +120,7 @@
                                     }
                                 </div>
                             </td>
-                            <td class="mono">@(l.PostedByUserName ?? "—")</td>
+                            <td class="mono col-extra">@(l.PostedByUserName ?? "—")</td>
                             <td class="actions">
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintLineAsync(l)">@Loc.T("journal.print")</button>
                             </td>
@@ -169,8 +169,8 @@
                         <th style="width:80px">@Loc.T("journal.thDoc")</th>
                         <th style="width:120px">@Loc.T("journal.thDate")</th>
                         <th>@Loc.T("journal.thDescription")</th>
-                        <th style="width:130px">@Loc.T("journal.thSource")</th>
-                        <th style="width:150px">@Loc.T("journal.thPostedBy")</th>
+                        <th class="col-extra" style="width:130px">@Loc.T("journal.thSource")</th>
+                        <th class="col-extra" style="width:150px">@Loc.T("journal.thPostedBy")</th>
                         <th style="width:110px">@Loc.T("journal.thTotal")</th>
                         <th style="width:300px">@Loc.T("journal.thActions")</th>
                     </tr>
@@ -191,8 +191,8 @@
                                     }
                                 </div>
                             </td>
-                            <td class="mono">@SourceLabel(j.SourceType)</td>
-                            <td class="mono">@(j.PostedByUserName ?? "—")</td>
+                            <td class="mono col-extra">@SourceLabel(j.SourceType)</td>
+                            <td class="mono col-extra">@(j.PostedByUserName ?? "—")</td>
                             <td class="mono">@j.Lines.Sum(l => l.DebitAmount).ToString("N2")</td>
                             <td class="actions">
                                 @if (CanUpdate)
