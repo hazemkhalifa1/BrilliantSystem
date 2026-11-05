@@ -339,7 +339,8 @@
                                             <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" style="width:195px" />
                                             <input class="input input--sm" style="width:120px" placeholder="@Loc.T("employeeDetails.notesPh")"
                                                    value="@GetDocNotes(doc.Id, up)" @oninput="e => SetDocNotes(doc.Id, e)"
-                                                   @onchange="e => OnDocNotesChange(doc.Id, up, e)" />
+                                                   @onchange="e => OnDocNotesChange(doc.Id, up, e)"
+                                                   @onkeydown="e => OnNotesKey(doc.Id, up, e)" />
                                             @if (up is null)
                                             {
                                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskNoNeed(doc)"
@@ -676,8 +677,16 @@
     /// locally — it is stored together with the upload / "not needed" mark.
     /// </summary>
     private async Task OnDocNotesChange(Guid docId, EmployeeHiringDocDto? up, ChangeEventArgs ev)
+        => await PersistDocNotes(docId, up, ev.Value?.ToString() ?? string.Empty);
+
+    /// <summary>Enter inside the notes field acts like leaving it (blur).</summary>
+    private async Task OnNotesKey(Guid docId, EmployeeHiringDocDto? up, KeyboardEventArgs e)
     {
-        var value = ev.Value?.ToString() ?? string.Empty;
+        if (e.Key == "Enter") await PersistDocNotes(docId, up, GetDocNotes(docId, up));
+    }
+
+    private async Task PersistDocNotes(Guid docId, EmployeeHiringDocDto? up, string value)
+    {
         docNotes[docId] = value;
         if (up is null || value == up.Notes) return;
         try
