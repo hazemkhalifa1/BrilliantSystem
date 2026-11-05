@@ -92,6 +92,27 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result, "EmployeeHiringDocs updated."));
         }
 
+        /// <summary>
+        /// Reverts a "no need" placeholder back to a required (missing) document
+        /// by removing the placeholder record. Real uploaded documents are not
+        /// affected here — deleting those goes through the ordinary DELETE.
+        /// </summary>
+        [HttpPut("{id:guid}/require")]
+        [Authorize(Policy = Permissions.DocTypes.Update)]
+        [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<ApiResponse<Unit>>> Require(Guid id, CancellationToken cancellationToken)
+        {
+            var doc = await Mediator.Send(new GetEmployeeHiringDocByIdQuery(id), cancellationToken);
+
+            if (!doc.NoNeed)
+                return Conflict(ApiResponse<object>.FailureResult("Document is not marked as 'no need'."));
+
+            await Mediator.Send(new DeleteEmployeeHiringDocCommand(id), cancellationToken);
+            return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Document is required again."));
+        }
+
         [HttpDelete("{id:guid}")]
         [Authorize(Policy = Permissions.DocTypes.Delete)]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
