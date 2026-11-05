@@ -26,7 +26,7 @@ public class EmployeeDocService(ApiClient api)
             { new StringContent(notes ?? string.Empty), "notes" },
             { new StreamContent(buffer), "file", file.Name }
         };
-        return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct);
+        return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct, tag: $"upload:{employeeId}:{hiringDocId}");
     }
 
     /// <summary>
@@ -42,7 +42,7 @@ public class EmployeeDocService(ApiClient api)
             { new StringContent("true"), "noNeed" },
             { new StringContent(notes ?? string.Empty), "notes" }
         };
-        return api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct);
+        return api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct, tag: $"noneed:{employeeId}:{hiringDocId}");
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public class EmployeeDocService(ApiClient api)
             { new StringContent(notes ?? string.Empty), "notes" },
             { new StreamContent(buffer), "file", file.Name }
         };
-        return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Put, $"EmployeeHiringDocs/{id}", content, ct);
+        return await api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Put, $"EmployeeHiringDocs/{id}", content, ct, tag: $"update:{id}");
     }
 
     /// <summary>

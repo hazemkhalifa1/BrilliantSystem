@@ -63,13 +63,15 @@ public class ApiClient
     public async Task<T?> PatchAsync<T>(string url, CancellationToken ct = default, bool dedupe = true)
         => await SendAsync<T>(new HttpMethod("PATCH"), url, body: null, ct, dedupe);
 
-    public async Task<T?> PostMultipartAsync<T>(HttpMethod method, string url, MultipartFormDataContent content, CancellationToken ct = default, bool dedupe = true)
+    public async Task<T?> PostMultipartAsync<T>(HttpMethod method, string url, MultipartFormDataContent content, CancellationToken ct = default, bool dedupe = true, string? tag = null)
     {
         if (!dedupe || !IsMutating(method))
             return await SendMultipartOnceAsync<T>(method, url, content, ct);
 
         // Multipart payloads can't be serialized, so sign on the raw content length.
-        var key = $"{method.Method}|{url}|multipart:{content.Headers.ContentLength}";
+        // `tag` disambiguates logically different requests that share the URL and
+        // the same content length (e.g. two "no need" marks with empty notes).
+        var key = $"{method.Method}|{url}|multipart:{content.Headers.ContentLength}|{tag}";
         var boxed = await _guard.ExecuteAsync(
             key,
             async token => (object?)(await SendMultipartOnceAsync<T>(method, url, content, token)),

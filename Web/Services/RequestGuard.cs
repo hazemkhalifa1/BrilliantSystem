@@ -50,6 +50,10 @@ public sealed class RequestGuard
                 _logger.LogWarning("Duplicate request suppressed (cooldown): {Key}", key);
                 return existing.Result;
             }
+
+            // The cooldown is over. A finished entry must not stay in the map:
+            // TryAdd below would fail and return its stale result forever.
+            _entries.TryRemove(key, out _);
         }
 
         var tcs = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
