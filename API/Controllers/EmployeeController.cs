@@ -93,7 +93,7 @@ namespace BrilliantSystem.Api.Controllers
             // Mirror the table: the salary column appears only for admins
             // and users holding the salaries-view permission.
             var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
-            var lastCol = canViewSalary ? 10 : 9;
+            var lastCol = canViewSalary ? 13 : 12;
 
             using var wb = new XLWorkbook();
             var ws = wb.Worksheets.Add("Employees");
@@ -106,7 +106,7 @@ namespace BrilliantSystem.Api.Controllers
             ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
             ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
 
-            var headers = new List<string> { "NO.", "NAME", "TITLE", "DEPARTMENT", "CODE", "LEVEL", "ATTENDANCE", "LATE", "STATUS" };
+            var headers = new List<string> { "NO.", "NAME", "TITLE", "DEPARTMENT", "CODE", "EMAIL", "PERSONAL PHONE", "COMPANY PHONE", "LEVEL", "ATTENDANCE", "LATE", "STATUS" };
             if (canViewSalary) headers.Add("SALARY");
             for (var c = 0; c < headers.Count; c++)
             {
@@ -124,39 +124,43 @@ namespace BrilliantSystem.Api.Controllers
             {
                 var e = employees[i];
                 ws.Cell(r, 1).Value = i + 1;
-                ws.Cell(r, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 ws.Cell(r, 2).Value = e.Name;
                 ws.Cell(r, 3).Value = e.TitleSpec;
                 ws.Cell(r, 4).Value = e.DepartmentName;
                 ws.Cell(r, 5).Value = e.EmployeeCode;
-                ws.Cell(r, 6).Value = e.Level;
-                ws.Cell(r, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                ws.Cell(r, 7).Value = e.TotalAttendance;
-                ws.Cell(r, 7).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                ws.Cell(r, 8).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
-                ws.Cell(r, 8).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                ws.Cell(r, 9).Value = e.Status;
-                ws.Cell(r, 9).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 6).Value = e.Email;
+                ws.Cell(r, 7).Value = e.PersonalPhoneNumber;
+                ws.Cell(r, 8).Value = e.CompanyPhoneNumber;
+                ws.Cell(r, 9).Value = e.Level;
+                ws.Cell(r, 10).Value = e.TotalAttendance;
+                ws.Cell(r, 11).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
+                ws.Cell(r, 12).Value = e.Status;
+
+                // center everything, then give the salary its numeric look
+                ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 if (canViewSalary)
                 {
-                    ws.Cell(r, 10).Value = e.Salary;
-                    ws.Cell(r, 10).Style.NumberFormat.Format = "#,##0.00";
-                    ws.Cell(r, 10).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    ws.Cell(r, 13).Value = e.Salary;
+                    ws.Cell(r, 13).Style.NumberFormat.Format = "#,##0.00";
+                    ws.Cell(r, 13).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
                 }
                 ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                 ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                 r++;
             }
-            ws.Column(1).Width = 8;
-            ws.Column(2).Width = 35;
-            ws.Column(3).Width = 25;
-            ws.Column(4).Width = 30;
-            ws.Column(5).Width = 15;
-            ws.Column(6).Width = 12;
-            ws.Column(7).Width = 14;
-            ws.Column(8).Width = 12;
-            ws.Column(9).Width = 14;
-            if (canViewSalary) ws.Column(10).Width = 15;
+            ws.Column(1).Width = 8;   // NO.
+            ws.Column(2).Width = 35;  // NAME
+            ws.Column(3).Width = 25;  // TITLE
+            ws.Column(4).Width = 30;  // DEPARTMENT
+            ws.Column(5).Width = 15;  // CODE
+            ws.Column(6).Width = 30;  // EMAIL
+            ws.Column(7).Width = 18;  // PERSONAL PHONE
+            ws.Column(8).Width = 18;  // COMPANY PHONE
+            ws.Column(9).Width = 14;  // LEVEL
+            ws.Column(10).Width = 12; // ATTENDANCE
+            ws.Column(11).Width = 12; // LATE
+            ws.Column(12).Width = 14; // STATUS
+            if (canViewSalary) ws.Column(13).Width = 15; // SALARY
 
             using var ms = new MemoryStream();
             wb.SaveAs(ms);
