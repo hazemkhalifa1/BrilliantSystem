@@ -688,6 +688,9 @@ html[dir="rtl"] .table tbody tr:hover {
 
 .actions { white-space: nowrap; display: flex; gap: 8px; justify-content: center; align-items: center; }
 td.actions { text-align: center; }
+/* flex on a <td> removes it from the table column grid and collapses the
+   neighbouring columns — action cells must stay real table cells. */
+td.actions { display: table-cell; vertical-align: middle; }
 td.actions .btn { margin-left: 8px; width: auto; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 6px 14px; white-space: nowrap; }
 td.actions .btn:first-child { margin-left: 0; }
 
