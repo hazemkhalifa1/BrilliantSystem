@@ -539,13 +539,13 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     letter-spacing: 0.1em;
     text-transform: uppercase;
     text-align: left;
-    padding: 10px 14px;
+    padding: 10px 10px;
     background: var(--secondary);
     color: var(--on-secondary);
     border-bottom: var(--border-w) solid var(--primary);
 }
 
-.table td { padding: 10px 14px; border-bottom: 1px solid var(--surface-dim); vertical-align: middle; }
+.table td { padding: 10px 10px; border-bottom: 1px solid var(--surface-dim); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: none; }
 .table tbody tr:hover {
     background: linear-gradient(to right, var(--tertiary-accent) 0 4px, var(--container-low) 4px);
