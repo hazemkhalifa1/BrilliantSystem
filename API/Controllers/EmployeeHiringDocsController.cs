@@ -2,6 +2,7 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.CreateEmployeeHiringDoc;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.UpdateEmployeeHiringDoc;
+using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.UpdateEmployeeHiringDocNotes;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Commands.DeleteEmployeeHiringDoc;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Dtos;
 using BrilliantSystem.Application.Features.EmployeeHiringDocs.Queries.GetAllEmployeeHiringDocs;
@@ -111,6 +112,24 @@ namespace BrilliantSystem.Api.Controllers
 
             await Mediator.Send(new DeleteEmployeeHiringDocCommand(id), cancellationToken);
             return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Document is required again."));
+        }
+
+        /// <summary>
+        /// Updates only the notes of an existing doc record (an uploaded file
+        /// or a "no need" placeholder) without touching its stored file.
+        /// </summary>
+        [HttpPut("{id:guid}/notes")]
+        [Authorize(Policy = Permissions.DocTypes.Update)]
+        [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> UpdateNotes(
+            Guid id,
+            [FromBody] UpdateEmployeeHiringDocNotesCommand command,
+            CancellationToken cancellationToken)
+        {
+            command.Id = id;
+            var result = await Mediator.Send(command, cancellationToken);
+            return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result, "EmployeeHiringDocs updated."));
         }
 
         [HttpDelete("{id:guid}")]

@@ -338,7 +338,8 @@
                                         {
                                             <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" style="width:195px" />
                                             <input class="input input--sm" style="width:120px" placeholder="@Loc.T("employeeDetails.notesPh")"
-                                                   value="@GetDocNotes(doc.Id)" @oninput="e => SetDocNotes(doc.Id, e)" />
+                                                   value="@GetDocNotes(doc.Id, up)" @oninput="e => SetDocNotes(doc.Id, e)"
+                                                   @onchange="e => OnDocNotesChange(doc.Id, up, e)" />
                                             @if (up is null)
                                             {
                                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskNoNeed(doc)"
@@ -666,7 +667,28 @@
     // Per-row free-form note captured with the file upload / "not needed" mark.
     private Dictionary<Guid, string> docNotes = new();
 
-    private string GetDocNotes(Guid docId) => docNotes.TryGetValue(docId, out var v) ? v : string.Empty;
+    private string GetDocNotes(Guid docId, EmployeeHiringDocDto? up = null)
+        => docNotes.TryGetValue(docId, out var v) ? v : (up?.Notes ?? string.Empty);
+
+    /// <summary>
+    /// Persists an edited note directly on an existing record (uploaded file
+    /// or "no need" placeholder). Rows without a record keep the note
+    /// locally — it is stored together with the upload / "not needed" mark.
+    /// </summary>
+    private async Task OnDocNotesChange(Guid docId, EmployeeHiringDocDto? up, ChangeEventArgs ev)
+    {
+        var value = ev.Value?.ToString() ?? string.Empty;
+        docNotes[docId] = value;
+        if (up is null || value == up.Notes) return;
+        try
+        {
+            var res = await EmpDocs.UpdateNotesAsync(up.Id, value);
+            if (res is not null) up.Notes = res.Notes;
+            docNotes.Remove(docId);
+            status.Success(Loc.T("employeeDetails.notesSaved"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
 
     private void SetDocNotes(Guid docId, ChangeEventArgs ev)
         => docNotes[docId] = ev.Value?.ToString() ?? string.Empty;

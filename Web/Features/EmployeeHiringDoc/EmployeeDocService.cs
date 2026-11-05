@@ -51,6 +51,13 @@ public class EmployeeDocService(ApiClient api)
     public Task<object?> MarkRequiredAsync(Guid id, CancellationToken ct = default)
         => api.PutAsync<object, object>($"EmployeeHiringDocs/{id}/require", null!, ct);
 
+    /// <summary>
+    /// Saves the notes of an existing doc record (an uploaded file or a
+    /// "no need" placeholder) without touching its file.
+    /// </summary>
+    public Task<EmployeeHiringDocDto?> UpdateNotesAsync(Guid id, string? notes, CancellationToken ct = default)
+        => api.PutAsync<object?, EmployeeHiringDocDto>($"EmployeeHiringDocs/{id}/notes", new { notes = notes ?? string.Empty }, ct);
+
     public async Task<EmployeeHiringDocDto?> UpdateAsync(Guid id, Guid employeeId, Guid hiringDocId, IBrowserFile file, string? notes = null, CancellationToken ct = default)
     {
         var buffer = await ReadFullyAsync(file, 10 * 1024 * 1024, ct);
