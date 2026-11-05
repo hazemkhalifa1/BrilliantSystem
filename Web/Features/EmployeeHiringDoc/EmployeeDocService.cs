@@ -45,6 +45,12 @@ public class EmployeeDocService(ApiClient api)
         return api.PostMultipartAsync<EmployeeHiringDocDto>(HttpMethod.Post, "EmployeeHiringDocs", content, ct);
     }
 
+    /// <summary>
+    /// Reverts a "no need" placeholder so the document is required again.
+    /// </summary>
+    public Task<object?> MarkRequiredAsync(Guid id, CancellationToken ct = default)
+        => api.PutAsync<object, object>($"EmployeeHiringDocs/{id}/require", null!, ct);
+
     public async Task<EmployeeHiringDocDto?> UpdateAsync(Guid id, Guid employeeId, Guid hiringDocId, IBrowserFile file, string? notes = null, CancellationToken ct = default)
     {
         var buffer = await ReadFullyAsync(file, 10 * 1024 * 1024, ct);

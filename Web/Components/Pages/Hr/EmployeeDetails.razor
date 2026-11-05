@@ -346,6 +346,13 @@
                                                     @(noNeedSetting == doc.Id ? Loc.T("employeeDetails.saving") : Loc.T("employeeDetails.noNeedBtn"))
                                                 </button>
                                             }
+                                            else if (up.NoNeed)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskRequire(up)"
+                                                        disabled="@(requiring == up.Id)">
+                                                    @(requiring == up.Id ? Loc.T("employeeDetails.saving") : Loc.T("employeeDetails.toNeedBtn"))
+                                                </button>
+                                            }
                                         }
                                         @if (uploading == doc.Id)
                                         {
@@ -654,6 +661,7 @@
     private Guid? uploading;
     private Guid? deleting;
     private Guid? noNeedSetting;
+    private Guid? requiring;
     private Guid? previewing;
     // Per-row free-form note captured with the file upload / "not needed" mark.
     private Dictionary<Guid, string> docNotes = new();
@@ -859,6 +867,31 @@
                 }
                 catch (ApiException ex) { status.Error(ex.Message); }
                 finally { noNeedSetting = null; StateHasChanged(); }
+            }));
+    }
+
+    /// <summary>
+    /// Reverts a "no need" placeholder so the document shows as required
+    /// (missing) again — the placeholder row is removed server-side.
+    /// </summary>
+    private Task AskRequire(EmployeeHiringDocDto up)
+    {
+        if (!CanUploadDoc || employee is null) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("employeeDetails.toNeedTitle"),
+            Loc.T("employeeDetails.toNeedConfirm", up.HiringDocName),
+            async () =>
+            {
+                requiring = up.Id;
+                StateHasChanged();
+                try
+                {
+                    await EmpDocs.MarkRequiredAsync(up.Id);
+                    status.Success(Loc.T("employeeDetails.toNeedSet"));
+                    await LoadDocsAsync();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+                finally { requiring = null; StateHasChanged(); }
             }));
     }
 
