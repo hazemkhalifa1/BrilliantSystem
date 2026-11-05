@@ -155,21 +155,7 @@
                                         {
                                             @foreach (var c in cats)
                                             {
-                                                <div class="stock-row">
-                                                    @if (renamingCat is not null && renamingCat == c.Id)
-                                                    {
-                                                        <input class="input mono" value="@renameValue"
-                                                               @oninput="OnRenameInput" @onkeydown="e => OnRenameKey(b.Id, e)" />
-                                                        <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(b.Id)">@Loc.T("brands.save")</button>
-                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="mono">@c.Name</span>
-                                                        @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>}
-                                                        @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategoryInline(b.Id, c)">@Loc.T("brands.del")</button>}
-                                                    }
-                                                </div>
+                                                <span class="chip chip--outline mono">@c.Name</span>
                                             }
                                         }
                                     </div>
@@ -416,22 +402,6 @@
             StateHasChanged();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
-    }
-
-    private Task AskDeleteCategoryInline(Guid brandId, ProductCategoryDto c)
-    {
-        return InvokeAsync(() => confirm.Show(Loc.T("brands.deleteCategoryTitle"), Loc.T("brands.deleteCategoryConfirm", c.Name), async () =>
-        {
-            try
-            {
-                await Categories.DeleteAsync(c.Id);
-                status.Success(Loc.T("brands.categoryDeleted"));
-                if (renamingCat == c.Id) CancelRename();
-                await ReloadBrandCats(brandId);
-                StateHasChanged();
-            }
-            catch (ApiException ex) { status.Error(ex.Message); }
-        }));
     }
 
     private sealed class BrandForm

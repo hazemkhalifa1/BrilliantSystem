@@ -845,13 +845,9 @@ select.input option,
     padding: 8px 10px 4px;
 }
 .brand-cats-list {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    max-width: 480px;
-}
-.brand-cats-list .stock-row {
-    margin-bottom: 0;
-    grid-template-columns: 1fr auto auto;
 }
 
 /* ============ ADD ORDER LINE ITEMS ============ */
