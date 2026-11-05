@@ -8,18 +8,19 @@ public class ProductService(ApiClient api)
         => await api.GetAsync<int?>("Products/count", ct) ?? 0;
 
     /// <summary>
-    /// Paged product list with search, brand/type filters and server-side sorting.
+    /// Paged product list with search, brand/category/type filters and server-side sorting.
     /// </summary>
     public Task<PagedDto<ProductListItem>?> GetAllAsync(
         string? search = null,
         int page = 1,
         int pageSize = 20,
         Guid? brandId = null,
+        Guid? categoryId = null,
         string? productType = null,
         string? sortBy = null,
         bool sortDescending = false,
         CancellationToken ct = default)
-        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{BuildQuery(search, page, pageSize, brandId, productType, sortBy, sortDescending)}", ct);
+        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{BuildQuery(search, page, pageSize, brandId, categoryId, productType, sortBy, sortDescending)}", ct);
 
     /// <summary>
     /// Lightweight Id + Name list (GET api/Products/names) for dropdowns.
@@ -65,7 +66,7 @@ public class ProductService(ApiClient api)
         string? sortBy = null,
         bool sortDescending = false,
         CancellationToken ct = default)
-        => api.GetFileAsync($"Products/export?{BuildQuery(search, 1, 0, brandId, productType, sortBy, sortDescending, includePaging: false)}", ct);
+        => api.GetFileAsync($"Products/export?{BuildQuery(search, 1, 0, brandId, null, productType, sortBy, sortDescending, includePaging: false)}", ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Products/{id}", ct);
@@ -75,14 +76,16 @@ public class ProductService(ApiClient api)
         int page,
         int pageSize,
         Guid? brandId,
-        string? productType,
-        string? sortBy,
-        bool sortDescending,
+        Guid? categoryId = null,
+        string? productType = null,
+        string? sortBy = null,
+        bool sortDescending = false,
         bool includePaging = true)
     {
         var qs = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) qs.Add($"search={Uri.EscapeDataString(search.Trim())}");
         if (brandId.HasValue && brandId.Value != Guid.Empty) qs.Add($"brandId={brandId.Value}");
+        if (categoryId.HasValue && categoryId.Value != Guid.Empty) qs.Add($"categoryId={categoryId.Value}");
         if (!string.IsNullOrWhiteSpace(productType)) qs.Add($"type={Uri.EscapeDataString(productType)}");
         if (!string.IsNullOrWhiteSpace(sortBy)) qs.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
         if (sortDescending) qs.Add("sortDesc=true");

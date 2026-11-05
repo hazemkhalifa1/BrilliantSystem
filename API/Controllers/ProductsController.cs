@@ -215,6 +215,7 @@ public class ProductsController : BaseAPIController
     public async Task<ActionResult<ApiResponse<PagedResult<ProductIndexDto>>>> GetProducts(
         [FromQuery] string? search = null,
         [FromQuery] Guid? brandId = null,
+        [FromQuery] Guid? categoryId = null,
         [FromQuery] string? type = null,
         [FromQuery] string? sortBy = null,
         [FromQuery] bool sortDesc = false,
@@ -227,6 +228,7 @@ public class ProductsController : BaseAPIController
             {
                 Search = search,
                 BrandId = brandId,
+                CategoryId = categoryId,
                 ProductType = type,
                 SortBy = sortBy,
                 SortDescending = sortDesc,

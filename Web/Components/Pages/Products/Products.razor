@@ -165,6 +165,14 @@
                             <option value="@b.Id">@b.Name</option>
                         }
                     </select>
+                    <select class="input input--sm mono filter-select filter-select--category" value="@categoryFilter" @onchange="OnFilterCategoryChanged"
+                            aria-label='@Loc.T("products.filterCategory")'>
+                        <option value="">@Loc.T("products.allCategories")</option>
+                        @foreach (var c in filterCategoryOptions)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </select>
                     <span class="toolbar__label mono">@Loc.T("products.perPage")</span>
                     <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged"
                             aria-label='@Loc.T("products.perPage")'>
@@ -318,15 +326,24 @@
 
     private string typeFilter = string.Empty;
     private string brandFilter = string.Empty;
+    private string categoryFilter = string.Empty;
     private string sortBy = "name";
     private bool sortDescending;
 
     private bool hasFilters => !string.IsNullOrWhiteSpace(search)
                                || !string.IsNullOrWhiteSpace(typeFilter)
-                               || !string.IsNullOrWhiteSpace(brandFilter);
+                               || !string.IsNullOrWhiteSpace(brandFilter)
+                               || !string.IsNullOrWhiteSpace(categoryFilter);
 
     private Guid? BrandFilterId
         => Guid.TryParse(brandFilter, out var id) && id != Guid.Empty ? id : null;
+
+    private Guid? CategoryFilterId
+        => Guid.TryParse(categoryFilter, out var id) && id != Guid.Empty ? id : null;
+
+    // Filter-side category dropdown: one brand's categories when a brand is
+    // selected, all categories (across brands) when filtering by category alone.
+    private List<ProductCategoryName> filterCategoryOptions = new();
 
     private ProductForm? editing;
     private bool isEdit;
@@ -359,6 +376,7 @@
         {
             brandOptions = (await Brands.GetAllAsync(pageSize: 200))?.Items ?? new();
             warehouseOptions = await Warehouses.GetNamesAsync() ?? new();
+            filterCategoryOptions = await Categories.GetNamesAsync() ?? new();
         }
         catch { }
         await Load();
@@ -374,6 +392,7 @@
                 page,
                 pageSize,
                 brandId: BrandFilterId,
+                categoryId: CategoryFilterId,
                 productType: string.IsNullOrWhiteSpace(typeFilter) ? null : typeFilter,
                 sortBy: sortBy,
                 sortDescending: sortDescending);
@@ -571,8 +590,25 @@
     private async Task OnBrandChanged(ChangeEventArgs e)
     {
         brandFilter = e.Value?.ToString() ?? string.Empty;
+        // the category list follows the selected brand; reset an impossible pick
+        categoryFilter = string.Empty;
+        await ReloadFilterCategoryOptions();
         page = 1;
         await Load();
+    }
+
+    private async Task OnFilterCategoryChanged(ChangeEventArgs e)
+    {
+        categoryFilter = e.Value?.ToString() ?? string.Empty;
+        page = 1;
+        await Load();
+    }
+
+    private async Task ReloadFilterCategoryOptions()
+    {
+        filterCategoryOptions = BrandFilterId.HasValue
+            ? await Categories.GetNamesAsync(BrandFilterId) ?? new()
+            : await Categories.GetNamesAsync() ?? new();
     }
 
     private async Task OnPageSizeChanged(ChangeEventArgs e)
@@ -587,6 +623,8 @@
         search = string.Empty;
         typeFilter = string.Empty;
         brandFilter = string.Empty;
+        categoryFilter = string.Empty;
+        await ReloadFilterCategoryOptions();
         page = 1;
         await Load();
     }

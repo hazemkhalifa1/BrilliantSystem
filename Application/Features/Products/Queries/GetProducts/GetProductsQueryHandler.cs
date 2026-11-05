@@ -31,6 +31,11 @@ public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Pa
             query = query.Where(p => p.BrandId == request.BrandId.Value);
         }
 
+        if (request.CategoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == request.CategoryId.Value);
+        }
+
         if (!string.IsNullOrWhiteSpace(request.ProductType)
             && Enum.TryParse<ProductType>(request.ProductType.Trim(), ignoreCase: true, out var productType)
             && Enum.IsDefined(productType))

@@ -6,6 +6,10 @@ namespace BrilliantSystem.Application.Features.Products.Queries;
 public record GetProductsQuery : IQuery<PagedResult<ProductIndexDto>>
 {
     public Guid? BrandId { get; set; }
+
+    /// <summary>Optional category filter; can be combined with BrandId or used alone.</summary>
+    public Guid? CategoryId { get; set; }
+
     public string? Search { get; set; }
 
     /// <summary>Optional product type filter: FinalProduct or SparePart.</summary>
