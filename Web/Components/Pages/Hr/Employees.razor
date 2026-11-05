@@ -209,8 +209,8 @@
                 <thead>
                     <tr>
                         <th>@Loc.T("employees.thName")</th>
-                        <th>@Loc.T("employees.thTitle")</th>
-                        <th>@Loc.T("employees.thDept")</th>
+                        <th class="col-extra">@Loc.T("employees.thTitle")</th>
+                        <th class="col-extra">@Loc.T("employees.thDept")</th>
                         <th>@Loc.T("employees.thCode")</th>
                         <th>@Loc.T("employees.thLevel")</th>
                         <th>@Loc.T("employees.thAttendance")</th>
@@ -225,8 +225,8 @@
                     {
                         <tr class="row--clickable" @onclick="() => NavTo(e)">
                             <td><a href="#" class="link" @onclick="(() => { NavTo(e); })" @onclick:preventDefault="true">@e.Name</a></td>
-                            <td>@e.TitleSpec</td>
-                            <td>@e.DepartmentName</td>
+                            <td class="col-extra">@e.TitleSpec</td>
+                            <td class="col-extra">@e.DepartmentName</td>
                             <td>@e.EmployeeCode</td>
                             <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
                             <td class="mono">@e.TotalAttendance</td>

@@ -547,6 +547,17 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 
 .table td { padding: 10px 10px; border-bottom: 1px solid var(--surface-dim); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: none; }
+
+/* Narrow screens: drop secondary columns and tighten cells so wide tables
+   fit without horizontal scrolling. Pages mark droppable columns
+   with .col-extra. */
+@media (max-width: 1200px) {
+    .col-extra { display: none; }
+    .table th, .table td { padding: 8px 6px; }
+    .table td.actions .btn { padding: 5px 8px; }
+    /* keep the records toolbar (date filters + search) inside the panel */
+    .toolbar .field--inline .input--sm { width: 118px; }
+}
 .table tbody tr:hover {
     background: linear-gradient(to right, var(--tertiary-accent) 0 4px, var(--container-low) 4px);
 }
@@ -1703,7 +1714,10 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 }
 .kpi__select:focus { outline: 3px solid var(--secondary-fixed-dim, #a9c8ec); }
 
-.toolbar { display: flex; align-items: center; gap: 8px; }
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* the search field shares the toolbar's free space instead of pushing it out */
+.toolbar .searchbox { flex: 1 1 160px; min-width: 150px; max-width: 320px; }
+.toolbar .searchbox .input--sm { width: 100%; }
 
 /* dense filter toolbar used by data tables (products, etc.) */
 .toolbar--filters { flex-wrap: wrap; justify-content: flex-end; }
