@@ -150,45 +150,44 @@
                 <span class="mono results-note">
                     @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
                 </span>
-                <div class="toolbar toolbar--filters">
-                    <label class="filter-field">
+                <div class="filterbar">
+                    <div class="filter-group">
                         <span class="filter-field__label mono">@Loc.T("products.fType")</span>
-                        <select class="input input--sm mono filter-select" value="@typeFilter" @onchange="OnTypeChanged">
-                            <option value="">@Loc.T("products.allTypes")</option>
-                            <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
-                            <option value="SparePart">@Loc.T("products.sparePart")</option>
-                        </select>
-                    </label>
-                    <label class="filter-field">
+                        <div class="chips">
+                            <button type="button" class='filter-chip mono @ChipClass(typeFilter, "FinalProduct")' aria-pressed='@IsChipActive(typeFilter, "FinalProduct")' @onclick='() => ToggleType("FinalProduct")'>@Loc.T("products.finalProduct")</button>
+                            <button type="button" class='filter-chip mono @ChipClass(typeFilter, "SparePart")' aria-pressed='@IsChipActive(typeFilter, "SparePart")' @onclick='() => ToggleType("SparePart")'>@Loc.T("products.sparePart")</button>
+                        </div>
+                    </div>
+                    <div class="filter-group">
                         <span class="filter-field__label mono">@Loc.T("products.fBrand")</span>
-                        <select class="input input--sm mono filter-select filter-select--brand" value="@brandFilter" @onchange="OnBrandChanged">
-                            <option value="">@Loc.T("products.allBrands")</option>
+                        <div class="chips">
                             @foreach (var b in brandOptions)
                             {
-                                <option value="@b.Id">@b.Name</option>
+                                var bid = b.Id.ToString();
+                                <button type="button" @key="b.Id" class='filter-chip mono @ChipClass(brandFilter, bid)' aria-pressed='@IsChipActive(brandFilter, bid)' @onclick='() => ToggleBrand(bid)'>@b.Name</button>
                             }
-                        </select>
-                    </label>
-                    <label class="filter-field">
+                        </div>
+                    </div>
+                    <div class="filter-group">
                         <span class="filter-field__label mono">@Loc.T("products.fCategory")</span>
-                        <select class="input input--sm mono filter-select filter-select--category" value="@categoryFilter" @onchange="OnFilterCategoryChanged">
-                            <option value="">@Loc.T("products.allCategories")</option>
+                        <div class="chips">
                             @foreach (var c in filterCategoryOptions)
                             {
-                                <option value="@c.Id">@c.Name</option>
+                                var cid = c.Id.ToString();
+                                <button type="button" @key="c.Id" class='filter-chip mono @ChipClass(categoryFilter, cid)' aria-pressed='@IsChipActive(categoryFilter, cid)' @onclick='() => ToggleCategory(cid)'>@c.Name</button>
                             }
-                        </select>
-                    </label>
-                    <label class="filter-field filter-field--size">
+                        </div>
+                    </div>
+                    <div class="filter-group filter-group--page">
                         <span class="filter-field__label mono">@Loc.T("products.perPage")</span>
-                        <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged">
+                        <div class="chips">
                             @foreach (var size in PageSizes)
                             {
-                                <option value="@size">@size</option>
+                                <button type="button" class='filter-chip mono @ChipClass(pageSize.ToString(), size.ToString())' aria-pressed='@IsChipActive(pageSize.ToString(), size.ToString())' @onclick='() => SetPageSize(size)'>@size</button>
                             }
-                        </select>
-                    </label>
-                    <div class="filter-field filter-field--search">
+                        </div>
+                    </div>
+                    <div class="filter-group filter-group--search">
                         <span class="filter-field__label mono">@Loc.T("products.fSearch")</span>
                         <div class="searchbox">
                             <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
@@ -197,7 +196,7 @@
                     </div>
                     @if (hasFilters)
                     {
-                        <button type="button" class="btn btn--ghost btn--sm filter-clear" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
+                        <button type="button" class="btn btn--danger btn--sm filter-clear" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
                     }
                 </div>
             </div>
@@ -590,42 +589,48 @@
             ? (sortDescending ? "descending" : "ascending")
             : "none";
 
-    private async Task OnTypeChanged(ChangeEventArgs e)
+    private async Task ToggleType(string value)
     {
-        typeFilter = e.Value?.ToString() ?? string.Empty;
+        typeFilter = typeFilter == value ? string.Empty : value;
         page = 1;
         await Load();
     }
 
-    private async Task OnBrandChanged(ChangeEventArgs e)
+    private async Task ToggleBrand(string id)
     {
-        brandFilter = e.Value?.ToString() ?? string.Empty;
-        // the category list follows the selected brand; reset an impossible pick
+        brandFilter = brandFilter == id ? string.Empty : id;
+        // the category chip list follows the selected brand; reset an impossible pick
         categoryFilter = string.Empty;
         await ReloadFilterCategoryOptions();
         page = 1;
         await Load();
     }
 
-    private async Task OnFilterCategoryChanged(ChangeEventArgs e)
+    private async Task ToggleCategory(string id)
     {
-        categoryFilter = e.Value?.ToString() ?? string.Empty;
+        categoryFilter = categoryFilter == id ? string.Empty : id;
         page = 1;
         await Load();
     }
+
+    private async Task SetPageSize(int size)
+    {
+        pageSize = size;
+        page = 1;
+        await Load();
+    }
+
+    private static string ChipClass(string activeValue, string chipValue)
+        => activeValue == chipValue ? "is-active" : string.Empty;
+
+    private static bool IsChipActive(string activeValue, string chipValue)
+        => activeValue == chipValue;
 
     private async Task ReloadFilterCategoryOptions()
     {
         filterCategoryOptions = BrandFilterId.HasValue
             ? await Categories.GetNamesAsync(BrandFilterId) ?? new()
             : await Categories.GetNamesAsync() ?? new();
-    }
-
-    private async Task OnPageSizeChanged(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), out var size) && size > 0) pageSize = size;
-        page = 1;
-        await Load();
     }
 
     private async Task ClearFilters()
