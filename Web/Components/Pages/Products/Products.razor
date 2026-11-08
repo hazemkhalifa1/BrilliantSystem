@@ -147,47 +147,57 @@
 
         <section class="panel">
             <div class="panel__head panel__head--filters">
-                <span class="mono">
+                <span class="mono results-note">
                     @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
                 </span>
                 <div class="toolbar toolbar--filters">
-                    <select class="input input--sm mono filter-select" value="@typeFilter" @onchange="OnTypeChanged"
-                            aria-label='@Loc.T("products.filterType")'>
-                        <option value="">@Loc.T("products.allTypes")</option>
-                        <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
-                        <option value="SparePart">@Loc.T("products.sparePart")</option>
-                    </select>
-                    <select class="input input--sm mono filter-select filter-select--brand" value="@brandFilter" @onchange="OnBrandChanged"
-                            aria-label='@Loc.T("products.filterBrand")'>
-                        <option value="">@Loc.T("products.allBrands")</option>
-                        @foreach (var b in brandOptions)
-                        {
-                            <option value="@b.Id">@b.Name</option>
-                        }
-                    </select>
-                    <select class="input input--sm mono filter-select filter-select--category" value="@categoryFilter" @onchange="OnFilterCategoryChanged"
-                            aria-label='@Loc.T("products.filterCategory")'>
-                        <option value="">@Loc.T("products.allCategories")</option>
-                        @foreach (var c in filterCategoryOptions)
-                        {
-                            <option value="@c.Id">@c.Name</option>
-                        }
-                    </select>
-                    <span class="toolbar__label mono">@Loc.T("products.perPage")</span>
-                    <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged"
-                            aria-label='@Loc.T("products.perPage")'>
-                        @foreach (var size in PageSizes)
-                        {
-                            <option value="@size">@size</option>
-                        }
-                    </select>
-                    <div class="searchbox">
-                        <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
-                               @oninput="OnSearchInput" />
+                    <label class="filter-field">
+                        <span class="filter-field__label mono">@Loc.T("products.fType")</span>
+                        <select class="input input--sm mono filter-select" value="@typeFilter" @onchange="OnTypeChanged">
+                            <option value="">@Loc.T("products.allTypes")</option>
+                            <option value="FinalProduct">@Loc.T("products.finalProduct")</option>
+                            <option value="SparePart">@Loc.T("products.sparePart")</option>
+                        </select>
+                    </label>
+                    <label class="filter-field">
+                        <span class="filter-field__label mono">@Loc.T("products.fBrand")</span>
+                        <select class="input input--sm mono filter-select filter-select--brand" value="@brandFilter" @onchange="OnBrandChanged">
+                            <option value="">@Loc.T("products.allBrands")</option>
+                            @foreach (var b in brandOptions)
+                            {
+                                <option value="@b.Id">@b.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="filter-field">
+                        <span class="filter-field__label mono">@Loc.T("products.fCategory")</span>
+                        <select class="input input--sm mono filter-select filter-select--category" value="@categoryFilter" @onchange="OnFilterCategoryChanged">
+                            <option value="">@Loc.T("products.allCategories")</option>
+                            @foreach (var c in filterCategoryOptions)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="filter-field filter-field--size">
+                        <span class="filter-field__label mono">@Loc.T("products.perPage")</span>
+                        <select class="input input--sm mono filter-select filter-select--size" value="@pageSize" @onchange="OnPageSizeChanged">
+                            @foreach (var size in PageSizes)
+                            {
+                                <option value="@size">@size</option>
+                            }
+                        </select>
+                    </label>
+                    <div class="filter-field filter-field--search">
+                        <span class="filter-field__label mono">@Loc.T("products.fSearch")</span>
+                        <div class="searchbox">
+                            <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
+                                   @oninput="OnSearchInput" />
+                        </div>
                     </div>
                     @if (hasFilters)
                     {
-                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
+                        <button type="button" class="btn btn--ghost btn--sm filter-clear" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
                     }
                 </div>
             </div>
