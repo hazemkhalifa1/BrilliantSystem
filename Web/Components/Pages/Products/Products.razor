@@ -147,9 +147,15 @@
 
         <section class="panel">
             <div class="panel__head panel__head--filters">
-                <span class="mono results-note">
-                    @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
-                </span>
+                <div class="filters-top">
+                    <span class="mono results-note">
+                        @(hasFilters ? Loc.T("products.filtered", total) : Loc.T("products.results", total, page))
+                    </span>
+                    @if (hasFilters)
+                    {
+                        <button type="button" class="btn btn--danger btn--sm filter-clear" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
+                    }
+                </div>
                 <div class="filterbar">
                     <div class="filter-group">
                         <span class="filter-field__label mono">@Loc.T("products.fType")</span>
@@ -178,26 +184,24 @@
                             }
                         </div>
                     </div>
-                    <div class="filter-group filter-group--page">
-                        <span class="filter-field__label mono">@Loc.T("products.perPage")</span>
-                        <div class="chips">
-                            @foreach (var size in PageSizes)
-                            {
-                                <button type="button" class='filter-chip mono @ChipClass(pageSize.ToString(), size.ToString())' aria-pressed='@IsChipActive(pageSize.ToString(), size.ToString())' @onclick='() => SetPageSize(size)'>@size</button>
-                            }
+                    <div class="filter-row">
+                        <div class="filter-group filter-group--page">
+                            <span class="filter-field__label mono">@Loc.T("products.perPage")</span>
+                            <div class="chips">
+                                @foreach (var size in PageSizes)
+                                {
+                                    <button type="button" class='filter-chip mono @ChipClass(pageSize.ToString(), size.ToString())' aria-pressed='@IsChipActive(pageSize.ToString(), size.ToString())' @onclick='() => SetPageSize(size)'>@size</button>
+                                }
+                            </div>
+                        </div>
+                        <div class="filter-group filter-group--search">
+                            <span class="filter-field__label mono">@Loc.T("products.fSearch")</span>
+                            <div class="searchbox">
+                                <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
+                                       @oninput="OnSearchInput" />
+                            </div>
                         </div>
                     </div>
-                    <div class="filter-group filter-group--search">
-                        <span class="filter-field__label mono">@Loc.T("products.fSearch")</span>
-                        <div class="searchbox">
-                            <input class="input input--sm mono" placeholder="@Loc.T("products.search")" value="@search"
-                                   @oninput="OnSearchInput" />
-                        </div>
-                    </div>
-                    @if (hasFilters)
-                    {
-                        <button type="button" class="btn btn--danger btn--sm filter-clear" @onclick="ClearFilters">@Loc.T("products.clearFilters")</button>
-                    }
                 </div>
             </div>
 
