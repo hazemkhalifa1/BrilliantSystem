@@ -1,12 +1,11 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Departments.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Departments.Commands.CreateDepartment
 {
-    public class CreateDepartmentCommandHandler : IQueryHandler<CreateDepartmentCommand, DepartmentDto>
+    public class CreateDepartmentCommandHandler : IQueryHandler<CreateDepartmentCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreateDepartmentCommandHandler> _logger;
@@ -17,7 +16,7 @@ namespace BrilliantSystem.Application.Features.Departments.Commands.CreateDepart
             _logger = logger;
         }
 
-        public async Task<DepartmentDto> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
         {
             var entity = CreateDepartmentCommand.ToEntity(request);
 
@@ -31,7 +30,7 @@ namespace BrilliantSystem.Application.Features.Departments.Commands.CreateDepart
                 throw new Exception("Failed to create Department");
             }
 
-            return DepartmentDto.ToDto.Compile()(entity);
+            return true;
         }
     }
 }

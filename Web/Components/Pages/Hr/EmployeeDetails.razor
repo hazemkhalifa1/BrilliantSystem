@@ -282,7 +282,6 @@
                                 <th>@Loc.T("employeeDetails.document")</th>
                                 <th>@Loc.T("common.status")</th>
                                 <th>@Loc.T("employeeDetails.fileName")</th>
-                                @* <th>@Loc.T("employeeDetails.preview")</th> *@
                                 <th>@Loc.T("employeeDetails.upload")</th>
                                 @if (CanDeleteDoc)
                                 {
@@ -339,8 +338,7 @@
                                             <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" style="width:195px" />
                                             <input class="input input--sm" style="width:120px" placeholder="@Loc.T("employeeDetails.notesPh")"
                                                    value="@GetDocNotes(doc.Id, up)" @oninput="e => SetDocNotes(doc.Id, e)"
-                                                   @onchange="e => OnDocNotesChange(doc.Id, up, e)"
-                                                   @onkeydown="e => OnNotesKey(doc.Id, up, e)" />
+                                                   @onchange="e => OnDocNotesChange(doc.Id, up, e)" />
                                             @if (up is null)
                                             {
                                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskNoNeed(doc)"
@@ -396,7 +394,7 @@
             {
                 <div class="table-wrap">
                     <table class="table table--center">
-                        <thead><tr><th>@Loc.T("employeeDetails.date")</th><th>@Loc.T("employeeDetails.reason")</th><th>@Loc.T("employeeDetails.days")</th><th>@Loc.T("employeeDetails.notes")</th><th>@Loc.T("common.status")</th></tr></thead>
+                        <thead><tr><th>@Loc.T("employeeDetails.date")</th><th>@Loc.T("employeeDetails.reason")</th><th>@Loc.T("employeeDetails.days")</th><th>@Loc.T("employeeDetails.toDate")</th><th>@Loc.T("employeeDetails.notes")</th><th>@Loc.T("common.status")</th></tr></thead>
                         <tbody>
                             @foreach (var l in leaves)
                             {
@@ -404,6 +402,7 @@
                                     <td class="mono">@l.LeaveDate.ToString("yyyy-MM-dd")</td>
                                     <td><span class="badge badge--black mono">@l.Reason.ToUpper()</span></td>
                                     <td class=" mono">@l.Days</td>
+                                    <td class="mono">@l.ToDate.ToString("yyyy-MM-dd")</td>
                                     <td>@l.Notes</td>
                                     <td><RequestStatusBadge Status="l.Stutas" /></td>
                                 </tr>
@@ -894,7 +893,7 @@
                     await EmpDocs.MarkNoNeedAsync(employee.Id, doc.Id, GetDocNotes(doc.Id));
                     docNotes.Remove(doc.Id);
                     status.Success(Loc.T("employeeDetails.noNeedSet"));
-                    await LoadDocsAsync();
+                    await OnAfterRenderAsync(true);
                 }
                 catch (ApiException ex) { status.Error(ex.Message); }
                 finally { noNeedSetting = null; StateHasChanged(); }

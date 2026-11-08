@@ -156,19 +156,7 @@
                                             @foreach (var c in cats)
                                             {
                                                 <div class="stock-row">
-                                                    @if (renamingCat is not null && renamingCat == c.Id)
-                                                    {
-                                                        <input class="input mono" value="@renameValue"
-                                                               @oninput="OnRenameInput" @onkeydown="e => OnRenameKey(b.Id, e)" />
-                                                        <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(b.Id)">@Loc.T("brands.save")</button>
-                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
-                                                    }
-                                                    else
-                                                    {
                                                         <span class="mono">@c.Name</span>
-                                                        @if (CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>}
-                                                        @if (CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategoryInline(b.Id, c)">@Loc.T("brands.del")</button>}
-                                                    }
                                                 </div>
                                             }
                                         }

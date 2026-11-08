@@ -46,14 +46,14 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPost]
         [Authorize(Policy = Permissions.Departments.Create)]
-        [ProducesResponseType(typeof(ApiResponse<DepartmentDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<DepartmentDto>>> Create(
+        public async Task<ActionResult<ApiResponse<bool>>> Create(
             [FromBody] CreateDepartmentCommand command,
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<DepartmentDto>.SuccessResult(result, "Department created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Department created."));
         }
 
         [HttpGet("Name")]
