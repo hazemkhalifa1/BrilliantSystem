@@ -14,6 +14,7 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
         public string BrandName { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
+        public Guid? CategoryId { get; set; }
         public decimal Stock { get; set; }
 
 
@@ -26,6 +27,7 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                 BrandName = p.Brand != null ? p.Brand.Name : string.Empty,
                 BrandId = p.BrandId,
                 CategoryName = p.Category != null ? p.Category.Name : string.Empty,
+                CategoryId = p.CategoryId,
                 ProductType = p.ProductType.ToString(),
                 PurchasePrice = p.PurchasePrice,
                 SellingPrice = p.SellingPrice,
