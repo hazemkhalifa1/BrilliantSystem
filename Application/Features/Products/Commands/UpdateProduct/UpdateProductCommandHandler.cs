@@ -76,7 +76,7 @@ public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductC
         if (!request.PreservePrice && product.SellingPrice != request.SellingPrice) product.SellingPrice = request.SellingPrice;
         if (product.BrandId != request.BrandId) product.BrandId = request.BrandId;
         if (product.CategoryId != request.CategoryId) product.CategoryId = request.CategoryId;
-        if (Equals(product.ProductType.ToString(), request.ProductType)) product.ProductType = Enum.Parse<ProductType>(request.ProductType);
+        if (!Equals(product.ProductType.ToString(), request.ProductType)) product.ProductType = Enum.Parse<ProductType>(request.ProductType);
 
         _unitOfWork.Repository<Product>().Update(product);
         await _unitOfWork.CompleteAsync(cancellationToken);
