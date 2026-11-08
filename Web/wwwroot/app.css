@@ -2183,3 +2183,32 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
     .shell:has(.print-sheet) .blazor-error-boundary { display: none !important; }
     .shell:has(.print-sheet) .content { padding: 0 !important; }
 }
+
+/* ============================================================
+   PRODUCTS TABLE — readability polish (scoped to .table--products)
+   ============================================================ */
+
+/* faint zebra vs the accent hover on the row above (later rule wins ties) */
+.table--products tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.025); }
+.table--products tbody tr:hover { background: linear-gradient(to right, var(--tertiary-accent) 0 4px, var(--container-low) 4px); }
+html[dir="rtl"] .table--products tbody tr:hover { background: linear-gradient(to left, var(--tertiary-accent) 0 4px, var(--container-low) 4px); }
+
+/* money columns: tabular, right-aligned; zero = ghost; selling = bold */
+.table--products td.num { font-variant-numeric: tabular-nums; text-align: right; }
+.table--products td.num--zero { color: var(--on-surface-variant); opacity: .4; }
+.table--products td.num--sell { font-weight: 700; }
+
+/* internal code as a bordered chip */
+.table--products .code-chip {
+    display: inline-block;
+    border: 2px solid var(--primary);
+    background: var(--container-lowest);
+    padding: 1px 7px 2px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* brand stands out, empty category fades */
+.table--products td.cell-brand { font-weight: 700; }
+.table--products td.muted { color: var(--on-surface-variant); opacity: .6; }

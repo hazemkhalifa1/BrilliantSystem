@@ -203,7 +203,7 @@
             else
             {
                 <div class="table-wrap">
-                    <table class="table table--center table--sortable">
+                    <table class="table table--center table--sortable table--products">
                         <thead>
                             <tr>
                                 <th aria-sort='@AriaSort("name")'>
@@ -268,14 +268,21 @@
                             {
                                 <tr>
                                     <td><NavLink href="@($"products/{p.Id}")" class="link">@p.Name</NavLink></td>
-                                    <td class="mono col-extra">@p.InternalCode</td>
-                                    <td>@p.BrandName</td>
-                                    <td>@(string.IsNullOrWhiteSpace(p.CategoryName) ? "—" : p.CategoryName)</td>
-                                    <td class="col-extra"><span class="badge badge--black mono">@p.ProductType.ToUpper()</span></td>
+                                    <td class="mono col-extra"><span class="code-chip">@p.InternalCode</span></td>
+                                    <td class="cell-brand">@p.BrandName</td>
+                                    @if (string.IsNullOrWhiteSpace(p.CategoryName))
+                                    {
+                                        <td class="muted">—</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@p.CategoryName</td>
+                                    }
+                                    <td class="col-extra"><span class="badge mono @(p.ProductType == "FinalProduct" ? "badge--blue" : "badge--black")">@(p.ProductType == "FinalProduct" ? Loc.T("products.finalProduct").ToUpper() : Loc.T("products.sparePart").ToUpper())</span></td>
                                     @if (CanViewPrice)
                                     {
-                                        <td class="mono">@p.PurchasePrice.ToString("N2")</td>
-                                        <td class="mono">@p.SellingPrice.ToString("N2")</td>
+                                        <td class="mono num @(p.PurchasePrice == 0 ? "num--zero" : string.Empty)">@p.PurchasePrice.ToString("N2")</td>
+                                        <td class="mono num num--sell @(p.SellingPrice == 0 ? "num--zero" : string.Empty)">@p.SellingPrice.ToString("N2")</td>
                                     }
                                     <td><span class="badge @(p.Stock > 0 ? "badge--blue" : "badge--red") mono">@p.Stock.ToString("N0")</span></td>
                                     @if (CanUpdate || CanDelete)
