@@ -396,7 +396,7 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--tertiary-accent);
-    padding: 18px 0 8px;
+    padding: 14px 0 10px;
 }
 
 .cell--alert { color: var(--tertiary-accent); font-weight: 800; }
@@ -472,7 +472,12 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 
 .rchart__bar { border: 2px solid var(--primary); box-sizing: border-box; }
 .rchart__bar--ok { background: var(--secondary); width: 100%; }
-.rchart__bar--bad { background: var(--tertiary-accent); width: 100%; }
+.rchart--cols .rchart__bar--bad {
+    background: repeating-linear-gradient(135deg,
+        var(--tertiary-accent) 0 7px,
+        var(--container-lowest) 7px 14px);
+    width: 100%;
+}
 
 .rchart__x { font-size: 9px; color: var(--on-surface-variant); }
 .rchart__dow { font-size: 9px; font-weight: 700; color: var(--on-surface-variant); }

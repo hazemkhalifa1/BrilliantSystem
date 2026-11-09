@@ -138,25 +138,8 @@
                         }
                     </div>
                     <div class="rlegend mono">
-                        <span class="rlegend__dot rlegend__dot--ok"></span> @Loc.T("hrReports.statPresent")
-                        <span class="rlegend__dot rlegend__dot--bad"></span> @Loc.T("hrReports.statAbsent")
-                    </div>
-
-                    @* top absentees horizontal bars *@
-                    <div class="mono report-block-title">@Loc.T("hrReports.topAbsent")</div>
-                    <div class="rchart rchart--hbars">
-                        @foreach (var r in TopAbsentees)
-                        {
-                            var total = r.AbsentNoLogDays + r.AbsentMarkedDays;
-                            var max = Math.Max(1, TopAbsentees.Max(x => x.AbsentNoLogDays + x.AbsentMarkedDays));
-                            <div class="rchart__hrow">
-                                <div class="rchart__hlabel mono">@r.EmployeeName</div>
-                                <div class="rchart__track">
-                                    <div class="rchart__bar rchart__bar--bad" style="width:@($"{(double)total / max * 100:0.#}%")"></div>
-                                </div>
-                                <div class="rchart__val mono">@total</div>
-                            </div>
-                        }
+                        <span class="rlegend__dot rlegend__dot--ok"></span> @Loc.T("hrReports.legendPresent")
+                        <span class="rlegend__dot rlegend__dot--bad"></span> @Loc.T("hrReports.legendAbsent")
                     </div>
 
                     <div class="table-wrap">
@@ -488,10 +471,6 @@
         PresetKind.ThisMonth => Loc.T("hrReports.presetThisMonth"),
         _ => Loc.T("hrReports.presetCustom")
     };
-
-    private List<AttendanceReportRowDto> TopAbsentees =>
-        Attendance?.Rows.Where(r => r.AbsentNoLogDays + r.AbsentMarkedDays > 0)
-            .Take(10).ToList() ?? new();
 
     private static (DateOnly? f, DateOnly? t) ParseRange(string? fromStr, string? toStr)
         => (DateOnly.TryParse(fromStr, out var f) ? f : null,
