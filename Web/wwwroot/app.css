@@ -364,6 +364,43 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     flex-wrap: wrap;
 }
 
+/* report tabs (HR reports) */
+.tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+}
+
+.tab {
+    padding: 12px 28px;
+    background: var(--container-lowest);
+    color: var(--on-surface-variant);
+    border: var(--border-w) solid var(--primary);
+    border-right-width: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.tabs .tab:last-child { border-right-width: var(--border-w); }
+.tab:hover { background: var(--surface-dim); color: var(--primary); }
+.tab--active { background: var(--primary); color: var(--on-primary); }
+.tab--active:hover { background: var(--primary); color: var(--on-primary); }
+
+.report-block-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tertiary-accent);
+    padding: 18px 0 8px;
+}
+
+.cell--alert { color: #b25e09; font-weight: 800; }
+
 .page__kicker {
     font-size: 11px;
     font-weight: 700;

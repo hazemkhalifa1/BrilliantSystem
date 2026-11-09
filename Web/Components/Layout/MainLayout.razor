@@ -78,6 +78,10 @@
                 {
                     <NavLink class="nav__link" href="/hr/shifts" title="@Loc.T("nav.shifts")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.shifts")</NavLink>
                 }
+                @if (Has("Hr.Employees.View") || Has("Hr.Attendance.View"))
+                {
+                    <NavLink class="nav__link" href="/hr/reports" title="@Loc.T("nav.hrReports")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.hrReports")</NavLink>
+                }
             }
             @if (HasAny("Manufacturing"))
             {

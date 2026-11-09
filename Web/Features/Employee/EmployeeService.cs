@@ -37,6 +37,30 @@ public class EmployeeService(ApiClient api)
     /// </summary>
     public Task<byte[]> ExportMissingDocsAsync(CancellationToken ct = default)
         => api.GetFileAsync("Employee/missing-docs/export", ct);
+
+    /// <summary>
+    /// Workforce report: headcount, new hires, leavers, department distribution.
+    /// </summary>
+    public Task<WorkforceReportDto?> GetWorkforceReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
+        return api.GetAsync<WorkforceReportDto>($"Employee/workforce-report{suffix}", ct);
+    }
+
+    /// <summary>
+    /// Excel export of the workforce report (3 sheets: Workforce, New Hires, Leavers).
+    /// </summary>
+    public Task<byte[]> ExportWorkforceReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
+        return api.GetFileAsync($"Employee/workforce-report/export{suffix}", ct);
+    }
     public Task<List<EmployeeNameDto>?> GetNamesAsync(string? departmentName = null, CancellationToken ct = default)
     {
         var query = string.IsNullOrWhiteSpace(departmentName)

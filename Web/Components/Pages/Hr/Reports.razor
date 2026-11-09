@@ -1,0 +1,439 @@
+@page "/hr/reports"
+@using System.Globalization
+@using BrilliantSystem.Web.Models
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject AttendanceService AttendanceApi
+@inject EmployeeService EmployeeApi
+@inject IJSRuntime Js
+
+<PageTitle>@Loc.T("hrReports.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("hrReports.kicker")</div>
+            <h1 class="page__title">@Loc.T("hrReports.title")</h1>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    <div class="tabs" role="tablist">
+        @if (Has("Hr.Attendance.View"))
+        {
+            <button type="button" class="tab @(Tab == TabKind.Attendance ? "tab--active" : null)" @onclick="() => SwitchTab(TabKind.Attendance)">
+                @Loc.T("hrReports.tabAttendance")
+            </button>
+        }
+        @if (Has("Hr.Employees.View"))
+        {
+            <button type="button" class="tab @(Tab == TabKind.Employees ? "tab--active" : null)" @onclick="() => SwitchTab(TabKind.Employees)">
+                @Loc.T("hrReports.tabEmployees")
+            </button>
+        }
+    </div>
+
+    @if (Tab == TabKind.Attendance)
+    {
+        @if (!Has("Hr.Attendance.View"))
+        {
+            <div class="empty mono">@Loc.T("hrReports.noPermission")</div>
+        }
+        else
+        {
+            <section class="panel">
+                <div class="panel__head panel__head--filters">
+                    <span class="mono">@Loc.T("hrReports.capturedDays", Attendance?.CapturedDays ?? 0)</span>
+                    <div class="toolbar">
+                        <div class="field field--inline">
+                            <label class="label mono">@Loc.T("hrReports.from")</label>
+                            <input type="date" class="input input--sm mono" value="@attFromStr" @onchange="OnAttFromChange" />
+                        </div>
+                        <div class="field field--inline">
+                            <label class="label mono">@Loc.T("hrReports.to")</label>
+                            <input type="date" class="input input--sm mono" value="@attToStr" @onchange="OnAttToChange" />
+                        </div>
+                        <button type="button" class="btn btn--sm" @onclick="LoadAttendanceAsync">@Loc.T("hrReports.generate")</button>
+                        <button type="button" class="btn btn--sm btn--ghost" disabled="@attExporting" @onclick="ExportAttendanceAsync">
+                            @(attExporting ? Loc.T("hrReports.exporting") : Loc.T("hrReports.export"))
+                        </button>
+                    </div>
+                </div>
+
+                @if (attLoading)
+                {
+                    <div class="empty mono">@Loc.T("hrReports.loading")</div>
+                }
+                else if (Attendance is null || Attendance.Rows.Count == 0)
+                {
+                    <div class="empty empty--rich">
+                        <div class="empty__icon mono">[]</div>
+                        <div class="empty__title">@Loc.T("hrReports.attEmptyTitle")</div>
+                        <div class="empty__hint">@Loc.T("hrReports.attEmptyHint")</div>
+                    </div>
+                }
+                else
+                {
+                    <section class="stats stats--dashboard">
+                        <div class="stat-card stat-card--black">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statPresent")</div>
+                            <div class="stat-card__value">@Attendance.TotalPresent</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statLate")</div>
+                            <div class="stat-card__value">@Attendance.TotalLateArrivalDays</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statEarly")</div>
+                            <div class="stat-card__value">@Attendance.TotalEarlyLeaveDays</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statNoLog")</div>
+                            <div class="stat-card__value">@Attendance.TotalAbsentNoLogDays</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statAbsent")</div>
+                            <div class="stat-card__value">@Attendance.TotalAbsentMarkedDays</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statLeave")</div>
+                            <div class="stat-card__value">@Attendance.TotalLeaveDays.ToString("0.##", CultureInfo.InvariantCulture)</div>
+                        </div>
+                    </section>
+
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>@Loc.T("hrReports.thName")</th>
+                                    <th>@Loc.T("hrReports.thDept")</th>
+                                    <th>@Loc.T("hrReports.thCode")</th>
+                                    <th>@Loc.T("hrReports.thLogged")</th>
+                                    <th>@Loc.T("hrReports.thPresent")</th>
+                                    <th>@Loc.T("hrReports.thLateDay")</th>
+                                    <th>@Loc.T("hrReports.thLateTime")</th>
+                                    <th>@Loc.T("hrReports.thEarly")</th>
+                                    <th>@Loc.T("hrReports.thNoLog")</th>
+                                    <th>@Loc.T("hrReports.thAbsent")</th>
+                                    <th>@Loc.T("hrReports.thLeave")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (r, i) in Attendance.Rows.Select((r, i) => (r, i)))
+                                {
+                                    <tr>
+                                        <td class="mono">@(i + 1)</td>
+                                        <td class="mono">@r.EmployeeName</td>
+                                        <td class="mono">@r.DepartmentName</td>
+                                        <td class="mono">@r.EmployeeCode</td>
+                                        <td class="mono">@r.DaysLogged</td>
+                                        <td class="mono">@r.PresentDays</td>
+                                        <td class="mono">@r.LateArrivalDays</td>
+                                        <td class="mono">@(r.LateMinutes == 0 ? "--" : $"{r.LateMinutes / 60}:{r.LateMinutes % 60:00}")</td>
+                                        <td class="mono">@r.EarlyLeaveDays</td>
+                                        <td class="mono @(r.AbsentNoLogDays > 0 ? "cell--alert" : null)">@r.AbsentNoLogDays</td>
+                                        <td class="mono @(r.AbsentMarkedDays > 0 ? "cell--alert" : null)">@r.AbsentMarkedDays</td>
+                                        <td class="mono">@r.LeaveDays.ToString("0.##", CultureInfo.InvariantCulture)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    }
+    else
+    {
+        @if (!Has("Hr.Employees.View"))
+        {
+            <div class="empty mono">@Loc.T("hrReports.noPermission")</div>
+        }
+        else
+        {
+            <section class="panel">
+                <div class="panel__head panel__head--filters">
+                    <span class="mono">@Loc.T("hrReports.period", Workforce?.From.ToString("yyyy-MM-dd") ?? "-", Workforce?.To.ToString("yyyy-MM-dd") ?? "-")</span>
+                    <div class="toolbar">
+                        <div class="field field--inline">
+                            <label class="label mono">@Loc.T("hrReports.from")</label>
+                            <input type="date" class="input input--sm mono" value="@wfFromStr" @onchange="OnWfFromChange" />
+                        </div>
+                        <div class="field field--inline">
+                            <label class="label mono">@Loc.T("hrReports.to")</label>
+                            <input type="date" class="input input--sm mono" value="@wfToStr" @onchange="OnWfToChange" />
+                        </div>
+                        <button type="button" class="btn btn--sm" @onclick="LoadWorkforceAsync">@Loc.T("hrReports.generate")</button>
+                        <button type="button" class="btn btn--sm btn--ghost" disabled="@wfExporting" @onclick="ExportWorkforceAsync">
+                            @(wfExporting ? Loc.T("hrReports.exporting") : Loc.T("hrReports.export"))
+                        </button>
+                    </div>
+                </div>
+
+                @if (wfLoading)
+                {
+                    <div class="empty mono">@Loc.T("hrReports.loading")</div>
+                }
+                else if (Workforce is null)
+                {
+                    <div class="empty empty--rich">
+                        <div class="empty__icon mono">[]</div>
+                        <div class="empty__title">@Loc.T("hrReports.wfEmptyTitle")</div>
+                        <div class="empty__hint">@Loc.T("hrReports.wfEmptyHint")</div>
+                    </div>
+                }
+                else
+                {
+                    <section class="stats stats--dashboard">
+                        <div class="stat-card stat-card--black">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statTotal")</div>
+                            <div class="stat-card__value">@Workforce.Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statActive")</div>
+                            <div class="stat-card__value">@Workforce.Active</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statNew")</div>
+                            <div class="stat-card__value">@Workforce.NewHires</div>
+                        </div>
+                        <div class="stat-card @(Workforce.Left > 0 ? "stat-card--alert" : null)">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statLeft")</div>
+                            <div class="stat-card__value">@Workforce.Left</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statInactive")</div>
+                            <div class="stat-card__value">@Workforce.Inactive</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__label mono">@Loc.T("hrReports.statTerminated")</div>
+                            <div class="stat-card__value">@Workforce.Terminated</div>
+                        </div>
+                    </section>
+
+                    <div class="mono report-block-title">@Loc.T("hrReports.byDepartment")</div>
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th>@Loc.T("hrReports.thDept")</th>
+                                    <th>@Loc.T("hrReports.statTotal")</th>
+                                    <th>@Loc.T("hrReports.statActive")</th>
+                                    <th>@Loc.T("hrReports.statInactive")</th>
+                                    <th>@Loc.T("hrReports.statTerminated")</th>
+                                    <th>@Loc.T("hrReports.statNew")</th>
+                                    <th>@Loc.T("hrReports.statLeft")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in Workforce.Departments)
+                                {
+                                    <tr>
+                                        <td class="mono">@d.DepartmentName</td>
+                                        <td class="mono">@d.Total</td>
+                                        <td class="mono">@d.Active</td>
+                                        <td class="mono">@d.Inactive</td>
+                                        <td class="mono">@d.Terminated</td>
+                                        <td class="mono">@d.NewHires</td>
+                                        <td class="mono @(d.Left > 0 ? "cell--alert" : null)">@d.Left</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mono report-block-title">@Loc.T("hrReports.newHires")</div>
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>@Loc.T("hrReports.thName")</th>
+                                    <th>@Loc.T("hrReports.thDept")</th>
+                                    <th>@Loc.T("hrReports.thCode")</th>
+                                    <th>@Loc.T("hrReports.thHiringDate")</th>
+                                    <th>@Loc.T("hrReports.thContract")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Workforce.NewHireRows.Count == 0)
+                                {
+                                    <tr><td colspan="6" class="empty mono">@Loc.T("hrReports.noNewHires")</td></tr>
+                                }
+                                @foreach (var (e, i) in Workforce.NewHireRows.Select((e, i) => (e, i)))
+                                {
+                                    <tr>
+                                        <td class="mono">@(i + 1)</td>
+                                        <td class="mono">@e.Name</td>
+                                        <td class="mono">@e.DepartmentName</td>
+                                        <td class="mono">@e.EmployeeCode</td>
+                                        <td class="mono">@e.HiringDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                                        <td class="mono">@ContractName(e.ContractType)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mono report-block-title">@Loc.T("hrReports.leavers")</div>
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>@Loc.T("hrReports.thName")</th>
+                                    <th>@Loc.T("hrReports.thDept")</th>
+                                    <th>@Loc.T("hrReports.thCode")</th>
+                                    <th>@Loc.T("hrReports.thLeftOn")</th>
+                                    <th>@Loc.T("hrReports.thStatus")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Workforce.LeftRows.Count == 0)
+                                {
+                                    <tr><td colspan="6" class="empty mono">@Loc.T("hrReports.noLeavers")</td></tr>
+                                }
+                                @foreach (var (e, i) in Workforce.LeftRows.Select((e, i) => (e, i)))
+                                {
+                                    <tr>
+                                        <td class="mono">@(i + 1)</td>
+                                        <td class="mono">@e.Name</td>
+                                        <td class="mono">@e.DepartmentName</td>
+                                        <td class="mono">@e.EmployeeCode</td>
+                                        <td class="mono">@e.LastUpdated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                                        <td class="mono">@StatusName(e.Status)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+    public StatusBar status = default!;
+    private bool Has(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
+
+    private enum TabKind { Attendance, Employees }
+    private TabKind Tab = TabKind.Attendance;
+
+    private AttendanceReportDto? Attendance;
+    private WorkforceReportDto? Workforce;
+
+    private bool attLoading = true;
+    private bool wfLoading = true;
+    private bool attExporting;
+    private bool wfExporting;
+
+    private string attFromStr = DateTime.Today.AddDays(-29).ToString("yyyy-MM-dd");
+    private string attToStr = DateTime.Today.ToString("yyyy-MM-dd");
+    private string wfFromStr = new DateTime(DateTime.Today.Year, 1, 1).ToString("yyyy-MM-dd");
+    private string wfToStr = DateTime.Today.ToString("yyyy-MM-dd");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAttendanceAsync();
+        if (Has("Hr.Employees.View")) await LoadWorkforceAsync();
+    }
+
+    private async Task SwitchTab(TabKind tab)
+    {
+        Tab = tab;
+        await Task.CompletedTask;
+    }
+
+    private static (DateOnly? f, DateOnly? t) ParseRange(string? fromStr, string? toStr)
+        => (DateOnly.TryParse(fromStr, out var f) ? f : null,
+            DateOnly.TryParse(toStr, out var t) ? t : null);
+
+    private async Task LoadAttendanceAsync()
+    {
+        attLoading = true;
+        try
+        {
+            var (f, t) = ParseRange(attFromStr, attToStr);
+            Attendance = await AttendanceApi.GetReportAsync(f, t);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { attLoading = false; StateHasChanged(); }
+    }
+
+    private async Task LoadWorkforceAsync()
+    {
+        wfLoading = true;
+        try
+        {
+            var (f, t) = ParseRange(wfFromStr, wfToStr);
+            Workforce = await EmployeeApi.GetWorkforceReportAsync(f, t);
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { wfLoading = false; StateHasChanged(); }
+    }
+
+    private async Task OnAttFromChange(ChangeEventArgs ev) { attFromStr = ev.Value?.ToString() ?? ""; await LoadAttendanceAsync(); }
+    private async Task OnAttToChange(ChangeEventArgs ev) { attToStr = ev.Value?.ToString() ?? ""; await LoadAttendanceAsync(); }
+    private async Task OnWfFromChange(ChangeEventArgs ev) { wfFromStr = ev.Value?.ToString() ?? ""; await LoadWorkforceAsync(); }
+    private async Task OnWfToChange(ChangeEventArgs ev) { wfToStr = ev.Value?.ToString() ?? ""; await LoadWorkforceAsync(); }
+
+    private async Task DownloadAsync(byte[] bytes, string fileName)
+        => await Js.InvokeVoidAsync("brilliant.downloadFile", fileName, Convert.ToBase64String(bytes),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+    private async Task ExportAttendanceAsync()
+    {
+        if (attExporting) return;
+        attExporting = true;
+        StateHasChanged();
+        try
+        {
+            var (f, t) = ParseRange(attFromStr, attToStr);
+            var bytes = await AttendanceApi.ExportReportAsync(f, t);
+            await DownloadAsync(bytes, $"AttendanceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { attExporting = false; StateHasChanged(); }
+    }
+
+    private async Task ExportWorkforceAsync()
+    {
+        if (wfExporting) return;
+        wfExporting = true;
+        StateHasChanged();
+        try
+        {
+            var (f, t) = ParseRange(wfFromStr, wfToStr);
+            var bytes = await EmployeeApi.ExportWorkforceReportAsync(f, t);
+            await DownloadAsync(bytes, $"WorkforceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { wfExporting = false; StateHasChanged(); }
+    }
+
+    private string ContractName(int t) => t switch
+    {
+        0 => Loc.T("hrReports.contractFullTime"),
+        1 => Loc.T("hrReports.contractRemote"),
+        2 => Loc.T("hrReports.contractPartTime"),
+        _ => $"{t}"
+    };
+
+    private string StatusName(int s) => s switch
+    {
+        0 => Loc.T("hrReports.statusActive"),
+        1 => Loc.T("hrReports.statusInactive"),
+        2 => Loc.T("hrReports.statusTerminated"),
+        _ => $"{s}"
+    };
+
+    public void Dispose() => Loc.OnLanguageChanged -= StateHasChanged;
+}

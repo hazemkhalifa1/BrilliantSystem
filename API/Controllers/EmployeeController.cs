@@ -9,6 +9,7 @@ using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeNamesByDepartmentName;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocForAllEmployees;
+using BrilliantSystem.Application.Features.Employees.Queries.GetWorkforceReport;
 using BrilliantSystem.Domain.Common;
 using ClosedXML.Excel;
 using MediatR;
@@ -281,6 +282,168 @@ namespace BrilliantSystem.Api.Controllers
         {
             await Mediator.Send(new DeleteEmployeeCommand(id), cancellationToken);
             return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Employee deleted."));
+        }
+
+        [HttpGet("workforce-report")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(ApiResponse<WorkforceReportDto>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetWorkforceReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(new GetWorkforceReportQuery(from, to), cancellationToken);
+            return Ok(ApiResponse<WorkforceReportDto>.SuccessResult(result));
+        }
+
+        [HttpGet("workforce-report/export")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+        public async Task<IActionResult> ExportWorkforceReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        {
+            var report = await Mediator.Send(new GetWorkforceReportQuery(from, to), cancellationToken);
+
+            using var wb = new XLWorkbook();
+
+            // sheet 1: summary + department distribution
+            var ws = wb.Worksheets.Add("Workforce");
+            ws.Range(1, 1, 1, 7).Merge();
+            ws.Cell(1, 1).Value = $"WORKFORCE REPORT {report.From:yyyy-MM-dd} -> {report.To:yyyy-MM-dd}";
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+            var summary = new List<(string, int)> { ("TOTAL", report.Total), ("ACTIVE", report.Active), ("INACTIVE", report.Inactive), ("TERMINATED", report.Terminated), ("NEW HIRES", report.NewHires), ("LEFT", report.Left) };
+            for (var c = 0; c < summary.Count; c++)
+            {
+                var label = ws.Cell(2, c + 2);
+                label.Value = summary[c].Item1;
+                label.Style.Font.Bold = true;
+                label.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                label.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                var value = ws.Cell(3, c + 2);
+                value.Value = summary[c].Item2;
+                value.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            }
+            ws.Range(2, 1, 3, summary.Count + 1).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(2, 1, 3, summary.Count + 1).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            ws.Cell(2, 1).Value = "COUNTS";
+            ws.Cell(2, 1).Style.Font.Bold = true;
+
+            var depHeaders = new[] { "DEPARTMENT", "TOTAL", "ACTIVE", "INACTIVE", "TERMINATED", "NEW HIRES", "LEFT" };
+            for (var c = 0; c < depHeaders.Length; c++)
+            {
+                var cell = ws.Cell(5, c + 1);
+                cell.Value = depHeaders[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+            var r = 6;
+            foreach (var d in report.Departments)
+            {
+                ws.Cell(r, 1).Value = d.DepartmentName;
+                ws.Cell(r, 2).Value = d.Total;
+                ws.Cell(r, 3).Value = d.Active;
+                ws.Cell(r, 4).Value = d.Inactive;
+                ws.Cell(r, 5).Value = d.Terminated;
+                ws.Cell(r, 6).Value = d.NewHires;
+                ws.Cell(r, 7).Value = d.Left;
+                ws.Range(r, 2, r, 7).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Range(r, 1, r, 7).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                ws.Range(r, 1, r, 7).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                r++;
+            }
+            ws.Column(1).Width = 30;
+            for (var c = 2; c <= 7; c++) ws.Column(c).Width = 12;
+            ws.SheetView.FreezeRows(5);
+
+            // sheet 2: new hires
+            var wsH = wb.Worksheets.Add("New Hires");
+            WriteEmployeeSheet(wsH, "NEW HIRES", report.NewHireRows, hire: true);
+
+            // sheet 3: leavers
+            var wsL = wb.Worksheets.Add("Leavers");
+            WriteEmployeeSheet(wsL, "LEFT EMPLOYEES", report.LeftRows, hire: false);
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            return File(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"WorkforceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+
+        private static void WriteEmployeeSheet(IXLWorksheet ws, string title, List<WorkforceReportEmployeeDto> rows, bool hire)
+        {
+            const int lastCol = 6;
+            ws.Range(1, 1, 1, lastCol).Merge();
+            ws.Cell(1, 1).Value = title;
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            var headers = new List<string> { "NO.", "NAME", "DEPT", "CODE" };
+            headers.Add(hire ? "HIRING DATE" : "LAST UPDATE");
+            headers.Add(hire ? "CONTRACT" : "STATUS");
+
+            for (var c = 0; c < headers.Count; c++)
+            {
+                var cell = ws.Cell(2, c + 1);
+                cell.Value = headers[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+
+            static string Contract(int t) => t switch
+            {
+                0 => "Full Time",
+                1 => "Remote",
+                2 => "Part Time",
+                _ => $"{t}"
+            };
+            static string EStatus(int s) => s switch
+            {
+                0 => "Active",
+                1 => "Inactive",
+                2 => "Terminated",
+                _ => $"{s}"
+            };
+
+            var r = 3;
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var e = rows[i];
+                ws.Cell(r, 1).Value = i + 1;
+                ws.Cell(r, 2).Value = e.Name;
+                ws.Cell(r, 3).Value = e.DepartmentName;
+                ws.Cell(r, 4).Value = e.EmployeeCode;
+                if (hire)
+                {
+                    ws.Cell(r, 5).Value = e.HiringDate.ToString("yyyy-MM-dd");
+                    ws.Cell(r, 6).Value = Contract(e.ContractType);
+                }
+                else
+                {
+                    ws.Cell(r, 5).Value = e.LastUpdated.ToString("yyyy-MM-dd");
+                    ws.Cell(r, 6).Value = EStatus(e.Status);
+                }
+                ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                r++;
+            }
+
+            ws.Column(1).Width = 8;
+            ws.Column(2).Width = 38;
+            ws.Column(3).Width = 26;
+            ws.Column(4).Width = 14;
+            ws.Column(5).Width = 14;
+            ws.Column(6).Width = 12;
+            ws.SheetView.FreezeRows(2);
         }
     }
 }

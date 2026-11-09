@@ -56,4 +56,22 @@ public class AttendanceService(ApiClient api)
 
     public Task<bool> EditDailyLogAsync(EditDailyLogRequest req, CancellationToken ct = default)
         => api.PutAsync<EditDailyLogRequest, bool>("Attendance/EditDailyLog", req, ct);
+
+    public Task<AttendanceReportDto?> GetReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (from.HasValue) qs.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) qs.Add($"to={to.Value:yyyy-MM-dd}");
+        var url = qs.Count > 0 ? $"Attendance/report?{string.Join("&", qs)}" : "Attendance/report";
+        return api.GetAsync<AttendanceReportDto>(url, ct);
+    }
+
+    public Task<byte[]> ExportReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (from.HasValue) qs.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) qs.Add($"to={to.Value:yyyy-MM-dd}");
+        var url = qs.Count > 0 ? $"Attendance/report/export?{string.Join("&", qs)}" : "Attendance/report/export";
+        return api.GetFileAsync(url, ct);
+    }
 }
