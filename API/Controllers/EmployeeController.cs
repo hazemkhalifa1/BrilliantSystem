@@ -8,6 +8,7 @@ using BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeNamesByDepartmentName;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
+using BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocForAllEmployees;
 using BrilliantSystem.Domain.Common;
 using ClosedXML.Excel;
 using MediatR;
@@ -166,6 +167,83 @@ namespace BrilliantSystem.Api.Controllers
             wb.SaveAs(ms);
             var bytes = ms.ToArray();
             return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+
+        [HttpGet("missing-docs")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(ApiResponse<List<EmployeeWithMissingDocs>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<EmployeeWithMissingDocs>>>> GetMissingDocs(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetMissingDocForAllEmployeesQuery(), cancellationToken);
+            return Ok(ApiResponse<List<EmployeeWithMissingDocs>>.SuccessResult(result));
+        }
+
+        [HttpGet("missing-docs/export")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+        public async Task<IActionResult> ExportMissingDocs(CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetMissingDocForAllEmployeesQuery(), cancellationToken);
+            // Only employees actually missing docs, in the same order as the endpoint.
+            var rows = result.Where(x => x.MissingDocs.Count > 0).ToList();
+
+            using var wb = new XLWorkbook();
+            var ws = wb.Worksheets.Add("Missing Docs");
+
+            ws.Range(1, 1, 1, 3).Merge();
+            ws.Cell(1, 1).Value = "MISSING DOCS";
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(1, 1, 1, 3).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(1, 1, 1, 3).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            var headers = new List<string> { "NO.", "NAME", "MISSING DOCS" };
+            for (var c = 0; c < headers.Count; c++)
+            {
+                var cell = ws.Cell(2, c + 1);
+                cell.Value = headers[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+
+            var r = 3;
+            foreach (var (e, i) in rows.Select((e, i) => (e, i)))
+            {
+                ws.Cell(r, 1).Value = i + 1;
+                ws.Cell(r, 2).Value = e.Name;
+                // one doc per line inside a merged block so reads naturally
+                if (e.MissingDocs.Count == 1)
+                {
+                    ws.Cell(r, 3).Value = e.MissingDocs[0];
+                }
+                else
+                {
+                    ws.Cell(r, 3).Value = string.Join(Environment.NewLine, e.MissingDocs);
+                    ws.Cell(r, 3).Style.Alignment.WrapText = true;
+                }
+
+                ws.Cell(r, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 3).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+                ws.Range(r, 1, r, 3).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                ws.Range(r, 1, r, 3).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                r++;
+            }
+
+            ws.Column(1).Width = 8;   // NO.
+            ws.Column(2).Width = 40;  // NAME
+            ws.Column(3).Width = 50;  // MISSING DOCS
+            ws.Row(1).Height = 20;
+            ws.SheetView.FreezeRows(2);
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            var bytes = ms.ToArray();
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"MissingDocs_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
         [HttpPost]
