@@ -260,30 +260,45 @@
                         </div>
                     </section>
 
-                    @* department distribution horizontal bars *@
-                    <div class="mono report-block-title">@Loc.T("hrReports.byDepartment")</div>
-                    <div class="rchart rchart--hbars">
-                        @foreach (var d in Workforce.Departments)
+                    @* headcount by month (or year) — plain column chart *@
+                    <div class="mono report-block-title">
+                        @(Workforce.Periods.Count > 0 && Workforce.Periods[0].IsYear
+                            ? Loc.T("hrReports.byYear")
+                            : Loc.T("hrReports.byMonth"))
+                    </div>
+                    <div class="rchart rchart--cols rchart--period">
+                        @foreach (var p in Workforce.Periods)
                         {
-                            var max = Math.Max(1, Workforce.Departments.Max(x => x.Total));
-                            <div class="rchart__hrow">
-                                <div class="rchart__hlabel mono">@d.DepartmentName</div>
-                                <div class="rchart__track">
-                                    <div class="rchart__bar rchart__bar--ok" style="width:@($"{(double)d.Total / max * 100:0.#}%")"></div>
+                            var max = Math.Max(1, Workforce.Periods.Max(x => x.Total));
+                            var totalH = (double)p.Total / max * 100;
+                            var leftH = (double)p.Left / max * 100;
+                            var ci = Loc.IsArabic ? new CultureInfo("ar-EG") : new CultureInfo("en-US");
+                            var label = p.IsYear
+                                ? p.Year.ToString(CultureInfo.InvariantCulture)
+                                : new DateOnly(2000, p.Month, 1).ToString("MMM", ci);
+                            <div class="rchart__col" title="@($"{p.Year}/{(p.IsYear ? "—" : p.Month)} — {Loc.T("hrReports.statTotal")}: {p.Total} · {Loc.T("hrReports.statNew")}: +{p.NewHires} · {Loc.T("hrReports.statLeft")}: -{p.Left}")">
+                                <div class="rchart__num mono">@p.Total</div>
+                                <div class="rchart__stack">
+                                    <div class="rchart__bar rchart__bar--bad" style="height:@($"{leftH:0.#}%")"></div>
+                                    <div class="rchart__bar rchart__bar--ok" style="height:@($"{totalH - leftH:0.#}%")"></div>
                                 </div>
-                                <div class="rchart__val mono">
-                                    @d.Total
-                                    @if (d.NewHires > 0)
+                                <div class="rchart__x mono">
+                                    @if (p.NewHires > 0)
                                     {
-                                        <span class="rchart__plus mono">+@(d.NewHires)</span>
+                                        <span class="rchart__plus">+@p.NewHires</span>
                                     }
-                                    @if (d.Left > 0)
+                                    @if (p.Left > 0)
                                     {
-                                        <span class="rchart__minus mono">-@(d.Left)</span>
+                                        <span class="rchart__minus">-@p.Left</span>
                                     }
                                 </div>
+                                <div class="rchart__dow mono">@label</div>
                             </div>
                         }
+                    </div>
+                    <div class="rlegend mono">
+                        <span class="rlegend__dot rlegend__dot--ok"></span> @Loc.T("hrReports.legendHead")
+                        <span class="rlegend__dot rlegend__dot--bad"></span> @Loc.T("hrReports.statLeft")
                     </div>
 
                     <div class="table-wrap">

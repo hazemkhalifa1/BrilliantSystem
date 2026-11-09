@@ -23,6 +23,17 @@ public class WorkforceReportDepartmentDto
     public int Left { get; set; }
 }
 
+public class WorkforceReportPeriodDto
+{
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public int Total { get; set; }
+    public int Active { get; set; }
+    public int NewHires { get; set; }
+    public int Left { get; set; }
+    public bool IsYear => Month == 0;
+}
+
 public class WorkforceReportDto
 {
     public DateOnly From { get; set; }
@@ -35,6 +46,7 @@ public class WorkforceReportDto
     public int NewHires { get; set; }
     public int Left { get; set; }
 
+    public List<WorkforceReportPeriodDto> Periods { get; set; } = new();
     public List<WorkforceReportDepartmentDto> Departments { get; set; } = new();
     public List<WorkforceReportEmployeeDto> NewHireRows { get; set; } = new();
     public List<WorkforceReportEmployeeDto> LeftRows { get; set; } = new();
