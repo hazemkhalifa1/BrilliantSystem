@@ -357,6 +357,13 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     background: var(--tertiary-accent);
 }
 
+/* multiple header buttons (e.g. employees: export all + missing docs) */
+.page__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .page__kicker {
     font-size: 11px;
     font-weight: 700;

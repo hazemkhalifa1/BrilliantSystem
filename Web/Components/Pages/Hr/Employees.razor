@@ -17,9 +17,14 @@
         </div>
         @if (CanView)
         {
-            <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
-                @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAll"))
-            </button>
+            <div class="page__actions">
+                <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                    @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAll"))
+                </button>
+                <button type="button" class="btn btn--ghost" disabled="@exportingMissing" @onclick="ExportMissingDocs">
+                    @(exportingMissing ? Loc.T("employees.exporting") : Loc.T("employees.exportMissingDocs"))
+                </button>
+            </div>
         }
         @if (CanCreate)
         {
@@ -499,6 +504,24 @@
         catch (ApiException ex) { status.Error(ex.Message); }
         catch (Exception ex) { status.Error(ex.Message); }
         finally { exporting = false; StateHasChanged(); }
+    }
+
+    private bool exportingMissing;
+    private async Task ExportMissingDocs()
+    {
+        if (exportingMissing) return;
+        exportingMissing = true;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.ExportMissingDocsAsync();
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"MissingDocs_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exportingMissing = false; StateHasChanged(); }
     }
 
     private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }

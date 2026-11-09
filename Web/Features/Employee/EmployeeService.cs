@@ -30,6 +30,13 @@ public class EmployeeService(ApiClient api)
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return api.GetFileAsync($"Employee/export{suffix}", ct);
     }
+
+    /// <summary>
+    /// Excel export of employees still missing hiring docs
+    /// (GET api/Employee/missing-docs/export).
+    /// </summary>
+    public Task<byte[]> ExportMissingDocsAsync(CancellationToken ct = default)
+        => api.GetFileAsync("Employee/missing-docs/export", ct);
     public Task<List<EmployeeNameDto>?> GetNamesAsync(string? departmentName = null, CancellationToken ct = default)
     {
         var query = string.IsNullOrWhiteSpace(departmentName)
