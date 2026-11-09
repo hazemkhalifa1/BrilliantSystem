@@ -47,6 +47,13 @@
                 <div class="panel__head panel__head--filters">
                     <span class="mono">@Loc.T("hrReports.capturedDays", Attendance?.CapturedDays ?? 0)</span>
                     <div class="toolbar">
+                        <div class="presets mono" role="group">
+                            @foreach (var p in Presets)
+                            {
+                                <button type="button" class="preset @(Preset == p ? "preset--active" : null)"
+                                        title="@PresetLabel(p)" @onclick="() => ApplyPresetAsync(p)">@PresetLabel(p)</button>
+                            }
+                        </div>
                         <div class="field field--inline">
                             <label class="label mono">@Loc.T("hrReports.from")</label>
                             <input type="date" class="input input--sm mono" value="@attFromStr" @onchange="OnAttFromChange" />
@@ -89,11 +96,11 @@
                             <div class="stat-card__label mono">@Loc.T("hrReports.statEarly")</div>
                             <div class="stat-card__value">@Attendance.TotalEarlyLeaveDays</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card @( Attendance.TotalAbsentNoLogDays > 0 ? "stat-card--alert" : null)">
                             <div class="stat-card__label mono">@Loc.T("hrReports.statNoLog")</div>
                             <div class="stat-card__value">@Attendance.TotalAbsentNoLogDays</div>
                         </div>
-                        <div class="stat-card">
+                        <div class="stat-card @( Attendance.TotalAbsentMarkedDays > 0 ? "stat-card--alert" : null)">
                             <div class="stat-card__label mono">@Loc.T("hrReports.statAbsent")</div>
                             <div class="stat-card__value">@Attendance.TotalAbsentMarkedDays</div>
                         </div>
@@ -102,6 +109,54 @@
                             <div class="stat-card__value">@Attendance.TotalLeaveDays.ToString("0.##", CultureInfo.InvariantCulture)</div>
                         </div>
                     </section>
+
+                    @* daily presence chart: one column per captured day *@
+                    <div class="mono report-block-title">@Loc.T("hrReports.dailyChart")</div>
+                    <div class="rchart rchart--cols">
+                        @if (Attendance.Days.Count == 0)
+                        {
+                            <div class="empty mono">@Loc.T("hrReports.noData")</div>
+                        }
+                        @foreach (var d in Attendance.Days)
+                        {
+                            var max = Math.Max(1, Attendance.Days.Max(x => x.Present + x.Absent));
+                            var presH = (double)d.Present / max * 100;
+                            var absH = (double)d.Absent / max * 100;
+                            var dow = Loc.IsArabic
+                                ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)
+                                : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek);
+                            <div class="rchart__col" title="@($"{d.Date:yyyy-MM-dd} ({dow}) — {Loc.T("hrReports.statPresent")}: {d.Present} · {Loc.T("hrReports.statAbsent")}: {d.Absent} · {Loc.T("hrReports.statLate")}: {d.Late}")">
+                                <div class="rchart__stack">
+                                    <div class="rchart__bar rchart__bar--ok" style="height:@($"{presH:0.#}%")"></div>
+                                    <div class="rchart__bar rchart__bar--bad" style="height:@($"{absH:0.#}%")"></div>
+                                </div>
+                                <div class="rchart__x mono">@d.Date.ToString("dd/MM", CultureInfo.InvariantCulture)</div>
+                                <div class="rchart__dow mono">@dow</div>
+                            </div>
+                        }
+                    </div>
+                    <div class="rlegend mono">
+                        <span class="rlegend__dot rlegend__dot--ok"></span> @Loc.T("hrReports.statPresent")
+                        <span class="rlegend__dot rlegend__dot--bad"></span> @Loc.T("hrReports.statAbsent")
+                        <span class="rlegend__dot rlegend__dot--late"></span> @Loc.T("hrReports.legendLate")
+                    </div>
+
+                    @* top absentees horizontal bars *@
+                    <div class="mono report-block-title">@Loc.T("hrReports.topAbsent")</div>
+                    <div class="rchart rchart--hbars">
+                        @foreach (var r in TopAbsentees)
+                        {
+                            var total = r.AbsentNoLogDays + r.AbsentMarkedDays;
+                            var max = Math.Max(1, TopAbsentees.Max(x => x.AbsentNoLogDays + x.AbsentMarkedDays));
+                            <div class="rchart__hrow">
+                                <div class="rchart__hlabel mono">@r.EmployeeName</div>
+                                <div class="rchart__track">
+                                    <div class="rchart__bar rchart__bar--bad" style="width:@($"{(double)total / max * 100:0.#}%")"></div>
+                                </div>
+                                <div class="rchart__val mono">@total</div>
+                            </div>
+                        }
+                    </div>
 
                     <div class="table-wrap">
                         <table class="table table--center">
@@ -158,6 +213,13 @@
                 <div class="panel__head panel__head--filters">
                     <span class="mono">@Loc.T("hrReports.period", Workforce?.From.ToString("yyyy-MM-dd") ?? "-", Workforce?.To.ToString("yyyy-MM-dd") ?? "-")</span>
                     <div class="toolbar">
+                        <div class="presets mono" role="group">
+                            @foreach (var p in Presets)
+                            {
+                                <button type="button" class="preset @(Preset == p ? "preset--active" : null)"
+                                        title="@PresetLabel(p)" @onclick="() => ApplyPresetAsync(p)">@PresetLabel(p)</button>
+                            }
+                        </div>
                         <div class="field field--inline">
                             <label class="label mono">@Loc.T("hrReports.from")</label>
                             <input type="date" class="input input--sm mono" value="@wfFromStr" @onchange="OnWfFromChange" />
@@ -214,7 +276,32 @@
                         </div>
                     </section>
 
+                    @* department distribution horizontal bars *@
                     <div class="mono report-block-title">@Loc.T("hrReports.byDepartment")</div>
+                    <div class="rchart rchart--hbars">
+                        @foreach (var d in Workforce.Departments)
+                        {
+                            var max = Math.Max(1, Workforce.Departments.Max(x => x.Total));
+                            <div class="rchart__hrow">
+                                <div class="rchart__hlabel mono">@d.DepartmentName</div>
+                                <div class="rchart__track">
+                                    <div class="rchart__bar rchart__bar--ok" style="width:@($"{(double)d.Total / max * 100:0.#}%")"></div>
+                                </div>
+                                <div class="rchart__val mono">
+                                    @d.Total
+                                    @if (d.NewHires > 0)
+                                    {
+                                        <span class="rchart__plus mono">+@(d.NewHires)</span>
+                                    }
+                                    @if (d.Left > 0)
+                                    {
+                                        <span class="rchart__minus mono">-@(d.Left)</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
                     <div class="table-wrap">
                         <table class="table table--center">
                             <thead>
@@ -324,6 +411,10 @@
     private enum TabKind { Attendance, Employees }
     private TabKind Tab = TabKind.Attendance;
 
+    private enum PresetKind { Last7, Today, Yesterday, Last30, ThisMonth, Custom }
+    private PresetKind Preset = PresetKind.Last7;
+    private IEnumerable<PresetKind> Presets => new[] { PresetKind.Today, PresetKind.Yesterday, PresetKind.Last7, PresetKind.Last30, PresetKind.ThisMonth };
+
     private AttendanceReportDto? Attendance;
     private WorkforceReportDto? Workforce;
 
@@ -332,9 +423,9 @@
     private bool attExporting;
     private bool wfExporting;
 
-    private string attFromStr = DateTime.Today.AddDays(-29).ToString("yyyy-MM-dd");
+    private string attFromStr = DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd");
     private string attToStr = DateTime.Today.ToString("yyyy-MM-dd");
-    private string wfFromStr = new DateTime(DateTime.Today.Year, 1, 1).ToString("yyyy-MM-dd");
+    private string wfFromStr = DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd");
     private string wfToStr = DateTime.Today.ToString("yyyy-MM-dd");
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -344,11 +435,62 @@
         if (Has("Hr.Employees.View")) await LoadWorkforceAsync();
     }
 
-    private async Task SwitchTab(TabKind tab)
+    private async Task SwitchTab(TabKind tab) => Tab = tab;
+
+    private async Task ApplyPresetAsync(PresetKind p)
     {
-        Tab = tab;
-        await Task.CompletedTask;
+        Preset = p;
+        var to = DateOnly.FromDateTime(DateTime.Today);
+        DateOnly from;
+        switch (p)
+        {
+            case PresetKind.Today:
+                from = to;
+                break;
+            case PresetKind.Yesterday:
+                from = to = to.AddDays(-1);
+                break;
+            case PresetKind.Last30:
+                from = to.AddDays(-29);
+                break;
+            case PresetKind.ThisMonth:
+                from = new DateOnly(to.Year, to.Month, 1);
+                break;
+            default: // Last7
+                from = to.AddDays(-6);
+                break;
+        }
+
+        attFromStr = from.ToString("yyyy-MM-dd");
+        attToStr = to.ToString("yyyy-MM-dd");
+        wfFromStr = attFromStr;
+        wfToStr = attToStr;
+
+        var loadAtt = Tab == TabKind.Attendance && Has("Hr.Attendance.View");
+        var loadWf = Has("Hr.Employees.View");
+        if (loadAtt && loadWf)
+        {
+            // load both sequentially; each keeps its own spinner
+            await LoadAttendanceAsync();
+            await LoadWorkforceAsync();
+        }
+        else if (loadAtt) await LoadAttendanceAsync();
+        else if (loadWf) await LoadWorkforceAsync();
     }
+
+    private string PresetLabel(PresetKind p) => p switch
+    {
+        PresetKind.Today => Loc.T("hrReports.presetToday"),
+        PresetKind.Yesterday => Loc.T("hrReports.presetYesterday"),
+        PresetKind.Last7 => Loc.T("hrReports.presetLast7"),
+        PresetKind.Last30 => Loc.T("hrReports.presetLast30"),
+        PresetKind.ThisMonth => Loc.T("hrReports.presetThisMonth"),
+        _ => Loc.T("hrReports.presetCustom")
+    };
+
+    private List<AttendanceReportRowDto> TopAbsentees =>
+        Attendance?.Rows.Where(r => r.AbsentNoLogDays + r.AbsentMarkedDays > 0)
+            .Take(10).ToList() ?? new();
 
     private static (DateOnly? f, DateOnly? t) ParseRange(string? fromStr, string? toStr)
         => (DateOnly.TryParse(fromStr, out var f) ? f : null,
@@ -378,10 +520,33 @@
         finally { wfLoading = false; StateHasChanged(); }
     }
 
-    private async Task OnAttFromChange(ChangeEventArgs ev) { attFromStr = ev.Value?.ToString() ?? ""; await LoadAttendanceAsync(); }
-    private async Task OnAttToChange(ChangeEventArgs ev) { attToStr = ev.Value?.ToString() ?? ""; await LoadAttendanceAsync(); }
-    private async Task OnWfFromChange(ChangeEventArgs ev) { wfFromStr = ev.Value?.ToString() ?? ""; await LoadWorkforceAsync(); }
-    private async Task OnWfToChange(ChangeEventArgs ev) { wfToStr = ev.Value?.ToString() ?? ""; await LoadWorkforceAsync(); }
+    private async Task OnAttFromChange(ChangeEventArgs ev)
+    {
+        attFromStr = ev.Value?.ToString() ?? "";
+        Preset = PresetKind.Custom;
+        await LoadAttendanceAsync();
+    }
+
+    private async Task OnAttToChange(ChangeEventArgs ev)
+    {
+        attToStr = ev.Value?.ToString() ?? "";
+        Preset = PresetKind.Custom;
+        await LoadAttendanceAsync();
+    }
+
+    private async Task OnWfFromChange(ChangeEventArgs ev)
+    {
+        wfFromStr = ev.Value?.ToString() ?? "";
+        Preset = PresetKind.Custom;
+        await LoadWorkforceAsync();
+    }
+
+    private async Task OnWfToChange(ChangeEventArgs ev)
+    {
+        wfToStr = ev.Value?.ToString() ?? "";
+        Preset = PresetKind.Custom;
+        await LoadWorkforceAsync();
+    }
 
     private async Task DownloadAsync(byte[] bytes, string fileName)
         => await Js.InvokeVoidAsync("brilliant.downloadFile", fileName, Convert.ToBase64String(bytes),

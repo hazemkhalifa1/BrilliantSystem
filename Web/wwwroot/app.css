@@ -401,6 +401,134 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 
 .cell--alert { color: #b25e09; font-weight: 800; }
 
+/* quick period presets (HR reports) */
+.presets {
+    display: flex;
+    gap: 0;
+}
+
+.preset {
+    padding: 6px 12px;
+    background: var(--container-lowest);
+    color: var(--on-surface-variant);
+    border: var(--border-w) solid var(--primary);
+    border-right-width: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.presets .preset:last-child { border-right-width: var(--border-w); }
+.preset:hover { background: var(--surface-dim); color: var(--primary); }
+.preset--active { background: var(--primary); color: var(--on-primary); box-shadow: 3px 3px 0 var(--tertiary-accent); }
+
+/* pure-CSS report charts */
+.rchart { margin-bottom: 12px; }
+
+.rchart--cols {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 10px 6px 6px;
+    background: var(--container-lowest);
+    border: var(--border-w) solid var(--primary);
+    box-shadow: var(--shadow-hard);
+    overflow-x: auto;
+    min-height: 170px;
+}
+
+.rchart__col {
+    flex: 1 0 auto;
+    width: 34px;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    gap: 2px;
+}
+
+.rchart__stack {
+    width: 100%;
+    height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.rchart__bar { background: var(--secondary); border: 2px solid var(--primary); box-sizing: border-box; }
+.rchart__bar--ok { background: var(--secondary); width: 100%; }
+.rchart__bar--bad { background: #ff8c00; width: 100%; }
+.rchart__bar--late { background: var(--tertiary-accent); }
+
+.rchart__x { font-size: 9px; color: var(--on-surface-variant); }
+.rchart__dow { font-size: 9px; font-weight: 700; color: var(--primary); }
+
+.rlegend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--on-surface-variant);
+    padding: 6px 2px 0;
+}
+
+.rlegend__dot {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--primary);
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.rlegend__dot--ok { background: var(--secondary); }
+.rlegend__dot--bad { background: #ff8c00; }
+.rlegend__dot--late { background: var(--tertiary-accent); }
+
+.rchart--hbars {
+    display: grid;
+    gap: 8px;
+    background: var(--container-lowest);
+    border: var(--border-w) solid var(--primary);
+    box-shadow: var(--shadow-hard);
+    padding: 12px;
+}
+
+.rchart__hrow {
+    display: grid;
+    grid-template-columns: 180px 1fr 84px;
+    align-items: center;
+    gap: 10px;
+}
+
+.rchart__hlabel {
+    font-size: 11px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rchart__track {
+    height: 16px;
+    background: var(--surface-dim);
+    border: 2px solid var(--primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.rchart__track .rchart__bar { position: absolute; inset: 0 auto 0 0; height: 100%; width: 0; }
+
+.rchart__val { font-size: 11px; font-weight: 700; text-align: start; }
+
+.rchart__plus { color: var(--secondary); font-size: 10px; margin-left: 4px; }
+.rchart__minus { color: #b25e09; font-size: 10px; margin-left: 4px; }
+
+[dir="rtl"] .rchart__track .rchart__bar { inset: 0 0 0 auto; }
+
 .page__kicker {
     font-size: 11px;
     font-weight: 700;

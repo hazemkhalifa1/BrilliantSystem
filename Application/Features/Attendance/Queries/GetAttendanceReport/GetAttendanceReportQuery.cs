@@ -51,6 +51,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceR
                 .ToListAsync(cancellationToken);
 
             var capturedDays = logs.Select(l => l.Date).Distinct().Count();
+            var capturedDayDates = logs.Select(l => l.Date).Distinct().ToList();
 
             var rows = new List<AttendanceReportRowDto>();
             foreach (var e in employees)
@@ -80,9 +81,9 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceR
                     LeaveDays = leaveDays.Where(x => x.EmployeeId == e.Id).Sum(x => x.Days)
                 };
 
-                // "no punch" absences: captured days since the hire date the
-                // employee has neither a log nor an Absent mark for.
-                var expectedDays = dayStatuses.Keys.Count(d => d >= hireDate);
+                // "no punch" absences: captured days (days with any logs at all)
+                // since the hire date the employee has neither a log nor an Absent mark for.
+                var expectedDays = capturedDayDates.Count(d => d >= hireDate);
                 row.AbsentNoLogDays = Math.Max(0, expectedDays - loggedDays - row.AbsentMarkedDays);
 
                 rows.Add(row);
@@ -94,11 +95,25 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceR
                 .ThenBy(r => r.EmployeeName)
                 .ToList();
 
+            // per-day people counts for the daily chart
+            var dayGroups = logs.GroupBy(l => l.Date).OrderBy(g => g.Key).ToList();
+            var empCount = employees.Count(e => DateOnly.FromDateTime(e.HiringDate) <= to);
+            var days = dayGroups.Select(g =>
+            {
+                var dayEmps = g.Where(l => l.EmployeeId != null).Select(l => l.EmployeeId!.Value).Distinct().ToList();
+                var present = dayEmps.Count(id =>
+                    g.Where(l => l.EmployeeId == id).Any(l => l.Status != AttendanceDailyStatus.Absent));
+                var late = dayEmps.Count(id => g.Any(l => l.EmployeeId == id && l.TotalLate > TimeSpan.Zero));
+                var absent = Math.Max(0, empCount - present);
+                return new AttendanceReportDayDto { Date = g.Key, Present = present, Late = late, Absent = absent };
+            }).ToList();
+
             return new AttendanceReportDto
             {
                 From = from,
                 To = to,
                 CapturedDays = capturedDays,
+                Days = days,
                 Rows = rows,
                 TotalPresent = rows.Sum(r => r.PresentDays),
                 TotalLateArrivalDays = rows.Sum(r => r.LateArrivalDays),

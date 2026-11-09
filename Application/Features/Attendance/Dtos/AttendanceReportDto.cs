@@ -49,6 +49,9 @@ namespace BrilliantSystem.Application.Features.Attendance.Dtos
         /// <summary>Distinct days in the period that carry at least one log.</summary>
         public int CapturedDays { get; set; }
 
+        /// <summary>One entry per captured day, for the daily chart.</summary>
+        public List<AttendanceReportDayDto> Days { get; set; } = new();
+
         public List<AttendanceReportRowDto> Rows { get; set; } = new();
 
         public int TotalPresent { get; set; }
@@ -57,5 +60,20 @@ namespace BrilliantSystem.Application.Features.Attendance.Dtos
         public int TotalAbsentNoLogDays { get; set; }
         public int TotalAbsentMarkedDays { get; set; }
         public decimal TotalLeaveDays { get; set; }
+    }
+
+    /// <summary>Per-day people counts used by the daily chart.</summary>
+    public class AttendanceReportDayDto
+    {
+        public DateOnly Date { get; set; }
+
+        /// <summary>Employees with a log on this day (any non-absent status).</summary>
+        public int Present { get; set; }
+
+        /// <summary>Employees absent this day (no log / marked absent).</summary>
+        public int Absent { get; set; }
+
+        /// <summary>Employees that arrived late this day.</summary>
+        public int Late { get; set; }
     }
 }
