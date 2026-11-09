@@ -18,6 +18,7 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
         public Guid? CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public decimal Stock { get; set; }
+        public List<ProductAdditionalItemDto> AdditionalItems { get; set; } = new();
 
 
         public static Expression<Func<Product, ProductDto>> MapToResponse =>
@@ -35,7 +36,16 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                 ProductType = p.ProductType.ToString(),
                 PurchasePrice = p.PurchasePrice,
                 SellingPrice = p.SellingPrice,
-                Stock = p.ProductWarehouses.Sum(pw => pw.Stock)
+                Stock = p.ProductWarehouses.Sum(pw => pw.Stock),
+                AdditionalItems = p.AdditionalItems
+                    .Select(a => new ProductAdditionalItemDto
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        InternalCode = a.InternalCode,
+                        SellingPrice = a.SellingPrice
+                    })
+                    .ToList()
             };
 
         public static ProductDto FromEntity(Product product)
@@ -54,7 +64,16 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
                 ProductType = product.ProductType.ToString(),
                 PurchasePrice = product.PurchasePrice,
                 SellingPrice = product.SellingPrice,
-                Stock = product.ProductWarehouses.Sum(pw => pw.Stock)
+                Stock = product.ProductWarehouses.Sum(pw => pw.Stock),
+                AdditionalItems = product.AdditionalItems
+                    .Select(a => new ProductAdditionalItemDto
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        InternalCode = a.InternalCode,
+                        SellingPrice = a.SellingPrice
+                    })
+                    .ToList()
             };
         }
     }

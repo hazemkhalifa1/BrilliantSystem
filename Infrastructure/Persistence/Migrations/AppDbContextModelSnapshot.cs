@@ -2031,6 +2031,21 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ProductAdditionalItem", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AdditionalItemId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ProductId", "AdditionalItemId");
+
+                    b.HasIndex("AdditionalItemId");
+
+                    b.ToTable("ProductAdditionalItem");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.AddOrderItem", b =>
                 {
                     b.HasBaseType("BrilliantSystem.Domain.Entities.OrderItem");
@@ -2926,6 +2941,21 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasOne("BrilliantSystem.Domain.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ProductAdditionalItem", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("AdditionalItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -4,6 +4,7 @@ using BrilliantSystem.Application.Features.Products.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Products.Commands
@@ -55,6 +56,17 @@ namespace BrilliantSystem.Application.Features.Products.Commands
                     WarehouseId = warehouseDto.WarehouseId,
                     Stock = warehouseDto.Stock
                 });
+            }
+
+            var additionalItemIds = request.AdditionalItemIds?.Where(id => id != Guid.Empty).Distinct().ToList()
+                                    ?? new List<Guid>();
+            if (additionalItemIds.Count > 0)
+            {
+                var additionalItems = await _unitOfWork.Repository<Product>()
+                    .Query(p => additionalItemIds.Contains(p.Id))
+                    .ToListAsync(cancellationToken);
+                foreach (var item in additionalItems)
+                    product.AdditionalItems.Add(item);
             }
 
             await _unitOfWork.Repository<Product>().AddAsync(product);

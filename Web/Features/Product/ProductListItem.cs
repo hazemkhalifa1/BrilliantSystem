@@ -15,6 +15,15 @@ public class ProductListItem
     public string CategoryName { get; set; } = string.Empty;
     public string ProductType { get; set; } = string.Empty;
     public decimal Stock { get; set; }
+    public List<ProductAdditionalItem>? AdditionalItems { get; set; }
+}
+
+public class ProductAdditionalItem
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string InternalCode { get; set; } = string.Empty;
+    public decimal SellingPrice { get; set; }
 }
 
 public class ProductNameDto

@@ -23,6 +23,20 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .HasForeignKey(p => p.BrandId)
                    .OnDelete(DeleteBehavior.Cascade);
 
+            // Self-referencing many-to-many: the extra products bundled with a
+            // product. One directional (no inverse navigation on Product). With a
+            // one-sided skip nav EF pairs the declared nav with the LEFT lambda,
+            // so the owner product goes under ProductId (checked by round-trip).
+            builder.HasMany(p => p.AdditionalItems)
+                   .WithMany()
+                   .UsingEntity<Dictionary<string, object>>(
+                       "ProductAdditionalItem",
+                       j => j.HasOne<Product>().WithMany().HasForeignKey("AdditionalItemId")
+                             .OnDelete(DeleteBehavior.Restrict),
+                       j => j.HasOne<Product>().WithMany().HasForeignKey("ProductId")
+                             .OnDelete(DeleteBehavior.Cascade),
+                       j => j.HasKey("ProductId", "AdditionalItemId"));
+
             builder.Property(e => e.PurchasePrice)
                    .HasPrecision(18, 4);
 

@@ -36,6 +36,7 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductById
             {
                 productDto.PurchasePrice = 0;
                 productDto.SellingPrice = 0;
+                foreach (var a in productDto.AdditionalItems) a.SellingPrice = 0;
             }
 
             return productDto;

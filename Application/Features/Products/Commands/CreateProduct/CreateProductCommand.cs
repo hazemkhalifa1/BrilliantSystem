@@ -15,5 +15,8 @@ namespace BrilliantSystem.Application.Features.Products.Commands
         public Guid? CategoryId { get; set; }
         public string ProductType { get; set; } = string.Empty;
         public List<ProductWarehouseCommandForProductDto> ProductWarehouseDtos { get; set; } = new List<ProductWarehouseCommandForProductDto>();
+
+        /// <summary>Ids of the extra products bundled with this one (AdditionalItems).</summary>
+        public List<Guid> AdditionalItemIds { get; set; } = new List<Guid>();
     }
 }

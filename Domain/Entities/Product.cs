@@ -12,11 +12,7 @@ namespace BrilliantSystem.Domain.Entities
         public decimal SellingPrice { get; set; }
         public string Description { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
-
-        /// <summary>
-        /// Nullable so existing products (and brands without categories) keep working;
-        /// the UI requires it when the selected brand defines categories.
-        /// </summary>
+        public List<Product> AdditionalItems { get; set; } = new List<Product>();
         public Guid? CategoryId { get; set; }
         public ProductCategory Category { get; set; } = null!;
         public Brand Brand { get; set; } = null!;

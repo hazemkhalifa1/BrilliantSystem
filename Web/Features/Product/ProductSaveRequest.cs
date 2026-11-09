@@ -12,4 +12,5 @@ public class ProductSaveRequest
     public Guid? CategoryId { get; set; }
     public string ProductType { get; set; } = "FinalProduct";
     public List<WarehouseStockInput> ProductWarehouseDtos { get; set; } = new();
+    public List<Guid> AdditionalItemIds { get; set; } = new();
 }

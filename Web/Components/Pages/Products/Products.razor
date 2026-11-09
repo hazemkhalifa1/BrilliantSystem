@@ -135,6 +135,31 @@
                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="AddStockRow">@Loc.T("products.addStockRow")</button>
                             </div>
 
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("products.additionalItems")</label>
+                                @if (editing.AdditionalItems.Count == 0)
+                                {
+                                    <p class="mono muted">@Loc.T("products.noAdditionalItems")</p>
+                                }
+                                @foreach (var item in editing.AdditionalItems)
+                                {
+                                    <div class="stock-row">
+                                        <span class="input mono stock-row__wh" style="background: var(--container-lowest);">@item.Name@(string.IsNullOrEmpty(item.InternalCode) ? "" : " (" + item.InternalCode + ")")</span>
+                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => editing.AdditionalItems.Remove(item)">X</button>
+                                    </div>
+                                }
+                                @if (productOptions.Count > 0)
+                                {
+                                    <select class="input mono" value="" @onchange="AddAdditionalItem" disabled="@(isEdit && editing.Id != Guid.Empty && productOptions.Count(p => p.Id != editing.Id) == 0)">
+                                        <option value="">@Loc.T("products.addAdditionalItem")</option>
+                                        @foreach (var p in productOptions.Where(x => x.Id != editing.Id && editing.AdditionalItems.All(a => a.Id != x.Id)))
+                                        {
+                                            <option value="@p.Id">@p.Name</option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+
                             <div class="form__actions field--wide">
                                 <button type="submit" class="btn btn--primary">@Loc.T("products.save")</button>
                                 <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("products.cancel")</button>
@@ -361,6 +386,7 @@
     private ProductForm? editing;
     private bool isEdit;
     private List<ProductCategoryName> formCategoryOptions = new();
+    private List<ProductNameDto> productOptions = new();
 
     private async Task<List<ProductCategoryName>> LoadCategoryOptions(Guid brandId)
     {
@@ -390,6 +416,7 @@
             brandOptions = (await Brands.GetAllAsync(pageSize: 200))?.Items ?? new();
             warehouseOptions = await Warehouses.GetNamesAsync() ?? new();
             filterCategoryOptions = await Categories.GetNamesAsync() ?? new();
+            productOptions = await Api.GetNamesAsync() ?? new();
         }
         catch { }
         await Load();
@@ -487,6 +514,9 @@
             {
                 editing.Description = full.Description;
                 editing.ExternalCode = full.ExternalCode;
+                editing.AdditionalItems = (full.AdditionalItems ?? new())
+                    .Select(a => new AdditionalItemRow { Id = a.Id, Name = a.Name, InternalCode = a.InternalCode })
+                    .ToList();
                 if (formCategoryOptions.Count == 0 && p.CategoryId.HasValue)
                 {
                     // stale options (brand lost its categories since) — keep the saved value visible
@@ -508,6 +538,19 @@
     }
 
     private void AddStockRow() => editing?.StockRows.Add(new StockRowInput());
+
+    private void AddAdditionalItem(ChangeEventArgs e)
+    {
+        if (editing is null) return;
+        var raw = e.Value?.ToString() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(raw)) return; // placeholder re-selected
+        var id = Guid.TryParse(raw, out var gid) && gid != Guid.Empty ? gid : Guid.Empty;
+        if (id == Guid.Empty || editing.AdditionalItems.Any(a => a.Id == id) || id == editing.Id) return;
+        var source = productOptions.FirstOrDefault(p => p.Id == id);
+        if (source is null) return;
+        editing.AdditionalItems.Add(new AdditionalItemRow { Id = id, Name = source.Name });
+        // options list excludes existing ids, so just show an empty picker again
+    }
 
     private async Task Save()
     {
@@ -533,6 +576,7 @@
                 BrandId = editing.BrandId,
                 CategoryId = categoryId,
                 ProductType = editing.ProductType,
+                AdditionalItemIds = editing.AdditionalItems.Select(a => a.Id).ToList(),
                 ProductWarehouseDtos = editing.StockRows
                     .Where(r => r.WarehouseId != Guid.Empty)
                     .Select(r => new WarehouseStockInput { WarehouseId = r.WarehouseId, Stock = r.Stock })
@@ -682,12 +726,20 @@
             => Guid.TryParse(CategoryIdString, out var id) && id != Guid.Empty ? id : null;
 
         public List<StockRowInput> StockRows { get; set; } = new();
+        public List<AdditionalItemRow> AdditionalItems { get; set; } = new();
     }
 
     private sealed class StockRowInput
     {
         public Guid WarehouseId { get; set; }
         public decimal Stock { get; set; }
+    }
+
+    private sealed class AdditionalItemRow
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string InternalCode { get; set; } = string.Empty;
     }
 
     private bool CanView => Easy("Inventory.Products.View");

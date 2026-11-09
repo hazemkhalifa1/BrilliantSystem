@@ -18,6 +18,7 @@ public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductC
     {
         var product = await _unitOfWork.Repository<Product>()
                 .Query(p => p.Id == request.Id)
+                .Include(p => p.AdditionalItems)
                 .SingleOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(nameof(Product), request.Id);
 
@@ -65,6 +66,33 @@ public sealed class UpdateProductCommandHandler : ICommandHandler<UpdateProductC
                         Stock = dto.Stock
                     }, cancellationToken);
                 }
+            }
+        }
+
+        if (request.AdditionalItemIds != null)
+        {
+            // Replace-style sync: keep exactly the ids the request lists.
+            var wantedIds = request.AdditionalItemIds
+                .Where(id => id != Guid.Empty && id != request.Id)
+                .Distinct()
+                .ToHashSet();
+
+            var toRemove = product.AdditionalItems
+                .Where(a => !wantedIds.Contains(a.Id))
+                .ToList();
+            foreach (var item in toRemove)
+                product.AdditionalItems.Remove(item);
+
+            var missingIds = wantedIds
+                .Where(id => product.AdditionalItems.All(a => a.Id != id))
+                .ToList();
+            if (missingIds.Count > 0)
+            {
+                var found = await _unitOfWork.Repository<Product>()
+                    .Query(p => missingIds.Contains(p.Id))
+                    .ToListAsync(cancellationToken);
+                foreach (var item in found)
+                    product.AdditionalItems.Add(item);
             }
         }
 
