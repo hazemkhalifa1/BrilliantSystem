@@ -399,7 +399,7 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     padding: 18px 0 8px;
 }
 
-.cell--alert { color: #b25e09; font-weight: 800; }
+.cell--alert { color: var(--tertiary-accent); font-weight: 800; }
 
 /* quick period presets (HR reports) */
 .presets {
@@ -424,56 +424,68 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 
 .presets .preset:last-child { border-right-width: var(--border-w); }
 .preset:hover { background: var(--surface-dim); color: var(--primary); }
-.preset--active { background: var(--primary); color: var(--on-primary); box-shadow: 3px 3px 0 var(--tertiary-accent); }
+.preset--active { background: var(--primary); color: var(--on-primary); box-shadow: 3px 3px 0 var(--secondary); }
 
-/* pure-CSS report charts */
+/* pure-CSS report charts — theme palette: presence = royal blue, absence = crimson */
 .rchart { margin-bottom: 12px; }
 
 .rchart--cols {
     display: flex;
-    align-items: flex-end;
-    gap: 4px;
-    padding: 10px 6px 6px;
+    align-items: stretch;
+    gap: 0;
+    padding: 14px 14px 10px;
     background: var(--container-lowest);
     border: var(--border-w) solid var(--primary);
     box-shadow: var(--shadow-hard);
     overflow-x: auto;
-    min-height: 170px;
+    min-height: 200px;
 }
 
 .rchart__col {
     flex: 1 0 auto;
-    width: 34px;
+    width: 46px;
     display: grid;
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: auto 1fr auto auto;
     justify-items: center;
-    gap: 2px;
+    gap: 3px;
+    border-left: 1px solid var(--surface-dim);
+    padding: 0 5px;
+}
+
+.rchart__col:last-child { border-left: none; }
+
+.rchart__num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
 }
 
 .rchart__stack {
     width: 100%;
-    height: 110px;
+    height: 120px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     justify-content: flex-end;
+    gap: 2px;
 }
 
-.rchart__bar { background: var(--secondary); border: 2px solid var(--primary); box-sizing: border-box; }
+.rchart__bar { border: 2px solid var(--primary); box-sizing: border-box; }
 .rchart__bar--ok { background: var(--secondary); width: 100%; }
-.rchart__bar--bad { background: #ff8c00; width: 100%; }
-.rchart__bar--late { background: var(--tertiary-accent); }
+.rchart__bar--bad { background: var(--tertiary-accent); width: 100%; }
 
 .rchart__x { font-size: 9px; color: var(--on-surface-variant); }
-.rchart__dow { font-size: 9px; font-weight: 700; color: var(--primary); }
+.rchart__dow { font-size: 9px; font-weight: 700; color: var(--on-surface-variant); }
+.rchart__dow--weekend { color: var(--tertiary-accent); }
 
 .rlegend {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: 10px;
+    font-weight: 700;
     color: var(--on-surface-variant);
-    padding: 6px 2px 0;
+    padding: 8px 2px 0;
 }
 
 .rlegend__dot {
@@ -481,39 +493,42 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     height: 12px;
     border: 2px solid var(--primary);
     display: inline-block;
-    margin-left: 8px;
+    margin-left: 6px;
 }
 
 .rlegend__dot--ok { background: var(--secondary); }
-.rlegend__dot--bad { background: #ff8c00; }
-.rlegend__dot--late { background: var(--tertiary-accent); }
+.rlegend__dot--bad { background: var(--tertiary-accent); }
 
 .rchart--hbars {
     display: grid;
-    gap: 8px;
     background: var(--container-lowest);
     border: var(--border-w) solid var(--primary);
     box-shadow: var(--shadow-hard);
-    padding: 12px;
 }
 
 .rchart__hrow {
     display: grid;
-    grid-template-columns: 180px 1fr 84px;
+    grid-template-columns: 190px 1fr 96px;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--surface-dim);
 }
+
+.rchart__hrow:last-child { border-bottom: none; }
+.rchart__hrow:nth-child(odd) { background: color-mix(in srgb, var(--surface-dim) 45%, var(--container-lowest)); }
 
 .rchart__hlabel {
     font-size: 11px;
     font-weight: 700;
+    color: var(--primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .rchart__track {
-    height: 16px;
+    height: 14px;
     background: var(--surface-dim);
     border: 2px solid var(--primary);
     position: relative;
@@ -521,13 +536,20 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 }
 
 .rchart__track .rchart__bar { position: absolute; inset: 0 auto 0 0; height: 100%; width: 0; }
+.rchart__track .rchart__bar--ok { background: var(--secondary); }
+.rchart__track .rchart__bar--bad { background: var(--tertiary-accent); }
 
-.rchart__val { font-size: 11px; font-weight: 700; text-align: start; }
+.rchart__val { font-size: 11px; font-weight: 800; color: var(--primary); text-align: start; }
 
 .rchart__plus { color: var(--secondary); font-size: 10px; margin-left: 4px; }
-.rchart__minus { color: #b25e09; font-size: 10px; margin-left: 4px; }
+.rchart__minus { color: var(--tertiary-accent); font-size: 10px; margin-left: 4px; }
 
 [dir="rtl"] .rchart__track .rchart__bar { inset: 0 0 0 auto; }
+
+/* red alert stat card (reports) — theme crimson instead of yellow */
+.stat-card--red { border-top-color: var(--tertiary-accent); box-shadow: 6px 6px 0 var(--tertiary-accent); }
+.stat-card--red .stat-card__label { color: var(--tertiary-accent); }
+.stat-card--red .stat-card__value { color: var(--tertiary-accent); }
 
 .page__kicker {
     font-size: 11px;

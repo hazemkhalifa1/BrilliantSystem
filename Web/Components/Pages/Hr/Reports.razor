@@ -96,11 +96,11 @@
                             <div class="stat-card__label mono">@Loc.T("hrReports.statEarly")</div>
                             <div class="stat-card__value">@Attendance.TotalEarlyLeaveDays</div>
                         </div>
-                        <div class="stat-card @( Attendance.TotalAbsentNoLogDays > 0 ? "stat-card--alert" : null)">
+                        <div class="stat-card stat-card--red">
                             <div class="stat-card__label mono">@Loc.T("hrReports.statNoLog")</div>
                             <div class="stat-card__value">@Attendance.TotalAbsentNoLogDays</div>
                         </div>
-                        <div class="stat-card @( Attendance.TotalAbsentMarkedDays > 0 ? "stat-card--alert" : null)">
+                        <div class="stat-card stat-card--red">
                             <div class="stat-card__label mono">@Loc.T("hrReports.statAbsent")</div>
                             <div class="stat-card__value">@Attendance.TotalAbsentMarkedDays</div>
                         </div>
@@ -122,23 +122,24 @@
                             var max = Math.Max(1, Attendance.Days.Max(x => x.Present + x.Absent));
                             var presH = (double)d.Present / max * 100;
                             var absH = (double)d.Absent / max * 100;
+                            var isWeekend = d.Date.DayOfWeek == DayOfWeek.Friday || d.Date.DayOfWeek == DayOfWeek.Saturday;
                             var dow = Loc.IsArabic
                                 ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)
                                 : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek);
                             <div class="rchart__col" title="@($"{d.Date:yyyy-MM-dd} ({dow}) — {Loc.T("hrReports.statPresent")}: {d.Present} · {Loc.T("hrReports.statAbsent")}: {d.Absent} · {Loc.T("hrReports.statLate")}: {d.Late}")">
+                                <div class="rchart__num mono">@d.Present</div>
                                 <div class="rchart__stack">
-                                    <div class="rchart__bar rchart__bar--ok" style="height:@($"{presH:0.#}%")"></div>
                                     <div class="rchart__bar rchart__bar--bad" style="height:@($"{absH:0.#}%")"></div>
+                                    <div class="rchart__bar rchart__bar--ok" style="height:@($"{presH:0.#}%")"></div>
                                 </div>
                                 <div class="rchart__x mono">@d.Date.ToString("dd/MM", CultureInfo.InvariantCulture)</div>
-                                <div class="rchart__dow mono">@dow</div>
+                                <div class="rchart__dow mono @(isWeekend ? "rchart__dow--weekend" : null)">@dow</div>
                             </div>
                         }
                     </div>
                     <div class="rlegend mono">
                         <span class="rlegend__dot rlegend__dot--ok"></span> @Loc.T("hrReports.statPresent")
                         <span class="rlegend__dot rlegend__dot--bad"></span> @Loc.T("hrReports.statAbsent")
-                        <span class="rlegend__dot rlegend__dot--late"></span> @Loc.T("hrReports.legendLate")
                     </div>
 
                     @* top absentees horizontal bars *@
@@ -262,7 +263,7 @@
                             <div class="stat-card__label mono">@Loc.T("hrReports.statNew")</div>
                             <div class="stat-card__value">@Workforce.NewHires</div>
                         </div>
-                        <div class="stat-card @(Workforce.Left > 0 ? "stat-card--alert" : null)">
+                        <div class="stat-card @(Workforce.Left > 0 ? "stat-card--red" : null)">
                             <div class="stat-card__label mono">@Loc.T("hrReports.statLeft")</div>
                             <div class="stat-card__value">@Workforce.Left</div>
                         </div>
