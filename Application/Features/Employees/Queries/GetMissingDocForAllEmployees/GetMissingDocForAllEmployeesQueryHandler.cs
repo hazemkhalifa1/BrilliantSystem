@@ -1,6 +1,7 @@
 ﻿using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,7 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocFo
                 {
                     Name = e.Name,
                     MissingDocs = e.HiringDocType.HiringDocs
-                        .Where(hd => !e.EmployeeHiringDocs.Any(ehd => ehd.HiringDocId == hd.Id))
+                        .Where(hd => (!e.EmployeeHiringDocs.Any(ehd => ehd.HiringDocId == hd.Id)) & e.Status == EmployeeStatus.Active)
                         .Select(hd => hd.Name)
                         .ToList()
                 })

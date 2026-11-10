@@ -89,11 +89,7 @@ namespace BrilliantSystem.Api.Controllers
                 if (batch.Items.Count < 500) break;
                 page++;
             }
-            // Same order as the on-screen table.
             employees = employees.OrderBy(e => e.Name).ToList();
-
-            // Mirror the table: the salary column appears only for admins
-            // and users holding the salaries-view permission.
             var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
             var lastCol = canViewSalary ? 13 : 12;
 
@@ -138,7 +134,7 @@ namespace BrilliantSystem.Api.Controllers
                 ws.Cell(r, 11).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
                 ws.Cell(r, 12).Value = e.Status;
 
-                // center everything, then give the salary its numeric look
+
                 ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 if (canViewSalary)
                 {
@@ -150,19 +146,19 @@ namespace BrilliantSystem.Api.Controllers
                 ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                 r++;
             }
-            ws.Column(1).Width = 8;   // NO.
-            ws.Column(2).Width = 35;  // NAME
-            ws.Column(3).Width = 25;  // TITLE
-            ws.Column(4).Width = 30;  // DEPARTMENT
-            ws.Column(5).Width = 15;  // CODE
-            ws.Column(6).Width = 30;  // EMAIL
-            ws.Column(7).Width = 18;  // PERSONAL PHONE
-            ws.Column(8).Width = 18;  // COMPANY PHONE
-            ws.Column(9).Width = 14;  // LEVEL
-            ws.Column(10).Width = 12; // ATTENDANCE
-            ws.Column(11).Width = 12; // LATE
-            ws.Column(12).Width = 14; // STATUS
-            if (canViewSalary) ws.Column(13).Width = 15; // SALARY
+            ws.Column(1).Width = 8;
+            ws.Column(2).Width = 35;
+            ws.Column(3).Width = 25;
+            ws.Column(4).Width = 30;
+            ws.Column(5).Width = 15;
+            ws.Column(6).Width = 30;
+            ws.Column(7).Width = 18;
+            ws.Column(8).Width = 18;
+            ws.Column(9).Width = 14;
+            ws.Column(10).Width = 12;
+            ws.Column(11).Width = 12;
+            ws.Column(12).Width = 14;
+            if (canViewSalary) ws.Column(13).Width = 15;
 
             using var ms = new MemoryStream();
             wb.SaveAs(ms);
@@ -182,10 +178,8 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("missing-docs/export")]
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-        public async Task<IActionResult> ExportMissingDocs(CancellationToken cancellationToken)
-        {
+        public async Task<IActionResult> ExportMissingDocs(CancellationToken cancellationToken)        {
             var result = await Mediator.Send(new GetMissingDocForAllEmployeesQuery(), cancellationToken);
-            // Only employees actually missing docs, in the same order as the endpoint.
             var rows = result.Where(x => x.MissingDocs.Count > 0).ToList();
 
             using var wb = new XLWorkbook();
@@ -217,7 +211,6 @@ namespace BrilliantSystem.Api.Controllers
             {
                 ws.Cell(r, 1).Value = i + 1;
                 ws.Cell(r, 2).Value = e.Name;
-                // one doc per line inside a merged block so reads naturally
                 if (e.MissingDocs.Count == 1)
                 {
                     ws.Cell(r, 3).Value = e.MissingDocs[0];
@@ -235,9 +228,9 @@ namespace BrilliantSystem.Api.Controllers
                 r++;
             }
 
-            ws.Column(1).Width = 8;   // NO.
-            ws.Column(2).Width = 40;  // NAME
-            ws.Column(3).Width = 50;  // MISSING DOCS
+            ws.Column(1).Width = 8;
+            ws.Column(2).Width = 40;
+            ws.Column(3).Width = 50;
             ws.Row(1).Height = 20;
             ws.SheetView.FreezeRows(2);
 
