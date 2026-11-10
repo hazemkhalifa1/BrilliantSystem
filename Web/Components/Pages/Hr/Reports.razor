@@ -26,8 +26,8 @@
                 else
                 {
                     @(Loc.T("hrReports.subWf",
-                        Workforce?.From.ToString("yyyy-MM-dd") ?? "-",
-                        Workforce?.To.ToString("yyyy-MM-dd") ?? "-"))
+                        Workforce?.From.ToString("yyyy-MM") ?? "-",
+                        Workforce?.To.ToString("yyyy-MM") ?? "-"))
                 }
             </div>
         </div>
@@ -278,23 +278,23 @@
         }
         else
         {
-            @* ---------- Filter toolbar (workforce) ---------- *@
+            @* ---------- Filter toolbar (workforce — months / years) ---------- *@
             <section class="hxp-bar">
                 <div class="hxp__filters">
                     <div class="hxp__seg" role="group">
-                        @foreach (var p in Presets)
+                        @foreach (var p in WfPresets)
                         {
-                            <button type="button" class="hxp__segbtn @(Preset == p ? "hxp__segbtn--active" : null)"
-                                    title="@PresetLabel(p)" @onclick="() => ApplyPresetAsync(p)">@PresetLabel(p)</button>
+                            <button type="button" class="hxp__segbtn @(WfPreset == p ? "hxp__segbtn--active" : null)"
+                                    title="@WfPresetLabel(p)" @onclick="() => ApplyWfPresetAsync(p)">@WfPresetLabel(p)</button>
                         }
                     </div>
                     <label class="hxp__datefield">
-                        <span>@Loc.T("hrReports.from")</span>
-                        <input type="date" class="hxp__date mono" value="@wfFromStr" @onchange="OnWfFromChange" />
+                        <span>@Loc.T("hrReports.fromMonth")</span>
+                        <input type="month" class="hxp__date mono" value="@wfFromMonth" @onchange="OnWfFromChange" />
                     </label>
                     <label class="hxp__datefield">
-                        <span>@Loc.T("hrReports.to")</span>
-                        <input type="date" class="hxp__date mono" value="@wfToStr" @onchange="OnWfToChange" />
+                        <span>@Loc.T("hrReports.toMonth")</span>
+                        <input type="month" class="hxp__date mono" value="@wfToMonth" @onchange="OnWfToChange" />
                     </label>
                 </div>
                 <div class="hxp__actions">
@@ -580,8 +580,13 @@
 
     private string attFromStr = DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd");
     private string attToStr = DateTime.Today.ToString("yyyy-MM-dd");
-    private string wfFromStr = DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd");
-    private string wfToStr = DateTime.Today.ToString("yyyy-MM-dd");
+
+    // workforce filter: months / years granularity (backend rolls up years > 14 months)
+    private enum WfPresetKind { Last6M, Last12M, ThisYear, LastYear, Last3Y, Custom }
+    private WfPresetKind WfPreset = WfPresetKind.Last6M;
+    private IEnumerable<WfPresetKind> WfPresets => new[] { WfPresetKind.Last6M, WfPresetKind.Last12M, WfPresetKind.ThisYear, WfPresetKind.LastYear, WfPresetKind.Last3Y };
+    private string wfFromMonth = DateTime.Today.AddMonths(-5).ToString("yyyy-MM");
+    private string wfToMonth = DateTime.Today.ToString("yyyy-MM");
 
     private static readonly int AttPageSize = 15;
     private int attPage = 1;
@@ -644,19 +649,40 @@
 
         attFromStr = from.ToString("yyyy-MM-dd");
         attToStr = to.ToString("yyyy-MM-dd");
-        wfFromStr = attFromStr;
-        wfToStr = attToStr;
 
-        var loadAtt = Tab == TabKind.Attendance && Has("Hr.Attendance.View");
-        var loadWf = Has("Hr.Employees.View");
-        if (loadAtt && loadWf)
+        await LoadAttendanceAsync();
+    }
+
+    private async Task ApplyWfPresetAsync(WfPresetKind p)
+    {
+        WfPreset = p;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        switch (p)
         {
-            // load both sequentially; each keeps its own spinner
-            await LoadAttendanceAsync();
-            await LoadWorkforceAsync();
+            case WfPresetKind.ThisYear:
+                wfFromMonth = $"{today:yyyy}-01";
+                wfToMonth = $"{today:yyyy-MM}";
+                break;
+            case WfPresetKind.LastYear:
+                var ly = today.AddYears(-1);
+                wfFromMonth = $"{ly:yyyy}-01";
+                wfToMonth = $"{ly:yyyy}-12";
+                break;
+            case WfPresetKind.Last12M:
+                wfFromMonth = today.AddMonths(-11).ToString("yyyy-MM");
+                wfToMonth = $"{today:yyyy-MM}";
+                break;
+            case WfPresetKind.Last3Y:
+                wfFromMonth = $"{today.AddYears(-2):yyyy}-01";
+                wfToMonth = $"{today:yyyy-MM}";
+                break;
+            default: // Last6M
+                wfFromMonth = today.AddMonths(-5).ToString("yyyy-MM");
+                wfToMonth = $"{today:yyyy-MM}";
+                break;
         }
-        else if (loadAtt) await LoadAttendanceAsync();
-        else if (loadWf) await LoadWorkforceAsync();
+
+        await LoadWorkforceAsync();
     }
 
     private string PresetLabel(PresetKind p) => p switch
@@ -669,9 +695,32 @@
         _ => Loc.T("hrReports.presetCustom")
     };
 
+    private string WfPresetLabel(WfPresetKind p) => p switch
+    {
+        WfPresetKind.Last6M => Loc.T("hrReports.wfPreset6M"),
+        WfPresetKind.Last12M => Loc.T("hrReports.wfPreset12M"),
+        WfPresetKind.ThisYear => Loc.T("hrReports.wfPresetThisYear"),
+        WfPresetKind.LastYear => Loc.T("hrReports.wfPresetLastYear"),
+        WfPresetKind.Last3Y => Loc.T("hrReports.wfPresetLast3Y"),
+        _ => Loc.T("hrReports.presetCustom")
+    };
+
     private static (DateOnly? f, DateOnly? t) ParseRange(string? fromStr, string? toStr)
         => (DateOnly.TryParse(fromStr, out var f) ? f : null,
             DateOnly.TryParse(toStr, out var t) ? t : null);
+
+    /// <summary>yyyy-MM → DateOnly (first day), or null.</summary>
+    private static DateOnly? ParseMonth(string? m)
+        => DateOnly.TryParse((m ?? "") + "-01", out var d) ? d : null;
+
+    /// <summary>Month-range selection: from = first day, to = last day of its month.</summary>
+    private (DateOnly? f, DateOnly? t) WfRange()
+    {
+        var fm = ParseMonth(wfFromMonth);
+        var tm = ParseMonth(wfToMonth);
+        DateOnly? t = tm == null ? null : new DateOnly(tm.Value.Year, tm.Value.Month, DateTime.DaysInMonth(tm.Value.Year, tm.Value.Month));
+        return (fm, t);
+    }
 
     private async Task LoadAttendanceAsync()
     {
@@ -691,7 +740,7 @@
         wfLoading = true;
         try
         {
-            var (f, t) = ParseRange(wfFromStr, wfToStr);
+            var (f, t) = WfRange();
             Workforce = await EmployeeApi.GetWorkforceReportAsync(f, t);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -714,15 +763,15 @@
 
     private async Task OnWfFromChange(ChangeEventArgs ev)
     {
-        wfFromStr = ev.Value?.ToString() ?? "";
-        Preset = PresetKind.Custom;
+        wfFromMonth = ev.Value?.ToString() ?? "";
+        WfPreset = WfPresetKind.Custom;
         await LoadWorkforceAsync();
     }
 
     private async Task OnWfToChange(ChangeEventArgs ev)
     {
-        wfToStr = ev.Value?.ToString() ?? "";
-        Preset = PresetKind.Custom;
+        wfToMonth = ev.Value?.ToString() ?? "";
+        WfPreset = WfPresetKind.Custom;
         await LoadWorkforceAsync();
     }
 
@@ -753,7 +802,7 @@
         StateHasChanged();
         try
         {
-            var (f, t) = ParseRange(wfFromStr, wfToStr);
+            var (f, t) = WfRange();
             var bytes = await EmployeeApi.ExportWorkforceReportAsync(f, t);
             await DownloadAsync(bytes, $"WorkforceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
