@@ -23,6 +23,13 @@ namespace BrilliantSystem.Infrastructure.Persistence.Configurations
                    .WithOne(p => p.Category)
                    .HasForeignKey(p => p.CategoryId)
                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+            // Category tree (unlimited depth): parent must live in the same brand.
+            // Restrict — deleting a parent is refused by the handler while children exist.
+            builder.HasOne(c => c.Parent)
+                   .WithMany(c => c.Children)
+                   .HasForeignKey(c => c.ParentCategoryId)
+                   .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

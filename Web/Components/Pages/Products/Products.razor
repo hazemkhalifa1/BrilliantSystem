@@ -78,9 +78,9 @@
                                     <select class="input mono" value="@editing.CategoryIdString" @onchange="OnFormCategoryChanged"
                                             disabled="@(editing is null || editing.BrandId == Guid.Empty)">
                                         <option value="">@Loc.T("products.selectCategory")</option>
-                                        @foreach (var c in formCategoryOptions)
+                                        @foreach (var (c, depth) in CategoryOptionsTree(formCategoryOptions))
                                         {
-                                            <option value="@c.Id">@c.Name</option>
+                                            <option value="@c.Id">@DepthPrefix(depth)@c.Name</option>
                                         }
                                     </select>
                                 </div>
@@ -202,10 +202,10 @@
                     <div class="filter-group">
                         <span class="filter-field__label mono">@Loc.T("products.fCategory")</span>
                         <div class="chips">
-                            @foreach (var c in filterCategoryOptions)
+                            @foreach (var (c, depth) in CategoryOptionsTree(filterCategoryOptions))
                             {
                                 var cid = c.Id.ToString();
-                                <button type="button" @key="c.Id" class='filter-chip mono @ChipClass(categoryFilter, cid)' aria-pressed='@IsChipActive(categoryFilter, cid)' @onclick='() => ToggleCategory(cid)'>@c.Name</button>
+                                <button type="button" @key="c.Id" class='filter-chip mono @ChipClass(categoryFilter, cid)' aria-pressed='@IsChipActive(categoryFilter, cid)' @onclick='() => ToggleCategory(cid)'>@DepthPrefix(depth)@c.Name</button>
                             }
                         </div>
                     </div>
@@ -393,6 +393,37 @@
         if (brandId == Guid.Empty) return new();
         return await Categories.GetNamesAsync(brandId) ?? new();
     }
+
+    /// <summary>Orders a flat category list depth-first (roots first), each item with its tree depth.</summary>
+    private static List<(ProductCategoryName Cat, int Depth)> CategoryOptionsTree(List<ProductCategoryName> flat)
+    {
+        if (flat.Count == 0) return new();
+        var byParent = flat.GroupBy(c => c.ParentCategoryId ?? Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList());
+        var result = new List<(ProductCategoryName Cat, int Depth)>(flat.Count);
+        void Dfs(Guid? parent, int depth)
+        {
+            if (!byParent.TryGetValue(parent ?? Guid.Empty, out var children)) return;
+            foreach (var c in children)
+            {
+                result.Add((c, depth));
+                Dfs(c.Id, depth + 1);
+            }
+        }
+        Dfs(null, 0);
+        // safety net: orphans (broken parent chain) still appear, unindented
+        if (result.Count < flat.Count)
+        {
+            var seen = result.Select(r => r.Cat.Id).ToHashSet();
+            result.AddRange(flat.Where(c => !seen.Contains(c.Id))
+                .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(c => (c, 0)));
+        }
+        return result;
+    }
+
+    /// <summary>Indentation marker for sub-categories in dropdowns and chips.</summary>
+    private static string DepthPrefix(int depth) => depth <= 0 ? string.Empty : string.Concat(Enumerable.Repeat("— ", depth));
 
     private async Task OnFormBrandChanged(ChangeEventArgs e)
     {

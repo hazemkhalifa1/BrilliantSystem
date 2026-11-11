@@ -42,6 +42,40 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Update
             if (category.BrandId != request.BrandId)
                 category.BrandId = request.BrandId;
 
+            if (category.ParentCategoryId != request.ParentCategoryId)
+            {
+                if (request.ParentCategoryId.HasValue)
+                {
+                    if (request.ParentCategoryId.Value == request.Id)
+                        throw new ConflictException("A category cannot be its own parent.");
+
+                    var parent = await _unitOfWork.Repository<ProductCategory>()
+                        .Query(c => c.Id == request.ParentCategoryId.Value)
+                        .FirstOrDefaultAsync(cancellationToken)
+                        ?? throw new NotFoundException($"Parent category with Id {request.ParentCategoryId} not found.");
+
+                    if (parent.BrandId != request.BrandId)
+                        throw new ConflictException("Parent category must belong to the same brand.");
+
+                    // cycle guard: the new parent must not be a descendant of this category
+                    var ancestors = await _unitOfWork.Repository<ProductCategory>()
+                        .Query()
+                        .Where(c => c.BrandId == request.BrandId)
+                        .Select(c => new { c.Id, c.ParentCategoryId })
+                        .ToListAsync(cancellationToken);
+                    var byId = ancestors.ToDictionary(a => a.Id, a => a.ParentCategoryId);
+                    var cursor = request.ParentCategoryId;
+                    while (cursor.HasValue && byId.TryGetValue(cursor.Value, out var next))
+                    {
+                        if (next == request.Id)
+                            throw new ConflictException("Cannot move a category under one of its own children.");
+                        cursor = next;
+                    }
+                }
+
+                category.ParentCategoryId = request.ParentCategoryId;
+            }
+
             _unitOfWork.Repository<ProductCategory>().Update(category);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);

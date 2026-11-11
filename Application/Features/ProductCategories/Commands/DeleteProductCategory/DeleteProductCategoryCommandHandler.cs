@@ -31,6 +31,12 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Delete
                 throw new ConflictException($"Category '{category.Name}' still has products. Remove or reassign them first.");
             }
 
+            if (await _unitOfWork.Repository<ProductCategory>().ExistsAsync(
+                    c => c.ParentCategoryId == request.Id, cancellationToken))
+            {
+                throw new ConflictException($"Category '{category.Name}' still has sub-categories. Remove or reassign them first.");
+            }
+
             _unitOfWork.Repository<ProductCategory>().Delete(category);
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
             return result > 0;

@@ -1236,12 +1236,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<Guid?>("ParentCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
                     b.HasIndex("BrandId");
+
+                    b.HasIndex("ParentCategoryId");
 
                     b.ToTable("ProductCategories");
                 });
@@ -2522,7 +2527,14 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BrilliantSystem.Domain.Entities.ProductCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Brand");
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ProductWarehouse", b =>
@@ -3079,6 +3091,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.ProductCategory", b =>
                 {
+                    b.Navigation("Children");
+
                     b.Navigation("Products");
                 });
 

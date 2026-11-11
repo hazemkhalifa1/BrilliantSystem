@@ -23,13 +23,19 @@ public class ProductCategoryService(ApiClient api)
     public Task<ProductCategoryDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<ProductCategoryDto>($"ProductCategories/{id}", ct);
 
-    public Task<bool> CreateAsync(string name, Guid brandId, CancellationToken ct = default)
-        => api.PostAsync<Dictionary<string, object>, bool>("ProductCategories",
-            new Dictionary<string, object> { ["name"] = name, ["brandId"] = brandId }, ct);
+    public Task<bool> CreateAsync(string name, Guid brandId, Guid? parentCategoryId = null, CancellationToken ct = default)
+    {
+        var payload = new Dictionary<string, object> { ["name"] = name, ["brandId"] = brandId };
+        if (parentCategoryId.HasValue) payload["parentCategoryId"] = parentCategoryId.Value;
+        return api.PostAsync<Dictionary<string, object>, bool>("ProductCategories", payload, ct);
+    }
 
-    public Task<bool> UpdateAsync(Guid id, string name, Guid brandId, CancellationToken ct = default)
-        => api.PutAsync<Dictionary<string, object>, bool>($"ProductCategories/{id}",
-            new Dictionary<string, object> { ["name"] = name, ["brandId"] = brandId }, ct);
+    public Task<bool> UpdateAsync(Guid id, string name, Guid brandId, Guid? parentCategoryId = null, CancellationToken ct = default)
+    {
+        var payload = new Dictionary<string, object> { ["name"] = name, ["brandId"] = brandId };
+        if (parentCategoryId.HasValue) payload["parentCategoryId"] = parentCategoryId.Value;
+        return api.PutAsync<Dictionary<string, object>, bool>($"ProductCategories/{id}", payload, ct);
+    }
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"ProductCategories/{id}", ct);

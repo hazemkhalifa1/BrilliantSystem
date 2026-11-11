@@ -85,7 +85,11 @@ public class ProductService(ApiClient api)
         var qs = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) qs.Add($"search={Uri.EscapeDataString(search.Trim())}");
         if (brandId.HasValue && brandId.Value != Guid.Empty) qs.Add($"brandId={brandId.Value}");
-        if (categoryId.HasValue && categoryId.Value != Guid.Empty) qs.Add($"categoryId={categoryId.Value}");
+        if (categoryId.HasValue && categoryId.Value != Guid.Empty)
+        {
+            qs.Add($"categoryId={categoryId.Value}");
+            qs.Add("includeSubCategories=true");
+        }
         if (!string.IsNullOrWhiteSpace(productType)) qs.Add($"type={Uri.EscapeDataString(productType)}");
         if (!string.IsNullOrWhiteSpace(sortBy)) qs.Add($"sortBy={Uri.EscapeDataString(sortBy)}");
         if (sortDescending) qs.Add("sortDesc=true");

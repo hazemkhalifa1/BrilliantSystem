@@ -10,6 +10,9 @@ public record GetProductsQuery : IQuery<PagedResult<ProductIndexDto>>
     /// <summary>Optional category filter; can be combined with BrandId or used alone.</summary>
     public Guid? CategoryId { get; set; }
 
+    /// <summary>When true, the category filter also matches products of its sub-categories (any depth).</summary>
+    public bool IncludeSubCategories { get; set; }
+
     public string? Search { get; set; }
 
     /// <summary>Optional product type filter: FinalProduct or SparePart.</summary>

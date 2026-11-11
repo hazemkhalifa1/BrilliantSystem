@@ -9,6 +9,7 @@ namespace BrilliantSystem.Application.Features.ProductCategories.DTOs
         public string Name { get; set; } = string.Empty;
         public Guid BrandId { get; set; }
         public string BrandName { get; set; } = string.Empty;
+        public Guid? ParentCategoryId { get; set; }
 
         public static Expression<Func<ProductCategory, ProductCategoryDto>> FromEntity =>
             c => new ProductCategoryDto
@@ -16,7 +17,8 @@ namespace BrilliantSystem.Application.Features.ProductCategories.DTOs
                 Id = c.Id,
                 Name = c.Name,
                 BrandId = c.BrandId,
-                BrandName = c.Brand.Name
+                BrandName = c.Brand.Name,
+                ParentCategoryId = c.ParentCategoryId
             };
     }
 }

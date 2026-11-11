@@ -25,13 +25,29 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Create
                 .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException($"Brand with Id {request.BrandId} not found.");
 
+            if (request.ParentCategoryId.HasValue)
+            {
+                var parent = await _unitOfWork.Repository<ProductCategory>()
+                    .Query(c => c.Id == request.ParentCategoryId.Value)
+                    .FirstOrDefaultAsync(cancellationToken)
+                    ?? throw new NotFoundException($"Parent category with Id {request.ParentCategoryId} not found.");
+
+                if (parent.BrandId != request.BrandId)
+                    throw new ConflictException("Parent category must belong to the same brand.");
+            }
+
             if (await _unitOfWork.Repository<ProductCategory>().ExistsAsync(
                     c => c.Name == request.Name && c.BrandId == request.BrandId, cancellationToken))
             {
                 throw new ConflictException($"Category '{request.Name}' already exists for this brand.");
             }
 
-            var category = new ProductCategory { Name = request.Name, BrandId = request.BrandId };
+            var category = new ProductCategory
+            {
+                Name = request.Name,
+                BrandId = request.BrandId,
+                ParentCategoryId = request.ParentCategoryId
+            };
 
             await _unitOfWork.Repository<ProductCategory>().AddAsync(category);
             var result = await _unitOfWork.CompleteAsync(cancellationToken);

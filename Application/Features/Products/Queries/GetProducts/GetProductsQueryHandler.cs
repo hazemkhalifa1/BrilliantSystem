@@ -33,7 +33,36 @@ public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Pa
 
         if (request.CategoryId.HasValue)
         {
-            query = query.Where(p => p.CategoryId == request.CategoryId.Value);
+            if (request.IncludeSubCategories)
+            {
+                // expand the category to itself + every descendant (any depth)
+                var categories = await _unitOfWork.Repository<ProductCategory>()
+                    .Query()
+                    .Select(c => new { c.Id, c.ParentCategoryId })
+                    .ToListAsync(cancellationToken);
+                var childrenOf = categories
+                    .Where(c => c.ParentCategoryId.HasValue)
+                    .GroupBy(c => c.ParentCategoryId.Value)
+                    .ToDictionary(g => g.Key, g => g.Select(c => c.Id).ToList());
+
+                var ids = new HashSet<Guid> { request.CategoryId.Value };
+                var queue = new Queue<Guid>();
+                queue.Enqueue(request.CategoryId.Value);
+                while (queue.Count > 0)
+                {
+                    var current = queue.Dequeue();
+                    if (!childrenOf.TryGetValue(current, out var kids)) continue;
+                    foreach (var kid in kids)
+                        if (ids.Add(kid))
+                            queue.Enqueue(kid);
+                }
+
+                query = query.Where(p => p.CategoryId != null && ids.Contains(p.CategoryId.Value));
+            }
+            else
+            {
+                query = query.Where(p => p.CategoryId == request.CategoryId.Value);
+            }
         }
 
         if (!string.IsNullOrWhiteSpace(request.ProductType)
