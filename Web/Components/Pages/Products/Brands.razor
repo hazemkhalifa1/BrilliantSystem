@@ -313,7 +313,7 @@
         if (isEdit)
         {
             if (editing is null) return;
-            if (editCategories.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            if (editCategories.Where(c=>c.Id==parentId).Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
                 status.Error(Loc.T("products.categoryDuplicate"));
                 return;
@@ -440,7 +440,11 @@
 
         try
         {
-            await Categories.UpdateAsync(renamingCat.Value, name, brandId);
+            // preserve the current parent: the API treats a missing/null parent
+            // as "make it a root category", which would flatten sub-categories.
+            var current = cats.FirstOrDefault(c => c.Id == renamingCat.Value)
+                ?? editCategories.FirstOrDefault(c => c.Id == renamingCat.Value);
+            await Categories.UpdateAsync(renamingCat.Value, name, brandId, current?.ParentCategoryId);
             status.Success(Loc.T("brands.categoryUpdated"));
             renamingCat = null;
             renameValue = string.Empty;
