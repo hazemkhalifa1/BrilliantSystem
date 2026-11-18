@@ -9,7 +9,9 @@
         LateAndEarlyLeave = 5,
         Absent = 6,
         PresentAtOtherLocation = 7,
-        Remote = 8
+        Remote = 8,
+        Vacation = 9,
+        ReplacementDayOff = 10
 
     }
 }

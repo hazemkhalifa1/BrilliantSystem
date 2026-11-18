@@ -199,16 +199,26 @@
                             }
                         </div>
                     </div>
-                    <div class="filter-group">
-                        <span class="filter-field__label mono">@Loc.T("products.fCategory")</span>
-                        <div class="chips">
-                            @foreach (var (c, depth) in CategoryOptionsTree(filterCategoryOptions))
-                            {
-                                var cid = c.Id.ToString();
-                                <button type="button" @key="c.Id" class='filter-chip mono @ChipClass(categoryFilter, cid)' aria-pressed='@IsChipActive(categoryFilter, cid)' @onclick='() => ToggleCategory(cid)'>@DepthPrefix(depth)@c.Name</button>
-                            }
+                    @if (filterCategoryOptions.Count > 0)
+                    {
+                        <div class="filter-group">
+                            <span class="filter-field__label mono">@Loc.T("products.fCategory")</span>
+                            <div class="chips cat-tree">
+                                @* one line per depth level: picked category, then its sub-categories on the line below, and so on *@
+                                @foreach (var level in VisibleFilterCategories().GroupBy(x => x.Depth).OrderBy(g => g.Key))
+                                {
+                                    <div class="chips cat-tree__row" style="margin-inline-start: @(level.Key * 18)px;">
+                                        @foreach (var (c, _) in level)
+                                        {
+                                            var cid = c.Id.ToString();
+                                            var hasKids = catChildren.ContainsKey(c.Id);
+                                            <button type="button" @key="c.Id" class='filter-chip mono @ChipClass(categoryFilter, cid)' aria-pressed='@IsChipActive(categoryFilter, cid)' @onclick='() => ToggleCategory(cid)'>@(hasKids ? (expandedCats.Contains(cid) ? "▾ " : "▸ ") : "")@c.Name</button>
+                                        }
+                                    </div>
+                                }
+                            </div>
                         </div>
-                    </div>
+                    }
                     <div class="filter-row">
                         <div class="filter-group filter-group--page">
                             <span class="filter-field__label mono">@Loc.T("products.perPage")</span>
@@ -379,9 +389,48 @@
     private Guid? CategoryFilterId
         => Guid.TryParse(categoryFilter, out var id) && id != Guid.Empty ? id : null;
 
-    // Filter-side category dropdown: one brand's categories when a brand is
-    // selected, all categories (across brands) when filtering by category alone.
+    // Filter-side categories: shown only after a brand is picked, and then they
+    // are that brand's categories. Sub-levels reveal line by line as you pick.
     private List<ProductCategoryName> filterCategoryOptions = new();
+    // Sub-category chips reveal progressively: a category's children are shown
+    // only after it is picked, and its chain stays expanded while selected.
+    private HashSet<string> expandedCats = new();
+    private Dictionary<Guid, List<ProductCategoryName>> catChildren = new();
+
+    private void RebuildCategoryChildrenMap()
+    {
+        catChildren = filterCategoryOptions
+            .GroupBy(c => c.ParentCategoryId ?? Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    /// <summary>Depth-first chips list that only descends into expanded categories.</summary>
+    private List<(ProductCategoryName Cat, int Depth)> VisibleFilterCategories()
+    {
+        var result = new List<(ProductCategoryName Cat, int Depth)>();
+        void Dfs(Guid parent, int depth)
+        {
+            if (!catChildren.TryGetValue(parent, out var children)) return;
+            foreach (var c in children)
+            {
+                result.Add((c, depth));
+                if (expandedCats.Contains(c.Id.ToString())) Dfs(c.Id, depth + 1);
+            }
+        }
+        Dfs(Guid.Empty, 0);
+        // safety net: orphans (broken parent chain) still appear, unindented
+        if (result.Count < filterCategoryOptions.Count)
+        {
+            var seen = result.Select(r => r.Cat.Id).ToHashSet();
+            result.AddRange(filterCategoryOptions
+                .Where(c => !seen.Contains(c.Id)
+                            && (!c.ParentCategoryId.HasValue
+                                || !filterCategoryOptions.Any(p => p.Id == c.ParentCategoryId.Value)))
+                .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(c => (c, 0)));
+        }
+        return result;
+    }
 
     private ProductForm? editing;
     private bool isEdit;
@@ -446,7 +495,7 @@
         {
             brandOptions = (await Brands.GetAllAsync(pageSize: 200))?.Items ?? new();
             warehouseOptions = await Warehouses.GetNamesAsync() ?? new();
-            filterCategoryOptions = await Categories.GetNamesAsync() ?? new();
+            await ReloadFilterCategoryOptions();
             productOptions = await Api.GetNamesAsync() ?? new();
         }
         catch { }
@@ -680,6 +729,7 @@
         brandFilter = brandFilter == id ? string.Empty : id;
         // the category chip list follows the selected brand; reset an impossible pick
         categoryFilter = string.Empty;
+        expandedCats.Clear();
         await ReloadFilterCategoryOptions();
         page = 1;
         await Load();
@@ -687,7 +737,26 @@
 
     private async Task ToggleCategory(string id)
     {
-        categoryFilter = categoryFilter == id ? string.Empty : id;
+        if (categoryFilter == id)
+        {
+            categoryFilter = string.Empty;
+            // deselecting a category collapses its own children
+            expandedCats.Remove(id);
+        }
+        else
+        {
+            categoryFilter = id;
+            // show only the chain leading to the picked category (it stays expanded below)
+            var byId = filterCategoryOptions.ToDictionary(c => c.Id.ToString(), c => c);
+            var chain = new HashSet<string>();
+            var cur = id;
+            while (cur is not null && byId.TryGetValue(cur, out var cat))
+            {
+                chain.Add(cur);
+                cur = cat.ParentCategoryId?.ToString();
+            }
+            expandedCats = chain;
+        }
         page = 1;
         await Load();
     }
@@ -707,9 +776,11 @@
 
     private async Task ReloadFilterCategoryOptions()
     {
+        // no brand picked -> the whole category filter stays hidden
         filterCategoryOptions = BrandFilterId.HasValue
-            ? await Categories.GetNamesAsync(BrandFilterId) ?? new()
-            : await Categories.GetNamesAsync() ?? new();
+            ? await Categories.GetNamesAsync(BrandFilterId.Value) ?? new()
+            : new();
+        RebuildCategoryChildrenMap();
     }
 
     private async Task ClearFilters()
@@ -718,6 +789,7 @@
         typeFilter = string.Empty;
         brandFilter = string.Empty;
         categoryFilter = string.Empty;
+        expandedCats.Clear();
         await ReloadFilterCategoryOptions();
         page = 1;
         await Load();

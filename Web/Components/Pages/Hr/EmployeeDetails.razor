@@ -7,6 +7,7 @@
 @inject LeaveService Leaves
 @inject HiringDocTypeService DocTypes
 @inject EmployeeDocService EmpDocs
+@inject ContractRenewService Renews
 @inject AttendanceService Attendance
 @inject DepartmentService Departments
 @inject ShiftService Shifts
@@ -20,6 +21,12 @@
             <h1 class="page__title">@(string.IsNullOrEmpty(employee?.Name) ? "..." : employee!.Name.ToUpper())</h1>
         </div>
         <div class="toolbar">
+            @if (CanView && employee is not null)
+            {
+                <button type="button" class="btn btn--ghost" @onclick="OpenExportFilter">
+                    @Loc.T("employeeDetails.exportBtn")
+                </button>
+            }
             @if (CanUpdate && employee is not null)
             {
                 <button type="button" class="btn btn--blue" @onclick="OpenEdit">@Loc.T("common.edit")</button>
@@ -167,6 +174,85 @@
         </div>
     }
 
+    @if (showExportFilter)
+    {
+        <div class="modal-backdrop" @onclick="CloseExportFilter">
+            <div class="modal" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@Loc.T("employeeDetails.exportTitle")</span>
+                    <button type="button" class="modal__close" @onclick="CloseExportFilter">×</button>
+                </div>
+                <div class="modal__body">
+                    <div class="field">
+                        <label class="label">@Loc.T("employeeDetails.exportFrom")</label>
+                        <input type="date" class="input mono"
+                               value="@exportFromDateStr" @onchange="OnExportFromChange" />
+                    </div>
+                </div>
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--ghost" @onclick="CloseExportFilter" disabled="@exportingDetails">@Loc.T("common.cancel")</button>
+                    <button type="button" class="btn btn--primary" @onclick="ConfirmExport" disabled="@exportingDetails">
+                        @(exportingDetails ? Loc.T("employeeDetails.exporting") : Loc.T("employeeDetails.exportConfirm"))
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (renewEditing is not null)
+    {
+        <div class="modal-backdrop">
+            <div class="modal" @onclick:stopPropagation="true">
+                <div class="modal__head">
+                    <span class="modal__title">@(renewEditing.Id == Guid.Empty ? Loc.T("employeeDetails.renewNew") : Loc.T("employeeDetails.renewEdit"))</span>
+                    <button type="button" class="modal__close" @onclick="CloseRenewEditor">×</button>
+                </div>
+                <div class="modal__body">
+                    @if (!string.IsNullOrWhiteSpace(renewError))
+                    {
+                        <div class="form__alert form__alert--error">
+                            <span class="form__alert-icon">!</span>
+                            <span class="form__alert-msg">@renewError</span>
+                            <button type="button" class="form__alert-close" @onclick="() => renewError = null">×</button>
+                        </div>
+                    }
+                    <div class="field">
+                        <label class="label">@Loc.T("employeeDetails.renewDate") *</label>
+                        <input type="date" class="input mono"
+                               value="@renewDateStr" @onchange="OnRenewDateChange" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("employeeDetails.renewFile")</label>
+                        <InputFile OnChange="OnRenewFileSelected" accept=".pdf,.png,.jpg,.jpeg"
+                                   class="input input--file" />
+                        <span class="muted mono">
+                            @if (renewFile is not null)
+                            {
+                                @renewFile.Name
+                            }
+                            else if (!string.IsNullOrWhiteSpace(renewEditing.ExistingFilePath))
+                            {
+                                @FileNameOf(renewEditing.ExistingFilePath)
+                            }
+                            else
+                            {
+                                @Loc.T("employeeDetails.renewNoFile")
+                            }
+                        </span>
+                    </div>
+                </div>
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--ghost" @onclick="CloseRenewEditor" disabled="@renewSaving">
+                        @Loc.T("common.cancel")
+                    </button>
+                    <button type="button" class="btn btn--primary" @onclick="SaveRenew" disabled="@renewSaving">
+                        @(renewSaving ? Loc.T("employeeDetails.renewSaving") : Loc.T("common.save"))
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
     @if (!CanView)
     {
         <div class="empty mono">@Loc.T("employeeDetails.noAccess")</div>
@@ -248,7 +334,7 @@
                         <tr><td class="mono muted">@Loc.T("employeeDetails.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.leaveRecords")</td><td class="mono">@leaveCount</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalAttendance")</td><td class="mono">@employee.TotalAttendance</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.contractRenewalDate")</td><td class="mono">@employee.HiringDate.AddYears(YearsOfService+1).ToString("yyyy-MM-dd")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.contractRenewalDate")</td><td class="mono">@employee.HiringDate.AddYears(YearsOfService + 1).ToString("yyyy-MM-dd")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalLate")</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalOvertime")</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
@@ -333,49 +419,215 @@
                                     </td>
                                     <td>
                                         <div class="actions">
-                                        @if (CanUploadDoc)
-                                        {
-                                            <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" style="width:195px" />
-                                            <input class="input input--sm" style="width:120px" placeholder="@Loc.T("employeeDetails.notesPh")"
-                                                   value="@GetDocNotes(doc.Id, up)" @oninput="e => SetDocNotes(doc.Id, e)"
-                                                   @onchange="e => OnDocNotesChange(doc.Id, up, e)" />
-                                            @if (up is null)
+                                            @if (CanUploadDoc)
                                             {
-                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskNoNeed(doc)"
-                                                        disabled="@(noNeedSetting == doc.Id)">
-                                                    @(noNeedSetting == doc.Id ? Loc.T("employeeDetails.saving") : Loc.T("employeeDetails.noNeedBtn"))
-                                                </button>
+                                                <InputFile OnChange="e => OnDocFileSelected(e, doc.Id)" accept=".pdf" class="input input--file input--sm" style="width:195px" />
+                                                <input class="input input--sm" style="width:120px" placeholder="@Loc.T("employeeDetails.notesPh")"
+                                                       value="@GetDocNotes(doc.Id, up)" @oninput="e => SetDocNotes(doc.Id, e)"
+                                                       @onchange="e => OnDocNotesChange(doc.Id, up, e)" />
+                                                @if (up is null)
+                                                {
+                                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskNoNeed(doc)"
+                                                            disabled="@(noNeedSetting == doc.Id)">
+                                                        @(noNeedSetting == doc.Id ? Loc.T("employeeDetails.saving") : Loc.T("employeeDetails.noNeedBtn"))
+                                                    </button>
+                                                }
+                                                else if (up.NoNeed)
+                                                {
+                                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskRequire(up)"
+                                                            disabled="@(requiring == up.Id)">
+                                                        @(requiring == up.Id ? Loc.T("employeeDetails.saving") : Loc.T("employeeDetails.toNeedBtn"))
+                                                    </button>
+                                                }
                                             }
-                                            else if (up.NoNeed)
+                                            @if (uploading == doc.Id)
                                             {
-                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => AskRequire(up)"
-                                                        disabled="@(requiring == up.Id)">
-                                                    @(requiring == up.Id ? Loc.T("employeeDetails.saving") : Loc.T("employeeDetails.toNeedBtn"))
-                                                </button>
+                                                <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
                                             }
-                                        }
-                                        @if (uploading == doc.Id)
-                                        {
-                                            <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
-                                        }
                                         </div>
                                     </td>
                                     @if (CanDeleteDoc)
                                     {
                                         <td>
                                             <div class="actions">
-                                            @if (up is not null&& !up.NoNeed)
-                                            {
-                                                <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
-                                                    @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
-                                                </button>
-                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteDoc(up)" disabled="@(deleting == up.Id)">
-                                                    @(deleting == up.Id ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
-                                                </button>
-                                            }
+                                                @if (up is not null && !up.NoNeed)
+                                                {
+                                                    <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
+                                                        @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                                    </button>
+                                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteDoc(up)" disabled="@(deleting == up.Id)">
+                                                        @(deleting == up.Id ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
+                                                    </button>
+                                                }
                                             </div>
                                         </td>
                                     }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">// @Loc.T("employeeDetails.filesTitle")</span>
+            </div>
+            <div class="table-wrap">
+                <table class="table table--center table--docs">
+                    <thead>
+                        <tr>
+                            <th>@Loc.T("employeeDetails.filesType")</th>
+                            <th>@Loc.T("employeeDetails.fileName")</th>
+                            <th>@Loc.T("employeeDetails.upload")</th>
+                            @if (CanDeleteDoc)
+                            {
+                                <th>@Loc.T("employeeDetails.docActions")</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var group in FileGroups)
+                        {
+                            var count = group.Paths.Count;
+                            if (count == 0)
+                            {
+                                <tr>
+                                    <td><span class="badge badge--black mono">@Loc.T(group.LabelKey)</span></td>
+                                    <td class="mono"><span class="muted">—</span></td>
+                                    <td>
+                                        <div class="actions">
+                                            @if (CanUploadDoc)
+                                            {
+                                                <InputFile multiple OnChange="e => OnEmpFileSelected(e, group.Field)" accept=".pdf,.png,.jpg,.jpeg" class="input input--file input--sm" style="width:195px" />
+                                                @if (uploadingFileField == group.Field)
+                                                {
+                                                    <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    @if (CanDeleteDoc)
+                                    {
+                                        <td></td>
+                                    }
+                                </tr>
+                            }
+                            else
+                            {
+                                @for (var i = 0; i < count; i++)
+                                {
+                                    var idx = i;
+                                    <tr>
+                                        @if (idx == 0)
+                                        {
+                                            <td rowspan="@count"><span class="badge badge--black mono">@Loc.T(group.LabelKey)</span></td>
+                                        }
+                                        <td class="mono">@FileNameOf(group.Paths[idx])</td>
+                                        @if (idx == 0 && CanUploadDoc)
+                                        {
+                                            <td rowspan="@count">
+                                                <div class="actions">
+                                                    <InputFile multiple OnChange="e => OnEmpFileSelected(e, group.Field)" accept=".pdf,.png,.jpg,.jpeg" class="input input--file input--sm" style="width:195px" />
+                                                    @if (uploadingFileField == group.Field)
+                                                    {
+                                                        <span class="mono muted">@Loc.T("employeeDetails.uploading")</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                        }
+                                        @if (CanDeleteDoc)
+                                        {
+                                            <td>
+                                                <div class="actions">
+                                                    <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewEmpFile(group.Field, idx, group.LabelKey)" disabled="@(previewingFile == $"{group.Field}:{idx}")">
+                                                        @(previewingFile == $"{group.Field}:{idx}" ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                                    </button>
+                                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteEmpFile(group.Field, idx)" disabled="@(deletingFile == $"{group.Field}:{idx}")">
+                                                        @(deletingFile == $"{group.Field}:{idx}" ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">// @Loc.T("employeeDetails.renewalsTitle", renewals.Count)</span>
+                @if (CanCreate)
+                {
+                    <button type="button" class="btn btn--primary btn--sm" @onclick="OpenRenewEditor">
+                        @Loc.T("employeeDetails.renewAdd")
+                    </button>
+                }
+            </div>
+
+            @if (renewLoading)
+            {
+                <div class="empty mono">@Loc.T("employeeDetails.renewLoading")</div>
+            }
+            else if (renewals.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("employeeDetails.renewEmpty")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("employeeDetails.renewDate")</th>
+                                <th>@Loc.T("employeeDetails.renewFile")</th>
+                                <th>@Loc.T("employeeDetails.docActions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in renewals)
+                            {
+                                <tr>
+                                    <td class="mono">@r.RenewDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="mono">
+                                        @if (string.IsNullOrWhiteSpace(r.RenewContractFilePath))
+                                        {
+                                            <span class="muted">@Loc.T("employeeDetails.renewNoFile")</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@FileNameOf(r.RenewContractFilePath)</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="actions">
+                                            @if (!string.IsNullOrWhiteSpace(r.RenewContractFilePath))
+                                            {
+                                                <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewRenewal(r)"
+                                                        disabled="@(renewPreviewing == r.Id)">
+                                                    @(renewPreviewing == r.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                                </button>
+                                            }
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => EditRenewal(r)">
+                                                    @Loc.T("common.edit")
+                                                </button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteRenewal(r)"
+                                                        disabled="@(renewDeleting == r.Id)">
+                                                    @(renewDeleting == r.Id ? Loc.T("employeeDetails.deleting") : Loc.T("common.delete"))
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -516,6 +768,10 @@
     private string deptIdString = string.Empty;
     private string docTypeIdString = string.Empty;
     private string shiftIdString = string.Empty;
+        private DateOnly? fromDate = DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
+    private DateOnly? toDate = DateOnly.FromDateTime(DateTime.Today);
+    private string? fromDateStr => fromDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private string? toDateStr => toDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private List<DepartmentNameDto> deptOptions = new();
     private List<HiringDocTypeNameDto> docTypeOptions = new();
     private List<ShiftName> shiftOptions = new();
@@ -650,7 +906,7 @@
     private bool loading = true;
     private int MonthOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 30));
     private int YearsOfService => employee is null ? 0 : Math.Max(0, MonthOfService / 12);
-    private int leaveCount => leaves.Count;
+    private int leaveCount => leaves.Where(l=>l.Reason!="RD").Count();
 
     private HiringDocTypeDto? docType;
     private List<HiringDocItem> requiredDocs => docType?.HiringDocDtos ?? new();
@@ -703,16 +959,99 @@
     private string? previewUrl;
     private string previewTitle = string.Empty;
 
+    // ==================== Employee file lists (Custodies / Permissions / Warning) ====================
+
+    private sealed record EmpFileGroup(string Field, string LabelKey, List<string> Paths);
+
+    private List<EmpFileGroup> FileGroups => employee is null ? new() : new()
+    {
+        new("custodies", "employeeDetails.filesCustodies", employee.EmployeeCustodies ?? new()),
+        new("permissions", "employeeDetails.filesPermissions", employee.EmployeePermissions ?? new()),
+        new("warning", "employeeDetails.filesWarning", employee.EmployeeWarning ?? new())
+    };
+
+    private string? uploadingFileField;
+    private string? deletingFile;
+    private string? previewingFile;
+
+    private string? EmpFilePath(string field, int index)
+    {
+        var list = field switch
+        {
+            "custodies" => employee?.EmployeeCustodies,
+            "permissions" => employee?.EmployeePermissions,
+            "warning" => employee?.EmployeeWarning,
+            _ => null
+        };
+        return list is not null && index >= 0 && index < list.Count ? list[index] : null;
+    }
+
+    private async Task OnEmpFileSelected(InputFileChangeEventArgs e, string field)
+    {
+        if (!CanUploadDoc || employee is null) return;
+        var files = e.GetMultipleFiles(10);
+        if (files.Count == 0) return;
+        uploadingFileField = field;
+        StateHasChanged();
+        try
+        {
+            foreach (var file in files)
+            {
+                await Api.UploadFileAsync(employee.Id, field, file);
+            }
+            status.Success(Loc.T("employeeDetails.filesUploaded"));
+            await ReloadEmployeeAsync();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { uploadingFileField = null; StateHasChanged(); }
+    }
+
+    private Task AskDeleteEmpFile(string field, int index)
+    {
+        if (!CanDeleteDoc || employee is null) return Task.CompletedTask;
+        var name = FileNameOf(EmpFilePath(field, index) ?? string.Empty);
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("employeeDetails.deleteFileTitle"),
+            Loc.T("employeeDetails.deleteFileConfirm", name),
+            async () =>
+            {
+                deletingFile = $"{field}:{index}";
+                StateHasChanged();
+                try
+                {
+                    await Api.DeleteFileAsync(employee.Id, field, index);
+                    status.Success(Loc.T("employeeDetails.fileDeleted"));
+                    await ReloadEmployeeAsync();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+                finally { deletingFile = null; StateHasChanged(); }
+            }));
+    }
+
+    private async Task PreviewEmpFile(string field, int index, string labelKey)
+    {
+        if (employee is null) return;
+        var path = EmpFilePath(field, index);
+        if (path is null) return;
+        previewingFile = $"{field}:{index}";
+        StateHasChanged();
+        try
+        {
+            var bytes = await Api.GetFileAsync(employee.Id, field, index);
+            previewTitle = $"{Loc.T(labelKey)} // {FileNameOf(path)}";
+            previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(path));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { previewingFile = null; StateHasChanged(); }
+    }
+
     private List<DailyAttendanceDto> dailyItems = new();
     private bool dailyLoading;
     private int dailyPage = 1;
     private int dailyPageSize = 10;
     private int dailyTotal;
     private int dailyTotalPages;
-    private string? fromDateStr;
-    private string? toDateStr;
-    private DateOnly? fromDate;
-    private DateOnly? toDate;
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -724,7 +1063,7 @@
         {
             deptOptions = (await Departments.GetNamesAsync()) ?? new();
             docTypeOptions = (await DocTypes.GetNamesAsync()) ?? new();
-            shiftOptions = (await Shifts.GetShiftNamesAsync())?? new();
+            shiftOptions = (await Shifts.GetShiftNamesAsync()) ?? new();
         }
         catch { }
 
@@ -732,10 +1071,12 @@
         {
             var all = await Leaves.GetAllAsync(search: employee?.Id.ToString(), pageSize: 500);
             leaves = all?.Items.ToList() ?? new();
+            await LoadDailyAsync();
         }
         catch { }
 
         if (employee is not null) await LoadDocsAsync();
+        if (employee is not null) await LoadRenewalsAsync();
 
         loading = false;
         StateHasChanged();
@@ -754,6 +1095,151 @@
         finally { docLoading = false; StateHasChanged(); }
     }
 
+    // ==================== Contract renewals ====================
+
+    private List<ContractRenewDto> renewals = new();
+    private bool renewLoading;
+    private RenewForm? renewEditing;
+    private IBrowserFile? renewFile;
+    private bool renewSaving;
+    private string? renewError;
+    private Guid? renewDeleting;
+    private Guid? renewPreviewing;
+    private string? renewDateStr => renewEditing?.RenewDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    /// <summary>Modal state: Id = Guid.Empty means "new renewal".</summary>
+    private sealed class RenewForm
+    {
+        public Guid Id { get; set; }
+        public DateOnly RenewDate { get; set; }
+        public string ExistingFilePath { get; set; } = string.Empty;
+    }
+
+    private async Task LoadRenewalsAsync()
+    {
+        if (employee is null) return;
+        renewLoading = true;
+        try
+        {
+            renewals = (await Renews.GetByEmployeeAsync(employee.Id))?.Items ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { renewLoading = false; StateHasChanged(); }
+    }
+
+    private void OpenRenewEditor()
+    {
+        if (!CanUpdate || employee is null) return;
+        renewError = null;
+        renewFile = null;
+        renewEditing = new RenewForm
+        {
+            RenewDate = employee.HiringDate == default
+                ? DateOnly.FromDateTime(DateTime.Today)
+                : DateOnly.FromDateTime(employee.HiringDate.AddYears(YearsOfService))
+        };
+    }
+
+    private void EditRenewal(ContractRenewDto renew)
+    {
+        if (!CanUpdate) return;
+        renewError = null;
+        renewFile = null;
+        renewEditing = new RenewForm
+        {
+            Id = renew.Id,
+            RenewDate = renew.RenewDate,
+            ExistingFilePath = renew.RenewContractFilePath
+        };
+    }
+
+    private void CloseRenewEditor()
+    {
+        if (renewSaving) return;
+        renewEditing = null;
+        renewFile = null;
+        renewError = null;
+    }
+
+    private void OnRenewDateChange(ChangeEventArgs ev)
+    {
+        if (renewEditing is null) return;
+        if (DateOnly.TryParse(ev.Value?.ToString(), CultureInfo.InvariantCulture, out var d))
+            renewEditing.RenewDate = d;
+    }
+
+    private void OnRenewFileSelected(InputFileChangeEventArgs e)
+    {
+        renewFile = e.File;
+        renewError = null;
+    }
+
+    private async Task SaveRenew()
+    {
+        if (renewEditing is null || employee is null || renewSaving) return;
+        renewError = null;
+
+        if (renewEditing.RenewDate == default)
+        {
+            renewError = Loc.T("employeeDetails.renewDateRequired");
+            return;
+        }
+
+        renewSaving = true;
+        StateHasChanged();
+        try
+        {
+            if (renewEditing.Id == Guid.Empty)
+                await Renews.CreateAsync(employee.Id, renewEditing.RenewDate, renewFile);
+            else
+                await Renews.UpdateAsync(renewEditing.Id, employee.Id, renewEditing.RenewDate, renewFile);
+
+            status.Success(Loc.T("employeeDetails.renewSaved"));
+            renewEditing = null;
+            renewFile = null;
+            await LoadRenewalsAsync();
+            await ReloadEmployeeAsync();
+        }
+        catch (ApiException ex) { renewError = ex.Message; }
+        catch (Exception ex) { renewError = ex.Message; }
+        finally { renewSaving = false; StateHasChanged(); }
+    }
+
+    private Task AskDeleteRenewal(ContractRenewDto renew)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("employeeDetails.renewDeleteTitle"),
+            Loc.T("employeeDetails.renewDeleteConfirm", renew.RenewDate.ToString("yyyy-MM-dd")),
+            async () =>
+            {
+                renewDeleting = renew.Id;
+                StateHasChanged();
+                try
+                {
+                    await Renews.DeleteAsync(renew.Id);
+                    status.Success(Loc.T("employeeDetails.renewDeleted"));
+                    await LoadRenewalsAsync();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+                finally { renewDeleting = null; StateHasChanged(); }
+            }));
+    }
+
+    private async Task PreviewRenewal(ContractRenewDto renew)
+    {
+        renewPreviewing = renew.Id;
+        StateHasChanged();
+        try
+        {
+            var bytes = await Renews.GetFileAsync(renew.Id);
+            previewTitle = $"{Loc.T("employeeDetails.renewFile")} // {FileNameOf(renew.RenewContractFilePath)}";
+            previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(renew.RenewContractFilePath));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { renewPreviewing = null; StateHasChanged(); }
+    }
+
     private async Task LoadDailyAsync()
     {
         if (employee is null) return;
@@ -762,8 +1248,8 @@
         {
             var result = await Attendance.GetDailyAsync(
                 employeeCode: employee.EmployeeCode,
-                fromDate: fromDateStr,
-                toDate: toDateStr,
+                fromDate: fromDate,
+                toDate: toDate,
                 page: dailyPage,
                 pageSize: dailyPageSize);
             dailyItems = result?.Items ?? new();
@@ -807,23 +1293,19 @@
     private async Task OnDailyFromChange(ChangeEventArgs ev)
     {
         var val = ev.Value?.ToString();
-        fromDateStr = string.IsNullOrWhiteSpace(val) ? null : val;
-        fromDate = DateOnly.TryParse(val, out var d) ? d : null;
+        fromDate = DateOnly.TryParse(val, CultureInfo.InvariantCulture, out var d) ? d : null;
         await ApplyDailyFilter();
     }
 
     private async Task OnDailyToChange(ChangeEventArgs ev)
     {
         var val = ev.Value?.ToString();
-        toDateStr = string.IsNullOrWhiteSpace(val) ? null : val;
-        toDate = DateOnly.TryParse(val, out var d) ? d : null;
+        toDate = DateOnly.TryParse(val, CultureInfo.InvariantCulture, out var d) ? d : null;
         await ApplyDailyFilter();
     }
 
     private async Task ClearDailyFilters()
     {
-        fromDateStr = null;
-        toDateStr = null;
         fromDate = null;
         toDate = null;
         await ApplyDailyFilter();
@@ -966,11 +1448,63 @@
 
     private void Back() => Nav.NavigateTo("/hr/employees");
 
+    // ==================== Export details (info + leaves + permits + daily logs) ====================
+    // Clicking EXPORT DETAILS opens a small filter with a single From Date;
+    // confirming exports everything from that date to now across leaves,
+    // exit permits and daily logs.
+    private bool showExportFilter;
+    private bool exportingDetails;
+    private DateOnly? exportFromDate;
+    private string? exportFromDateStr => exportFromDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private void OpenExportFilter()
+    {
+        if (employee is null) return;
+        // Pre-fill with the daily log filter's from date (defaults to last 30 days).
+        exportFromDate = fromDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(-30));
+        showExportFilter = true;
+    }
+
+    private void CloseExportFilter()
+    {
+        if (exportingDetails) return;
+        showExportFilter = false;
+    }
+
+    private void OnExportFromChange(ChangeEventArgs args)
+    {
+        var val = args?.Value?.ToString();
+        exportFromDate = DateOnly.TryParse(val, CultureInfo.InvariantCulture, out var d) ? d : null;
+    }
+
+    private async Task ConfirmExport()
+    {
+        if (exportingDetails || employee is null) return;
+        exportingDetails = true;
+        StateHasChanged();
+        try
+        {
+            // From = user-picked date, To = open-ended (up to now) so the
+            // same date applies to leaves, exit permits and daily logs.
+            var bytes = await Api.ExportDetailsAsync(Id, exportFromDate, null);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"EmployeeDetails_{employee.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            showExportFilter = false;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exportingDetails = false; StateHasChanged(); }
+    }
+
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private bool CanView => Easy("Hr.Employees.View");
     private bool CanUpdate => Easy("Hr.Employees.Update");
+    private bool CanCreate => AdminOr("Hr.Employees.Create");
+    private bool CanDelete => AdminOr("Hr.Employees.Delete");
     private bool CanViewSalary => AdminOr("Hr.Salaries.View");
     private bool CanEditSalary => AdminOr("Hr.Salaries.Update");
     private bool CanAddSalary => AdminOr("Hr.Salaries.Create");

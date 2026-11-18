@@ -67,6 +67,13 @@ builder.Services.AddCascadingAuthenticationState();
 // ---- HTTP ----
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:5027/api/";
 
+// Public website (hiring management). The system token is read from config or
+// the SYSTEM_API_TOKEN env var; it stays server-side and is never sent down.
+var hiringBaseUrl = builder.Configuration["Hiring:BaseUrl"] ?? "https://www.brilliant-eng.com/";
+if (!hiringBaseUrl.EndsWith('/')) hiringBaseUrl += '/';
+
+builder.Services.AddHttpClient("hiring", c => c.BaseAddress = new Uri(hiringBaseUrl));
+
 builder.Services.AddScoped<AuthApiService>();
 
 builder.Services.AddHttpClient("api-raw", c => c.BaseAddress = new Uri(apiBaseUrl));
@@ -108,6 +115,7 @@ builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<HiringDocTypeService>();
 builder.Services.AddScoped<HiringDocService>();
 builder.Services.AddScoped<EmployeeDocService>();
+builder.Services.AddScoped<ContractRenewService>();
 builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<ExitPermitService>();
 builder.Services.AddScoped<ShiftService>();
@@ -140,6 +148,7 @@ builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<WorkflowService>();
 builder.Services.AddScoped<RequestService>();
+builder.Services.AddScoped<WebsiteHiringService>();
 
 var app = builder.Build();
 

@@ -10,11 +10,12 @@ public static class AttendanceStatus
     public const int Absent = 6;
     public const int PresentAtOtherLocation = 7;
     public const int Remote = 8;
-
+    public const int Vacation = 9;
+    public const int ReplacementDayOff = 10;
     public static readonly int[] All =
     {
         EarlyLeave, OnTime, CheckedIn, LateArrival,
-        LateAndEarlyLeave, Absent, PresentAtOtherLocation, Remote
+        LateAndEarlyLeave, Absent, PresentAtOtherLocation, Remote, Vacation, ReplacementDayOff
     };
 
     public static string LabelKey(int status) => status switch
@@ -27,6 +28,8 @@ public static class AttendanceStatus
         Absent => "attendance.absent",
         PresentAtOtherLocation => "attendance.presentOtherLocation",
         Remote => "attendance.remote",
+        Vacation => "attendance.vacation",
+        ReplacementDayOff => "attendance.replacementDayOff",
         _ => "attendance.tracked"
     };
 
@@ -39,6 +42,8 @@ public static class AttendanceStatus
         EarlyLeave => "badge--amber",
         LateArrival => "badge--amber",
         LateAndEarlyLeave => "badge--red",
+        Vacation => "badge--green",
+        ReplacementDayOff => "badge--green",
         Absent => "badge--red",
         _ => "badge--black"
     };

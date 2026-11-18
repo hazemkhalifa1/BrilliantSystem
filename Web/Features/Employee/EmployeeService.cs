@@ -1,4 +1,5 @@
 using BrilliantSystem.Web.Models;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace BrilliantSystem.Web.Services;
 
@@ -78,6 +79,19 @@ public class EmployeeService(ApiClient api)
         return api.GetAsync<EmployeeDto>($"Employee/{id}{suffix}", ct);
     }
 
+    /// <summary>
+    /// Excel export of the employee details page (info, leaves, exit permits
+    /// and daily logs) honouring the period filter.
+    /// </summary>
+    public Task<byte[]> ExportDetailsAsync(Guid id, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
+        return api.GetFileAsync($"Employee/{id}/export-details{suffix}", ct);
+    }
+
     public Task<EmployeeDto?> CreateAsync(EmployeeSaveRequest req, CancellationToken ct = default)
         => api.PostAsync<EmployeeSaveRequest, EmployeeDto>("Employee", req, ct);
 
@@ -86,4 +100,27 @@ public class EmployeeService(ApiClient api)
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Employee/{id}", ct);
+
+    // ==================== Employee file lists (Custodies / Permissions / Warning) ====================
+
+    public async Task<EmployeeDto?> UploadFileAsync(Guid employeeId, string field, IBrowserFile file, CancellationToken ct = default)
+    {
+        var buffer = new MemoryStream();
+        await using (var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024))
+            await stream.CopyToAsync(buffer, ct);
+        buffer.Position = 0;
+
+        using var content = new MultipartFormDataContent
+        {
+            { new StringContent(field), "field" },
+            { new StreamContent(buffer), "file", file.Name }
+        };
+        return await api.PostMultipartAsync<EmployeeDto>(HttpMethod.Post, $"Employee/{employeeId}/files", content, ct, tag: $"empfile:{employeeId}:{field}:{file.Name}");
+    }
+
+    public Task<EmployeeDto?> DeleteFileAsync(Guid employeeId, string field, int index, CancellationToken ct = default)
+        => api.DeleteAsync<EmployeeDto>($"Employee/{employeeId}/files/{index}?field={field}", ct);
+
+    public Task<byte[]> GetFileAsync(Guid employeeId, string field, int index, CancellationToken ct = default)
+        => api.GetFileAsync($"Employee/{employeeId}/files/{index}?field={field}", ct);
 }

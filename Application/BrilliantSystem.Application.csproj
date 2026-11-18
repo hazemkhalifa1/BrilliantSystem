@@ -1,12 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<ItemGroup>
-	  <Compile Remove="Features\NewFolder\**" />
-	  <EmbeddedResource Remove="Features\NewFolder\**" />
-	  <None Remove="Features\NewFolder\**" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 	</ItemGroup>
 
@@ -25,6 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Folder Include="Features\EmployeeContractRenews\Queries\" />
 		<Folder Include="Features\Products\Commands\UpdateProduct\" />
 	</ItemGroup>
 

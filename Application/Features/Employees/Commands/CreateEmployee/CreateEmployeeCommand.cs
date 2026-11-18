@@ -49,7 +49,10 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 Salary = command.Salary,
                 HiringDocTypeId = command.HiringDocTypeId,
                 DepartmentId = command.DepartmentId,
-                Have30 = command.Have30
+                Have30 = command.Have30,
+                EmployeeCustodies = new List<string>(),
+                EmployeePermissions = new List<string>(),
+                EmployeeWarning = new List<string>()
             };
         }
     }

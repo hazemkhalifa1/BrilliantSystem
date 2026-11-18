@@ -60,6 +60,9 @@ public class ApiClient
     public async Task DeleteAsync(string url, CancellationToken ct = default, bool dedupe = true)
         => await SendAsync<object>(HttpMethod.Delete, url, body: null, ct, dedupe);
 
+    public async Task<T?> DeleteAsync<T>(string url, CancellationToken ct = default, bool dedupe = true)
+        => await SendAsync<T>(HttpMethod.Delete, url, body: null, ct, dedupe);
+
     public async Task<T?> PatchAsync<T>(string url, CancellationToken ct = default, bool dedupe = true)
         => await SendAsync<T>(new HttpMethod("PATCH"), url, body: null, ct, dedupe);
 

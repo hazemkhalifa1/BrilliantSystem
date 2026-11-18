@@ -98,7 +98,7 @@ public class ProjectsController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<bool>>> UploadFiles(
         Guid id,
-        [FromForm] List<IFormFile> files,
+        List<IFormFile> files,
         CancellationToken cancellationToken)
     {
         if (files is null || files.Count == 0)

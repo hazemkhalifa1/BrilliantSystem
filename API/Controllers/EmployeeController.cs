@@ -2,14 +2,18 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee;
+using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployeeFile;
 using BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee;
+using BrilliantSystem.Application.Features.Employees.Commands.UploadEmployeeFile;
 using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
+using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeFile;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeNamesByDepartmentName;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocForAllEmployees;
 using BrilliantSystem.Application.Features.Employees.Queries.GetWorkforceReport;
+using BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeDetails;
 using BrilliantSystem.Domain.Common;
 using ClosedXML.Excel;
 using MediatR;
@@ -29,6 +33,86 @@ namespace BrilliantSystem.Api.Controllers
             var result = await Mediator.Send(new GetEmployeeByIdQuery(id, from ?? DateOnly.MinValue, to), cancellationToken);
             return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
         }
+
+        [HttpPost("{id:guid}/files")]
+        [Authorize(Policy = Permissions.Employees.Update)]
+        [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> UploadFile(
+            Guid id,
+            IFormFile file,
+            [FromForm] string field,
+            CancellationToken cancellationToken)
+        {
+            if (file is null || file.Length == 0)
+                return BadRequest(ApiResponse<object>.FailureResult("No file provided."));
+
+            var command = new UploadEmployeeFileCommand
+            {
+                EmployeeId = id,
+                Field = ParseFileField(field),
+                File = file
+            };
+            var result = await Mediator.Send(command, cancellationToken);
+            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "File uploaded."));
+        }
+
+        [HttpDelete("{id:guid}/files/{index:int}")]
+        [Authorize(Policy = Permissions.Employees.Update)]
+        [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<EmployeeDto>>> DeleteFile(
+            Guid id,
+            int index,
+            [FromQuery] string field,
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new DeleteEmployeeFileCommand
+            {
+                EmployeeId = id,
+                Field = ParseFileField(field),
+                Index = index
+            }, cancellationToken);
+            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "File removed."));
+        }
+
+        [HttpGet("{id:guid}/files/{index:int}")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetFile(
+            Guid id,
+            int index,
+            [FromQuery] string field,
+            CancellationToken cancellationToken)
+        {
+            var filePath = await Mediator.Send(new GetEmployeeFileQuery
+            {
+                EmployeeId = id,
+                Field = ParseFileField(field),
+                Index = index
+            }, cancellationToken);
+
+            if (string.IsNullOrWhiteSpace(filePath) || !System.IO.File.Exists(filePath))
+                return NotFound(ApiResponse<object>.FailureResult("File not found on server."));
+
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var contentType = Path.GetExtension(filePath).ToLowerInvariant() switch
+            {
+                ".pdf" => "application/pdf",
+                ".png" => "image/png",
+                ".jpg" or ".jpeg" => "image/jpeg",
+                _ => "application/octet-stream"
+            };
+            return File(stream, contentType);
+        }
+
+        private static Domain.Enums.EmployeeFileField ParseFileField(string? field) => field?.Trim().ToLowerInvariant() switch
+        {
+            "custodies" or "custody" => Domain.Enums.EmployeeFileField.Custodies,
+            "permissions" or "permission" => Domain.Enums.EmployeeFileField.Permissions,
+            "warning" => Domain.Enums.EmployeeFileField.Warning,
+            _ => throw new ArgumentException("field must be custodies, permissions or warning.")
+        };
 
         [HttpGet("count")]
         [Authorize(Policy = Permissions.Employees.View)]
@@ -166,6 +250,165 @@ namespace BrilliantSystem.Api.Controllers
             return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
+        [HttpGet("{id:guid}/export-details")]
+        [Authorize(Policy = Permissions.Employees.View)]
+        [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+        public async Task<IActionResult> ExportDetails(
+            Guid id,
+            [FromQuery] DateOnly? from = null,
+            [FromQuery] DateOnly? to = null,
+            CancellationToken cancellationToken = default)
+        {
+            var data = await Mediator.Send(new ExportEmployeeDetailsQuery(id, from, to), cancellationToken);
+            var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
+
+            using var wb = new XLWorkbook();
+
+            // ---------- Sheet 1: Employee info ----------
+            var ws = wb.Worksheets.Add("Employee");
+            ws.Range(1, 1, 1, 2).Merge();
+            ws.Cell(1, 1).Value = $"EMPLOYEE DETAILS  {data.Name}  ({data.EmployeeCode})";
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(1, 1, 1, 2).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(1, 1, 1, 2).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            var info = new List<(string Key, object Value)>
+            {
+                ("PERIOD", data.To == DateOnly.MaxValue
+                    ? $"{data.From:yyyy-MM-dd} -> NOW"
+                    : $"{data.From:yyyy-MM-dd} -> {data.To:yyyy-MM-dd}"),
+                ("NAME", data.Name),
+                ("CODE", data.EmployeeCode),
+                ("TITLE", data.TitleSpec),
+                ("DEPARTMENT", data.DepartmentName),
+                ("LEVEL", data.Level),
+                ("CONTRACT", data.ContractType),
+                ("STATUS", data.Status),
+                ("EMAIL", data.Email),
+                ("PERSONAL PHONE", data.PersonalPhoneNumber),
+                ("COMPANY PHONE", data.CompanyPhoneNumber),
+                ("SHIFT", data.ShiftName),
+                ("HIRING DOC TYPE", data.HiringDocTypeName),
+                ("HIRING DATE", data.HiringDate.ToString("yyyy-MM-dd")),
+                ("BIRTHDAY", data.Birthday.ToString("yyyy-MM-dd")),
+                ("AGE", data.Age),
+                ("TOTAL ATTENDANCE (PERIOD)", data.TotalAttendance),
+                ("TOTAL LATE (PERIOD)", data.TotalLate == TimeSpan.Zero ? "-" : $"{data.TotalLate.Hours}h {data.TotalLate.Minutes}m"),
+                ("TOTAL OVERTIME (PERIOD)", data.TotalOvertime == TimeSpan.Zero ? "-" : $"{data.TotalOvertime.Hours}h {data.TotalOvertime.Minutes}m"),
+                ("ANNUAL BALANCE", data.AnnualBalance),
+                ("IMPREST", data.Imprest),
+                ("SOCIAL INSURANCE", data.SocialInsurance ? "YES" : "NO"),
+                ("MEDICAL INSURANCE", data.MedicalGovInsurance ? "YES" : "NO"),
+                ("DISABILITY", data.IsDisability ? "YES" : "NO")
+            };
+            if (canViewSalary) info.Insert(18, ("SALARY", data.Salary));
+
+            for (var i = 0; i < info.Count; i++)
+            {
+                var keyCell = ws.Cell(i + 2, 1);
+                keyCell.Value = info[i].Key;
+                keyCell.Style.Font.Bold = true;
+                keyCell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                keyCell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                keyCell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+                var valueCell = ws.Cell(i + 2, 2);
+                valueCell.Value = XLCellValue.FromObject(info[i].Value);
+                valueCell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                valueCell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+            ws.Column(1).Width = 26;
+            ws.Column(2).Width = 42;
+            ws.SheetView.FreezeRows(1);
+
+            WriteTableSheet(wb, "Leaves",
+                new[] { "NO.", "FROM", "TO", "REASON", "DAYS", "STATUS", "NOTES" },
+                data.Leaves.Select((l, i) => new object[]
+                {
+                    i + 1, l.LeaveDate.ToString("yyyy-MM-dd"), l.ToDate.ToString("yyyy-MM-dd"),
+                    l.Reason, l.Days, l.Status, l.Notes
+                }),
+                new[] { 8, 14, 14, 16, 10, 14, 40 });
+
+            WriteTableSheet(wb, "Exit Permits",
+                new[] { "NO.", "DATE", "TYPE", "HOURS", "STATUS", "NOTES" },
+                data.Permits.Select((p, i) => new object[]
+                {
+                    i + 1, p.Date.ToString("yyyy-MM-dd"), p.Type, p.Hours, p.Status, p.Notes
+                }),
+                new[] { 8, 14, 12, 10, 14, 40 });
+
+            WriteTableSheet(wb, "Daily Logs",
+                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "LATE", "STATUS", "NOTES" },
+                data.Logs.Select((d, i) => new object[]
+                {
+                    i + 1, d.Date.ToString("yyyy-MM-dd"),
+                    d.TimeIn?.ToString("hh:mm:ss tt") ?? "--",
+                    d.TimeOut?.ToString("hh:mm:ss tt") ?? "--",
+                    d.Late == TimeSpan.Zero ? "-" : d.Late.ToString(@"hh\:mm\:ss"),
+                    d.Status, d.Notes
+                }),
+                new[] { 8, 14, 12, 12, 12, 20, 40 });
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            return File(ms.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"EmployeeDetails_{data.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+
+        /// <summary>
+        /// Adds a titled table sheet with the shared export styling:
+        /// dark banner, grey headers, thin borders and fixed column widths.
+        /// </summary>
+        private static void WriteTableSheet(XLWorkbook wb, string sheetName, string[] headers,
+            IEnumerable<object[]> rows, int[] widths)
+        {
+            var lastCol = headers.Length;
+            var ws = wb.Worksheets.Add(sheetName);
+            ws.Range(1, 1, 1, lastCol).Merge();
+            ws.Cell(1, 1).Value = sheetName.ToUpperInvariant();
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            for (var c = 0; c < headers.Length; c++)
+            {
+                var cell = ws.Cell(2, c + 1);
+                cell.Value = headers[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+
+            var r = 3;
+            foreach (var row in rows)
+            {
+                for (var c = 0; c < row.Length && c < lastCol; c++)
+                {
+                    var cell = ws.Cell(r, c + 1);
+                    cell.Value = XLCellValue.FromObject(row[c]);
+                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                }
+                r++;
+            }
+
+            for (var c = 0; c < widths.Length && c < lastCol; c++)
+                ws.Column(c + 1).Width = widths[c];
+            ws.Row(1).Height = 20;
+            ws.SheetView.FreezeRows(2);
+        }
+
         [HttpGet("missing-docs")]
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(ApiResponse<List<EmployeeWithMissingDocs>>), StatusCodes.Status200OK)]
@@ -178,7 +421,8 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("missing-docs/export")]
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-        public async Task<IActionResult> ExportMissingDocs(CancellationToken cancellationToken)        {
+        public async Task<IActionResult> ExportMissingDocs(CancellationToken cancellationToken)
+        {
             var result = await Mediator.Send(new GetMissingDocForAllEmployeesQuery(), cancellationToken);
             var rows = result.Where(x => x.MissingDocs.Count > 0).ToList();
 

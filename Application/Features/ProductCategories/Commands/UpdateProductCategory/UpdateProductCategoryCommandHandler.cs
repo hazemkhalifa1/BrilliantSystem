@@ -31,7 +31,7 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Update
                 ?? throw new NotFoundException($"Brand with Id {request.BrandId} not found.");
 
             if (await _unitOfWork.Repository<ProductCategory>().ExistsAsync(
-                    c => c.Name == request.Name && c.BrandId == request.BrandId && c.Id != request.Id, cancellationToken))
+                    c => c.Name == request.Name && c.BrandId == request.BrandId && c.Id != request.Id && c.ParentCategoryId == request.ParentCategoryId, cancellationToken))
             {
                 throw new ConflictException($"Category '{request.Name}' already exists for this brand.");
             }

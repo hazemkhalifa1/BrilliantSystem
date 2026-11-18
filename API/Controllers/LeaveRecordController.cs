@@ -56,17 +56,17 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPut("{id:guid}")]
         [Authorize(Policy = Permissions.Leaves.Update)]
-        [ProducesResponseType(typeof(ApiResponse<LeaveRecordDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<LeaveRecordDto>>> Update(
+        public async Task<ActionResult<ApiResponse<bool>>> Update(
             Guid id,
             [FromBody] UpdateLeaveRecordCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<LeaveRecordDto>.SuccessResult(result, "LeaveRecord updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "LeaveRecord updated."));
         }
 
         [HttpDelete("{id:guid}")]

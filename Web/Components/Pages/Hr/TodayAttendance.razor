@@ -25,7 +25,14 @@
     {
         <section class="panel">
             <div class="panel__head panel__head--filters">
-                <span class="mono">@($"{todayCount} EMPLOYEES // TODAY // PAGE {todayPage}")</span>
+                <span class="mono">@($"{todayCount} EMPLOYEES // {todayDate:yyyy-MM-dd} // PAGE {todayPage}")</span>
+                <div class="toolbar">
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("attendance.thDate")</label>
+                        <input type="date" class="input input--sm mono"
+                               value="@todayDate.ToString("yyyy-MM-dd")" @onchange="OnDateChange" />
+                    </div>
+                </div>
             </div>
 
             @if (loading)
@@ -74,7 +81,7 @@
                                         {
                                             <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenLeaveFor(log)">+ LEAVE</button>
                                         }
-                                        @if ((log.Status is AttendanceStatus.Absent or AttendanceStatus.PresentAtOtherLocation or AttendanceStatus.Remote) && CanUpdateAttendance)
+                                        @if (CanUpdateAttendance)
                                         {
                                             <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEditFor(log)">EDIT</button>
                                         }
@@ -107,7 +114,7 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.date") *</label>
-                            <InputDate @bind-Value="leaveForm.Date" class="input mono" placeholder="dd-MM-yyyy" />
+                            <InputDate @bind-Value="leaveForm.Date" @bind-Value:after="SyncToDate" class="input mono" placeholder="dd-MM-yyyy" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.ToDate") *</label>
@@ -124,7 +131,7 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("leaves.days") *</label>
-                            <InputNumber @bind-Value="leaveForm.Days" class="input mono" />
+                            <InputNumber @bind-Value="leaveForm.Days" @bind-Value:after="SyncToDate" class="input mono" />
                         </div>
                         <div class="field field--grow field--wide">
                             <label class="label">@Loc.T("leaves.notes")</label>
@@ -192,7 +199,7 @@
         (0, "ANNUAL"), (1, "CASUAL"), (2, "SICK"), (3, "UNPAID"),
         (4, "HALF-UNPAID"), (5, "HALF-CASUAL"), (6, "HALF-ANNUAL"),
         (7, "MATERNITY"), (8, "MARRIAGE"), (9, "MORTALITY"),
-        (10, "MILITARY"), (11, "HAJ"), (12, "COMPENSATORY")
+        (10, "MILITARY"), (11, "HAJ"), (12, "REPLACEMENT DAY OFF")
     };
 
     private List<DailyAttendanceDto> todayItems = new();
@@ -202,6 +209,7 @@
     private int todayPageSize = 15;
     private int todayCount;
     private int todayTotalPages;
+    private DateOnly todayDate = DateOnly.FromDateTime(DateTime.Today);
 
     private DailyAttendanceDto? leaveFor;
     private LeaveForm leaveForm = new();
@@ -220,7 +228,7 @@
         loading = true;
         try
         {
-            var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize);
+            var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize, date: todayDate);
             todayItems = result?.Items ?? new();
             todayCount = result?.TotalCount ?? 0;
             todayTotalPages = result?.TotalPages ?? 0;
@@ -236,11 +244,30 @@
         }
     }
 
+    private async Task OnDateChange(ChangeEventArgs ev)
+    {
+        var val = ev.Value?.ToString();
+        if (DateOnly.TryParse(val, out var d))
+        {
+            todayDate = d;
+            todayPage = 1;
+            await LoadTodayAsync();
+        }
+    }
+
     private async Task GoTodayPage(int p)
     {
         todayPage = p;
         await LoadTodayAsync();
     }
+    private void SyncToDate()
+    {
+        if (leaveForm is null) return;
+        leaveForm.ToDate = ComputeToDate(leaveForm.Date, leaveForm.Days);
+    }
+
+    private static DateOnly ComputeToDate(DateOnly leaveDate, decimal days)
+        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)days - 1));
 
     private async Task OnPageSizeChanged(int size)
     {
@@ -254,8 +281,8 @@
         if (!CanCreateLeave) return;
         leaveFor = log;
         leaveForm = new LeaveForm();
-        leaveForm.Date = DateOnly.FromDateTime(DateTime.Today);
-        leaveForm.ToDate = DateOnly.FromDateTime(DateTime.Today);
+        leaveForm.Date = todayDate;
+        leaveForm.ToDate = todayDate;
         leaveForm.Reason = 0;
         leaveForm.Days = 1;
     }
@@ -300,6 +327,7 @@
     {
         if (!CanUpdateAttendance) return;
         editFor = log;
+        editFor.Date = todayDate;
         editForm = new EditDailyForm
         {
             Status = log.Status,

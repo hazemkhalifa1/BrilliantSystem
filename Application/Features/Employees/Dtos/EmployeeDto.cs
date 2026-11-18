@@ -36,6 +36,9 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public string HiringDocTypeName { get; set; } = string.Empty;
         public Guid ShiftId { get; set; }
         public string ShiftName { get; set; } = string.Empty;
+        public List<string> EmployeeCustodies { get; set; } = new();
+        public List<string> EmployeePermissions { get; set; } = new();
+        public List<string> EmployeeWarning { get; set; } = new();
 
         public static Expression<Func<Employee, EmployeeDto>> ToDto =>
             e => new EmployeeDto
@@ -65,7 +68,10 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 DepartmentName = e.Department.Name,
                 HiringDocTypeName = e.HiringDocType.Name,
                 ShiftName = e.Shift.Name,
-                Have30 = e.Have30
+                Have30 = e.Have30,
+                EmployeeCustodies = e.EmployeeCustodies,
+                EmployeePermissions = e.EmployeePermissions,
+                EmployeeWarning = e.EmployeeWarning
             };
 
         public static EmployeeDto FromEntity(Employee e) => new()
@@ -92,7 +98,10 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             DepartmentId = e.DepartmentId,
             HiringDocTypeId = e.HiringDocTypeId,
             DepartmentName = e.Department?.Name ?? string.Empty,
-            HiringDocTypeName = e.HiringDocType?.Name ?? string.Empty
+            HiringDocTypeName = e.HiringDocType?.Name ?? string.Empty,
+            EmployeeCustodies = e.EmployeeCustodies ?? new(),
+            EmployeePermissions = e.EmployeePermissions ?? new(),
+            EmployeeWarning = e.EmployeeWarning ?? new()
         };
     }
 }

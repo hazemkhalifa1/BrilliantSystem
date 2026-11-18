@@ -22,7 +22,7 @@ namespace BrilliantSystem.Domain.Enums
         MI = 10,
         [Display(Name = "Haj")]
         J = 11,
-        [Display(Name = "Compensatory")]
-        CO = 12,
+        [Display(Name = "Replacement Day Off")]
+        RD = 12,
     }
 }

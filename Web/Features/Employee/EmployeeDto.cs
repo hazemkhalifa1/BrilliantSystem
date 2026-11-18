@@ -31,6 +31,9 @@ public class EmployeeDto
     public string DepartmentName { get; set; } = string.Empty;
     public string HiringDocTypeName { get; set; } = string.Empty;
     public string ShiftName { get; set; } = string.Empty;
+    public List<string> EmployeeCustodies { get; set; } = new();
+    public List<string> EmployeePermissions { get; set; } = new();
+    public List<string> EmployeeWarning { get; set; } = new();
 }
 
 public class EmployeeNameDto

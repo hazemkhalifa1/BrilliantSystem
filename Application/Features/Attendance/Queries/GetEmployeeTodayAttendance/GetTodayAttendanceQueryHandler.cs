@@ -22,7 +22,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
         public async Task<PagedResult<DalyAttendanceLogDto>> Handle(GetTodayAttendanceQuery request, CancellationToken cancellationToken)
         {
             var attendanceLogs = await _unitOfWork.Repository<DailyAttendanceLog>()
-                .Query(l => l.Date == DateOnly.FromDateTime(DateTime.Today))
+                .Query(l => l.Date == request.Date)
                 .Select(l => new DalyAttendanceLogDto
                 {
                     Id = l.Id,
@@ -40,7 +40,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
 
             var loggedCodes = attendanceLogs.Select(d => d.EmployeeCode).ToList();
             var missingEmployees = await _unitOfWork.Repository<Employee>()
-                .Query(e => !loggedCodes.Contains(e.EmployeeCode))
+                .Query(e => e.Status != EmployeeStatus.Terminated && !loggedCodes.Contains(e.EmployeeCode))
                 .Select(e => new DalyAttendanceLogDto
                 {
                     EmployeeId = e.Id,

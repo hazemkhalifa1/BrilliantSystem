@@ -20,7 +20,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocFo
         public async Task<List<EmployeeWithMissingDocs>> Handle(GetMissingDocForAllEmployeesQuery request, CancellationToken cancellationToken)
         {
             var result = await _unitOfWork.Repository<Employee>()
-                .Query()
+                .Query(e => e.Status != EmployeeStatus.Terminated)
                 .Select(e => new EmployeeWithMissingDocs
                 {
                     Name = e.Name,

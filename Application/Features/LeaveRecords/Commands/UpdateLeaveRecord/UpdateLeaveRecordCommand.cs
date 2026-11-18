@@ -1,11 +1,10 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.LeaveRecords.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.UpdateLeaveRecord
 {
-    public record UpdateLeaveRecordCommand : IQuery<LeaveRecordDto>
+    public record UpdateLeaveRecordCommand : IQuery<bool>
     {
         public Guid Id { get; set; }
         public DateOnly LeaveDate { get; set; }

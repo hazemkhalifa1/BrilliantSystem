@@ -90,6 +90,8 @@ namespace BrilliantSystem.Infrastructure.Services
                 .GroupBy(l => new { l.EmployeeCode, l.DateTime.Date })
                 .ToList();
 
+            var RemoteEmployee = Employees.Where(e => e.ContractType == ContractType.Remote);
+
             var minDate = DateOnly.FromDateTime(grouped.Min(g => g.Key.Date));
             var maxDate = DateOnly.FromDateTime(grouped.Max(g => g.Key.Date));
 
@@ -98,6 +100,9 @@ namespace BrilliantSystem.Infrastructure.Services
                 .ToListAsync(cancellationToken);
             var existingMap = existing
                 .ToDictionary(e => (e.EmployeeCode, e.Date));
+
+            // تتبع الصفوف اللي هتتعمل في الـ sync الحالي عشان نمنع التكرار
+            var createdKeys = existingMap.Keys.ToHashSet();
 
             foreach (var grp in grouped)
             {
@@ -175,7 +180,7 @@ namespace BrilliantSystem.Infrastructure.Services
                     row.Status = status;
                     row.TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero;
                 }
-                else
+                else if (createdKeys.Add((grp.Key.EmployeeCode, date)))
                 {
                     await _unitOfWork.Repository<DailyAttendanceLog>().AddAsync(new DailyAttendanceLog
                     {
@@ -188,6 +193,33 @@ namespace BrilliantSystem.Infrastructure.Services
                         Status = status,
                         CreatedAt = DateTime.Now,
                         Notes = $"Auto-generated from ZKTeco logs on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
+                    }, cancellationToken);
+                }
+            }
+
+            // ===== 5) موظفين الـ Remote: سجل ليهم Log إنهم Remote في كل يوم ضمن نطاق المزامنة =====
+            // (لو عندهم بصمة فعلية في اليوم ده بنسيبها زي ما هي)
+            foreach (var remote in RemoteEmployee)
+            {
+                if (string.IsNullOrEmpty(remote.EmployeeCode))
+                    continue;
+
+                for (var date = minDate; date <= maxDate; date = date.AddDays(1))
+                {
+                    if (!createdKeys.Add((remote.EmployeeCode, date)))
+                        continue; // عنده صف بالفعل (بصمة أو Remote log سابق)
+
+                    await _unitOfWork.Repository<DailyAttendanceLog>().AddAsync(new DailyAttendanceLog
+                    {
+                        EmployeeCode = remote.EmployeeCode,
+                        EmployeeId = remote.Id == Guid.Empty ? null : remote.Id,
+                        Date = date,
+                        TimeIn = null,
+                        TimeOut = null,
+                        TotalLate = TimeSpan.Zero,
+                        Status = AttendanceDailyStatus.Remote,
+                        CreatedAt = DateTime.Now,
+                        Notes = $"Auto-generated remote log on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
                     }, cancellationToken);
                 }
             }

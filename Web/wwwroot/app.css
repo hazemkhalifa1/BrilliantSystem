@@ -320,6 +320,8 @@ html[dir="rtl"] .head-actions { margin-left: 0; margin-right: auto; }
     transform: none;
     box-shadow: none;
 }
+.toolbar .btn--danger-ghost { width: auto; }
+.toolbar .btn--push-end { margin-inline-start: auto; }
 
 .content { flex: 1; min-width: 0; }
 
@@ -1034,9 +1036,9 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 .badge--blue { background: var(--secondary); color: var(--on-secondary); }
 .badge--amber { background: #b8860b; color: #ffffff; }
 .badge--red { background: var(--tertiary-accent); color: #ffffff; }
+.badge--green {background: #2e7d32;color: #ffffff;}
 
 /* ============ PANELS / CARDS ============ */
-
 .panel {
     background: var(--container-lowest);
     border: var(--border-w) solid var(--primary);
@@ -2846,6 +2848,10 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+
+/* category filter tree: each sub-level drops onto its own line, indented */
+.cat-tree { flex-direction: column; align-items: flex-start; row-gap: 6px; }
+.cat-tree__row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 
 /* the chip itself: square, mono, small; active = ink-filled */
 .filter-chip {

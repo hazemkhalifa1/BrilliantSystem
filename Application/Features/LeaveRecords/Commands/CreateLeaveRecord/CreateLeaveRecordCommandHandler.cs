@@ -19,31 +19,44 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
 
         public async Task<bool> Handle(CreateLeaveRecordCommand request, CancellationToken cancellationToken)
         {
+            var employee = await _unitOfWork.Repository<Employee>()
+                .Query().FirstOrDefaultAsync(x => x.Id == request.EmployeeId, cancellationToken);
 
-            if (await _unitOfWork.Repository<LeaveRecord>().Query().AnyAsync(x => x.LeaveDate == request.LeaveDate && x.EmployeeId == request.EmployeeId && x.ToDate == request.ToDate && x.Days == request.Days, cancellationToken))
+            if (employee is null)
+            {
+                _logger.LogError("Employee {EmployeeId} not found while creating LeaveRecord", request.EmployeeId);
+                throw new ArgumentException("Employee not found");
+            }
+
+            if (await _unitOfWork.Repository<LeaveRecord>().Query()
+                .AnyAsync(x => x.EmployeeId == request.EmployeeId
+                            && x.LeaveDate == request.LeaveDate
+                            && x.ToDate == request.ToDate
+                            && x.Days == request.Days, cancellationToken))
             {
                 _logger.LogError("This leave record already exists");
                 throw new ArgumentException("This leave record already exists");
             }
 
-            var existingRecord = await _unitOfWork.Repository<LeaveRecord>().Query().Where(x => x.ToDate == request.LeaveDate.AddDays(-1) && x.EmployeeId == request.EmployeeId && x.Reason == request.Reason).FirstOrDefaultAsync(cancellationToken);
-            if (existingRecord != null)
+            var existingRecord = await _unitOfWork.Repository<LeaveRecord>().Query()
+                .Where(x => x.EmployeeId == request.EmployeeId
+                         && x.Reason == request.Reason
+                         && x.ToDate == request.LeaveDate.AddDays(-1))
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (existingRecord is not null)
             {
                 existingRecord.Days += request.Days;
                 existingRecord.ToDate = request.ToDate;
-                var result1 = await _unitOfWork.CompleteAsync(cancellationToken);
-
-                if (result1 <= 0)
-                {
-                    _logger.LogError("Creating LeaveRecord Failed");
-                    throw new Exception("Failed to create LeaveRecord");
-                }
-
-                return true;
+            }
+            else
+            {
+                await _unitOfWork.Repository<LeaveRecord>()
+                    .AddAsync(CreateLeaveRecordCommand.ToEntity(request), cancellationToken);
             }
 
-            var entity = CreateLeaveRecordCommand.ToEntity(request);
-            await _unitOfWork.Repository<LeaveRecord>().AddAsync(entity, cancellationToken);
+            await LeaveRecordLogHelper.AddMissingLogsAsync(
+                _unitOfWork, employee, request.LeaveDate, request.ToDate, request.Reason, cancellationToken);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 

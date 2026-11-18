@@ -421,6 +421,36 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("CashTransaction");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ContractRenew", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FilePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("RenewDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId", "RenewDate")
+                        .IsUnique();
+
+                    b.ToTable("ContractRenew");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -581,6 +611,18 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeCustodies")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeePermissions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeWarning")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -2240,6 +2282,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Cash");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.ContractRenew", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Employee", "Employee")
+                        .WithMany("ContractRenews")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.DailyAttendanceLog", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Employee", "Employee")
@@ -3056,6 +3109,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Employee", b =>
                 {
+                    b.Navigation("ContractRenews");
+
                     b.Navigation("DailyAttendanceLogs");
 
                     b.Navigation("EmployeeHiringDocs");

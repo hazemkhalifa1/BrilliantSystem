@@ -18,6 +18,11 @@ namespace BrilliantSystem.Domain.Entities
         public ContractType ContractType { get; set; }
         public bool SocialInsurance { get; set; }
         public bool Have30 { get; set; }
+
+        public List<string> EmployeeCustodies { get; set; } = null!;
+        public List<ContractRenew> ContractRenews { get; set; } = new List<ContractRenew>();
+        public List<string> EmployeePermissions { get; set; } = null!;
+        public List<string> EmployeeWarning { get; set; } = null!;
         public bool MedicalGovInsurance { get; set; }
         public EmployeeStatus Status { get; set; }
         public decimal Salary { get; set; }

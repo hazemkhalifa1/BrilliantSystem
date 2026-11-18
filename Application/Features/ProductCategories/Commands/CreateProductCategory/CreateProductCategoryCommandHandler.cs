@@ -37,7 +37,7 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Create
             }
 
             if (await _unitOfWork.Repository<ProductCategory>().ExistsAsync(
-                    c => c.Name == request.Name && c.BrandId == request.BrandId, cancellationToken))
+                    c => c.Name == request.Name && c.BrandId == request.BrandId && c.ParentCategoryId == request.ParentCategoryId, cancellationToken))
             {
                 throw new ConflictException($"Category '{request.Name}' already exists for this brand.");
             }

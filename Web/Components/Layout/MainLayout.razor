@@ -165,6 +165,14 @@
                     <NavLink class="nav__link" href="/admin/users" title="@Loc.T("nav.users")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.users")</NavLink>
                 }
             }
+            @if (HasAny("Website"))
+            {
+                <div class="nav__section mono">/ @Loc.T("nav.website")</div>
+                @if (Has("Website.Hiring.View"))
+                {
+                    <NavLink class="nav__link" href="/website/hiring" title="@Loc.T("nav.hiring")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.hiring")</NavLink>
+                }
+            }
             @if (Has("Requests.View") || Has("Workflows.View"))
             {
                 <div class="nav__section mono">/ @Loc.T("nav.requests")</div>

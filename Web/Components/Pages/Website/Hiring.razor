@@ -1,0 +1,491 @@
+@page "/website/hiring"
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject WebsiteHiringService Site
+
+<PageTitle>@Loc.T("hiring.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("hiring.kicker")</div>
+            <h1 class="page__title">@Loc.T("hiring.title")</h1>
+        </div>
+        <div class="head-actions">
+            <div class="chips">
+                <button type="button" class='filter-chip mono @ChipClass(tab, "jobs")' @onclick='() => SwitchTab("jobs")'>@Loc.T("hiring.tabJobs")</button>
+                <button type="button" class='filter-chip mono @ChipClass(tab, "applications")' @onclick='() => SwitchTab("applications")'>@Loc.T("hiring.tabApplications")</button>
+            </div>
+            @if (tab == "jobs" && CanCreate)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("hiring.new")</button>
+            }
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("hiring.noAccess")</div>
+    }
+    else if (tab == "jobs")
+    {
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("hiring.records", jobsTotal)</span></div>
+
+            @if (jobsLoading)
+            {
+                <div class="empty mono">@Loc.T("hiring.loading")</div>
+            }
+            else if (jobs.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("hiring.noJobs")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("hiring.thOrder")</th>
+                                <th>@Loc.T("hiring.thTitle")</th>
+                                <th>@Loc.T("hiring.thTitleAr")</th>
+                                <th>@Loc.T("hiring.thExperience")</th>
+                                <th>@Loc.T("hiring.thActive")</th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th>@Loc.T("hiring.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var j in jobs)
+                            {
+                                <tr>
+                                    <td class="mono">@j.SortOrder</td>
+                                    <td>@j.Title</td>
+                                    <td>@(string.IsNullOrWhiteSpace(j.TitleAr) ? "—" : j.TitleAr)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(j.Experience) ? "—" : j.Experience)</td>
+                                    <td><span class="badge @(j.IsActive ? "badge--blue" : "badge--black") mono">@(j.IsActive ? Loc.T("hiring.active") : Loc.T("hiring.inactive"))</span></td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td class="actions">
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(j)">@Loc.T("hiring.edit")</button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteJob(j)">@Loc.T("hiring.del")</button>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <Pager Page="jobsPage" PageSize="jobsPageSize" TotalCount="jobsTotal" TotalPages="jobsTotalPages"
+                       OnPageChanged="GoToJobsPage" />
+            }
+        </section>
+    }
+    else
+    {
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <div class="filters-top">
+                    <span class="mono results-note">@Loc.T("hiring.appRecords", appsTotal)</span>
+                </div>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <span class="filter-field__label mono">@Loc.T("hiring.fJob")</span>
+                        <div class="chips">
+                            <select class="input mono" value="@appJobFilter.ToString()" @onchange="OnJobFilterChanged">
+                                <option value="">@Loc.T("hiring.allJobs")</option>
+                                @foreach (var j in jobs)
+                                {
+                                    <option value="@j.Id">@j.DisplayTitle(Loc.IsArabic)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (appsLoading)
+            {
+                <div class="empty mono">@Loc.T("hiring.loading")</div>
+            }
+            else if (applications.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("hiring.noApps")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>@Loc.T("hiring.thName")</th>
+                                <th>@Loc.T("hiring.thPhone")</th>
+                                <th>@Loc.T("hiring.thEmail")</th>
+                                <th>@Loc.T("hiring.thJob")</th>
+                                <th>@Loc.T("hiring.thWilling")</th>
+                                <th>@Loc.T("hiring.thCreated")</th>
+                                <th>@Loc.T("hiring.thActions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in applications)
+                            {
+                                <tr>
+                                    <td><span class="badge @(!a.IsRead ? "badge--blue" : "badge--black") mono">@(!a.IsRead ? Loc.T("hiring.unread") : Loc.T("hiring.read"))</span></td>
+                                    <td><button type="button" class="link" @onclick="() => OpenApplication(a)">@a.Name</button></td>
+                                    <td class="mono">@a.Phone</td>
+                                    <td class="mono">@(string.IsNullOrWhiteSpace(a.Email) ? "—" : a.Email)</td>
+                                    <td>@JobTitle(a.JobPostingId)</td>
+                                    <td><span class="badge @(a.WillingOctober ? "badge--blue" : "badge--black") mono">@(a.WillingOctober ? Loc.T("common.yes") : Loc.T("common.no"))</span></td>
+                                    <td class="mono">@a.CreatedAt</td>
+                                    <td class="actions">
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenApplication(a)">@Loc.T("hiring.view")</button>
+                                        @if (CanDelete)
+                                        {
+                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteApp(a)">@Loc.T("hiring.del")</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <Pager Page="appsPage" PageSize="appsPageSize" TotalCount="appsTotal" TotalPages="appsTotalPages"
+                       OnPageChanged="GoToAppsPage" />
+            }
+        </section>
+    }
+</div>
+
+@if (editing is not null)
+{
+    <div class="modal-backdrop">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">@(isEdit ? Loc.T("hiring.editTitle") : Loc.T("hiring.newTitle"))</span>
+                <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+            </div>
+            <StatusBar @ref="status" />
+            <div class="modal__body">
+                <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                    <DataAnnotationsValidator />
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.name") *</label>
+                        <InputText @bind-Value="editing.Title" class="input" dir="ltr" />
+                        <ValidationMessage For="() => editing.Title" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.titleAr")</label>
+                        <InputText @bind-Value="editing.TitleAr" class="input" dir="rtl" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.experience")</label>
+                        <InputText @bind-Value="editing.Experience" class="input" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.order")</label>
+                        <InputNumber @bind-Value="editing.SortOrder" class="input mono" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">@Loc.T("hiring.description")</label>
+                        <InputTextArea @bind-Value="editing.Description" class="input" rows="3" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">@Loc.T("hiring.descriptionAr")</label>
+                        <InputTextArea @bind-Value="editing.DescriptionAr" class="input" rows="3" dir="rtl" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="chk-row">
+                            <InputCheckbox @bind-Value="editing.IsActive" class="chk" />
+                            <span class="mono">@Loc.T("hiring.isActive")</span>
+                        </label>
+                    </div>
+                    <div class="form__actions field--wide">
+                        <button type="submit" class="btn btn--primary" disabled="@saving">@Loc.T("hiring.save")</button>
+                        <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("hiring.cancel")</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@if (viewing is not null)
+{
+    <div class="modal-backdrop">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">@Loc.T("hiring.appDetails")</span>
+                <button type="button" class="modal__close" @onclick="() => viewing = null">×</button>
+            </div>
+            <div class="modal__body">
+                <div class="form form--grid">
+                    <div class="field"><label class="label">@Loc.T("hiring.fName")</label><span class="input mono">@viewing.Name</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fPhone")</label><span class="input mono">@viewing.Phone</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fEmail")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Email) ? "—" : viewing.Email)</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fAddress")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Address) ? "—" : viewing.Address)</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fWilling")</label><span class="badge @(viewing.WillingOctober ? "badge--blue" : "badge--black") mono">@(viewing.WillingOctober ? Loc.T("common.yes") : Loc.T("common.no"))</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fCreated")</label><span class="input mono">@viewing.CreatedAt</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fEducation")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Education) ? "—" : viewing.Education)</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fExperience")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Experience) ? "—" : viewing.Experience)</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fExpectedSalary")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.ExpectedSalary) ? "—" : viewing.ExpectedSalary)</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fAvailableFrom")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.AvailableFrom) ? "—" : viewing.AvailableFrom)</span></div>
+                    <div class="field"><label class="label">@Loc.T("hiring.fJob")</label><span class="input mono">@JobTitle(viewing.JobPostingId)</span></div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fCv")</label>
+                        @if (!string.IsNullOrWhiteSpace(viewing.CvPath))
+                        {
+                            <a class="btn btn--ghost btn--sm" href="@Site.AbsoluteUrl(viewing.CvPath)" target="_blank" rel="noopener">@Loc.T("hiring.openCv")</a>
+                        }
+                        else
+                        {
+                            <span class="mono muted">—</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private string tab = "jobs";
+
+    // jobs
+    private List<HiringJob> jobs = new();
+    private bool jobsLoading = true;
+    private int jobsPage = 1;
+    private int jobsPageSize = 20;
+    private int jobsTotal;
+    private int jobsTotalPages;
+
+    // applications
+    private List<HiringApplication> applications = new();
+    private bool appsLoading;
+    private int appsPage = 1;
+    private int appsPageSize = 20;
+    private int appsTotal;
+    private int appsTotalPages;
+    private int? appJobFilter;
+
+    // editor / viewer
+    private JobForm? editing;
+    private bool isEdit;
+    private bool saving;
+    private HiringApplication? viewing;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        if (!CanView) { jobsLoading = false; StateHasChanged(); return; }
+        await LoadJobs();
+    }
+
+    private string ChipClass(string active, string value) => active == value ? "is-active" : string.Empty;
+
+    private string JobTitle(int? id)
+        => id.HasValue && jobs.FirstOrDefault(j => j.Id == id.Value) is { } j ? j.DisplayTitle(Loc.IsArabic) : "—";
+
+    private async Task SwitchTab(string t, int? jobId = null)
+    {
+        tab = t;
+        if (t == "applications")
+        {
+            if (jobs.Count == 0) await LoadJobs();
+            appJobFilter = jobId;
+            appsPage = 1;
+            await LoadApplications();
+        }
+        else if (jobs.Count == 0)
+        {
+            await LoadJobs();
+        }
+    }
+
+    private async Task LoadJobs()
+    {
+        jobsLoading = true;
+        StateHasChanged();
+        try
+        {
+            var page = await Site.GetJobsAsync(onlyActive: false, jobsPage, jobsPageSize);
+            jobs = page.Items;
+            jobsTotal = page.TotalCount;
+            jobsTotalPages = page.TotalPages;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        jobsLoading = false;
+        StateHasChanged();
+    }
+
+    private async Task GoToJobsPage(int p)
+    {
+        jobsPage = p;
+        await LoadJobs();
+    }
+
+    private async Task LoadApplications()
+    {
+        appsLoading = true;
+        StateHasChanged();
+        try
+        {
+            var page = await Site.GetApplicationsAsync(appJobFilter, appsPage, appsPageSize);
+            applications = page.Items;
+            appsTotal = page.TotalCount;
+            appsTotalPages = page.TotalPages;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        appsLoading = false;
+        StateHasChanged();
+    }
+
+    private async Task GoToAppsPage(int p)
+    {
+        appsPage = p;
+        await LoadApplications();
+    }
+
+    private async Task OnJobFilterChanged(ChangeEventArgs e)
+    {
+        appJobFilter = int.TryParse(e.Value?.ToString(), out var id) && id > 0 ? id : null;
+        appsPage = 1;
+        await LoadApplications();
+    }
+
+    private void OpenCreate()
+    {
+        if (!CanCreate) return;
+        isEdit = false;
+        editing = new JobForm { IsActive = true };
+    }
+
+    private void OpenEdit(HiringJob j)
+    {
+        if (!CanUpdate) return;
+        isEdit = true;
+        editing = new JobForm
+        {
+            Id = j.Id,
+            Title = j.Title,
+            TitleAr = j.TitleAr,
+            Description = j.Description,
+            DescriptionAr = j.DescriptionAr,
+            Experience = j.Experience,
+            IsActive = j.IsActive,
+            SortOrder = j.SortOrder
+        };
+    }
+
+    private async Task Save()
+    {
+        if (editing is null || saving) return;
+        saving = true;
+        StateHasChanged();
+        try
+        {
+            var input = new HiringJobInput
+            {
+                Id = editing.Id,
+                Title = editing.Title,
+                TitleAr = editing.TitleAr,
+                Description = editing.Description,
+                DescriptionAr = editing.DescriptionAr,
+                Experience = editing.Experience,
+                IsActive = editing.IsActive,
+                SortOrder = editing.SortOrder
+            };
+            if (isEdit && editing.Id.HasValue) await Site.UpdateJobAsync(editing.Id.Value, input);
+            else await Site.CreateJobAsync(input);
+
+            status.Success(Loc.T("hiring.saved"));
+            editing = null;
+            await LoadJobs();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { saving = false; StateHasChanged(); }
+    }
+
+    private void CloseEditor() => editing = null;
+
+    private Task AskDeleteJob(HiringJob j)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("hiring.deleteTitle"),
+            Loc.T("hiring.deleteJobConfirm", j.DisplayTitle(Loc.IsArabic)),
+            async () =>
+            {
+                try
+                {
+                    await Site.DeleteJobAsync(j.Id);
+                    status.Success(Loc.T("hiring.deleted"));
+                    await LoadJobs();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+            }));
+    }
+
+    private void OpenApplication(HiringApplication a) => viewing = a;
+
+    private Task AskDeleteApp(HiringApplication a)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("hiring.deleteTitle"),
+            Loc.T("hiring.deleteAppConfirm", a.Name),
+            async () =>
+            {
+                try
+                {
+                    await Site.DeleteApplicationAsync(a.Id);
+                    status.Success(Loc.T("hiring.deleted"));
+                    viewing = null;
+                    await LoadApplications();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+            }));
+    }
+
+    private bool CanView => Easy("Website.Hiring.View");
+    private bool CanCreate => Easy("Website.Hiring.Create");
+    private bool CanUpdate => Easy("Website.Hiring.Update");
+    private bool CanDelete => Easy("Website.Hiring.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    private sealed class JobForm
+    {
+        public int? Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Title is required.")]
+        public string Title { get; set; } = string.Empty;
+        public string TitleAr { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string DescriptionAr { get; set; } = string.Empty;
+        public string Experience { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
+        public int SortOrder { get; set; }
+    }
+}
