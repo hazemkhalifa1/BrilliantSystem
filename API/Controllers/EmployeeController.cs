@@ -15,6 +15,7 @@ using BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocForAll
 using BrilliantSystem.Application.Features.Employees.Queries.GetWorkforceReport;
 using BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeDetails;
 using BrilliantSystem.Domain.Common;
+using BrilliantSystem.Domain.Enums;
 using ClosedXML.Excel;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -140,6 +141,7 @@ namespace BrilliantSystem.Api.Controllers
         public async Task<ActionResult<ApiResponse<PagedResult<EmployeeDto>>>> GetEmployees(
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
+            [FromQuery] EmployeeStatus? status = null,
             [FromQuery] DateOnly? from = null,
             [FromQuery] DateOnly? to = null,
             [FromQuery] int page = 1,
@@ -147,7 +149,7 @@ namespace BrilliantSystem.Api.Controllers
             CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(
-                new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = pageSize },
+                new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = pageSize },
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result));
@@ -175,7 +177,7 @@ namespace BrilliantSystem.Api.Controllers
             }
             employees = employees.OrderBy(e => e.Name).ToList();
             var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
-            var lastCol = canViewSalary ? 13 : 12;
+            var lastCol = canViewSalary ? 14 : 13;
 
             using var wb = new XLWorkbook();
             var ws = wb.Worksheets.Add("Employees");
@@ -188,7 +190,7 @@ namespace BrilliantSystem.Api.Controllers
             ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
             ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
 
-            var headers = new List<string> { "NO.", "NAME", "TITLE", "DEPARTMENT", "CODE", "EMAIL", "PERSONAL PHONE", "COMPANY PHONE", "LEVEL", "ATTENDANCE", "LATE", "STATUS" };
+            var headers = new List<string> { "NO.", "NAME", "TITLE", "DEPARTMENT", "CODE", "EMAIL", "PERSONAL PHONE", "COMPANY PHONE", "LEVEL", "ATTENDANCE", "LATE", "STATUS", "RENEW CONTRACT DATE" };
             if (canViewSalary) headers.Add("SALARY");
             for (var c = 0; c < headers.Count; c++)
             {
@@ -217,14 +219,15 @@ namespace BrilliantSystem.Api.Controllers
                 ws.Cell(r, 10).Value = e.TotalAttendance;
                 ws.Cell(r, 11).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
                 ws.Cell(r, 12).Value = e.Status;
+                ws.Cell(r, 13).Value = e.RenewContractDate?.ToString("yyyy-MM-dd") ?? "-";
 
 
                 ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 if (canViewSalary)
                 {
-                    ws.Cell(r, 13).Value = e.Salary;
-                    ws.Cell(r, 13).Style.NumberFormat.Format = "#,##0.00";
-                    ws.Cell(r, 13).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    ws.Cell(r, 14).Value = e.Salary;
+                    ws.Cell(r, 14).Style.NumberFormat.Format = "#,##0.00";
+                    ws.Cell(r, 14).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
                 }
                 ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                 ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
@@ -242,7 +245,8 @@ namespace BrilliantSystem.Api.Controllers
             ws.Column(10).Width = 12;
             ws.Column(11).Width = 12;
             ws.Column(12).Width = 14;
-            if (canViewSalary) ws.Column(13).Width = 15;
+            ws.Column(13).Width = 22;
+            if (canViewSalary) ws.Column(14).Width = 15;
 
             using var ms = new MemoryStream();
             wb.SaveAs(ms);
@@ -293,6 +297,7 @@ namespace BrilliantSystem.Api.Controllers
                 ("SHIFT", data.ShiftName),
                 ("HIRING DOC TYPE", data.HiringDocTypeName),
                 ("HIRING DATE", data.HiringDate.ToString("yyyy-MM-dd")),
+                ("RENEW CONTRACT DATE", data.RenewContractDate?.ToString("yyyy-MM-dd") ?? "-"),
                 ("BIRTHDAY", data.Birthday.ToString("yyyy-MM-dd")),
                 ("AGE", data.Age),
                 ("TOTAL ATTENDANCE (PERIOD)", data.TotalAttendance),
@@ -304,7 +309,7 @@ namespace BrilliantSystem.Api.Controllers
                 ("MEDICAL INSURANCE", data.MedicalGovInsurance ? "YES" : "NO"),
                 ("DISABILITY", data.IsDisability ? "YES" : "NO")
             };
-            if (canViewSalary) info.Insert(18, ("SALARY", data.Salary));
+            if (canViewSalary) info.Insert(19, ("SALARY", data.Salary));
 
             for (var i = 0; i < info.Count; i++)
             {

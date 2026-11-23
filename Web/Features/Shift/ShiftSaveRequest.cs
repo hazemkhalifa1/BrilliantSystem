@@ -23,6 +23,7 @@
     public class CreateExceptionDaySaveRequest
     {
         public DayOfWeek Day { get; set; }
+        public int DayType { get; set; }
         public TimeOnly End { get; set; }
     }
 
@@ -30,6 +31,7 @@
     {
         public Guid? Id { get; set; }
         public DayOfWeek Day { get; set; }
+        public int DayType { get; set; }
         public TimeOnly End { get; set; }
     }
 }

@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 
@@ -31,7 +32,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
 
         public static Employee ToEntity(UpdateEmployeeCommand command, ref Employee entity)
         {
-            entity.Name = command.Name;
+            entity.Name = TextInput.SingleLine(command.Name);
             entity.CompanyPhoneNumber = command.CompanyPhoneNumber;
             entity.PersonalPhoneNumber = command.PersonalPhoneNumber;
             entity.TitleSpec = command.TitleSpec;

@@ -749,6 +749,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<int>("Day")
                         .HasColumnType("int");
 
+                    b.Property<int>("DayType")
+                        .HasColumnType("int");
+
                     b.Property<TimeOnly>("End")
                         .HasColumnType("time");
 
@@ -789,6 +792,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");

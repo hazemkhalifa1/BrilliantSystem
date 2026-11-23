@@ -33,8 +33,10 @@ namespace BrilliantSystem.Application.Features.Shifts.Dtos
                 }).ToList(),
                 ExceptionDaysDto = s.ExceptionDays.Select(ed => new ExceptionDayDto
                 {
+                    Id = ed.Id,
                     End = ed.End,
-                    Day = ed.Day
+                    Day = ed.Day,
+                    DayType = ed.DayType
                 }).ToList()
             };
 

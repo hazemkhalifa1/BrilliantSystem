@@ -36,6 +36,9 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
             var shift = await _unitOfWork.Repository<Shift>()
                 .GetByIdAsync(employee.ShiftId);
 
+            // Guard against names imported with embedded line breaks.
+            employee.NormalizeText();
+
             if (shift == null)
             {
                 _logger.LogWarning("Shift for Employee with Id : {Id} NotFound", request.Id);

@@ -76,7 +76,7 @@ namespace BrilliantSystem.Infrastructure.Services
             _logger.LogInformation("Pulled {Count} raw log(s).", logs.Count);
 
             if (logs.Count == 0)
-                return 0;
+                _logger.LogInformation("No raw attendance logs were pulled; only remote shift days will be processed.");
 
             var Shifts = await _unitOfWork.Repository<Shift>().Query().Include(s => s.ShiftPolicyies).Include(s => s.ExceptionDays).ToListAsync(cancellationToken);
 
@@ -90,10 +90,19 @@ namespace BrilliantSystem.Infrastructure.Services
                 .GroupBy(l => new { l.EmployeeCode, l.DateTime.Date })
                 .ToList();
 
-            var RemoteEmployee = Employees.Where(e => e.ContractType == ContractType.Remote);
+            var today = DateOnly.FromDateTime(DateTime.Now);
 
-            var minDate = DateOnly.FromDateTime(grouped.Min(g => g.Key.Date));
-            var maxDate = DateOnly.FromDateTime(grouped.Max(g => g.Key.Date));
+            var minDate = grouped.Count > 0
+                ? DateOnly.FromDateTime(grouped.Min(g => g.Key.Date))
+                : today;
+            var maxDate = grouped.Count > 0
+                ? DateOnly.FromDateTime(grouped.Max(g => g.Key.Date))
+                : today;
+
+            // Remote days still need a log even when nobody has badged yet,
+            // so make sure today is always part of the processed range.
+            if (maxDate < today)
+                maxDate = today;
 
             var existing = await _unitOfWork.Repository<DailyAttendanceLog>()
                 .Query(x => x.Date >= minDate && x.Date <= maxDate)
@@ -122,6 +131,10 @@ namespace BrilliantSystem.Infrastructure.Services
                     _logger.LogError("Employee With code {employeecode} doesn't have Shift", employee?.EmployeeCode);
                     shift = Shifts?.First();
                 }
+
+                // اليوم لو نوعه Remote في شيفت الموظف يبقى الحالة Remote مهما كانت البصمة.
+                var isRemoteShiftDay = shift is not null &&
+                    shift.ExceptionDays.Any(ed => ed.Day == date.DayOfWeek && ed.DayType == ShiftDayType.Remote);
 
                 // ===== 2) احسب Late =====
                 TimeSpan lateTime = TimeSpan.Zero;
@@ -172,6 +185,12 @@ namespace BrilliantSystem.Infrastructure.Services
                         AttendanceDailyStatus.OnTime;
                 }
 
+                if (isRemoteShiftDay)
+                {
+                    status = AttendanceDailyStatus.Remote;
+                    lateTime = TimeSpan.Zero;
+                }
+
                 // ===== 4) Update أو Insert =====
                 if (existingMap.TryGetValue((grp.Key.EmployeeCode, date), out var row))
                 {
@@ -197,15 +216,33 @@ namespace BrilliantSystem.Infrastructure.Services
                 }
             }
 
-            // ===== 5) موظفين الـ Remote: سجل ليهم Log إنهم Remote في كل يوم ضمن نطاق المزامنة =====
+            // ===== 5) أيام الـ Remote: موظفين العقد Remote + أي يوم في الشيفت
+            //              نوعه Remote بيتعملهم Log إنهم Remote.
             // (لو عندهم بصمة فعلية في اليوم ده بنسيبها زي ما هي)
-            foreach (var remote in RemoteEmployee)
+            var shiftById = Shifts.ToDictionary(s => s.Id);
+            var remoteEmployees = Employees
+                .Where(e => e.ContractType == ContractType.Remote ||
+                            (shiftById.TryGetValue(e.ShiftId, out var s) &&
+                             s.ExceptionDays.Any(ed => ed.DayType == ShiftDayType.Remote)))
+                .ToList();
+
+            foreach (var remote in remoteEmployees)
             {
                 if (string.IsNullOrEmpty(remote.EmployeeCode))
                     continue;
 
+                shiftById.TryGetValue(remote.ShiftId, out var shift);
+                var isAlwaysRemote = remote.ContractType == ContractType.Remote;
+
                 for (var date = minDate; date <= maxDate; date = date.AddDays(1))
                 {
+                    var isRemoteShiftDay = shift is not null &&
+                        shift.ExceptionDays.Any(ed =>
+                            ed.Day == date.DayOfWeek && ed.DayType == ShiftDayType.Remote);
+
+                    if (!isAlwaysRemote && !isRemoteShiftDay)
+                        continue;
+
                     if (!createdKeys.Add((remote.EmployeeCode, date)))
                         continue; // عنده صف بالفعل (بصمة أو Remote log سابق)
 
@@ -219,7 +256,9 @@ namespace BrilliantSystem.Infrastructure.Services
                         TotalLate = TimeSpan.Zero,
                         Status = AttendanceDailyStatus.Remote,
                         CreatedAt = DateTime.Now,
-                        Notes = $"Auto-generated remote log on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
+                        Notes = isAlwaysRemote
+                            ? $"Auto-generated remote log on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
+                            : $"Auto-generated remote shift day ({date.DayOfWeek}) on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
                     }, cancellationToken);
                 }
             }

@@ -2462,6 +2462,11 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 
 .table tbody tr.row--inactive td { opacity: .55; }
 
+/* Exit permits that push an employee past the monthly 4-hour allowance. */
+.table tbody tr.row--over-limit td { background: var(--error-container); }
+.table tbody tr.row--over-limit:hover td { background: #ffc9c3; }
+.text--over-limit { color: var(--error); font-weight: 800; }
+
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
 .perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }

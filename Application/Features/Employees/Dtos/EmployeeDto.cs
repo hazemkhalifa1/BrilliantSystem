@@ -1,3 +1,4 @@
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using System.Linq.Expressions;
 
@@ -19,6 +20,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public TimeSpan TotalOvertime { get; set; }
         public int YearsOfExperience { get; set; }
         public DateTime HiringDate { get; set; }
+        public DateOnly? LastContractRenewDate { get; set; }
         public DateTime Birthday { get; set; }
         public string ContractType { get; set; } = string.Empty;
         public string EmployeeCode { get; set; } = string.Empty;
@@ -40,6 +42,38 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public List<string> EmployeePermissions { get; set; } = new();
         public List<string> EmployeeWarning { get; set; } = new();
 
+        /// <summary>
+        /// Next contract renewal date: one year after the latest signed
+        /// renewal, or the hiring anniversary following the current year of
+        /// service when no renewal has been recorded yet.
+        /// </summary>
+        public DateOnly? RenewContractDate
+        {
+            get
+            {
+                if (LastContractRenewDate is { } last)
+                    return last.AddYears(1);
+
+                if (HiringDate == default)
+                    return null;
+
+                return DateOnly.FromDateTime(HiringDate.AddYears(ServiceYears + 1));
+            }
+        }
+
+        /// <summary>Completed years of service (mirrors <c>Employee.GetServiceYears</c>).</summary>
+        private int ServiceYears
+        {
+            get
+            {
+                var now = DateTime.Now;
+                var months = ((now.Year - HiringDate.Year) * 12)
+                             + now.Month - HiringDate.Month
+                             - (now.Day < HiringDate.Day ? 1 : 0);
+                return months / 12;
+            }
+        }
+
         public static Expression<Func<Employee, EmployeeDto>> ToDto =>
             e => new EmployeeDto
             {
@@ -58,6 +92,10 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 EmployeeCode = e.EmployeeCode,
                 Email = e.Email,
                 HiringDate = e.HiringDate,
+                LastContractRenewDate = e.ContractRenews
+                    .OrderByDescending(c => c.RenewDate)
+                    .Select(c => (DateOnly?)c.RenewDate)
+                    .FirstOrDefault(),
                 ContractType = e.ContractType.ToString(),
                 SocialInsurance = e.SocialInsurance,
                 MedicalGovInsurance = e.MedicalGovInsurance,
@@ -87,6 +125,9 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             Age = e.GetAge(),
             IsDisability = e.IsDisability,
             HiringDate = e.HiringDate,
+            LastContractRenewDate = e.ContractRenews is { Count: > 0 }
+                ? e.ContractRenews.Max(c => c.RenewDate)
+                : null,
             ContractType = e.ContractType.ToString(),
             SocialInsurance = e.SocialInsurance,
             MedicalGovInsurance = e.MedicalGovInsurance,
@@ -103,5 +144,20 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             EmployeePermissions = e.EmployeePermissions ?? new(),
             EmployeeWarning = e.EmployeeWarning ?? new()
         };
+
+        /// <summary>
+        /// Flattens values that were stored with embedded line breaks (legacy
+        /// imports pasted with CR/LF), so a name never renders as two lines in
+        /// a table or in an Excel export.
+        /// </summary>
+        public void NormalizeText()
+        {
+            Name = TextInput.SingleLine(Name);
+            TitleSpec = TextInput.SingleLine(TitleSpec);
+            EmployeeCode = TextInput.SingleLine(EmployeeCode);
+            Email = TextInput.SingleLine(Email);
+            PersonalPhoneNumber = TextInput.SingleLine(PersonalPhoneNumber);
+            CompanyPhoneNumber = TextInput.SingleLine(CompanyPhoneNumber);
+        }
     }
 }

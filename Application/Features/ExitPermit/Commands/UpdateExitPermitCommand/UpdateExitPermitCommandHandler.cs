@@ -1,6 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.ExitPermits.Dtos;
+using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.ExitPermits.Commands.UpdateExitPermit
 {
-    public class UpdateExitPermitCommandHandler : IQueryHandler<UpdateExitPermitCommand, ExitPermitDto>
+    public class UpdateExitPermitCommandHandler : IQueryHandler<UpdateExitPermitCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UpdateExitPermitCommandHandler> _logger;
@@ -19,7 +19,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.UpdateExitPe
             _logger = logger;
         }
 
-        public async Task<ExitPermitDto> Handle(UpdateExitPermitCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateExitPermitCommand request, CancellationToken cancellationToken)
         {
             var oldEntity = await _unitOfWork.Repository<ExitPermit>()
                 .Query(lr => lr.Id == request.Id)
@@ -31,14 +31,24 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.UpdateExitPe
                 throw new NotFoundException("ExitPermit is not found");
             }
 
-
-            if (_unitOfWork.Repository<ExitPermit>().Query().Any(x => x.ExitPermitDate == oldEntity.ExitPermitDate && x.EmployeeId == oldEntity.EmployeeId && x.Houers == oldEntity.Houers && x.Type == oldEntity.Type))
+            if (_unitOfWork.Repository<ExitPermit>().Query().Any(x => x.Id != request.Id && x.ExitPermitDate == request.ExitPermitDate && x.EmployeeId == request.EmployeeId && x.Houers == request.Houers && x.Type == request.Type))
             {
                 _logger.LogError("This exit permit already exists");
                 throw new ArgumentException("This exit permit already exists");
             }
 
             UpdateExitPermitCommand.ToEntity(request, ref oldEntity);
+
+            var (cycleStart, cycleEnd) = ExitPermitPolicy.GetCycle(oldEntity.ExitPermitDate);
+
+            var hoursUsedInCycle = _unitOfWork.Repository<ExitPermit>().Query(e =>
+                    e.EmployeeId == oldEntity.EmployeeId &&
+                    e.Id != oldEntity.Id &&
+                    e.ExitPermitDate >= cycleStart &&
+                    e.ExitPermitDate <= cycleEnd)
+                .Sum(e => e.Houers);
+
+            oldEntity.Status = ExitPermitPolicy.GetStatus(hoursUsedInCycle, oldEntity.Houers);
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
@@ -48,7 +58,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.UpdateExitPe
                 throw new Exception("Failed to Update ExitPermit");
             }
 
-            return ExitPermitDto.ToDto.Compile()(oldEntity);
+            return true;
         }
     }
 }

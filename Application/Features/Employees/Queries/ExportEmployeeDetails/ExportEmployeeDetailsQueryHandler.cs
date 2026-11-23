@@ -1,7 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Employees.Dtos;
-using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
@@ -42,6 +41,9 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
 
             var shift = await _unitOfWork.Repository<Shift>()
                 .GetByIdAsync(employee.ShiftId);
+
+            // Guard against names imported with embedded line breaks.
+            employee.NormalizeText();
 
             var dailyLogs = await _unitOfWork.Repository<DailyAttendanceLog>()
                 .GetAsync(d => d.EmployeeId == request.Id && d.Date >= from && d.Date <= to, cancellationToken);
@@ -95,7 +97,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                     Date = ep.ExitPermitDate,
                     Type = ep.Type.ToString(),
                     Hours = ep.Houers,
-                    Status = (ep.Request == null ? RequestStatus.Approved : ep.Request.Status).ToString(),
+                    Status = ep.Status.ToString(),
                     Notes = ep.Notes
                 })
                 .ToListAsync(cancellationToken);
@@ -114,6 +116,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                 PersonalPhoneNumber = employee.PersonalPhoneNumber,
                 CompanyPhoneNumber = employee.CompanyPhoneNumber,
                 ShiftName = employee.ShiftName,
+                RenewContractDate = employee.RenewContractDate,
                 HiringDocTypeName = employee.HiringDocTypeName,
                 HiringDate = employee.HiringDate,
                 Birthday = employee.Birthday,

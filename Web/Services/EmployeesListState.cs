@@ -6,5 +6,6 @@ public class EmployeesListState
     public string Search { get; set; } = string.Empty;
     public string FromDate { get; set; } = string.Empty;
     public string ToDate { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
     public bool HasState { get; set; }
 }

@@ -334,7 +334,7 @@
                         <tr><td class="mono muted">@Loc.T("employeeDetails.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.leaveRecords")</td><td class="mono">@leaveCount</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalAttendance")</td><td class="mono">@employee.TotalAttendance</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.contractRenewalDate")</td><td class="mono">@employee.HiringDate.AddYears(YearsOfService + 1).ToString("yyyy-MM-dd")</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.contractRenewalDate")</td><td class="mono">@(employee.RenewContractDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalLate")</td><td class="mono">@employee.TotalLate.ToString("c")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalOvertime")</td><td class="mono">@employee.TotalOvertime.ToString("c")</td></tr>
                     </tbody>
@@ -1134,9 +1134,10 @@
         renewFile = null;
         renewEditing = new RenewForm
         {
-            RenewDate = employee.HiringDate == default
-                ? DateOnly.FromDateTime(DateTime.Today)
-                : DateOnly.FromDateTime(employee.HiringDate.AddYears(YearsOfService))
+            RenewDate = employee.RenewContractDate
+                ?? (employee.HiringDate == default
+                    ? DateOnly.FromDateTime(DateTime.Today)
+                    : DateOnly.FromDateTime(employee.HiringDate.AddYears(YearsOfService)))
         };
     }
 

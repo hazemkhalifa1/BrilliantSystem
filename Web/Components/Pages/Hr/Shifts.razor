@@ -147,7 +147,7 @@
                                             <span class="mono" style="font-size:11px; font-weight:700;">@Loc.T("shifts.exceptionDayNumber", eidx + 1)</span>
                                             <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveExceptionDay(eidx)">@Loc.T("shifts.removeExceptionDay")</button>
                                         </div>
-                                        <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                        <div class="form-grid" style="grid-template-columns: @(exc.DayType == 1 ? "1fr 1fr" : "1fr 1fr 1fr");">
                                             <div class="field">
                                                 <label class="label">@Loc.T("shifts.excDay") *</label>
                                                 <InputSelect @bind-Value="exc.DayIndex" class="input">
@@ -158,9 +158,19 @@
                                                 </InputSelect>
                                             </div>
                                             <div class="field">
-                                                <label class="label">@Loc.T("shifts.excEnd") *</label>
-                                                <InputDate Type="InputDateType.Time" @bind-Value="exc.End" class="input" />
+                                                <label class="label">@Loc.T("shifts.excDayType") *</label>
+                                                <InputSelect @bind-Value="exc.DayType" class="input">
+                                                    <option value="1">@Loc.T("shifts.remote")</option>
+                                                    <option value="2">@Loc.T("shifts.onSite")</option>
+                                                </InputSelect>
                                             </div>
+                                            @if (exc.DayType != 1)
+                                            {
+                                                <div class="field">
+                                                    <label class="label">@Loc.T("shifts.excEnd") *</label>
+                                                    <InputDate Type="InputDateType.Time" @bind-Value="exc.End" class="input" />
+                                                </div>
+                                            }
                                         </div>
                                     </div>
                                 }
@@ -236,8 +246,15 @@
                                     {
                                         @foreach (var e in d.ExceptionDaysDto.OrderBy(e => (int)e.Day))
                                         {
-                                            <div class="mono" style="font-size:11px; border-left:2px solid var(--primary); padding:2px 6px; margin:2px 0; background:var(--container-low);">
-                                                @DayName(e.Day) → @e.End.ToString("hh:mm tt")
+                                            <div class="mono" style="font-size:11px; border-left:2px solid var(--primary); padding:2px 6px; margin:2px 0; background:var(--container-low); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                <span>@DayName(e.Day)</span>
+                                                <span class="badge badge--@(e.DayType == 1 ? "blue" : "green")" style="font-size:9px; padding:1px 6px;">
+                                                    @(e.DayType == 1 ? Loc.T("shifts.remote") : Loc.T("shifts.onSite"))
+                                                </span>
+                                                @if (e.DayType != 1)
+                                                {
+                                                    <span>→ @e.End.ToString("hh:mm tt")</span>
+                                                }
                                             </div>
                                         }
                                     }
@@ -306,7 +323,7 @@
             End = d.End,
             LateGracePeriod = d.LateGracePeriod,
             EarlyGracePeriod = d.EarlyGracePeriod,
-            Policies = d.ShiftPolicyiesDto.Select(p => new ShiftPolicyForm
+            Policies = d.ShiftPolicyiesDto.OrderBy(p => p.StartedFrom).Select(p => new ShiftPolicyForm
             {
                 Id = p.Id,
                 StartedFrom = p.StartedFrom,
@@ -315,9 +332,11 @@
                 ValueHours = p.ValueInMinutes / 60,
                 ValueMinutes = p.ValueInMinutes % 60
             }).ToList(),
-            ExtensionDays = d.ExceptionDaysDto.Select(e => new ExceptionDayForm
+            ExtensionDays = d.ExceptionDaysDto.OrderBy(e => e.Day).Select(e => new ExceptionDayForm
             {
+                Id = e.Id,
                 DayIndex = (int)e.Day,
+                DayType = e.DayType == 0 ? 2 : e.DayType,
                 End = e.End
             }).ToList()
         };
@@ -326,7 +345,7 @@
     private void AddPolicy() => editing?.Policies.Add(new ShiftPolicyForm { StartedFrom = new TimeOnly(8, 0) });
     private void RemovePolicy(int idx) { if (editing is not null && idx >= 0 && idx < editing.Policies.Count) editing.Policies.RemoveAt(idx); }
 
-    private void AddExceptionDay() => editing?.ExtensionDays.Add(new ExceptionDayForm { DayIndex = 5, End = new TimeOnly(12, 0) });
+    private void AddExceptionDay() => editing?.ExtensionDays.Add(new ExceptionDayForm { DayIndex = 5, DayType = 2, End = new TimeOnly(12, 0) });
     private void RemoveExceptionDay(int idx) { if (editing is not null && idx >= 0 && idx < editing.ExtensionDays.Count) editing.ExtensionDays.RemoveAt(idx); }
 
     private static readonly DayOfWeek[] AllDays =
@@ -377,12 +396,15 @@
                 : editing.ExtensionDays.Select(e => new CreateExceptionDaySaveRequest
                 {
                     Day = (DayOfWeek)e.DayIndex,
+                    DayType = e.DayType,
                     End = e.End
                 }).ToList(),
             UpdateExceptionDayCommands = isEdit
                 ? editing.ExtensionDays.Select(e => new UpdateExceptionDaySaveRequest
                 {
+                    Id = e.Id == Guid.Empty ? null : e.Id,
                     Day = (DayOfWeek)e.DayIndex,
+                    DayType = e.DayType,
                     End = e.End
                 }).ToList()
                 : new List<UpdateExceptionDaySaveRequest>()
@@ -441,7 +463,9 @@
 
     private sealed class ExceptionDayForm
     {
+        public Guid Id { get; set; }
         public int DayIndex { get; set; } = (int)DayOfWeek.Saturday;
+        public int DayType { get; set; } = 2; // OnSite
         public TimeOnly End { get; set; } = new TimeOnly(12, 0);
     }
 

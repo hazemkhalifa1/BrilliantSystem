@@ -10,7 +10,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Dtos
         public Guid? RequestId { get; set; }
         public DateOnly ExitPermitDate { get; set; }
         public ExitPermitType Type { get; set; }
-        public RequestStatus Stutas { get; set; }
+        public ExitPermitStatus Stutas { get; set; }
         public double Houers { get; set; }
         public string Notes { get; set; } = string.Empty;
         public string EmployeeName { get; set; } = string.Empty;
@@ -24,7 +24,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Dtos
                 Type = lr.Type,
                 Houers = lr.Houers,
                 Notes = lr.Notes,
-                Stutas = lr.Request == null ? RequestStatus.Approved : lr.Request.Status,
+                Stutas = lr.Status,
                 EmployeeName = lr.Employee.Name
             };
 
@@ -35,7 +35,7 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Dtos
                  RequestId = lr.RequestId,
                  ExitPermitDate = lr.ExitPermitDate,
                  Type = lr.Type,
-                 Stutas = lr.Request == null ? RequestStatus.Approved : lr.Request.Status,
+                 Stutas = lr.Status,
                  Houers = lr.Houers,
                  Notes = lr.Notes,
              };

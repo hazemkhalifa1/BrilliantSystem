@@ -17,6 +17,7 @@ public class EmployeeDto
     public int TotalAttendance { get; set; }
     public TimeSpan TotalOvertime { get; set; }
     public DateTime HiringDate { get; set; }
+    public DateOnly? RenewContractDate { get; set; }
     public string ContractType { get; set; } = string.Empty;
     public bool SocialInsurance { get; set; }
     public bool MedicalGovInsurance { get; set; }

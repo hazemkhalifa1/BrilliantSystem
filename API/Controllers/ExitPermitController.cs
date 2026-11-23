@@ -30,7 +30,8 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<PagedResult<ExitPermitDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<ExitPermitDto>>>> GetAll(
             [FromQuery] string? search = null,
-            [FromQuery] DateOnly? dateSearch = null,
+            [FromQuery] DateOnly? from = null,
+            [FromQuery] DateOnly? to = null,
             [FromQuery] Guid? employeeId = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
@@ -40,7 +41,8 @@ namespace BrilliantSystem.Api.Controllers
                 new GetAllExitPermitsQuery
                 {
                     Search = search,
-                    DateSearch = dateSearch,
+                    From = from,
+                    To = to,
                     EmployeeId = employeeId,
                     Page = page,
                     PageSize = pageSize
@@ -64,17 +66,17 @@ namespace BrilliantSystem.Api.Controllers
 
         [HttpPut("{id:guid}")]
         [Authorize(Policy = Permissions.ExitPermits.Update)]
-        [ProducesResponseType(typeof(ApiResponse<ExitPermitDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
-        public async Task<ActionResult<ApiResponse<ExitPermitDto>>> Update(
+        public async Task<ActionResult<ApiResponse<bool>>> Update(
             Guid id,
             [FromBody] UpdateExitPermitCommand command,
             CancellationToken cancellationToken)
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<ExitPermitDto>.SuccessResult(result, "ExitPermit updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "ExitPermit updated."));
         }
 
         [HttpDelete("{id:guid}")]

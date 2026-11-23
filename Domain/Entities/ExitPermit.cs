@@ -6,6 +6,7 @@ namespace BrilliantSystem.Domain.Entities
     {
         public DateOnly ExitPermitDate { get; set; }
         public ExitPermitType Type { get; set; }
+        public ExitPermitStatus Status { get; set; }
         public double Houers { get; set; }
         public string Notes { get; set; } = string.Empty;
 

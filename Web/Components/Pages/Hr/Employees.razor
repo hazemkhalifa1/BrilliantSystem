@@ -189,12 +189,20 @@
                     <label class="label mono">@Loc.T("attendance.to")</label>
                     <input type="date" class="input input--sm mono" value="@toDateStr" @onchange="OnToChange" />
                 </div>
-                @if (!string.IsNullOrWhiteSpace(fromDateStr) || !string.IsNullOrWhiteSpace(toDateStr))
+                @if (!string.IsNullOrWhiteSpace(fromDateStr) || !string.IsNullOrWhiteSpace(toDateStr) || !string.IsNullOrWhiteSpace(statusFilter))
                 {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearDates">@Loc.T("attendance.clear")</button>
+                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("attendance.clear")</button>
                 }
                 <div class="searchbox">
                     <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
+                </div>
+                <div class="field field--inline">
+                    <label class="label mono">@Loc.T("employees.thStatus")</label>
+                    <select class="input input--sm mono" value="@statusFilter" @onchange="OnStatusChange">
+                        <option value="Active">@Loc.T("employees.active")</option>
+                        <option value="Inactive">@Loc.T("employees.inactive")</option>
+                        <option value="Terminated">@Loc.T("employees.terminated")</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -278,6 +286,7 @@
     private int pageSize = 20;
     private string fromDateStr = string.Empty;
     private string toDateStr = string.Empty;
+    private string statusFilter = "Active";
 
     protected override void OnParametersSet()
     {
@@ -287,6 +296,7 @@
             search = ListState.Search;
             fromDateStr = ListState.FromDate;
             toDateStr = ListState.ToDate;
+            statusFilter = ListState.Status;
             ListState.HasState = false;
         }
     }
@@ -298,7 +308,7 @@
         {
             DateOnly? from = DateOnly.TryParse(fromDateStr, out var f) ? f : null;
             DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
-            var paged = await Api.GetAllAsync(search, page, pageSize, from, to);
+            var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
         }
@@ -320,10 +330,18 @@
         _ = InvokeAsync(Load);
     }
 
-    private void ClearDates()
+    private void ClearFilters()
     {
         fromDateStr = string.Empty;
         toDateStr = string.Empty;
+        statusFilter = "Active";
+        page = 1;
+        _ = InvokeAsync(Load);
+    }
+
+    private void OnStatusChange(ChangeEventArgs ev)
+    {
+        statusFilter = ev.Value?.ToString() ?? "Active";
         page = 1;
         _ = InvokeAsync(Load);
     }
@@ -364,6 +382,7 @@
         ListState.Search = search;
         ListState.FromDate = fromDateStr;
         ListState.ToDate = toDateStr;
+        ListState.Status = statusFilter;
     }
 
     private void OpenCreate()

@@ -7,7 +7,8 @@ public class ExitPermitService(ApiClient api)
 {
     public Task<PagedDto<ExitPermitDto>?> GetAllAsync(
         string? search = null,
-        DateOnly? dateSearch = null,
+        DateOnly? from = null,
+        DateOnly? to = null,
         Guid? employeeId = null,
         int page = 1,
         int pageSize = 20,
@@ -16,8 +17,10 @@ public class ExitPermitService(ApiClient api)
         var qs = new List<string> { $"page={page}", $"pageSize={pageSize}" };
         if (!string.IsNullOrWhiteSpace(search))
             qs.Add($"search={HttpUtility.UrlEncode(search)}");
-        if (dateSearch.HasValue)
-            qs.Add($"dateSearch={dateSearch.Value:yyyy-MM-dd}");
+        if (from.HasValue)
+            qs.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue)
+            qs.Add($"to={to.Value:yyyy-MM-dd}");
         if (employeeId.HasValue)
             qs.Add($"employeeId={employeeId.Value}");
         var url = $"ExitPermit?{string.Join("&", qs)}";
@@ -30,8 +33,8 @@ public class ExitPermitService(ApiClient api)
     public Task<ExitPermitDto?> CreateAsync(ExitPermitSaveRequest req, CancellationToken ct = default)
         => api.PostAsync<ExitPermitSaveRequest, ExitPermitDto>("ExitPermit", req, ct);
 
-    public Task<ExitPermitDto?> UpdateAsync(Guid id, ExitPermitSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<ExitPermitSaveRequest, ExitPermitDto>($"ExitPermit/{id}", req, ct);
+    public Task<bool?> UpdateAsync(Guid id, ExitPermitSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<ExitPermitSaveRequest, bool?>($"ExitPermit/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"ExitPermit/{id}", ct);

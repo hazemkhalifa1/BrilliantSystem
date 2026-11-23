@@ -19,6 +19,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
         public string PersonalPhoneNumber { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;
         public string ShiftName { get; set; } = string.Empty;
+        public DateOnly? RenewContractDate { get; set; }
         public string HiringDocTypeName { get; set; } = string.Empty;
         public DateTime HiringDate { get; set; }
         public DateTime Birthday { get; set; }

@@ -1,6 +1,7 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Shifts.Dtos;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
 {
@@ -30,8 +31,10 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
                 }).ToList(),
                 ExceptionDays = command.CreateExceptionDayCommands.Select(ed => new ExceptionDay
                 {
+
                     Day = ed.Day,
-                    End = ed.End
+                    End = ed.End,
+                    DayType = ed.DayType
                 }).ToList()
             };
         }
@@ -41,5 +44,6 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.CreateShift
     {
         public DayOfWeek Day { get; set; }
         public TimeOnly End { get; set; }
+        public ShiftDayType DayType { get; set; }
     }
 }

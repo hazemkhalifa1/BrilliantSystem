@@ -58,7 +58,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
             foreach (var r in idsToRemove)
                 _unitOfWork.Repository<ShiftPolicy>().Delete(r);
 
-            var ExceptionDayIdsToRemove = existingExceptionDay.Where(p => !incomingIds.Contains(p.Id)).ToList();
+            var ExceptionDayIdsToRemove = existingExceptionDay.Where(p => !incomingExceptionDayIds.Contains(p.Id)).ToList();
             foreach (var r in ExceptionDayIdsToRemove)
                 _unitOfWork.Repository<ExceptionDay>().Delete(r);
 
@@ -79,6 +79,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
                 var entity = existingExceptionDay.First(p => p.Id == upd.Id!.Value);
                 entity.End = upd.End;
                 entity.Day = upd.Day;
+                entity.DayType = upd.DayType;
                 _unitOfWork.Repository<ExceptionDay>().Update(entity);
             }
 
@@ -103,6 +104,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
                     ShiftId = oldEntity.Id,
                     End = add.End,
                     Day = add.Day,
+                    DayType = add.DayType
                 }, cancellationToken);
             }
 

@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.ExitPermits.Dtos;
+using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -26,6 +27,16 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Commands.CreateExitPe
                 _logger.LogError("This exit permit already exists");
                 throw new ArgumentException("This exit permit already exists");
             }
+
+            var (cycleStart, cycleEnd) = ExitPermitPolicy.GetCycle(entity.ExitPermitDate);
+
+            var hoursUsedInCycle = _unitOfWork.Repository<ExitPermit>().Query(e =>
+                    e.EmployeeId == entity.EmployeeId &&
+                    e.ExitPermitDate >= cycleStart &&
+                    e.ExitPermitDate <= cycleEnd)
+                .Sum(e => e.Houers);
+
+            entity.Status = ExitPermitPolicy.GetStatus(hoursUsedInCycle, entity.Houers);
 
             await _unitOfWork.Repository<ExitPermit>().AddAsync(entity, cancellationToken);
 

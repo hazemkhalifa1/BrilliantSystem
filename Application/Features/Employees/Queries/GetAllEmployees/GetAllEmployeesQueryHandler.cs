@@ -31,7 +31,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                                           e.CompanyPhoneNumber.Contains(search) ||
                                           e.PersonalPhoneNumber.Contains(search) ||
                                           e.Department.Name.Contains(search))
-                                       && (!request.DepartmentId.HasValue || e.DepartmentId == request.DepartmentId.Value))
+                                       && (!request.DepartmentId.HasValue || e.DepartmentId == request.DepartmentId.Value)
+                                       && (!request.Status.HasValue || e.Status == request.Status.Value))
                                    .OrderBy(e => e.Name)
                                    .AsNoTracking();
 
@@ -42,6 +43,9 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                 .Take(request.PageSize)
                 .Select(EmployeeDto.ToDto)
                 .ToListAsync(cancellationToken);
+
+            // Legacy rows may hold pasted line breaks in the name.
+            employees.ForEach(e => e.NormalizeText());
 
             await ApplyAttendanceAsync(employees, request, cancellationToken);
 

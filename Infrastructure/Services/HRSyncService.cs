@@ -1,6 +1,8 @@
 ﻿using BrilliantSystem.Application.Interfaces.Notifications;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -62,17 +64,29 @@ namespace BrilliantSystem.Infrastructure.Services
             var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             try
             {
-                var employees = await _unitOfWork.Repository<Employee>().GetAllAsync();
+                var employees = _unitOfWork.Repository<Employee>().Query(e => e.Status != EmployeeStatus.Terminated)
+                    .Include(e => e.ContractRenews
+                    .OrderByDescending(c => c.RenewDate)
+                    .Take(1));
                 foreach (var employee in employees)
                 {
                     if (employee.BirthDay.Month == DateTime.Now.Month && employee.BirthDay.Day == DateTime.Now.Day)
                     {
                         await notificationService.SendToRoleAsync("HR", "Birthday", $"{employee.Name} has a birthday today!", cancellationToken);
                     }
-                    if (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1) == DateTime.Now.Date)
+                    if ((employee.ContractRenews.Any() && employee.ContractRenews.First().RenewDate.AddYears(1).AddMonths(-2) == DateOnly.FromDateTime(DateTime.Now.Date)) || (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1).AddMonths(-2) == DateTime.Now.Date))
+                    {
+                        await notificationService.SendToRoleAsync("HR", "ContractRenewal", $"{employee.Name}'s contract is up for renewal in 2 months!", cancellationToken);
+                    }
+                    else if ((employee.ContractRenews.Any() && employee.ContractRenews.First().RenewDate.AddYears(1).AddMonths(-1) == DateOnly.FromDateTime(DateTime.Now.Date)) || (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1).AddMonths(-1) == DateTime.Now.Date))
+                    {
+                        await notificationService.SendToRoleAsync("HR", "ContractRenewal", $"{employee.Name}'s contract is up for renewal in 1 month!", cancellationToken);
+                    }
+                    else if ((employee.ContractRenews.Any() && employee.ContractRenews.First().RenewDate.AddYears(1) == DateOnly.FromDateTime(DateTime.Now.Date)) || (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1) == DateTime.Now.Date))
                     {
                         await notificationService.SendToRoleAsync("HR", "ContractRenewal", $"{employee.Name}'s contract is up for renewal today!", cancellationToken);
                     }
+
                 }
             }
             catch (Exception ex)

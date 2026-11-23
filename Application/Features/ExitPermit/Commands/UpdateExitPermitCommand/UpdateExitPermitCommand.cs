@@ -1,11 +1,10 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.ExitPermits.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.ExitPermits.Commands.UpdateExitPermit
 {
-    public record UpdateExitPermitCommand : IQuery<ExitPermitDto>
+    public record UpdateExitPermitCommand : IQuery<bool>
     {
         public Guid Id { get; set; }
         public DateOnly ExitPermitDate { get; set; }

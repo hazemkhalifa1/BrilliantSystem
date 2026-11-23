@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
 {
@@ -9,6 +10,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
         public DateOnly from { get; set; }
         public DateOnly? to { get; set; }
         public Guid? DepartmentId { get; set; }
+        public EmployeeStatus? Status { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 20;
     }

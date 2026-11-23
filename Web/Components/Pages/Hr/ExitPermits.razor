@@ -1,5 +1,6 @@
 @page "/hr/exit-permits"
 @attribute [Authorize]
+@using System.Globalization
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject ExitPermitService Api
@@ -35,6 +36,7 @@
                         <span class="modal__title">@(isEdit ? Loc.T("exitPermits.editTitle") : Loc.T("exitPermits.newTitle"))</span>
                         <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                     </div>
+                    <StatusBar @ref="status" />
                     <div class="modal__body">
                         <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                             <DataAnnotationsValidator />
@@ -91,16 +93,21 @@
             <div class="panel__head panel__head--filters">
                 <span class="mono">@Loc.T("exitPermits.records", items.Count, page)</span>
                 <div class="toolbar">
-                    @if (!string.IsNullOrWhiteSpace(search) || dateSearch.HasValue)
+                    @if (!string.IsNullOrWhiteSpace(search) || fromDate is not null || toDate is not null)
                     {
                         <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("common.clear")</button>
                     }
                     <div class="field field--inline">
+                        <label class="label mono">@Loc.T("common.searchHint")</label>
                         <input class="input input--sm mono" placeholder="@Loc.T("exitPermits.search")" value="@search" @oninput="OnSearchInput" />
                     </div>
                     <div class="field field--inline">
-                        <label class="label mono">@Loc.T("common.date")</label>
-                        <input type="date" class="input input--sm mono" value="@dateSearchStr" @onchange="OnDateSearchChange" />
+                        <label class="label mono">@Loc.T("attendance.from")</label>
+                        <input type="date" class="input input--sm mono" value="@fromDateStr" @onchange="OnFromDateChange" />
+                    </div>
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("attendance.to")</label>
+                        <input type="date" class="input input--sm mono" value="@toDateStr" @onchange="OnToDateChange" />
                     </div>
                 </div>
             </div>
@@ -115,33 +122,53 @@
             }
             else
             {
-                <div class="table-wrap"><table class="table table--center">
-                    <thead><tr><th>@Loc.T("exitPermits.thEmployee")</th><th>@Loc.T("exitPermits.thDate")</th><th>@Loc.T("exitPermits.thType")</th><th>@Loc.T("exitPermits.thHouers")</th><th>@Loc.T("exitPermits.thNotes")</th><th>@Loc.T("exitPermits.thStatus")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("exitPermits.thActions")</th>}</tr></thead>
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("exitPermits.thEmployee")</th>
+                                <th>@Loc.T("exitPermits.thDate")</th>
+                                <th>@Loc.T("exitPermits.thType")</th>
+                                <th>@Loc.T("exitPermits.thHouers")</th>
+                                <th>@Loc.T("exitPermits.thNotes")</th>
+                                <th>@Loc.T("exitPermits.thStatus")</th>@if(CanUpdate||CanDelete){
+                                <th>@Loc.T("exitPermits.thActions")</th>
+                            }
+                        </tr>
+                    </thead>
                     <tbody>
                         @foreach (var l in items)
                         {
-                            <tr>
+                            <tr class="@(l.Stutas == 2 ? "row--over-limit" : null)">
                                 <td>@l.EmployeeName</td>
                                 <td class="mono">@l.ExitPermitDate.ToString("yyyy-MM-dd")</td>
                                 <td><span class="badge badge--black mono">@(l.Type == 0 ? "IN" : "OUT")</span></td>
-                                <td class="mono">@l.Houers</td>
+                                <td class="mono @(l.Stutas == 2 ? "text--over-limit" : null)">@l.Houers</td>
                                 <td>@l.Notes</td>
-                                <td><RequestStatusBadge Status="l.Stutas" /></td>
-                                @if(CanUpdate||CanDelete){
-                                <td class="actions">
-                                    @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">@Loc.T("common.edit")</button>}
-                                    @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">@Loc.T("common.delete")</button>}
-                                </td>
+                                <td><span class="badge badge--@(l.Stutas == 1 ? "green" : "red") mono">@(l.Stutas == 1 ? "IN_Limit" : "OUT_Limit")</span></td>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <td class="actions">
+                                        @if (CanUpdate)
+                                        {
+                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(l)">@Loc.T("common.edit")</button>
+                                        }
+                                        @if (CanDelete)
+                                        {
+                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(l)">@Loc.T("common.delete")</button>
+                                        }
+                                    </td>
                                 }
                             </tr>
                         }
                     </tbody>
-                </table></div>
-            }
+                </table>
+            </div>
+        }
 
-            <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
-        </section>
-    }
+        <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
+    </section>
+}
 </div>
 
 <ConfirmDialog @ref="confirm" />
@@ -161,8 +188,10 @@
 
     private bool loading = true;
     private string search = string.Empty;
-    private DateOnly? dateSearch;
-    private string? dateSearchStr;
+    private DateOnly? fromDate;
+    private DateOnly? toDate;
+    private string? fromDateStr;
+    private string? toDateStr;
     private int page = 1;
     private bool hasNext;
     private int pageSize = 20;
@@ -207,14 +236,18 @@
         employeeIdString = ev.Value?.ToString() ?? string.Empty;
     }
 
-    private void CloseEditor() => editing = null;
+    private void CloseEditor() {
+        editing = null;
+        employeeIdString = string.Empty;
+        departmentName = string.Empty; 
+    }
 
     private async Task Load()
     {
         loading = true;
         try
         {
-            var paged = await Api.GetAllAsync(search, dateSearch, null, page, pageSize);
+            var paged = await Api.GetAllAsync(search, fromDate, toDate, null, page, pageSize);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
         }
@@ -244,9 +277,10 @@
             Houers = l.Houers,
             Notes = l.Notes
         };
-        employeeIdString = string.Empty;
-        departmentName = string.Empty;
         _ = LoadEmployeeOptions();
+        var emp = employeeOptions.FirstOrDefault(e => e.Name == l.EmployeeName);
+        employeeIdString = emp?.Id.ToString() ?? string.Empty;
+        departmentName = emp?.DepartmentName ?? string.Empty;
         status.Info("Editing record: re-select the employee.");
     }
 
@@ -298,28 +332,35 @@
         debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
     }
 
-    private async Task OnDateSearchChange(ChangeEventArgs ev)
+    private async Task OnFromDateChange(ChangeEventArgs ev)
     {
-        var val = ev.Value?.ToString();
-        if (string.IsNullOrWhiteSpace(val))
-        {
-            dateSearch = null;
-            dateSearchStr = null;
-        }
-        else if (DateOnly.TryParse(val, out var d))
-        {
-            dateSearch = d;
-            dateSearchStr = val;
-        }
+        fromDate = TryDate(ev.Value);
+        fromDateStr = fromDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         page = 1;
         await Load();
+    }
+
+    private async Task OnToDateChange(ChangeEventArgs ev)
+    {
+        toDate = TryDate(ev.Value);
+        toDateStr = toDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        page = 1;
+        await Load();
+    }
+
+    private static DateOnly? TryDate(object? value)
+    {
+        var text = value?.ToString();
+        return DateOnly.TryParse(text, CultureInfo.InvariantCulture, out var d) ? d : null;
     }
 
     private async Task ClearFilters()
     {
         search = string.Empty;
-        dateSearch = null;
-        dateSearchStr = null;
+        fromDate = null;
+        toDate = null;
+        fromDateStr = null;
+        toDateStr = null;
         page = 1;
         await Load();
     }
@@ -331,7 +372,7 @@
         public int Type { get; set; }
         [System.ComponentModel.DataAnnotations.Range(0.1, 3.5, ErrorMessage = "Hours must be between 0.1 and 3.5.")]
         public double Houers { get; set; }
-            public string Notes { get; set; } = string.Empty;
+        public string Notes { get; set; } = string.Empty;
     }
 
     private bool CanView => Easy("Hr.ExitPermits.View");

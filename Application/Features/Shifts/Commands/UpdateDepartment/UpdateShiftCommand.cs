@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Shifts.Dtos;
+using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
 {
@@ -19,6 +20,7 @@ namespace BrilliantSystem.Application.Features.Shifts.Commands.UpdateShift
     {
         public Guid? Id { get; set; }
         public DayOfWeek Day { get; set; }
+        public ShiftDayType DayType { get; set; }
         public TimeOnly End { get; set; }
     }
 }

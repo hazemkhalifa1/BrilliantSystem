@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 
@@ -31,7 +32,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         {
             return new Employee
             {
-                Name = command.Name,
+                Name = TextInput.SingleLine(command.Name),
                 CompanyPhoneNumber = command.CompanyPhoneNumber,
                 PersonalPhoneNumber = command.PersonalPhoneNumber,
                 TitleSpec = command.TitleSpec,
