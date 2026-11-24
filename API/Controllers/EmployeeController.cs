@@ -6,6 +6,7 @@ using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployeeFile
 using BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.UploadEmployeeFile;
 using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeDetails;
 using BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById;
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeFile;
@@ -13,7 +14,6 @@ using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeNamesByD
 using BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount;
 using BrilliantSystem.Application.Features.Employees.Queries.GetMissingDocForAllEmployees;
 using BrilliantSystem.Application.Features.Employees.Queries.GetWorkforceReport;
-using BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeDetails;
 using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Enums;
 using ClosedXML.Excel;
@@ -107,11 +107,11 @@ namespace BrilliantSystem.Api.Controllers
             return File(stream, contentType);
         }
 
-        private static Domain.Enums.EmployeeFileField ParseFileField(string? field) => field?.Trim().ToLowerInvariant() switch
+        private static EmployeeFileField ParseFileField(string? field) => field?.Trim().ToLowerInvariant() switch
         {
-            "custodies" or "custody" => Domain.Enums.EmployeeFileField.Custodies,
-            "permissions" or "permission" => Domain.Enums.EmployeeFileField.Permissions,
-            "warning" => Domain.Enums.EmployeeFileField.Warning,
+            "custodies" or "custody" => EmployeeFileField.Custodies,
+            "permissions" or "permission" => EmployeeFileField.Permissions,
+            "warning" => EmployeeFileField.Warning,
             _ => throw new ArgumentException("field must be custodies, permissions or warning.")
         };
 

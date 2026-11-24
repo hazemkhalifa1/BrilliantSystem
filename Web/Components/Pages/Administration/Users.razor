@@ -30,6 +30,7 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("users.editTitle") : @Loc.T("users.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
@@ -121,6 +122,7 @@
                     <span class="modal__title">@Loc.T("users.resetTitle")</span>
                     <button type="button" class="modal__close" @onclick="CloseReset">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     @if (!string.IsNullOrWhiteSpace(resetFormError))
                     {
@@ -438,7 +440,7 @@
         }));
     }
 
-    private sealed class UserForm
+    private sealed class UserForm : System.ComponentModel.DataAnnotations.IValidatableObject
     {
         public Guid Id { get; set; }
 
@@ -456,6 +458,18 @@
         public string Password { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
         public string EmployeeId { get; set; } = string.Empty;
+
+        public IEnumerable<System.ComponentModel.DataAnnotations.ValidationResult> Validate(
+            System.ComponentModel.DataAnnotations.ValidationContext validationContext)
+        {
+            if (Id == Guid.Empty && string.IsNullOrWhiteSpace(Password))
+                yield return new System.ComponentModel.DataAnnotations.ValidationResult(
+                    "Password is required.", new[] { nameof(Password) });
+
+            if (!string.IsNullOrWhiteSpace(Password) && Password.Length < 6)
+                yield return new System.ComponentModel.DataAnnotations.ValidationResult(
+                    "Password must be at least 6 characters.", new[] { nameof(Password) });
+        }
     }
 
     private sealed class ResetForm

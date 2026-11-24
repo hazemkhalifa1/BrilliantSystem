@@ -65,9 +65,11 @@
                 <StatusBar @ref="status" />
 
                 <EditForm Model="form" OnValidSubmit="Submit" class="lgx-form">
+                    <DataAnnotationsValidator />
                     <div class="field">
                         <label class="label" for="email">@Loc.T("login.email")</label>
                         <InputText id="email" @bind-Value="form.Email" class="input mono" placeholder="@Loc.T("login.emailPh")" />
+                        <ValidationMessage For="() => form.Email" class="field__error" />
                     </div>
 
                     <div class="field">
@@ -91,6 +93,7 @@
                                 }
                             </button>
                         </div>
+                        <ValidationMessage For="() => form.Password" class="field__error" />
                     </div>
 
                     <button type="submit" class="btn btn--danger btn--full btn--lg" disabled="@busy">
@@ -120,7 +123,11 @@
 
     private sealed class LoginModel
     {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
         public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Password is required.")]
         public string Password { get; set; } = string.Empty;
     }
 

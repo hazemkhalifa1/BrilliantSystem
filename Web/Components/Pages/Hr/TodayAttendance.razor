@@ -106,8 +106,10 @@
                     <span class="modal__title">RECORD LEAVE // @leaveFor.EmployeeName</span>
                     <button type="button" class="modal__close" @onclick="CloseLeave">x</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="leaveForm" OnValidSubmit="SaveLeave" class="form form--grid">
+                        <DataAnnotationsValidator />
                         <div class="field field--wide">
                             <label class="label">EMPLOYEE *</label>
                             <input type="text" value="@leaveFor.EmployeeName" class="input mono" disabled />
@@ -132,6 +134,7 @@
                         <div class="field">
                             <label class="label">@Loc.T("leaves.days") *</label>
                             <InputNumber @bind-Value="leaveForm.Days" @bind-Value:after="SyncToDate" class="input mono" />
+                            <ValidationMessage For="() => leaveForm.Days" class="field__error" />
                         </div>
                         <div class="field field--grow field--wide">
                             <label class="label">@Loc.T("leaves.notes")</label>
@@ -155,8 +158,10 @@
                     <span class="modal__title">EDIT ATTENDANCE // @editFor.EmployeeName</span>
                     <button type="button" class="modal__close" @onclick="CloseEdit">x</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="editForm" OnValidSubmit="SaveEdit" class="form form--grid">
+                        <DataAnnotationsValidator />
                         <div class="field field--wide">
                             <label class="label">EMPLOYEE *</label>
                             <input type="text" value="@editFor.EmployeeName" class="input mono" disabled />
@@ -177,6 +182,7 @@
                         <div class="field field--grow field--wide">
                             <label class="label">NOTES</label>
                             <InputTextArea @bind-Value="editForm.Notes" class="input" rows="3" />
+                            <ValidationMessage For="() => editForm.Notes" class="field__error" />
                         </div>
                         <div class="form__actions field--wide">
                             <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>

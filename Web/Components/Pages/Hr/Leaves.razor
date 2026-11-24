@@ -76,6 +76,7 @@
                         <div class="field">
                             <label class="label">@Loc.T("leaves.days") *</label>
                             <InputNumber @bind-Value="editing.Days" @bind-Value:after="SyncToDate" class="input mono" />
+                            <ValidationMessage For="() => editing.Days" class="field__error" />
                         </div>
                             <div class="field">
                                 <label class="label">@Loc.T("leaves.ToDate") *</label>

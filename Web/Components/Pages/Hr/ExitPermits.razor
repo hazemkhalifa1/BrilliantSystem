@@ -74,6 +74,7 @@
                             <div class="field">
                                 <label class="label">@Loc.T("exitPermits.houers") *</label>
                                 <InputNumber @bind-Value="editing.Houers" class="input mono" />
+                                <ValidationMessage For="() => editing.Houers" class="field__error" />
                             </div>
                             <div class="field field--grow field--wide">
                                 <label class="label">@Loc.T("exitPermits.notes")</label>

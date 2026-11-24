@@ -45,9 +45,9 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("warehouses.editTitle") : @Loc.T("warehouses.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                            <StatusBar @ref="status" />
                         <DataAnnotationsValidator />
                         <div class="field">
                             <label class="label">@Loc.T("warehouses.name") *</label>

@@ -25,6 +25,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
 
     public DbSet<Shift> Shifts => Set<Shift>();
 
+    public DbSet<SalesData> SalesDatas => Set<SalesData>();
+
     public DbSet<Sequence> Sequences => Set<Sequence>();
 
     public DbSet<DailyAttendanceLog> DailyAttendanceLogs => Set<DailyAttendanceLog>();
@@ -58,14 +60,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         builder.Entity<IdentityUserToken<Guid>>(e => e.ToTable("UserTokens"));
 
         // Add Configurations
-builder.Entity<OrderItem>().Property(e => e.Quantity).HasPrecision(18, 4);
+        builder.Entity<OrderItem>().Property(e => e.Quantity).HasPrecision(18, 4);
         builder.Entity<ProductWarehouse>().Property(e => e.Stock).HasPrecision(18, 4);
         builder.Entity<Supplier>().Property(e => e.Amount).HasPrecision(18, 4);
         builder.Entity<InventoryTransactions>().Property(e => e.Quantity).HasPrecision(18, 4);
         builder.Entity<MonetaryCategory>().Property(e => e.Category).HasPrecision(18, 4);
-builder.Entity<JournalEntry>()
-            .Property(j => j.EntryNumber)
-            .ValueGeneratedOnAdd();
+        builder.Entity<JournalEntry>()
+                    .Property(j => j.EntryNumber)
+                    .ValueGeneratedOnAdd();
 
         builder.Entity<Sequence>(e =>
         {

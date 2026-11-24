@@ -36,6 +36,7 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("stock.editTitle") : @Loc.T("stock.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     @if (isEdit)
                     {
@@ -68,6 +69,7 @@
                         <div class="field">
                             <label class="label">@Loc.T("stock.quantity") *</label>
                             <InputNumber @bind-Value="editing.Stock" class="input mono" />
+                            <ValidationMessage For="() => editing.Stock" class="field__error" />
                         </div>
                         <div class="form__actions field--wide">
                             <button type="submit" class="btn btn--primary">@Loc.T("stock.save")</button>
@@ -235,6 +237,7 @@
     private sealed class StockForm
     {
         public Guid Id { get; set; }
+        [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "999999999999", ErrorMessage = "Quantity cannot be negative.")]
         public decimal Stock { get; set; }
     }
 

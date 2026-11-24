@@ -16,6 +16,7 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("bankAccounts.editTitle") : @Loc.T("bankAccounts.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
@@ -349,12 +350,12 @@
     {
         if (editing is null) return;
         formError = null;
-        if (editing.BankId == Guid.Empty)
+        if (editing.BankId is not Guid bankId)
         {
             status.Error(Loc.T("bankAccounts.selectBankReq"));
             return;
         }
-        var req = new BankAccountSaveRequest { Name = editing.Name, Balance = editing.Balance, BankId = editing.BankId };
+        var req = new BankAccountSaveRequest { Name = editing.Name, Balance = editing.Balance, BankId = bankId };
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
@@ -390,7 +391,8 @@
         public string Name { get; set; } = string.Empty;
         [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "9999999999", ErrorMessage = "Balance must be zero or positive.")]
         public decimal Balance { get; set; }
-        public Guid BankId { get; set; }
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Bank is required.")]
+        public Guid? BankId { get; set; }
     }
 }
 

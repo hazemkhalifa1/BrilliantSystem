@@ -1,5 +1,6 @@
 @implements IDisposable
 @inject NavigationManager Navigation
+@inject StatusBarState State
 
 <div class="@(Visible ? "statusbar" : "statusbar statusbar--hidden") @Kind">
     <div class="statusbar__tag">SYS</div>
@@ -14,46 +15,55 @@
     public string Kind { get; private set; } = "ok";
     public string Message { get; private set; } = string.Empty;
 
-    public void Success(string message)
+    public void Success(string message) => State.Show("ok", message);
+
+    public void Error(string message) => State.Show("err", message);
+
+    public void Info(string message) => State.Show("info", message);
+
+    public void Hide() => State.Hide();
+
+    protected override void OnInitialized()
     {
-        Kind = "ok";
-        Message = message;
-        Visible = true;
-        StateHasChanged();
+        Navigation.LocationChanged += OnLocationChanged;
+        State.ShowRequested += OnShow;
+        State.HideRequested += OnHide;
     }
 
-    public void Error(string message)
+    private void OnShow(string kind, string message)
     {
-        Kind = "err";
+        Kind = kind;
         Message = message;
         Visible = true;
-        StateHasChanged();
+        SafeRefresh();
     }
 
-    public void Info(string message)
-    {
-        Kind = "info";
-        Message = message;
-        Visible = true;
-        StateHasChanged();
-    }
-
-    public void Hide()
+    private void OnHide()
     {
         Visible = false;
-        StateHasChanged();
+        SafeRefresh();
     }
-
-    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         if (Visible)
         {
             Visible = false;
-            InvokeAsync(StateHasChanged);
+            SafeRefresh();
         }
     }
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    private void SafeRefresh()
+    {
+        try { InvokeAsync(StateHasChanged); }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        State.ShowRequested -= OnShow;
+        State.HideRequested -= OnHide;
+    }
 }

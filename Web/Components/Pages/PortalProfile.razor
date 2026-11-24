@@ -234,6 +234,7 @@
                 <span class="modal__title">@Loc.T("portalProfile.requestLeaveTitle")</span>
                 <button type="button" class="modal__close mono" @onclick="CancelCreate" title="@Loc.T("common.close")">&times;</button>
             </div>
+            <StatusBar @ref="status" />
             <div class="modal__body">
                 <EditForm Model="createForm" OnValidSubmit="SubmitCreateLeave" class="form form--grid">
                     <DataAnnotationsValidator />
@@ -253,7 +254,7 @@
                     <div class="field">
                         <label class="label">@Loc.T("portalProfile.days")</label>
                         <InputNumber @bind-Value="createForm.Days" class="input mono" />
-                        <ValidationMessage For="() => createForm.Days" />
+                        <ValidationMessage For="() => createForm.Days" class="field__error" />
                     </div>
                     <div class="field field--wide">
                         <label class="label">@Loc.T("portalProfile.notes")</label>

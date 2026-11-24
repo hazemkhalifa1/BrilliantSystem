@@ -52,12 +52,12 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             get
             {
                 if (LastContractRenewDate is { } last)
-                    return last.AddYears(1);
+                    return last;
 
                 if (HiringDate == default)
                     return null;
 
-                return DateOnly.FromDateTime(HiringDate.AddYears(ServiceYears + 1));
+                return DateOnly.FromDateTime(HiringDate.AddYears(ServiceYears));
             }
         }
 

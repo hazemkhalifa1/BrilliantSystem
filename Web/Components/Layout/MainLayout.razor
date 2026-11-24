@@ -153,6 +153,14 @@
                     <NavLink class="nav__link" href="/finance/trial-balance" title="@Loc.T("nav.trial")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.trial")</NavLink>
                 }
             }
+            @if (HasAny("Sales"))
+            {
+                <div class="nav__section mono">/ @Loc.T("nav.sales")</div>
+                @if (Has("Sales.SalesData.View"))
+                {
+                    <NavLink class="nav__link" href="/sales/data" title="@Loc.T("nav.salesData")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.salesData")</NavLink>
+                }
+            }
             @if (HasAny("Administration"))
             {
                 <div class="nav__section mono">/ @Loc.T("nav.administration")</div>

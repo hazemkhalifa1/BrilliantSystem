@@ -40,227 +40,246 @@
     else
     {
 
-    @if (editing is not null)
-    {
-        <div class="modal-backdrop">
-            <div class="modal modal--wide" @onclick:stopPropagation="true">
-                <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</span>
-                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
-                </div>
-                <div class="modal__body">
-                    @if (!string.IsNullOrWhiteSpace(formError))
-                    {
-                        <div class="form__alert form__alert--error">
-                            <span class="form__alert-icon">!</span>
-                            <span class="form__alert-msg">@formError</span>
-                            <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
-                        </div>
-                    }
-                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                        <DataAnnotationsValidator />
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.fullName") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" />
-                            <ValidationMessage For="() => editing.Name" class="field__error" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.titleSpec")</label>
-                            <InputText @bind-Value="editing.TitleSpec" class="input" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.department") *</label>
-                            <InputSelect @bind-Value="deptIdString" class="input mono">
-                                <option value="">@Loc.T("employees.selectDepartment")</option>
-                                @foreach (var d in deptOptions)
-                                {
-                                    <option value="@d.Id.ToString()">@d.Name</option>
-                                }
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.personalPhone")</label>
-                            <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.companyPhone")</label>
-                            <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.email")</label>
-                            <InputText @bind-Value="editing.Email" class="input" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.employeeCode") *</label>
-                            <InputText @bind-Value="editing.EmployeeCode" class="input" />
-                            <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.hiringDate") *</label>
-                                <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" Format="dd-MM-yyyy"/>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.birthday")</label>
-                                <InputDate Type="InputDateType.Date" @bind-Value="editing.Birthday" class="input" Format="dd-MM-yyyy" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.hiringDocType") *</label>
-                            <InputSelect @bind-Value="docTypeIdString" class="input mono">
-                                <option value="">@Loc.T("employees.selectDocType")</option>
-                                @foreach (var t in docTypeOptions)
-                                {
-                                    <option value="@t.Id.ToString()">@t.Name</option>
-                                }
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.contract") *</label>
-                            <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
-                                <option value="0">@Loc.T("employees.fullTime")</option>
-                                <option value="1">@Loc.T("employees.remote")</option>
-                                <option value="2">@Loc.T("employees.partTime")</option>
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.status") *</label>
-                            <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
-                                <option value="0">@Loc.T("employees.active")</option>
-                                <option value="1">@Loc.T("employees.inactive")</option>
-                                <option value="2">@Loc.T("employees.terminated")</option>
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.shift") *</label>
-                            <InputSelect @bind-Value="shiftIdString" class="input mono">
-                                <option value="">@Loc.T("employees.selectShift")</option>
-                                @foreach (var s in shiftOptions)
-                                {
-                                    <option value="@s.Id.ToString()">@s.Name</option>
-                                }
-                            </InputSelect>
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("employees.level") *</label>
-                            <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
-                                <option value="0">@Loc.T("employees.junior")</option>
-                                <option value="1">@Loc.T("employees.mid")</option>
-                                <option value="2">@Loc.T("employees.senior")</option>
-                                <option value="3">@Loc.T("employees.interior")</option>
-                            </InputSelect>
-                        </div>
-
-                        <div class="checks field--wide">
-                            <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> @Loc.T("employees.disability")</label>
-                            <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> @Loc.T("employees.socialInsurance")</label>
-                            <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> @Loc.T("employees.medicalGov")</label>
-                            <label class="check"><InputCheckbox @bind-Value="editing.Have30" /> @Loc.T("employees.have30")</label>
-                        </div>
-
-                        @if ((isEdit && CanEditSalary) || (!isEdit && CanAddSalary))
+        @if (editing is not null)
+        {
+            <div class="modal-backdrop">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <StatusBar @ref="status" />
+                    <div class="modal__body">
+                        @if (!string.IsNullOrWhiteSpace(formError))
                         {
-                            <div class="field field--wide section-divider">
-                                <span class="mono editor__subtitle">@Loc.T("employees.financialData")</span>
-                            </div>
-                            <div class="field">
-                                <label class="label">@Loc.T("employees.salary")</label>
-                                <InputNumber @bind-Value="editing.Salary" class="input mono" />
+                            <div class="form__alert form__alert--error">
+                                <span class="form__alert-icon">!</span>
+                                <span class="form__alert-msg">@formError</span>
+                                <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
                             </div>
                         }
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.fullName") *</label>
+                                <InputText @bind-Value="editing.Name" class="input" />
+                                <ValidationMessage For="() => editing.Name" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.titleSpec")</label>
+                                <InputText @bind-Value="editing.TitleSpec" class="input" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.department") *</label>
+                                <InputSelect @bind-Value="deptIdString" class="input mono">
+                                    <option value="">@Loc.T("employees.selectDepartment")</option>
+                                    @foreach (var d in deptOptions)
+                                    {
+                                        <option value="@d.Id.ToString()">@d.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.personalPhone")</label>
+                                <InputText @bind-Value="editing.PersonalPhoneNumber" class="input" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.companyPhone")</label>
+                                <InputText @bind-Value="editing.CompanyPhoneNumber" class="input" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.email")</label>
+                                <InputText @bind-Value="editing.Email" class="input" />
+                                <ValidationMessage For="() => editing.Email" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.employeeCode") *</label>
+                                <InputText @bind-Value="editing.EmployeeCode" class="input" />
+                                <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.hiringDate") *</label>
+                                <InputDate Type="InputDateType.Date" @bind-Value="editing.HiringDate" class="input mono" Format="dd-MM-yyyy" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.birthday")</label>
+                                <InputDate Type="InputDateType.Date" @bind-Value="editing.Birthday" class="input" Format="dd-MM-yyyy" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.hiringDocType") *</label>
+                                <InputSelect @bind-Value="docTypeIdString" class="input mono">
+                                    <option value="">@Loc.T("employees.selectDocType")</option>
+                                    @foreach (var t in docTypeOptions)
+                                    {
+                                        <option value="@t.Id.ToString()">@t.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.contract") *</label>
+                                <InputSelect TValue="int" @bind-Value="editing.ContractType" class="input mono">
+                                    <option value="0">@Loc.T("employees.fullTime")</option>
+                                    <option value="1">@Loc.T("employees.remote")</option>
+                                    <option value="2">@Loc.T("employees.partTime")</option>
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.status") *</label>
+                                <InputSelect TValue="int" @bind-Value="editing.Status" class="input mono">
+                                    <option value="0">@Loc.T("employees.active")</option>
+                                    <option value="1">@Loc.T("employees.inactive")</option>
+                                    <option value="2">@Loc.T("employees.terminated")</option>
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.shift") *</label>
+                                <InputSelect @bind-Value="shiftIdString" class="input mono">
+                                    <option value="">@Loc.T("employees.selectShift")</option>
+                                    @foreach (var s in shiftOptions)
+                                    {
+                                        <option value="@s.Id.ToString()">@s.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("employees.level") *</label>
+                                <InputSelect TValue="int" @bind-Value="editing.Level" class="input mono">
+                                    <option value="0">@Loc.T("employees.junior")</option>
+                                    <option value="1">@Loc.T("employees.mid")</option>
+                                    <option value="2">@Loc.T("employees.senior")</option>
+                                    <option value="3">@Loc.T("employees.interior")</option>
+                                </InputSelect>
+                            </div>
 
-                        <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">@Loc.T("employees.save")</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
-                        </div>
-                    </EditForm>
-                </div>
-            </div>
-        </div>
-    }
+                            <div class="checks field--wide">
+                                <label class="check"><InputCheckbox @bind-Value="editing.IsDisability" /> @Loc.T("employees.disability")</label>
+                                <label class="check"><InputCheckbox @bind-Value="editing.SocialInsurance" /> @Loc.T("employees.socialInsurance")</label>
+                                <label class="check"><InputCheckbox @bind-Value="editing.MedicalGovInsurance" /> @Loc.T("employees.medicalGov")</label>
+                                <label class="check"><InputCheckbox @bind-Value="editing.Have30" /> @Loc.T("employees.have30")</label>
+                            </div>
 
-    <section class="panel">
-        <div class="panel__head">
-            <span class="mono">@Loc.T("employees.records", items.Count, page)</span>
-            <div class="toolbar">
-                <div class="field field--inline">
-                    <label class="label mono">@Loc.T("attendance.from")</label>
-                    <input type="date" class="input input--sm mono" value="@fromDateStr" @onchange="OnFromChange" />
-                </div>
-                <div class="field field--inline">
-                    <label class="label mono">@Loc.T("attendance.to")</label>
-                    <input type="date" class="input input--sm mono" value="@toDateStr" @onchange="OnToChange" />
-                </div>
-                @if (!string.IsNullOrWhiteSpace(fromDateStr) || !string.IsNullOrWhiteSpace(toDateStr) || !string.IsNullOrWhiteSpace(statusFilter))
-                {
-                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("attendance.clear")</button>
-                }
-                <div class="searchbox">
-                    <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
-                </div>
-                <div class="field field--inline">
-                    <label class="label mono">@Loc.T("employees.thStatus")</label>
-                    <select class="input input--sm mono" value="@statusFilter" @onchange="OnStatusChange">
-                        <option value="Active">@Loc.T("employees.active")</option>
-                        <option value="Inactive">@Loc.T("employees.inactive")</option>
-                        <option value="Terminated">@Loc.T("employees.terminated")</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        @if (loading)
-        {
-            <div class="empty mono">@Loc.T("employees.loading")</div>
-        }
-        else if (items.Count == 0)
-        {
-            <div class="empty mono">@Loc.T("employees.empty")</div>
-        }
-        else
-        {
-            <div class="table-wrap">
-            <table class="table table--center">
-                <thead>
-                    <tr>
-                        <th>@Loc.T("employees.thName")</th>
-                        <th class="col-extra">@Loc.T("employees.thTitle")</th>
-                        <th class="col-extra">@Loc.T("employees.thDept")</th>
-                        <th>@Loc.T("employees.thCode")</th>
-                        <th>@Loc.T("employees.thLevel")</th>
-                        <th>@Loc.T("employees.thAttendance")</th>
-                        <th>@Loc.T("employees.thLate")</th>
-                        <th>@Loc.T("employees.thStatus")</th>
-                        @if(CanViewSalary){<th>@Loc.T("employees.thSalary")</th>}
-                        @if(CanUpdate||CanDelete){<th>@Loc.T("employees.thActions")</th>}
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var e in items.OrderBy(e => e.Name))
-                    {
-                        <tr class="row--clickable" @onclick="() => NavTo(e)">
-                            <td><a href="#" class="link" @onclick="(() => { NavTo(e); })" @onclick:preventDefault="true">@e.Name</a></td>
-                            <td class="col-extra">@e.TitleSpec</td>
-                            <td class="col-extra">@e.DepartmentName</td>
-                            <td>@e.EmployeeCode</td>
-                            <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
-                            <td class="mono">@e.TotalAttendance</td>
-                            <td class="mono">@FormatLate(e.TotalLate)</td>
-                            <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
-                            @if(CanViewSalary){<td class=" mono">@e.Salary.ToString("N2")</td>}
-                            @if(CanUpdate||CanDelete){
-                            <td class="actions" @onclick:stopPropagation="true">
-                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">@Loc.T("common.edit")</button>}
-                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(e)">@Loc.T("common.delete")</button>}
-                            </td>
+                            @if ((isEdit && CanEditSalary) || (!isEdit && CanAddSalary))
+                            {
+                                <div class="field field--wide section-divider">
+                                    <span class="mono editor__subtitle">@Loc.T("employees.financialData")</span>
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("employees.salary")</label>
+                                    <InputNumber @bind-Value="editing.Salary" class="input mono" />
+                                </div>
                             }
-                        </tr>
-                    }
-                </tbody>
-            </table>
+
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("employees.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
             </div>
         }
 
-        <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
-    </section>
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("employees.records", items.Count, page)</span>
+                <div class="toolbar">
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("attendance.from")</label>
+                        <input type="date" class="input input--sm mono" value="@fromDateStr" @onchange="OnFromChange" />
+                    </div>
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("attendance.to")</label>
+                        <input type="date" class="input input--sm mono" value="@toDateStr" @onchange="OnToChange" />
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(fromDateStr) || !string.IsNullOrWhiteSpace(toDateStr) || !string.IsNullOrWhiteSpace(statusFilter))
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("attendance.clear")</button>
+                    }
+                    <div class="searchbox">
+                        <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
+                    </div>
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("employees.thStatus")</label>
+                        <select class="input input--sm mono" value="@statusFilter" @onchange="OnStatusChange">
+                            <option value="">@Loc.T("common.all")</option>
+                            <option value="Active">@Loc.T("employees.active")</option>
+                            <option value="Inactive">@Loc.T("employees.inactive")</option>
+                            <option value="Terminated">@Loc.T("employees.terminated")</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <div class="empty mono">@Loc.T("employees.loading")</div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("employees.empty")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("employees.thName")</th>
+                                <th class="col-extra">@Loc.T("employees.thTitle")</th>
+                                <th class="col-extra">@Loc.T("employees.thDept")</th>
+                                <th>@Loc.T("employees.thCode")</th>
+                                <th>@Loc.T("employees.thLevel")</th>
+                                <th>@Loc.T("employees.thAttendance")</th>
+                                <th>@Loc.T("employees.thLate")</th>
+                                <th>@Loc.T("employees.thStatus")</th>
+                                @if (CanViewSalary)
+                                {
+                                    <th>@Loc.T("employees.thSalary")</th>
+                                }
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th>@Loc.T("employees.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in items.OrderBy(e => e.Name))
+                            {
+                                <tr class="row--clickable" @onclick="() => NavTo(e)">
+                                    <td><a href="#" class="link" @onclick="(() => { NavTo(e); })" @onclick:preventDefault="true">@e.Name</a></td>
+                                    <td class="col-extra">@e.TitleSpec</td>
+                                    <td class="col-extra">@e.DepartmentName</td>
+                                    <td>@e.EmployeeCode</td>
+                                    <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
+                                    <td class="mono">@e.TotalAttendance</td>
+                                    <td class="mono">@FormatLate(e.TotalLate)</td>
+                                    <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
+                                    @if (CanViewSalary)
+                                    {
+                                        <td class=" mono">@e.Salary.ToString("N2")</td>
+                                    }
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td class="actions" @onclick:stopPropagation="true">
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(e)">@Loc.T("common.edit")</button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(e)">@Loc.T("common.delete")</button>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
+        </section>
     }
 </div>
 
@@ -334,7 +353,7 @@
     {
         fromDateStr = string.Empty;
         toDateStr = string.Empty;
-        statusFilter = "Active";
+        statusFilter = string.Empty;
         page = 1;
         _ = InvokeAsync(Load);
     }
@@ -558,7 +577,9 @@
         public Guid Id { get; set; }
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Employee code is required.")]
         public string EmployeeCode { get; set; } = string.Empty;
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
         public string Email { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;
         public string PersonalPhoneNumber { get; set; } = string.Empty;
@@ -577,7 +598,7 @@
         public decimal Imprest { get; set; }
     }
 
-private bool CanView => Easy("Hr.Employees.View");
+    private bool CanView => Easy("Hr.Employees.View");
     private bool CanCreate => Easy("Hr.Employees.Create");
     private bool CanUpdate => Easy("Hr.Employees.Update");
     private bool CanDelete => Easy("Hr.Employees.Delete");

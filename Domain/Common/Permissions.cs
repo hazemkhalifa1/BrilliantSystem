@@ -276,6 +276,17 @@ public static class Customers
     }
 
     // ------------------------------------------------------------------ //
+    //  Sales                                                               //
+    // ------------------------------------------------------------------ //
+    public static class SalesData
+    {
+        public const string View = "Sales.SalesData.View";
+        public const string Create = "Sales.SalesData.Create";
+        public const string Update = "Sales.SalesData.Update";
+        public const string Delete = "Sales.SalesData.Delete";
+    }
+
+    // ------------------------------------------------------------------ //
     //  Public website                                                      //
     // ------------------------------------------------------------------ //
     public static class Website
@@ -369,6 +380,9 @@ P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete)
             P(Roles.View), P(Roles.Create), P(Roles.Update), P(Roles.Delete),
             P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete),
             P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete)),
+
+        Group("Sales", "SALES",
+            P(SalesData.View), P(SalesData.Create), P(SalesData.Update), P(SalesData.Delete)),
 
         Group("Website", "WEBSITE",
             P(Website.Hiring.View), P(Website.Hiring.Create), P(Website.Hiring.Update), P(Website.Hiring.Delete)),

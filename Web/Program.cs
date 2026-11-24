@@ -46,6 +46,7 @@ builder.Services.AddRazorComponents()
 
 // ---- Session / Auth ----
 builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<StatusBarState>();
 builder.Services.AddScoped<EmployeesListState>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
@@ -118,6 +119,7 @@ builder.Services.AddScoped<EmployeeDocService>();
 builder.Services.AddScoped<ContractRenewService>();
 builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<ExitPermitService>();
+builder.Services.AddScoped<SalesDataService>();
 builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
         builder.Services.AddScoped<ManufacturingOrderService>();

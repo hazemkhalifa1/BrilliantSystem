@@ -35,6 +35,7 @@
                     <span class="modal__title">@(isEdit ? @Loc.T("departments.editTitle") : @Loc.T("departments.newTitle"))</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                         <DataAnnotationsValidator />

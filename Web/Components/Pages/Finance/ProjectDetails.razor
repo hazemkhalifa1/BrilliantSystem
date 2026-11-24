@@ -140,6 +140,7 @@
                 <span class="modal__title">@Loc.T("projects.editTitle")</span>
                 <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
             </div>
+            <StatusBar @ref="status" />
             <div class="modal__body">
                 @if (!string.IsNullOrWhiteSpace(formError))
                 {

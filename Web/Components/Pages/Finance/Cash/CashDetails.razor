@@ -233,6 +233,7 @@
                 <span class="modal__title">@Loc.T("cashDetails.addCashTransaction")</span>
                 <button type="button" class="modal__close" @onclick="CloseTransactionModal">×</button>
             </div>
+            <StatusBar @ref="status" />
             <div class="modal__body">
                 <EditForm Model="txForm" OnValidSubmit="SaveTransaction" class="form form--grid">
                     <DataAnnotationsValidator />

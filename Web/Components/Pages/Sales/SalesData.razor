@@ -1,0 +1,386 @@
+@page "/sales/data"
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject SalesDataService Api
+
+<PageTitle>@Loc.T("salesData.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("salesData.kicker")</div>
+            <h1 class="page__title">@Loc.T("salesData.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("salesData.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("common.noAccess")</div>
+    }
+    else
+    {
+        @if (editing is not null)
+        {
+            <div class="modal-backdrop" @onclick="CloseEditor">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? Loc.T("salesData.editTitle") : Loc.T("salesData.newTitle"))</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <StatusBar @ref="status" />
+                    <div class="modal__body">
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.factoryName") *</label>
+                                <InputText @bind-Value="editing.FactoryName" class="input" />
+                                <ValidationMessage For="() => editing.FactoryName" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.factoryType") *</label>
+                                <InputSelect @bind-Value="editing.FactoryType" class="input">
+                                    <option value="">@Loc.T("salesData.select")</option>
+                                    @foreach (var type in WithCurrent(FactoryTypes, editing.FactoryType))
+                                    {
+                                        <option value="@type">@type</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="() => editing.FactoryType" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.factoryStatus") *</label>
+                                <InputText @bind-Value="editing.FactoryStatus" class="input" />
+                                <ValidationMessage For="() => editing.FactoryStatus" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.location") *</label>
+                                <InputSelect @bind-Value="editing.Location" class="input">
+                                    <option value="">@Loc.T("salesData.select")</option>
+                                    @foreach (var location in WithCurrent(Locations, editing.Location))
+                                    {
+                                        <option value="@location">@location</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="() => editing.Location" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.adminName") *</label>
+                                <InputText @bind-Value="editing.AdminName" class="input" />
+                                <ValidationMessage For="() => editing.AdminName" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.adminPhone") *</label>
+                                <InputText @bind-Value="editing.AdminPhoneNum" class="input mono" />
+                                <ValidationMessage For="() => editing.AdminPhoneNum" class="field__error" />
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.adminJob") *</label>
+                                <InputText @bind-Value="editing.AdminJob" class="input" />
+                                <ValidationMessage For="() => editing.AdminJob" class="field__error" />
+                            </div>
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("salesData.question") *</label>
+                                <InputTextArea @bind-Value="editing.Question" class="input" rows="3" />
+                                <ValidationMessage For="() => editing.Question" class="field__error" />
+                            </div>
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("common.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <section class="panel">
+            <div class="panel__head panel__head--filters">
+                <span class="mono">@Loc.T("salesData.records", totalCount, page)</span>
+                <div class="toolbar">
+                    @if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("common.clear")</button>
+                    }
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("common.searchHint")</label>
+                        <input class="input input--sm mono" placeholder="@Loc.T("salesData.search")" value="@search" @oninput="OnSearchInput" />
+                    </div>
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <div class="empty mono">@Loc.T("salesData.loading")</div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("salesData.empty")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("salesData.thFactoryName")</th>
+                                <th class="col-extra">@Loc.T("salesData.thFactoryType")</th>
+                                <th class="col-extra">@Loc.T("salesData.thFactoryStatus")</th>
+                                <th>@Loc.T("salesData.thLocation")</th>
+                                <th>@Loc.T("salesData.thAdminName")</th>
+                                <th>@Loc.T("salesData.thAdminPhone")</th>
+                                <th class="col-extra">@Loc.T("salesData.thAdminJob")</th>
+                                <th>@Loc.T("salesData.thQuestion")</th>
+                                <th class="col-extra">@Loc.T("salesData.thCreatedBy")</th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th>@Loc.T("salesData.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in items)
+                            {
+                                <tr>
+                                    <td>@item.FactoryName</td>
+                                    <td class="col-extra">@item.FactoryType</td>
+                                    <td class="col-extra">@item.FactoryStatus</td>
+                                    <td>@item.Location</td>
+                                    <td>@item.AdminName</td>
+                                    <td class="mono">@item.AdminPhoneNum</td>
+                                    <td class="col-extra">@item.AdminJob</td>
+                                    <td style="max-width:280px;">@item.Question</td>
+                                    <td class="mono col-extra">@item.CreatedBy</td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td class="actions">
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(item)">@Loc.T("common.edit")</button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(item)">@Loc.T("common.delete")</button>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" TotalCount="totalCount" TotalPages="totalPages"
+                   OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
+        </section>
+    }
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private static readonly string[] Locations =
+    {
+        "بدر",
+        "العاشر",
+        "الإسماعيلية",
+        "اكتوبر"
+    };
+
+    private static readonly string[] FactoryTypes =
+    {
+        "مصنع عزل ونسيج",
+        "مصنع بلاستيك",
+        "مصنع احذية",
+        "مصنع كيماويات",
+        "مصنع ادوية",
+        "مصنع حديد",
+        "مصنع اسمنت",
+        "مصنع اغذية",
+        "مصنع اجهزة كهربائية",
+        "مصنع مراتب",
+        "مصنع تعبئة وتغليف",
+        "مصنع زجاج",
+        "مصنع اثاث",
+        "مصنع upvc"
+    };
+
+    // Keeps a value that already exists in the database selectable even if it
+    // was saved before this list was fixed.
+    private static IEnumerable<string> WithCurrent(string[] options, string? current)
+        => string.IsNullOrEmpty(current) || options.Contains(current)
+            ? options
+            : options.Append(current);
+
+    private List<SalesDataDto> items = new();
+
+    private bool loading = true;
+    private string search = string.Empty;
+    private int page = 1;
+    private int pageSize = 20;
+    private int totalCount;
+    private int totalPages;
+    private bool hasNext;
+
+    private SalesDataForm? editing;
+    private bool isEdit;
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            var paged = await Api.GetAllAsync(search, page, pageSize);
+            items = paged?.Items ?? new();
+            totalCount = paged?.TotalCount ?? 0;
+            totalPages = paged?.TotalPages ?? 0;
+            hasNext = paged?.HasNext ?? false;
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private void OpenCreate()
+    {
+        if (!CanCreate) return;
+        isEdit = false;
+        editing = new SalesDataForm();
+    }
+
+    private void OpenEdit(SalesDataDto item)
+    {
+        if (!CanUpdate) return;
+        isEdit = true;
+        editing = new SalesDataForm
+        {
+            Id = item.Id,
+            Location = item.Location,
+            FactoryType = item.FactoryType,
+            FactoryName = item.FactoryName,
+            FactoryStatus = item.FactoryStatus,
+            AdminName = item.AdminName,
+            AdminPhoneNum = item.AdminPhoneNum,
+            AdminJob = item.AdminJob,
+            Question = item.Question
+        };
+    }
+
+    private void CloseEditor() => editing = null;
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        try
+        {
+            var req = new SalesDataSaveRequest
+            {
+                Location = editing.Location,
+                FactoryType = editing.FactoryType,
+                FactoryName = editing.FactoryName,
+                FactoryStatus = editing.FactoryStatus,
+                AdminName = editing.AdminName,
+                AdminPhoneNum = editing.AdminPhoneNum,
+                AdminJob = editing.AdminJob,
+                Question = editing.Question
+            };
+
+            if (isEdit) await Api.UpdateAsync(editing.Id, req);
+            else await Api.CreateAsync(req);
+
+            status.Success(isEdit ? Loc.T("salesData.updated") : Loc.T("salesData.created"));
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private Task AskDelete(SalesDataDto item)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(
+            Loc.T("salesData.deleteTitle"),
+            string.Format(Loc.T("salesData.deleteConfirm"), item.FactoryName),
+            async () =>
+            {
+                try
+                {
+                    await Api.DeleteAsync(item.Id);
+                    status.Success(Loc.T("salesData.deleted"));
+                    await Load();
+                }
+                catch (ApiException ex) { status.Error(ex.Message); }
+            }));
+    }
+
+    private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeChanged(int size) { pageSize = size; page = 1; await Load(); }
+
+    private Timer? debounce;
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new Timer(async _ => { page = 1; await InvokeAsync(Load); }, null, 400, Timeout.Infinite);
+    }
+
+    private async Task ClearFilters()
+    {
+        search = string.Empty;
+        page = 1;
+        await Load();
+    }
+
+    private sealed class SalesDataForm
+    {
+        public Guid Id { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Factory name is required.")]
+        public string FactoryName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Factory type is required.")]
+        public string FactoryType { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Factory status is required.")]
+        public string FactoryStatus { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Location is required.")]
+        public string Location { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Admin name is required.")]
+        public string AdminName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Admin phone is required.")]
+        public string AdminPhoneNum { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Admin job is required.")]
+        public string AdminJob { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Question is required.")]
+        public string Question { get; set; } = string.Empty;
+    }
+
+    private bool CanView => Easy("Sales.SalesData.View");
+    private bool CanCreate => Easy("Sales.SalesData.Create");
+    private bool CanUpdate => Easy("Sales.SalesData.Update");
+    private bool CanDelete => Easy("Sales.SalesData.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", p) == true;
+}

@@ -40,6 +40,7 @@
                     <span class="modal__title">@Loc.T("chart.newSub")</span>
                     <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
@@ -76,6 +77,7 @@
                 <div class="modal__head">
                     <span>@Loc.T("chart.rename")</span>
                 </div>
+                <StatusBar @ref="status" />
                 <div class="modal__body">
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
