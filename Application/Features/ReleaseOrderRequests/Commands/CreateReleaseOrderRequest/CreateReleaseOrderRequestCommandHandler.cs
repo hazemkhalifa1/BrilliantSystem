@@ -3,7 +3,6 @@ using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.CreateReleaseOrderRequest
@@ -27,17 +26,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
-                var workflow = await _unitOfWork.Repository<Workflow>()
-                    .Query(w => w.RequestType == RequestType.ReleaseOrderRequest)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (workflow is null)
-                {
-                    _logger.LogError("No workflow configured for Release Order Requests.");
-                    throw new KeyNotFoundException("No workflow configured for Release Order Requests.");
-                }
-
-                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, workflow.Id, RequestType.ReleaseOrderRequest, request.Description, cancellationToken);
+                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, RequestType.ReleaseOrderRequest, request.Description, cancellationToken);
 
                 var releaseOrder = new ReleaseOrder
                 {

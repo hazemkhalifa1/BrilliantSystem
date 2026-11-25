@@ -15,6 +15,7 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Dtos
         public string AdminPhoneNum { get; set; } = string.Empty;
         public string AdminJob { get; set; } = string.Empty;
         public string Question { get; set; } = string.Empty;
+        public Guid? RequestId { get; set; }
 
         public static Expression<Func<SalesData, SalesDataDto>> ToDto =>
              s => new SalesDataDto
@@ -28,7 +29,8 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Dtos
                  AdminName = s.AdminName,
                  AdminPhoneNum = s.AdminPhoneNum,
                  AdminJob = s.AdminJob,
-                 Question = s.Question
+                 Question = s.Question,
+                 RequestId = s.RequestId
              };
     }
 }

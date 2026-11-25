@@ -8,6 +8,7 @@
         PurchaseRequest,
         ManufacturingRequest,
         AddOrderRequest,
-        ReleaseOrderRequest
+        ReleaseOrderRequest,
+        BOQRequest
     }
 }

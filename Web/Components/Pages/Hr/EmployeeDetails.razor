@@ -5,6 +5,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject EmployeeService Api
 @inject LeaveService Leaves
+@inject ExitPermitService Permits
 @inject HiringDocTypeService DocTypes
 @inject EmployeeDocService EmpDocs
 @inject ContractRenewService Renews
@@ -666,6 +667,49 @@
             }
         </section>
 
+        @if (CanViewPermits)
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">// @Loc.T("employeeDetails.exitPermits", permits.Count)</span></div>
+                @if (permitLoading)
+                {
+                    <div class="empty mono">@Loc.T("exitPermits.loading")</div>
+                }
+                else if (permits.Count == 0)
+                {
+                    <div class="empty mono">@Loc.T("employeeDetails.noExitPermits")</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th>@Loc.T("exitPermits.thDate")</th>
+                                    <th>@Loc.T("exitPermits.thType")</th>
+                                    <th>@Loc.T("exitPermits.thHouers")</th>
+                                    <th>@Loc.T("exitPermits.thNotes")</th>
+                                    <th>@Loc.T("exitPermits.thStatus")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var p in permits)
+                                {
+                                    <tr class="@(p.Stutas == 2 ? "row--over-limit" : null)">
+                                        <td class="mono">@p.ExitPermitDate.ToString("yyyy-MM-dd")</td>
+                                        <td><span class="badge badge--black mono">@(p.Type == 0 ? "IN" : "OUT")</span></td>
+                                        <td class="mono @(p.Stutas == 2 ? "text--over-limit" : null)">@p.Houers</td>
+                                        <td>@p.Notes</td>
+                                        <td><span class="badge badge--@(p.Stutas == 1 ? "green" : "red") mono">@(p.Stutas == 1 ? "IN_Limit" : "OUT_Limit")</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+
         <section class="panel">
             <div class="panel__head panel__head--filters">
                 <span class="mono">// @Loc.T("employeeDetails.dailyLog", dailyTotal)</span>
@@ -907,6 +951,8 @@
 
     private EmployeeDto? employee;
     private List<LeaveRecordDto> leaves = new();
+    private List<ExitPermitDto> permits = new();
+    private bool permitLoading;
     private bool loading = true;
     private int MonthOfService => employee is null ? 0 : Math.Max(0, (int)((DateTime.UtcNow - employee.HiringDate).TotalDays / 30));
     private int YearsOfService => employee is null ? 0 : Math.Max(0, MonthOfService / 12);
@@ -1081,6 +1127,7 @@
 
         if (employee is not null) await LoadDocsAsync();
         if (employee is not null) await LoadRenewalsAsync();
+        if (employee is not null) await LoadPermitsAsync();
 
         loading = false;
         StateHasChanged();
@@ -1129,6 +1176,20 @@
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { renewLoading = false; StateHasChanged(); }
+    }
+
+    // ==================== Exit permits ====================
+
+    private async Task LoadPermitsAsync()
+    {
+        if (employee is null || !CanViewPermits) return;
+        permitLoading = true;
+        try
+        {
+            permits = (await Permits.GetAllAsync(employeeId: employee.Id, pageSize: 500))?.Items.ToList() ?? new();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { permitLoading = false; StateHasChanged(); }
     }
 
     private void OpenRenewEditor()
@@ -1507,6 +1568,7 @@
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private bool CanView => Easy("Hr.Employees.View");
+    private bool CanViewPermits => AdminOr("Hr.ExitPermits.View");
     private bool CanUpdate => Easy("Hr.Employees.Update");
     private bool CanCreate => AdminOr("Hr.Employees.Create");
     private bool CanDelete => AdminOr("Hr.Employees.Delete");

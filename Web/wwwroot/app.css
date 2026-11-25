@@ -1019,6 +1019,7 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 .btn--sm { padding: 5px 10px; font-size: 11px; box-shadow: 3px 3px 0 var(--primary); }
 .btn--lg { padding: 14px 28px; font-size: 15px; }
 .btn--full { width: 100%; }
+.btn__check { color: #2e7d32; font-weight: 900; margin-inline-end: 4px; }
 
 /* ============ BADGES ============ */
 

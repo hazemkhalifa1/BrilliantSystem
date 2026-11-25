@@ -81,14 +81,6 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
 
                 addOrder.OrderItems = new List<AddOrderItem> { orderItem };
 
-                var workflow = await _unitOfWork.Repository<Workflow>().Query(w => w.RequestType == RequestType.AddOrderRequest).FirstOrDefaultAsync(cancellationToken);
-
-                if (workflow is null)
-                {
-                    _logger.LogError($"There is no Workflow with Request Type {RequestType.AddOrderRequest.ToString()}");
-                    throw new KeyNotFoundException($"There is no Workflow with Request Type {RequestType.AddOrderRequest.ToString()}");
-                }
-
                 var employeeId = await _unitOfWork.Repository<Employee>()
                     .Query(e => e.ApplicationUserId == request.UserId)
                     .Select(e => e.Id)
@@ -101,7 +93,6 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrders.Commands.Fini
                 }
 
                 var addOrderRequestId = await _requestService.AddRequestAsync(employeeId,
-                                                                              workflow.Id,
                                                                               RequestType.AddOrderRequest,
                                                                               $"Manufacturing Order With Number {manufacturingOrder.ManufacturingOrderNum} Request To Add Count : {manufacturingOrder.Quantity} Of {FinalProduct.Name} ",
                                                                               cancellationToken);

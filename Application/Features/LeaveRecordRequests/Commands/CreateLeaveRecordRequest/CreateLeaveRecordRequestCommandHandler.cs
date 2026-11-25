@@ -3,7 +3,6 @@ using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.LeaveRecordRequests.Commands.CreateLeaveRecordRequest
@@ -28,12 +27,6 @@ namespace BrilliantSystem.Application.Features.LeaveRecordRequests.Commands.Crea
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
-                var workflow = await _unitOfWork.Repository<Workflow>()
-                    .Query(w => w.RequestType == RequestType.LeaveRequest)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                var workflowId = workflow?.Id ?? DefaultLeaveRequestWorkflowId;
-
                 var employee = await _unitOfWork.Repository<Employee>()
                     .GetByIdAsync(request.EmployeeId, cancellationToken);
 
@@ -44,7 +37,6 @@ namespace BrilliantSystem.Application.Features.LeaveRecordRequests.Commands.Crea
                 }
 
                 var requestId = await _requestService.AddRequestAsync(request.EmployeeId,
-                                                                      workflowId,
                                                                       RequestType.LeaveRequest,
                                                                       $"Employee {employee.Name} Request to leave in {request.LeaveDate} for {request.Days} days becouse {request.Reason}",
                                                                       cancellationToken);

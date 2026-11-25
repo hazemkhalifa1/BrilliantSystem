@@ -286,6 +286,11 @@ public static class Customers
         public const string Delete = "Sales.SalesData.Delete";
     }
 
+    public static class BOQRequests
+    {
+        public const string Create = "Sales.BOQRequests.Create";
+    }
+
     // ------------------------------------------------------------------ //
     //  Public website                                                      //
     // ------------------------------------------------------------------ //
@@ -382,7 +387,8 @@ P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete)
             P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete)),
 
         Group("Sales", "SALES",
-            P(SalesData.View), P(SalesData.Create), P(SalesData.Update), P(SalesData.Delete)),
+            P(SalesData.View), P(SalesData.Create), P(SalesData.Update), P(SalesData.Delete),
+            P(BOQRequests.Create)),
 
         Group("Website", "WEBSITE",
             P(Website.Hiring.View), P(Website.Hiring.Create), P(Website.Hiring.Update), P(Website.Hiring.Delete)),

@@ -27,16 +27,6 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
-                var workflow = await _unitOfWork.Repository<Workflow>()
-                    .Query(w => w.RequestType == RequestType.ManufacturingRequest)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (workflow is null)
-                {
-                    _logger.LogError("No workflow configured for Manufacturing Requests.");
-                    throw new KeyNotFoundException("No workflow configured for Manufacturing Requests.");
-                }
-
                 var bomList = await _unitOfWork.Repository<BOMList>().Query(r => r.Id == request.BOMListId).Include(r => r.FinalProduct).FirstOrDefaultAsync(cancellationToken);
 
                 if (bomList is null)
@@ -47,7 +37,6 @@ namespace BrilliantSystem.Application.Features.ManufacturingOrderRequests.Comman
 
 
                 var requestId = await _requestService.AddRequestAsync(request.EmployeeId,
-                                                                      workflow.Id,
                                                                       RequestType.ManufacturingRequest,
                                                                       $"Request to create manufacturing order for {request.Quantity} units of BOM {bomList.FinalProduct.Name} with notes: {request.Notes}",
                                                                       cancellationToken);

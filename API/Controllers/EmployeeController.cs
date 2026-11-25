@@ -169,7 +169,7 @@ namespace BrilliantSystem.Api.Controllers
             while (page <= 200)
             {
                 var batch = await Mediator.Send(
-                    new GetAllEmployeesQuery { Search = search, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
+                    new GetAllEmployeesQuery { Search = search, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500, Status = EmployeeStatus.Active },
                     cancellationToken);
                 employees.AddRange(batch.Items);
                 if (batch.Items.Count < 500) break;

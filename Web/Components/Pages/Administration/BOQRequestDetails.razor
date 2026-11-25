@@ -1,0 +1,303 @@
+@page "/administration/boqrequest/{Id:guid}"
+@attribute [Authorize]
+@inject BOQRequestService BoqApi
+@inject RequestService Api
+@inject CustomAuthStateProvider AuthState
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+
+<PageTitle>@displayTitle // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("boqRequest.kicker")</div>
+            <h1 class="page__title">@displayTitle</h1>
+        </div>
+        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("boqRequest.back")</button>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("boqRequest.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("boqRequest.noAccess")</div>
+    }
+    else if (details is null || details.SalesData is null)
+    {
+        <div class="empty mono">@Loc.T("boqRequest.notFound")</div>
+    }
+    else
+    {
+        var request = details.Request;
+        var sales = details.SalesData;
+        var stepList = Steps;
+
+        <section class="spec-grid">
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("salesData.factoryName")</span>
+                <span class="spec-box__value">@sales.FactoryName</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("salesData.factoryType")</span>
+                <span class="spec-box__value">@sales.FactoryType</span>
+            </div>
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("requestDetails.status")</span>
+                <span class="spec-box__value"><RequestStatusBadge Status="@StatusValue" /></span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("requestDetails.requester")</span>
+                <span class="spec-box__value">@request.RequestedByName</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("requestDetails.submitted")</span>
+                <span class="spec-box__value mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm")</span>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(request.Description))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("requestDetails.description")</span></div>
+                <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
+            </section>
+        }
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("boqRequest.salesData")</span>
+                <span class="mono muted">@Loc.T("boqRequest.salesDataHint")</span>
+            </div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr><td class="mono muted">@Loc.T("salesData.factoryName")</td><td>@sales.FactoryName</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.factoryType")</td><td>@sales.FactoryType</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.factoryStatus")</td><td>@sales.FactoryStatus</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.location")</td><td>@sales.Location</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.adminName")</td><td>@sales.AdminName</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.adminPhone")</td><td class="mono">@sales.AdminPhoneNum</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.adminJob")</td><td>@sales.AdminJob</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.question")</td><td>@(string.IsNullOrWhiteSpace(sales.Question) ? "-" : sales.Question)</td></tr>
+                    <tr><td class="mono muted">@Loc.T("salesData.thCreatedBy")</td><td>@sales.CreatedBy</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("boqRequest.approval")</span>
+                <span class="mono muted">@Loc.T("boqRequest.workflow", WorkflowName)</span>
+            </div>
+
+            @if (Instance is null)
+            {
+                <div class="empty mono">@Loc.T("requestDetails.noWorkflowInstance")</div>
+            }
+            else if (stepList.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("requestDetails.noSteps")</div>
+            }
+            else
+            {
+                <div class="route">
+                    @foreach (var step in stepList)
+                    {
+                        <div class="route-step route-step--tl">
+                            <div class="route-step__rail">
+                                <span class="route-step__num mono">@step.Order.ToString("D2")</span>
+                            </div>
+                            <div class="route-step__body">
+                                <div class="route-step__meta">
+                                    <span class="route-step__who">@step.AssignedUserName</span>
+                                    <span class="mono muted">@TargetLabel(step.TargetType)</span>
+                                </div>
+                                <div class="route-step__acted">
+                                    @if (step.Status == 2 || step.Status == 3)
+                                    {
+                                        if (step.TargetType != 0)
+                                        {
+                                            <span class="mono acted-label">@(step.Status == 2 ? Loc.T("boqRequest.approvedBy") : Loc.T("boqRequest.rejectedBy"))</span>
+                                            <span class="route-step__who">@step.ActionedUserName</span>
+                                        }
+                                        <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("boqRequest.noComment") : step.Comment)</span>
+                                    }
+                                    @if (step.ActionedAt is not null)
+                                    {
+                                        <span class="mono acted-at">@step.ActionedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="route-step__status">
+                                <span class="badge badge--@StepCss(step.Status) mono">@StepLabel(step.Status)</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("requestDetails.decision")</span></div>
+            <div class="decision">
+                @if (IsPending)
+                {
+                    <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("boqRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                        @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.reject"))
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                        @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.accept"))
+                    </button>
+                }
+                else
+                {
+                    <span class="mono muted">@Loc.T("requestDetails.already", StatusLabel(StatusValue))</span>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public StatusBar status = default!;
+
+    [Parameter] public Guid Id { get; set; }
+
+    private BOQRequestDetailsDto? details;
+    private bool loading = true;
+    private bool acting;
+    private string comment = string.Empty;
+
+    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
+
+    private RequestDto? Request => details?.Request;
+
+    private WorkflowInstanceDto? Instance => Request?.WorkflowInstance;
+
+    private int StatusValue => Request?.Status ?? 0;
+
+    private bool IsPending => StatusValue == 0;
+
+    private string WorkflowName => Instance?.WorkflowName ?? "-";
+
+    private List<WorkflowInstanceStepDto> Steps
+        => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
+
+    private string displayTitle
+    {
+        get
+        {
+            var factory = details?.SalesData?.FactoryName;
+            if (!string.IsNullOrWhiteSpace(factory))
+                return factory.ToUpperInvariant();
+            return Loc.T("boqRequest.defaultTitle");
+        }
+    }
+
+    private string StatusLabel(int value) => value switch
+    {
+        0 => Loc.T("requestDetails.inProgress"),
+        1 => Loc.T("requestDetails.approved"),
+        2 => Loc.T("requestDetails.rejected"),
+        3 => Loc.T("requestDetails.cancelled"),
+        _ => value.ToString()
+    };
+
+    private string StepLabel(int value) => value switch
+    {
+        0 => Loc.T("requestDetails.stepWaiting"),
+        1 => Loc.T("requestDetails.inProgress"),
+        2 => Loc.T("requestDetails.approved"),
+        3 => Loc.T("requestDetails.rejected"),
+        4 => Loc.T("requestDetails.cancelled"),
+        _ => value.ToString()
+    };
+
+    private static string StepCss(int value) => value switch
+    {
+        0 => "black",
+        1 => "amber",
+        2 => "blue",
+        3 => "red",
+        4 => "black",
+        _ => "black"
+    };
+
+    private string TargetLabel(int value) => value switch
+    {
+        0 => Loc.T("requestDetails.targetUser"),
+        1 => Loc.T("requestDetails.targetDepartment"),
+        2 => Loc.T("requestDetails.targetRole"),
+        _ => value.ToString()
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try
+        {
+            details = await BoqApi.GetByIdAsync(Id);
+        }
+        catch (ApiException ex)
+        {
+            details = null;
+            status.Error(Loc.T("boqRequest.loadFailed", ex.Message));
+        }
+        finally
+        {
+            loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnAccept()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.AcceptAsync(Id, comment);
+            if (ok)
+            {
+                status.Success(Loc.T("boqRequest.acceptedSuccess"));
+                await Load();
+            }
+            else status.Error(Loc.T("boqRequest.acceptFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private async Task OnReject()
+    {
+        if (acting) return;
+        acting = true;
+        try
+        {
+            var ok = await Api.RejectAsync(Id);
+            if (ok)
+            {
+                status.Success(Loc.T("boqRequest.rejectedSuccess"));
+                await Load();
+            }
+            else status.Error(Loc.T("boqRequest.rejectFailed"));
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { acting = false; StateHasChanged(); }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/administration/requests");
+}

@@ -12,4 +12,5 @@ public class SalesDataDto
     public string AdminPhoneNum { get; set; } = string.Empty;
     public string AdminJob { get; set; } = string.Empty;
     public string Question { get; set; } = string.Empty;
+    public Guid? RequestId { get; set; }
 }

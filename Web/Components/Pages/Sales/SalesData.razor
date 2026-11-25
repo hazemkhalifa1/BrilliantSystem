@@ -3,6 +3,8 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject SalesDataService Api
+@inject BOQRequestService BoqApi
+@inject NavigationManager Nav
 
 <PageTitle>@Loc.T("salesData.title") // Brilliant System</PageTitle>
 
@@ -100,6 +102,39 @@
             </div>
         }
 
+        @if (boqItem is not null && boqForm is not null)
+        {
+            <div class="modal-backdrop" @onclick="CloseBoq">
+                <div class="modal" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@Loc.T("salesData.boqTitle")</span>
+                        <button type="button" class="modal__close" @onclick="CloseBoq">A-</button>
+                    </div>
+                    <StatusBar @ref="status" />
+                    <div class="modal__body">
+                        <EditForm Model="boqForm" OnValidSubmit="SubmitBoq" class="form">
+                            <DataAnnotationsValidator />
+                            <div class="field">
+                                <label class="label mono">@Loc.T("salesData.boqFactory")</label>
+                                <div class="mono">@boqItem.FactoryName</div>
+                            </div>
+                            <div class="field">
+                                <label class="label">@Loc.T("salesData.boqDescription")</label>
+                                <InputTextArea @bind-Value="boqForm.Description" class="input" rows="4" placeholder="@Loc.T("salesData.boqDescriptionHint")" />
+                                <ValidationMessage For="() => boqForm.Description" class="field__error" />
+                            </div>
+                            <div class="form__actions">
+                                <button type="submit" class="btn btn--primary" disabled="@boqSaving">
+                                    @(boqSaving ? Loc.T("salesData.boqSending") : Loc.T("salesData.boqSubmit"))
+                                </button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseBoq">@Loc.T("common.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
+        }
+
         <section class="panel">
             <div class="panel__head panel__head--filters">
                 <span class="mono">@Loc.T("salesData.records", totalCount, page)</span>
@@ -138,7 +173,7 @@
                                 <th class="col-extra">@Loc.T("salesData.thAdminJob")</th>
                                 <th>@Loc.T("salesData.thQuestion")</th>
                                 <th class="col-extra">@Loc.T("salesData.thCreatedBy")</th>
-                                @if (CanUpdate || CanDelete)
+                                @if (CanUpdate || CanDelete || CanRequestBoq)
                                 {
                                     <th>@Loc.T("salesData.thActions")</th>
                                 }
@@ -157,12 +192,25 @@
                                     <td class="col-extra">@item.AdminJob</td>
                                     <td style="max-width:280px;">@item.Question</td>
                                     <td class="mono col-extra">@item.CreatedBy</td>
-                                    @if (CanUpdate || CanDelete)
+                                    @if (CanUpdate || CanDelete || CanRequestBoq)
                                     {
                                         <td class="actions">
                                             @if (CanUpdate)
                                             {
                                                 <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(item)">@Loc.T("common.edit")</button>
+                                            }
+                                            @if (CanRequestBoq)
+                                            {
+                                                @if (item.RequestId is null)
+                                                {
+                                                    <button type="button" class="btn btn--blue btn--sm" @onclick="() => OpenBoq(item)">@Loc.T("salesData.requestBoq")</button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn--ghost btn--sm" title="@Loc.T("salesData.boqRequested")" @onclick="() => ViewBoq(item)">
+                                                        <span class="btn__check" aria-hidden="true">✓</span>@Loc.T("salesData.viewBoq")
+                                                    </button>
+                                                }
                                             }
                                             @if (CanDelete)
                                             {
@@ -235,6 +283,10 @@
     private SalesDataForm? editing;
     private bool isEdit;
 
+    private SalesDataDto? boqItem;
+    private BoqForm? boqForm;
+    private bool boqSaving;
+
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -284,6 +336,42 @@
     }
 
     private void CloseEditor() => editing = null;
+
+    private void OpenBoq(SalesDataDto item)
+    {
+        if (!CanRequestBoq || item.RequestId is not null) return;
+        boqItem = item;
+        boqForm = new BoqForm();
+    }
+
+    private void ViewBoq(SalesDataDto item)
+    {
+        if (item.RequestId is null) return;
+        Nav.NavigateTo($"/administration/boqrequest/{item.RequestId}");
+    }
+
+    private void CloseBoq()
+    {
+        if (boqSaving) return;
+        boqItem = null;
+        boqForm = null;
+    }
+
+    private async Task SubmitBoq()
+    {
+        if (boqItem is null || boqForm is null || boqSaving) return;
+        boqSaving = true;
+        try
+        {
+            await BoqApi.CreateAsync(boqItem.Id, boqForm.Description);
+            status.Success(Loc.T("salesData.boqCreated"));
+            boqItem = null;
+            boqForm = null;
+            await Load();
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { boqSaving = false; }
+    }
 
     private async Task Save()
     {
@@ -378,9 +466,16 @@
         public string Question { get; set; } = string.Empty;
     }
 
+    private sealed class BoqForm
+    {
+        [System.ComponentModel.DataAnnotations.StringLength(1000, ErrorMessage = "Description is too long (max 1000 characters).")]
+        public string? Description { get; set; }
+    }
+
     private bool CanView => Easy("Sales.SalesData.View");
     private bool CanCreate => Easy("Sales.SalesData.Create");
     private bool CanUpdate => Easy("Sales.SalesData.Update");
     private bool CanDelete => Easy("Sales.SalesData.Delete");
+    private bool CanRequestBoq => Easy("Sales.BOQRequests.Create");
     private bool Easy(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", p) == true;
 }

@@ -295,7 +295,7 @@ namespace BrilliantSystem.Application.Services
             }
         }
 
-        public async Task<Guid> AddRequestAsync(Guid employeeId, Guid WorkflowId, RequestType requestType, string? description = null, CancellationToken cancellationToken = default)
+        public async Task<Guid> AddRequestAsync(Guid employeeId, RequestType requestType, string? description = null, CancellationToken cancellationToken = default)
         {
             // Get Employee
             var employee = await _unitOfWork.Repository<Employee>().GetByIdAsync(employeeId);
@@ -317,14 +317,14 @@ namespace BrilliantSystem.Application.Services
             }
 
             // Get the workflow by ID
-            var workflow = await _unitOfWork.Repository<Workflow>().Query(w => w.Id == WorkflowId)
+            var workflow = await _unitOfWork.Repository<Workflow>().Query(w => w.RequestType == requestType)
                 .Include(w => w.Steps)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (workflow is null)
             {
-                _logger.LogWarning("Workflow not found for ID: {WorkflowId}", WorkflowId);
-                throw new KeyNotFoundException($"Workflow not found for ID: {WorkflowId}");
+                _logger.LogWarning("Workflow not found for request type: {RequestType}", requestType);
+                throw new KeyNotFoundException($"Workflow not found for request type: {requestType}");
             }
 
             // Create a new request

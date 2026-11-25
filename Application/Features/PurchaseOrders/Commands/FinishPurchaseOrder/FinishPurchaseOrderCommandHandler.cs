@@ -48,16 +48,6 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Commands.FinishPur
 
                 purchaseOrder.Status = PurchaseOrderStatus.Completed;
 
-                var workflow = await _unitOfWork.Repository<Workflow>()
-                    .Query(w => w.RequestType == RequestType.AddOrderRequest)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (workflow is null)
-                {
-                    _logger.LogError("There is no Workflow with Request Type {Type}", RequestType.AddOrderRequest.ToString());
-                    throw new KeyNotFoundException($"There is no Workflow with Request Type {RequestType.AddOrderRequest.ToString()}");
-                }
-
                 var employeeId = await _unitOfWork.Repository<Employee>()
                     .Query(e => e.ApplicationUserId == request.UserId)
                     .Select(e => e.Id)
@@ -71,7 +61,6 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Commands.FinishPur
 
                 var description = $"Purchase Order With Number {purchaseOrder.PurchaseOrderNum} Request To Add {purchaseOrder.OrderItems.Count} Item(s) From {purchaseOrder.Supplier?.Name ?? "Supplier"}.";
                 var addOrderRequestId = await _requestService.AddRequestAsync(employeeId,
-                                                                              workflow.Id,
                                                                               RequestType.AddOrderRequest,
                                                                               description,
                                                                               cancellationToken);

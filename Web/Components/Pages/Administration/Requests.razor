@@ -28,6 +28,7 @@
                 <option value="4">@Loc.T("requestDetails.manufacturingRequest")</option>
                 <option value="5">@Loc.T("requestDetails.addOrderRequest")</option>
                 <option value="6">@Loc.T("requestDetails.releaseOrderRequest")</option>
+                <option value="7">@Loc.T("requestDetails.bOQRequest")</option>
 
             </select>
             <div class="search">
@@ -102,6 +103,7 @@
         4 => Loc.T("requestDetails.manufacturingRequest"),
         5 => Loc.T("requestDetails.addOrderRequest"),
         6 => Loc.T("requestDetails.releaseOrderRequest"),
+        7 => Loc.T("requestDetails.bOQRequest"),
         _ => value.ToString()
     };
 
@@ -153,6 +155,7 @@
         4 => $"/administration/manufacturingrequest/{id}",
         5 => $"/administration/addorderrequest/{id}",
         6 => $"/administration/releaseorderrequest/{id}",
+        7 => $"/administration/boqrequest/{id}",
         _ => $"/administration/requests/{id}"
     };
 }

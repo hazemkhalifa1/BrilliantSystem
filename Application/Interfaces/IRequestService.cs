@@ -9,7 +9,7 @@ namespace BrilliantSystem.Application.Interfaces
         public Task<RequestDto> GetRequestByIdAsync(Guid requestId, CancellationToken cancellationToken = default);
         public Task<bool> AcceptRequestAsync(Guid requestId, Guid approverId, string roleName, string? comment, CancellationToken cancellationToken = default);
         public Task<bool> IsCurrentStepFinalAsync(Guid requestId, CancellationToken cancellationToken = default);
-        public Task<Guid> AddRequestAsync(Guid employeeId, Guid WorkflowId, RequestType requestType, string? description = null, CancellationToken cancellationToken = default);
+        public Task<Guid> AddRequestAsync(Guid employeeId, RequestType requestType, string? description = null, CancellationToken cancellationToken = default);
         public Task<bool> RejectRequestAsync(Guid requestId, Guid approverId, string roleName, CancellationToken cancellationToken = default);
         public Task<PagedResult<RequestDto>> GetAssignedRequestsAsync(Guid employeeId, Guid userId, RequestType? requestType, Guid departmentId, string rolename, int page, int pageSize);
         public Task<bool> CancelRequestAsync(Guid requestId, Guid employeeId, CancellationToken cancellationToken = default);

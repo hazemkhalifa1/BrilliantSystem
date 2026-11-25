@@ -3,7 +3,6 @@ using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.CreatePurchaseOrderRequest
@@ -26,16 +25,6 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
-                var workflow = await _unitOfWork.Repository<Workflow>()
-                    .Query(w => w.RequestType == RequestType.PurchaseRequest)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (workflow is null)
-                {
-                    _logger.LogError("No workflow configured for Purchase Requests.");
-                    throw new KeyNotFoundException("No workflow configured for Purchase Requests.");
-                }
-
                 if (request.Items.Count == 0)
                 {
                     _logger.LogError("No items provided for the purchase order request.");
@@ -43,7 +32,6 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
                 }
 
                 var requestId = await _requestService.AddRequestAsync(request.EmployeeId,
-                                                                      workflow.Id,
                                                                       RequestType.PurchaseRequest,
                                                                       request.Description ?? "Purchase order request",
                                                                       cancellationToken);

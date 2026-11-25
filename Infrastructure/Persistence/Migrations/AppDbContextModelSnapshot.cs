@@ -1572,12 +1572,17 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("RequestId");
 
                     b.ToTable("SalesDatas");
                 });
@@ -2783,7 +2788,13 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BrilliantSystem.Domain.Entities.Request", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId");
+
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.SheetOffer", b =>

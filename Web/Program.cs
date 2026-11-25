@@ -120,6 +120,7 @@ builder.Services.AddScoped<ContractRenewService>();
 builder.Services.AddScoped<LeaveService>();
 builder.Services.AddScoped<ExitPermitService>();
 builder.Services.AddScoped<SalesDataService>();
+builder.Services.AddScoped<BOQRequestService>();
 builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
         builder.Services.AddScoped<ManufacturingOrderService>();

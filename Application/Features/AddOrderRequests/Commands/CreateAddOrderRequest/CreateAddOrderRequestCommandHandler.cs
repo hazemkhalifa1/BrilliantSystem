@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.CreateA
                     throw new KeyNotFoundException("No workflow configured for Add Order Requests.");
                 }
 
-                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, workflow.Id, RequestType.AddOrderRequest, request.Description, cancellationToken);
+                var requestId = await _requestService.AddRequestAsync(request.EmployeeId, RequestType.AddOrderRequest, request.Description, cancellationToken);
 
                 var addOrder = new AddOrder
                 {
