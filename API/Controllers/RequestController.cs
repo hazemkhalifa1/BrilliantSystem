@@ -70,6 +70,34 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<RequestDto>.SuccessResult(result));
         }
 
+        /// <summary>
+        /// Uploads the supporting document (PDF / image) of the decision for the
+        /// workflow step that is currently awaiting approval.
+        /// </summary>
+        [HttpPost("{id:guid}/attachment")]
+        [Authorize(Policy = Permissions.Requests.View)]
+        [RequestSizeLimit(52_428_800)]
+        [ProducesResponseType(typeof(ApiResponse<string>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<ApiResponse<string>>> UploadAttachment(
+            [FromRoute] Guid id,
+            IFormFile file,
+            CancellationToken cancellationToken)
+        {
+            if (file is null || file.Length == 0)
+                return BadRequest(ApiResponse<string>.FailureResult("No file was provided."));
+
+            var url = await Mediator.Send(
+                new Application.Features.Requests.Commands.UploadRequestAttachment.UploadRequestAttachmentCommand
+                {
+                    RequestId = id,
+                    File = file
+                },
+                cancellationToken);
+
+            return Ok(ApiResponse<string>.SuccessResult(url, "Attachment uploaded."));
+        }
+
         [HttpPost("{id:guid}/accept")]
         [Authorize(Policy = Permissions.Requests.View)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]

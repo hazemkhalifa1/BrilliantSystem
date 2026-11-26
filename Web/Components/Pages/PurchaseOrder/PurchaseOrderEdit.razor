@@ -39,13 +39,21 @@
             <div style="padding: 16px;">
                 <div class="form form--inline">
                     <div class="field">
-                        <label class="label">@Loc.T("poEdit.supplier") *</label>
+                        <label class="label">@Loc.T("poEdit.supplier")</label>
                         <InputSelect @bind-Value="supplierIdString" class="input mono">
                             <option value="">@Loc.T("poEdit.selectSupplier")</option>
                             @foreach (var s in supplierOptions)
                             {
                                 <option value="@s.Id">@s.Name</option>
                             }
+                        </InputSelect>
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("poEdit.type")</label>
+                        <InputSelect @bind-Value="PurchaseOrderType" class="input mono">
+                            <option value="0">@Loc.T("poEdit.selectType")</option>
+                                <option value="1">@TypeLabel(1)</option>
+                                <option value="2">@TypeLabel(2)</option>
                         </InputSelect>
                     </div>
                     <div class="field">
@@ -91,7 +99,7 @@
                                 <div class="field">
                                     <label class="label">@Loc.T("poEdit.product")</label>
                                     <InputSelect @bind-Value="line.ProductId" class="input mono">
-                                        <option value="">@Loc.T("poEdit.selectProduct")</option>
+                                        <option value="@Guid.Empty">@Loc.T("poEdit.selectProduct")</option>
                                         @foreach (var p in productOptions)
                                         {
                                             <option value="@p.Id">@ProductLabel(p)</option>
@@ -164,6 +172,7 @@
     private bool submitting;
     private string? formError;
     private string supplierIdString = string.Empty;
+    private int PurchaseOrderType=0;
     private DateOnly? arrivedDate = DateOnly.FromDateTime(DateTime.Now);
     private string? description;
 
@@ -194,6 +203,13 @@
         StateHasChanged();
     }
 
+    private string TypeLabel(int value) => value switch
+    {
+        1 => Loc.T("poOrder.typeWarehouse"),
+        2 => Loc.T("poOrder.typeAdministrative"),
+        _ => value.ToString()
+    };
+
     private static string ProductLabel(ProductNameDto p) => $"{p.Name}";
 
     private static decimal LineTotal(Line line) => line.Quantity * (line.Price ?? 0m);
@@ -208,7 +224,17 @@
         formError = null;
         foreach (var line in lines) line.Error = null;
 
-        if (!Guid.TryParse(supplierIdString, out var supplierId) || supplierId == Guid.Empty)
+        if (PurchaseOrderType != 1 && PurchaseOrderType != 2)
+        {
+            formError = Loc.T("poEdit.typeRequired");
+            return;
+        }
+
+        var supplierId = Guid.Empty;
+        var hasSupplier = Guid.TryParse(supplierIdString, out supplierId);
+
+        // Warehouse orders must reference a real supplier; administrative orders may have none.
+        if (!hasSupplier && PurchaseOrderType == 1)
         {
             formError = Loc.T("poEdit.supplierRequired");
             return;
@@ -228,7 +254,7 @@
                 line.Error = Loc.T("poEdit.productRequired");
             else if (line.Quantity <= 0)
                 line.Error = Loc.T("poEdit.qtyMustBePositive");
-            else if ((line.Price ?? 0m) < 0)
+            else if ((line.Price ?? 0m) <= 0m)
                 line.Error = Loc.T("poEdit.priceMustBeValid");
             else continue;
 
@@ -243,9 +269,10 @@
         {
             var req = new CreatePurchaseOrderRequest
             {
-                SupplierId = supplierId,
+                SupplierId = supplierId == Guid.Empty ? null : supplierId,
                 ArrivedDate = arrivedDate ?? DateOnly.FromDateTime(DateTime.Now),
                 Description = description,
+                PurchaseOrderType = PurchaseOrderType,
                 Items = lines.Select(l => new CreatePurchaseOrderItemRequest
                 {
                     ProductId = l.ProductId,
@@ -273,7 +300,7 @@
 
     private sealed class Line
     {
-        public Guid ProductId { get; set; }
+        public Guid ProductId { get; set; } = Guid.Empty;
         public decimal Quantity { get; set; } = 1;
         public decimal? Price { get; set; }
         public string? Error { get; set; }

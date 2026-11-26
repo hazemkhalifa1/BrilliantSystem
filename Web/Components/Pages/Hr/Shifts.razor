@@ -211,9 +211,10 @@
                                 <th>@Loc.T("shifts.thEarly")</th>
                                 <th>@Loc.T("shifts.thPolicies")</th>
                                 <th>@Loc.T("shifts.thExceptions")</th>@if(CanUpdate||CanDelete){
-                            <th>@Loc.T("shifts.thActions")</th>
-                        }
-                    </tr></thead>
+                                <th>@Loc.T("shifts.thActions")</th>
+                            }
+                        </tr>
+                    </thead>
                     <tbody>
                         @foreach (var d in items)
                         {
@@ -343,7 +344,11 @@
         };
     }
 
-    private void AddPolicy() => editing?.Policies.Add(new ShiftPolicyForm { StartedFrom = new TimeOnly(8, 0) });
+    private void AddPolicy()
+    {
+        var lastPolicy = editing?.Policies.OrderByDescending(p => p.StartedFrom).FirstOrDefault();
+        editing?.Policies.Add(new ShiftPolicyForm { StartedFrom = lastPolicy?.StartedFrom.AddMinutes(lastPolicy?.PeriodInMinutes ?? 0) ?? new TimeOnly(8, 0) });
+    }
     private void RemovePolicy(int idx) { if (editing is not null && idx >= 0 && idx < editing.Policies.Count) editing.Policies.RemoveAt(idx); }
 
     private void AddExceptionDay() => editing?.ExtensionDays.Add(new ExceptionDayForm { DayIndex = 5, DayType = 2, End = new TimeOnly(12, 0) });

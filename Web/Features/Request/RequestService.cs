@@ -1,4 +1,5 @@
 using BrilliantSystem.Web.Models;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace BrilliantSystem.Web.Services;
 
@@ -10,8 +11,41 @@ public class RequestCountDto
 
 public class RequestService(ApiClient api)
 {
+    /// <summary>Origin (scheme://host:port) of the API, used to build absolute URLs for uploaded files.</summary>
+    public string FileOrigin => api.FileOrigin;
+
     public Task<RequestCountDto?> GetCountAsync(CancellationToken ct = default)
         => api.GetAsync<RequestCountDto>("Request/count", ct);
+
+    /// <summary>
+    /// Uploads the supporting document (PDF / image) that documents the decision
+    /// on the step currently awaiting approval. Returns the stored relative URL.
+    /// Route: POST api/Request/{id}/attachment
+    /// </summary>
+    public async Task<string?> UploadAttachmentAsync(Guid requestId, IBrowserFile file, CancellationToken ct = default)
+    {
+        var buffer = new MemoryStream();
+        await using (var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024, ct))
+            await stream.CopyToAsync(buffer, ct);
+        buffer.Position = 0;
+
+        using var content = new MultipartFormDataContent
+        {
+            { new StreamContent(buffer), "file", file.Name }
+        };
+
+        return await api.PostMultipartAsync<string>(
+            HttpMethod.Post, $"Request/{requestId}/attachment", content, ct,
+            tag: $"reqattach:{requestId}:{file.Name}:{file.Size}");
+    }
+
+    /// <summary>Absolute URL for a stored attachment (relative path under /uploads).</summary>
+    public string AttachmentUrl(string? relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath)) return "#";
+        if (relativePath.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return relativePath;
+        return FileOrigin.TrimEnd('/') + "/" + relativePath.TrimStart('/');
+    }
 
     public Task<PagedDto<RequestDto>?> GetAllAsync(string? search = null, int? requestType = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
     {

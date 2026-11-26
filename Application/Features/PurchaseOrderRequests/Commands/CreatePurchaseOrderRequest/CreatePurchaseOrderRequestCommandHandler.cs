@@ -41,6 +41,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
                     SupplierId = request.SupplierId,
                     ArrivedDate = request.ArrivedDate,
                     Status = PurchaseOrderStatus.Planned,
+                    PurchaseOrderType = request.PurchaseOrderType,
                     RequestId = requestId,
                     Amount = request.Items.Sum(i => i.Quantity * i.Price),
                     OrderItems = request.Items.Select(item => new OrderItem

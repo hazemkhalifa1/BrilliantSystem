@@ -1,0 +1,70 @@
+@inject LocalizationService Loc
+
+<div class="field decision__file">
+    <label class="label">@Loc.T("requestActions.attachment")</label>
+    <InputFile OnChange="OnChange" accept=".pdf,.png,.jpg,.jpeg" class="input input--file" disabled="@Disabled" />
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <span class="ao-line__err mono">@error</span>
+    }
+    else if (!string.IsNullOrWhiteSpace(fileName))
+    {
+        <span class="mono muted decision__file-name">@fileName</span>
+    }
+    else
+    {
+        <span class="mono muted decision__file-hint">@Loc.T("requestActions.attachmentHint")</span>
+    }
+</div>
+
+@code {
+    private const long MaxFileSize = 10 * 1024 * 1024;
+
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Raised with the accepted file, or null when the choice is rejected/cleared.</summary>
+    [Parameter] public EventCallback<IBrowserFile?> FileSelected { get; set; }
+
+    private string? fileName;
+    private string? error;
+
+    public void Reset()
+    {
+        fileName = null;
+        error = null;
+        StateHasChanged();
+    }
+
+    private async Task OnChange(InputFileChangeEventArgs e)
+    {
+        error = null;
+        var file = e.File;
+
+        if (file is null)
+        {
+            fileName = null;
+            await FileSelected.InvokeAsync(null);
+            return;
+        }
+
+        var extension = System.IO.Path.GetExtension(file.Name).ToLowerInvariant();
+        if (extension is not (".pdf" or ".png" or ".jpg" or ".jpeg"))
+        {
+            fileName = null;
+            error = Loc.T("requestActions.invalidFile");
+            await FileSelected.InvokeAsync(null);
+            return;
+        }
+
+        if (file.Size > MaxFileSize)
+        {
+            fileName = null;
+            error = Loc.T("requestActions.fileTooLarge");
+            await FileSelected.InvokeAsync(null);
+            return;
+        }
+
+        fileName = $"{file.Name} ({file.Size / 1024.0:0.#} KB)";
+        await FileSelected.InvokeAsync(file);
+    }
+}

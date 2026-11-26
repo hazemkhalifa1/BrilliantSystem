@@ -48,40 +48,42 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Commands.FinishPur
 
                 purchaseOrder.Status = PurchaseOrderStatus.Completed;
 
-                var employeeId = await _unitOfWork.Repository<Employee>()
-                    .Query(e => e.ApplicationUserId == request.UserId)
-                    .Select(e => e.Id)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (employeeId == Guid.Empty)
+                if (purchaseOrder.PurchaseOrderType == PurchaseOrderType.Warehouse)
                 {
-                    _logger.LogError("user {UserId} is not linked to an Employee record.", request.UserId);
-                    throw new InvalidOperationException($"user {request.UserId} is not linked to an Employee record.");
-                }
+                    var employeeId = await _unitOfWork.Repository<Employee>()
+                                    .Query(e => e.ApplicationUserId == request.UserId)
+                                    .Select(e => e.Id)
+                                    .FirstOrDefaultAsync(cancellationToken);
 
-                var description = $"Purchase Order With Number {purchaseOrder.PurchaseOrderNum} Request To Add {purchaseOrder.OrderItems.Count} Item(s) From {purchaseOrder.Supplier?.Name ?? "Supplier"}.";
-                var addOrderRequestId = await _requestService.AddRequestAsync(employeeId,
-                                                                              RequestType.AddOrderRequest,
-                                                                              description,
-                                                                              cancellationToken);
-
-                var addOrder = new AddOrder
-                {
-                    SupplierId = purchaseOrder.SupplierId,
-                    ArrivedDate = purchaseOrder.ArrivedDate,
-                    RequestId = addOrderRequestId,
-                    OrderItems = purchaseOrder.OrderItems.Select(item => new AddOrderItem
+                    if (employeeId == Guid.Empty)
                     {
-                        ProductId = item.ProductId,
-                        Quantity = item.Quantity,
-                        Price = item.Price,
-                        // The warehouse is intentionally left unset - the reviewing
-                        // user decides it per item before accepting the Add Order.
-                        WarehouseId = null
-                    }).ToList()
-                };
+                        _logger.LogError("user {UserId} is not linked to an Employee record.", request.UserId);
+                        throw new InvalidOperationException($"user {request.UserId} is not linked to an Employee record.");
+                    }
 
-                await _unitOfWork.Repository<AddOrder>().AddAsync(addOrder, cancellationToken);
+                    var description = $"Purchase Order With Number {purchaseOrder.PurchaseOrderNum} Request To Add {purchaseOrder.OrderItems.Count} Item(s) From {purchaseOrder.Supplier?.Name ?? "Supplier"}.";
+                    var addOrderRequestId = await _requestService.AddRequestAsync(employeeId,
+                                                                                  RequestType.AddOrderRequest,
+                                                                                  description,
+                                                                                  cancellationToken);
+
+                    var addOrder = new AddOrder
+                    {
+                        SupplierId = purchaseOrder.SupplierId,
+                        ArrivedDate = purchaseOrder.ArrivedDate,
+                        RequestId = addOrderRequestId,
+                        OrderItems = purchaseOrder.OrderItems.Select(item => new AddOrderItem
+                        {
+                            ProductId = item.ProductId,
+                            Quantity = item.Quantity,
+                            Price = item.Price,
+                            // The warehouse is intentionally left unset - the reviewing
+                            // user decides it per item before accepting the Add Order.
+                            WarehouseId = null
+                        }).ToList()
+                    };
+                    await _unitOfWork.Repository<AddOrder>().AddAsync(addOrder, cancellationToken);
+                }
 
                 var result = await _unitOfWork.CompleteAsync(cancellationToken);
                 if (result <= 0)

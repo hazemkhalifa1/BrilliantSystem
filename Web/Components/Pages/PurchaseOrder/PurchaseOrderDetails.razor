@@ -39,7 +39,7 @@
             </div>
             <div class="spec-box spec-box--blue">
                 <span class="spec-box__label mono">@Loc.T("poDetails.supplier")</span>
-                <span class="spec-box__value">@order.SupplierName</span>
+                <span class="spec-box__value">@(string.IsNullOrWhiteSpace(order.SupplierName) ? "—" : order.SupplierName)</span>
             </div>
             <div class="spec-box spec-box--black">
                 <span class="spec-box__label mono">@Loc.T("poDetails.amount")</span>
@@ -52,6 +52,10 @@
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("poDetails.status")</span>
                 <span class="spec-box__value"><span class="badge badge--@StatusCss(order.Status) mono">@StatusLabel(order.Status)</span></span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("poDetails.type")</span>
+                <span class="spec-box__value"><span class="badge badge-- mono">@TypeLabel(order.PurchaseOrderType)</span></span>
             </div>
         </section>
 
@@ -133,6 +137,13 @@
         1 => Loc.T("poOrder.statusInProgress"),
         2 => Loc.T("poOrder.statusCompleted"),
         3 => Loc.T("poOrder.statusCancelled"),
+        _ => value.ToString()
+    };
+
+    private string TypeLabel(int value) => value switch
+    {
+        1 => Loc.T("poOrder.typeWarehouse"),
+        2 => Loc.T("poOrder.typeAdministrative"),
         _ => value.ToString()
     };
 

@@ -23,5 +23,11 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
         public DateTime? ActionedAt { get; set; }
 
         public string? Comment { get; set; }
+
+        /// <summary>Relative URL (under /uploads) of the document attached to the decision.</summary>
+        public string? AttachmentUrl { get; set; }
+
+        /// <summary>Original name of the attached document.</summary>
+        public string? AttachmentFileName { get; set; }
     }
 }

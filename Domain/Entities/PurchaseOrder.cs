@@ -7,9 +7,9 @@ namespace BrilliantSystem.Domain.Entities
         public int PurchaseOrderNum { get; set; }
         public decimal Amount { get; set; }
         public DateOnly ArrivedDate { get; set; }
-        public Guid SupplierId { get; set; }
-        public Supplier Supplier { get; set; } = null!;
-
+        public Guid? SupplierId { get; set; }
+        public Supplier? Supplier { get; set; }
+        public PurchaseOrderType PurchaseOrderType { get; set; }
         public PurchaseOrderStatus Status { get; set; } = PurchaseOrderStatus.Planned;
 
         public Guid? RequestId { get; set; }

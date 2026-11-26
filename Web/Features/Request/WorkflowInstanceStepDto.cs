@@ -13,4 +13,6 @@ public Guid? ActionedUserId { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? ActionedAt { get; set; }
     public string? Comment { get; set; }
+    public string? AttachmentUrl { get; set; }
+    public string? AttachmentFileName { get; set; }
 }

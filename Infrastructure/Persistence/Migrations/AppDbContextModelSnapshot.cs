@@ -1382,13 +1382,16 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<int>("PurchaseOrderNum")
                         .HasColumnType("int");
 
+                    b.Property<int>("PurchaseOrderType")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("SupplierId")
+                    b.Property<Guid?>("SupplierId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -1926,6 +1929,12 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("AssignedUserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AttachmentFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AttachmentUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
@@ -2724,8 +2733,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.HasOne("BrilliantSystem.Domain.Entities.Supplier", "Supplier")
                         .WithMany("PurchaseOrders")
                         .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Request");
 

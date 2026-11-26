@@ -5,16 +5,20 @@
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
 <PageTitle>@displayTitle // Brilliant System</PageTitle>
 
-<div class="page">
+<div class="page page--printable">
     <header class="page__head">
         <div>
             <div class="mono page__kicker">@Loc.T("aoRequest.kicker")</div>
             <h1 class="page__title">@displayTitle</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("aoRequest.back")</button>
+        <div class="page__actions">
+            <button type="button" class="btn btn--ghost no-print" @onclick="Print">@Loc.T("requestActions.print")</button>
+            <button type="button" class="btn btn--ghost no-print" @onclick="GoBack">@Loc.T("aoRequest.back")</button>
+        </div>
     </header>
 
     <StatusBar @ref="status" />
@@ -147,6 +151,12 @@
                                             <span class="route-step__who">@(step.ActionedUserName)</span>
                                         }
                                         <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("aoRequest.noComment") : step.Comment)</span>
+                                        @if (!string.IsNullOrWhiteSpace(step.AttachmentUrl))
+                                        {
+                                            <a class="mono acted-file" href="@Api.AttachmentUrl(step.AttachmentUrl)" target="_blank" rel="noopener">
+                                                @(string.IsNullOrWhiteSpace(step.AttachmentFileName) ? Loc.T("requestActions.viewAttachment") : step.AttachmentFileName)
+                                            </a>
+                                        }
                                     }
                                     @if (step.ActionedAt is not null)
                                     {
@@ -163,12 +173,13 @@
             }
         </section>
 
-        <section class="panel">
+        <section class="panel no-print">
             <div class="panel__head"><span class="mono">@Loc.T("aoRequest.decision")</span></div>
             <div class="decision">
                 @if (IsPending)
                 {
                     <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("aoRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <RequestAttachmentPicker Disabled="@acting" FileSelected="OnAttachmentSelected" />
                     <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
                         @(acting ? Loc.T("aoRequest.processing") : Loc.T("aoRequest.reject"))
                     </button>
@@ -197,6 +208,7 @@
     private bool loading = true;
     private bool acting;
     private string comment = string.Empty;
+    private IBrowserFile? attachmentFile;
 
     private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
 
@@ -294,6 +306,8 @@
         acting = true;
         try
         {
+            if (!await UploadAttachmentAsync()) return;
+
             // Try accept with the current edited prices without confirmation
             var items = order?.AddOrderItemDtos ?? new List<AddOrderItemDto>();
             try
@@ -302,6 +316,7 @@
                 if (ok)
                 {
                     status.Success(Loc.T("aoRequest.acceptedSuccess"));
+                    attachmentFile = null;
                     await Load();
                 }
                 else status.Error(Loc.T("aoRequest.acceptFailed"));
@@ -332,6 +347,27 @@
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { acting = false; StateHasChanged(); }
     }
+
+    private void OnAttachmentSelected(IBrowserFile? file) => attachmentFile = file;
+
+    private async Task<bool> UploadAttachmentAsync()
+    {
+        if (attachmentFile is null) return true;
+        if (order is null) return true;
+
+        var url = await Api.UploadAttachmentAsync(order.RequestId, attachmentFile);
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            status.Error(Loc.T("requestActions.uploadFailed"));
+            return false;
+        }
+
+        attachmentFile = null;
+        return true;
+    }
+
+    private async Task Print()
+        => await JS.InvokeVoidAsync("brilliant.printDocument", $"{Loc.T("requestActions.printTitle")} // {displayTitle} // Brilliant System");
 
     private async Task OnReject()
     {

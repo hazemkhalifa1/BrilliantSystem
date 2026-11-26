@@ -10,6 +10,7 @@ public class PurchaseOrderDto
     public decimal Amount { get; set; }
     public DateOnly ArrivedDate { get; set; }
     public Guid SupplierId { get; set; }
+    public int PurchaseOrderType { get; set; }
     public string SupplierName { get; set; } = string.Empty;
     public Guid? RequestId { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -35,8 +36,9 @@ public class PurchaseOrderRequestDetailsDto
 
 public class CreatePurchaseOrderRequest
 {
-    public Guid SupplierId { get; set; }
+    public Guid? SupplierId { get; set; }
     public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+    public int PurchaseOrderType { get; set; }
     public string? Description { get; set; }
     public List<CreatePurchaseOrderItemRequest> Items { get; set; } = new();
 }

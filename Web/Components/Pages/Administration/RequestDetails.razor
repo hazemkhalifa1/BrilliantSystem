@@ -4,16 +4,20 @@
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
 @inject LocalizationService Loc
+@inject IJSRuntime JS
 
 <PageTitle>@(displayTitle) // Brilliant System</PageTitle>
 
-<div class="page">
+<div class="page page--printable">
     <header class="page__head">
         <div>
             <div class="mono page__kicker">@Loc.T("requestDetails.kicker")</div>
             <h1 class="page__title">@displayTitle</h1>
         </div>
-        <button type="button" class="btn btn--ghost" @onclick="GoBack">@Loc.T("requestDetails.back")</button>
+        <div class="page__actions">
+            <button type="button" class="btn btn--ghost no-print" @onclick="Print">@Loc.T("requestActions.print")</button>
+            <button type="button" class="btn btn--ghost no-print" @onclick="GoBack">@Loc.T("requestDetails.back")</button>
+        </div>
     </header>
 
     <StatusBar @ref="status" />
@@ -46,7 +50,7 @@
                 <span class="spec-box__label mono">@Loc.T("requestDetails.requester")</span>
                 <span class="spec-box__value">@request.RequestedByName</span>
             </div>
-<div class="spec-box">
+            <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("requestDetails.submitted")</span>
                 <span class="spec-box__value mono">@request.CreatedAt.ToString("dd MMM yyyy HH:mm tt")</span>
             </div>
@@ -54,7 +58,7 @@
 
         @if (!string.IsNullOrWhiteSpace(request.Description))
         {
-            <section class="panel">
+            <section class="panel no-print">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.description")</span></div>
                 <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
             </section>
@@ -80,7 +84,7 @@
             else
             {
                 var lr = leaveDetails.LeaveRecordDto;
-<section class="panel">
+                <section class="panel">
                     <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveRecord")</span><span class="mono muted">@Loc.T("requestDetails.leaveData")</span></div>
                     <table class="table table--kv">
                         <tbody>
@@ -99,7 +103,7 @@
                 {
                     <section class="panel">
                         <div class="panel__head"><span class="mono">@Loc.T("requestDetails.leaveWorkflow")</span></div>
-<table class="table table--kv">
+                        <table class="table table--kv">
                             <tbody>
                                 <tr><td class="mono muted">@Loc.T("requestDetails.workflow")</td><td>@leaveDetails.RequestDto.WorkflowInstance.WorkflowName</td></tr>
                                 <tr><td class="mono muted">@Loc.T("requestDetails.instanceStatus")</td><td>@WorkflowInstanceStatusLabel(leaveDetails.RequestDto.WorkflowInstance.Status)</td></tr>
@@ -115,18 +119,18 @@
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.expense")</span></div>
-<div class="empty mono">
+                <div class="empty mono">
                     @Loc.T("requestDetails.expenseHint")
                     <br /><span class="muted">@Loc.T("requestDetails.expenseFallback")</span>
                 </div>
             </section>
             @RenderWorkflow(request.WorkflowInstance)
         }
-else if (request.RequestType == (int)RequestType.PurchaseRequest)
+        else if (request.RequestType == (int)RequestType.PurchaseRequest)
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.purchase")</span></div>
-<div class="empty mono">
+                <div class="empty mono">
                     @Loc.T("requestDetails.purchaseHint")
                     <br /><span class="muted">@Loc.T("requestDetails.purchaseFallback")</span>
                 </div>
@@ -170,7 +174,8 @@ else if (request.RequestType == (int)RequestType.PurchaseRequest)
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.decision")</span></div>
                 <div style="display:flex; gap:12px; justify-content:flex-end; padding:16px; flex-wrap:wrap;">
-<button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                    <RequestAttachmentPicker Disabled="@acting" FileSelected="OnAttachmentSelected" />
+                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
                         @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.reject"))
                     </button>
                     <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
@@ -181,7 +186,7 @@ else if (request.RequestType == (int)RequestType.PurchaseRequest)
         }
         else
         {
-<section class="panel">
+            <section class="panel">
                 <div class="empty mono">@Loc.T("requestDetails.already", RequestStatusLabel(EffectiveStatus))</div>
             </section>
         }
@@ -194,16 +199,17 @@ else if (request.RequestType == (int)RequestType.PurchaseRequest)
 
     [Parameter] public Guid Id { get; set; }
 
-private RequestDto? request;
+    private RequestDto? request;
     private LeaveRecordRequestDetailsDto? leaveDetails;
     private ManufacturingOrderRequestDetailsDto? moDetails;
     private bool loading = true;
     private bool loadingLeave = false;
     private bool acting = false;
+    private IBrowserFile? selectedAttachment;
 
     private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
 
-private string displayTitle
+    private string displayTitle
     {
         get
         {
@@ -214,6 +220,11 @@ private string displayTitle
         }
     }
 
+
+    private void OnAttachmentSelected(IBrowserFile? file)
+    {
+        selectedAttachment = file;
+    }
     private int EffectiveStatus => leaveDetails?.RequestDto.Status ?? request?.Status ?? 0;
 
     private enum RequestType { LeaveRequest = 0, ExitPermitRequest = 1, ExpenseRequest = 2, PurchaseRequest = 3, ManufacturingRequest = 4 }
@@ -240,7 +251,7 @@ private string displayTitle
         _ => value.ToString()
     };
 
-private static string LeaveReasonLabel(string reason) => string.IsNullOrWhiteSpace(reason) ? "—" : reason.ToUpper();
+    private static string LeaveReasonLabel(string reason) => string.IsNullOrWhiteSpace(reason) ? "—" : reason.ToUpper();
 
     private string LeaveStatusLabel(int value) => value switch
     {
@@ -260,7 +271,7 @@ private static string LeaveReasonLabel(string reason) => string.IsNullOrWhiteSpa
         _ => "black"
     };
 
-private string WorkflowInstanceStatusLabel(int value) => value switch
+    private string WorkflowInstanceStatusLabel(int value) => value switch
     {
         0 => Loc.T("requestDetails.inProgress"),
         1 => Loc.T("requestDetails.approved"),
@@ -269,109 +280,109 @@ private string WorkflowInstanceStatusLabel(int value) => value switch
         _ => value.ToString()
     };
 
-private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __builder =>
-    {
-        __builder.OpenElement(0, "section");
-        __builder.AddAttribute(1, "class", "panel");
-        __builder.OpenElement(2, "div");
-        __builder.AddAttribute(3, "class", "panel__head");
-        __builder.OpenElement(4, "span");
-        __builder.AddAttribute(5, "class", "mono");
-        __builder.AddContent(6, instance is null ? Loc.T("requestDetails.workflowInstance") : Loc.T("requestDetails.workflowInstanceSteps", instance.Steps.Count));
-        __builder.CloseElement();
-        __builder.CloseElement();
-        if (instance is null)
+    private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __builder =>
         {
-            __builder.OpenElement(7, "div");
-            __builder.AddAttribute(8, "class", "empty mono");
-            __builder.AddContent(9, Loc.T("requestDetails.noWorkflowInstance"));
+            __builder.OpenElement(0, "section");
+            __builder.AddAttribute(1, "class", "panel");
+            __builder.OpenElement(2, "div");
+            __builder.AddAttribute(3, "class", "panel__head");
+            __builder.OpenElement(4, "span");
+            __builder.AddAttribute(5, "class", "mono");
+            __builder.AddContent(6, instance is null ? Loc.T("requestDetails.workflowInstance") : Loc.T("requestDetails.workflowInstanceSteps", instance.Steps.Count));
             __builder.CloseElement();
-        }
-        else
-        {
-            __builder.OpenElement(10, "table");
-            __builder.AddAttribute(11, "class", "table table--kv");
-            __builder.OpenElement(12, "tbody");
-            void Row(string label, string val)
+            __builder.CloseElement();
+            if (instance is null)
             {
-                __builder.OpenElement(13, "tr");
-                __builder.OpenElement(14, "td");
-                __builder.AddAttribute(15, "class", "mono muted");
-                __builder.AddContent(16, label);
-                __builder.CloseElement();
-                __builder.OpenElement(17, "td");
-                __builder.AddAttribute(18, "class", label == Loc.T("requestDetails.instanceStatus") ? "" : "mono");
-                __builder.AddContent(19, val);
-                __builder.CloseElement();
-                __builder.CloseElement();
-            }
-            Row(Loc.T("requestDetails.workflowName"), instance.WorkflowName);
-            __builder.OpenElement(20, "tr");
-            __builder.OpenElement(21, "td");
-            __builder.AddAttribute(22, "class", "mono muted");
-            __builder.AddContent(23, Loc.T("requestDetails.instanceStatus"));
-            __builder.CloseElement();
-            __builder.OpenElement(24, "td");
-            __builder.AddContent(25, WorkflowInstanceStatusLabel(instance.Status));
-            __builder.CloseElement();
-            __builder.CloseElement();
-            Row(Loc.T("requestDetails.started"), instance.StartedAt.ToString("dd MMM yyyy HH:mm"));
-            Row(Loc.T("requestDetails.completed"), instance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—");
-            __builder.CloseElement();
-            __builder.CloseElement();
-
-            if (instance.Steps.Count == 0)
-            {
-                __builder.OpenElement(26, "div");
-                __builder.AddAttribute(27, "class", "empty mono");
-                __builder.AddContent(28, Loc.T("requestDetails.noSteps"));
+                __builder.OpenElement(7, "div");
+                __builder.AddAttribute(8, "class", "empty mono");
+                __builder.AddContent(9, Loc.T("requestDetails.noWorkflowInstance"));
                 __builder.CloseElement();
             }
             else
             {
-                __builder.OpenElement(29, "table");
-                __builder.AddAttribute(30, "class", "table");
-                __builder.OpenElement(31, "thead");
-                __builder.OpenElement(32, "tr");
-                foreach (var h in new[] { Loc.T("requestDetails.thOrder"), Loc.T("requestDetails.thTarget"), Loc.T("requestDetails.thAssignee"), Loc.T("requestDetails.thStatus"), Loc.T("requestDetails.thStarted"), Loc.T("requestDetails.thActioned"), Loc.T("requestDetails.thComment") })
+                __builder.OpenElement(10, "table");
+                __builder.AddAttribute(11, "class", "table table--kv");
+                __builder.OpenElement(12, "tbody");
+                void Row(string label, string val)
                 {
-                    __builder.OpenElement(33, "th");
-                    __builder.AddContent(34, h);
+                    __builder.OpenElement(13, "tr");
+                    __builder.OpenElement(14, "td");
+                    __builder.AddAttribute(15, "class", "mono muted");
+                    __builder.AddContent(16, label);
+                    __builder.CloseElement();
+                    __builder.OpenElement(17, "td");
+                    __builder.AddAttribute(18, "class", label == Loc.T("requestDetails.instanceStatus") ? "" : "mono");
+                    __builder.AddContent(19, val);
+                    __builder.CloseElement();
                     __builder.CloseElement();
                 }
+                Row(Loc.T("requestDetails.workflowName"), instance.WorkflowName);
+                __builder.OpenElement(20, "tr");
+                __builder.OpenElement(21, "td");
+                __builder.AddAttribute(22, "class", "mono muted");
+                __builder.AddContent(23, Loc.T("requestDetails.instanceStatus"));
+                __builder.CloseElement();
+                __builder.OpenElement(24, "td");
+                __builder.AddContent(25, WorkflowInstanceStatusLabel(instance.Status));
                 __builder.CloseElement();
                 __builder.CloseElement();
-                __builder.OpenElement(35, "tbody");
-                foreach (var s in instance.Steps.OrderBy(s => s.Order))
+                Row(Loc.T("requestDetails.started"), instance.StartedAt.ToString("dd MMM yyyy HH:mm"));
+                Row(Loc.T("requestDetails.completed"), instance.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? "—");
+                __builder.CloseElement();
+                __builder.CloseElement();
+
+                if (instance.Steps.Count == 0)
                 {
-                    __builder.OpenElement(36, "tr");
-                    void Td(string? c, string css = "mono")
+                    __builder.OpenElement(26, "div");
+                    __builder.AddAttribute(27, "class", "empty mono");
+                    __builder.AddContent(28, Loc.T("requestDetails.noSteps"));
+                    __builder.CloseElement();
+                }
+                else
+                {
+                    __builder.OpenElement(29, "table");
+                    __builder.AddAttribute(30, "class", "table");
+                    __builder.OpenElement(31, "thead");
+                    __builder.OpenElement(32, "tr");
+                    foreach (var h in new[] { Loc.T("requestDetails.thOrder"), Loc.T("requestDetails.thTarget"), Loc.T("requestDetails.thAssignee"), Loc.T("requestDetails.thStatus"), Loc.T("requestDetails.thStarted"), Loc.T("requestDetails.thActioned"), Loc.T("requestDetails.thComment") })
                     {
-                        __builder.OpenElement(37, "td");
-                        if (!string.IsNullOrEmpty(css)) __builder.AddAttribute(38, "class", css);
-                        __builder.AddContent(39, c ?? "—");
+                        __builder.OpenElement(33, "th");
+                        __builder.AddContent(34, h);
                         __builder.CloseElement();
                     }
-                    Td(s.Order.ToString());
-                    Td(TargetTypeLabel(s.TargetType), "mono muted");
-                    Td(s.AssignedUserName ?? "—");
-                    __builder.OpenElement(40, "td");
-                    __builder.OpenElement(41, "span");
-                    __builder.AddAttribute(42, "class", $"badge badge--{StepCss(s.Status)} mono");
-                    __builder.AddContent(43, StepLabel(s.Status));
                     __builder.CloseElement();
                     __builder.CloseElement();
-                    Td(s.StartedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
-                    Td(s.ActionedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
-                    Td(s.Comment ?? "—");
+                    __builder.OpenElement(35, "tbody");
+                    foreach (var s in instance.Steps.OrderBy(s => s.Order))
+                    {
+                        __builder.OpenElement(36, "tr");
+                        void Td(string? c, string css = "mono")
+                        {
+                            __builder.OpenElement(37, "td");
+                            if (!string.IsNullOrEmpty(css)) __builder.AddAttribute(38, "class", css);
+                            __builder.AddContent(39, c ?? "—");
+                            __builder.CloseElement();
+                        }
+                        Td(s.Order.ToString());
+                        Td(TargetTypeLabel(s.TargetType), "mono muted");
+                        Td(s.AssignedUserName ?? "—");
+                        __builder.OpenElement(40, "td");
+                        __builder.OpenElement(41, "span");
+                        __builder.AddAttribute(42, "class", $"badge badge--{StepCss(s.Status)} mono");
+                        __builder.AddContent(43, StepLabel(s.Status));
+                        __builder.CloseElement();
+                        __builder.CloseElement();
+                        Td(s.StartedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
+                        Td(s.ActionedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
+                        Td(s.Comment ?? "—");
+                        __builder.CloseElement();
+                    }
+                    __builder.CloseElement();
                     __builder.CloseElement();
                 }
-                __builder.CloseElement();
-                __builder.CloseElement();
             }
-        }
-        __builder.CloseElement();
-    };
+            __builder.CloseElement();
+        };
 
     private string TargetTypeLabel(int value) => value switch
     {
@@ -407,7 +418,7 @@ private RenderFragment<WorkflowInstanceDto?> RenderWorkflow => instance => __bui
         await Load();
     }
 
-private async Task Load()
+    private async Task Load()
     {
         loading = true;
         loadingLeave = false;
@@ -466,11 +477,13 @@ private async Task Load()
                 Nav.NavigateTo("/administration/requests", forceLoad: false);
                 return;
             }
-else status.Error(Loc.T("requestDetails.acceptFailed"));
+            else status.Error(Loc.T("requestDetails.acceptFailed"));
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { acting = false; StateHasChanged(); }
     }
+
+    private async Task Print() => await JS.InvokeVoidAsync("window.print");
 
     private async Task OnReject()
     {

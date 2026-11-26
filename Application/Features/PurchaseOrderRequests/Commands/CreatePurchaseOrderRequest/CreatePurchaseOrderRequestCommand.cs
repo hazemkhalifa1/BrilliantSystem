@@ -1,11 +1,13 @@
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.CreatePurchaseOrderRequest
 {
     public record CreatePurchaseOrderRequestCommand : ICommand<bool>
     {
         public Guid EmployeeId { get; set; }
-        public Guid SupplierId { get; set; }
+        public Guid? SupplierId { get; set; }
+        public PurchaseOrderType PurchaseOrderType { get; set; }
         public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
         public string? Description { get; set; }
         public List<CreatePurchaseOrderItemCommand> Items { get; set; } = new();

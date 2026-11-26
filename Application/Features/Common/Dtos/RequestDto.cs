@@ -46,12 +46,14 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
                         ActionedUserId = s.ActionedUserId,
                         ActionedUserName = s.ActionedUser != null ? s.ActionedUser.FullName : string.Empty,
                         AssignedUserId = s.AssignedUserId,
-                        AssignedUserName = s.AssignedUser != null ? s.AssignedUser.FullName : string.Empty,
+                        AssignedUserName = s.AssignedUser != null ? s.AssignedUser.FullName : s.AssignedDepartment != null ? s.AssignedDepartment.Name : s.WorkflowStep.Role != null ? s.WorkflowStep.Role.Name : string.Empty,
                         TargetType = s.WorkflowStep.TargetType,
                         Status = s.Status,
                         StartedAt = s.StartedAt,
                         ActionedAt = s.ActionedAt,
-                        Comment = s.Comment
+                        Comment = s.Comment,
+                        AttachmentUrl = s.AttachmentUrl,
+                        AttachmentFileName = s.AttachmentFileName
                     }).ToList()
                 }
             };
@@ -80,12 +82,14 @@ namespace BrilliantSystem.Application.Features.Common.Dtos
                         ActionedUserId = s.ActionedUserId,
                         ActionedUserName = s.ActionedUser != null ? s.ActionedUser.FullName : string.Empty,
                         AssignedUserId = s.AssignedUserId,
-                        AssignedUserName = s.AssignedUser != null ? s.AssignedUser.FullName : string.Empty,
+                        AssignedUserName = s.AssignedUser != null ? s.AssignedUser.FullName : s.AssignedDepartment != null ? s.AssignedDepartment.Name : s.WorkflowStep.Role != null ? s.WorkflowStep.Role.Name : string.Empty,
                         TargetType = s.WorkflowStep.TargetType,
                         Status = s.Status,
                         StartedAt = s.StartedAt,
                         ActionedAt = s.ActionedAt,
-                        Comment = s.Comment
+                        Comment = s.Comment,
+                        AttachmentUrl = s.AttachmentUrl,
+                        AttachmentFileName = s.AttachmentFileName
                     }).ToList()
                 }
             };
