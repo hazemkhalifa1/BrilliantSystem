@@ -41,6 +41,12 @@
         var items = order.ReleaseOrderItemDtos ?? new List<ReleaseOrderItemDto>();
         var stepList = Steps;
 
+        <RequestDocumentHeader Title="@Loc.T("requestDoc.titleReleaseOrder")"
+                               DocumentNo="@($"RO-{order.ReleaseOrderNum:D4}")"
+                               Requester="@RequesterName"
+                               CreatedAt="@(requestDto?.CreatedAt ?? DateTime.Now)"
+                               StatusText="@StatusLabel(StatusValue)" />
+
         <section class="spec-grid">
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("roRequest.orderNo")</span>
@@ -195,6 +201,8 @@
                 }
             </div>
         </section>
+
+        <RequestDocumentFooter Requester="@RequesterName" />
     }
 </div>
 

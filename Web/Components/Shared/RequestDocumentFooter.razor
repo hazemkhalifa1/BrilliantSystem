@@ -1,0 +1,32 @@
+@inject LocalizationService Loc
+
+@* Print-only signature area and footer line for request detail pages. *@
+<div class="doc-sign">
+    <div class="doc-sign__col">
+        <span class="doc-sign__role">@Loc.T("requestDoc.preparedBy")</span>
+        <span class="doc-sign__name">@Requester</span>
+        <span class="doc-sign__line"></span>
+        <span class="doc-sign__hint">@Loc.T("requestDoc.signature")</span>
+    </div>
+    <div class="doc-sign__col">
+        <span class="doc-sign__role">@Loc.T("requestDoc.reviewedBy")</span>
+        <span class="doc-sign__name">&nbsp;</span>
+        <span class="doc-sign__line"></span>
+        <span class="doc-sign__hint">@Loc.T("requestDoc.signature")</span>
+    </div>
+    <div class="doc-sign__col">
+        <span class="doc-sign__role">@Loc.T("requestDoc.approvedBy")</span>
+        <span class="doc-sign__name">&nbsp;</span>
+        <span class="doc-sign__line"></span>
+        <span class="doc-sign__hint">@Loc.T("requestDoc.signature")</span>
+    </div>
+</div>
+
+<div class="doc-foot">
+    <span>@Loc.T("requestDoc.generated") @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+    <span>Brilliant System</span>
+</div>
+
+@code {
+    [Parameter] public string Requester { get; set; } = string.Empty;
+}

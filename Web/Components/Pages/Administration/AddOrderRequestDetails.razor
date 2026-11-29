@@ -41,6 +41,12 @@
         var items = order.AddOrderItemDtos ?? new List<AddOrderItemDto>();
         var stepList = Steps;
 
+        <RequestDocumentHeader Title="@Loc.T("requestDoc.titleAddOrder")"
+                               DocumentNo="@($"AO-{order.AddOrderNum:D4}")"
+                               Requester="@RequesterName"
+                               CreatedAt="@(requestDto?.CreatedAt ?? DateTime.Now)"
+                               StatusText="@StatusLabel(StatusValue)" />
+
         <section class="spec-grid">
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("aoRequest.orderNo")</span>
@@ -193,6 +199,8 @@
                 }
             </div>
         </section>
+
+        <RequestDocumentFooter Requester="@RequesterName" />
     }
 </div>
 

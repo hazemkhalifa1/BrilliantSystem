@@ -41,6 +41,12 @@
         var sales = details.SalesData;
         var stepList = Steps;
 
+        <RequestDocumentHeader Title="@Loc.T("requestDoc.titleBoq")"
+                               DocumentNo="@($"BOQ-{request.Id.ToString("N")[..8].ToUpperInvariant()}")"
+                               Requester="@request.RequestedByName"
+                               CreatedAt="@request.CreatedAt"
+                               StatusText="@StatusLabel(StatusValue)" />
+
         <section class="spec-grid">
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("salesData.factoryName")</span>
@@ -171,6 +177,8 @@
                 }
             </div>
         </section>
+
+        <RequestDocumentFooter Requester="@request.RequestedByName" />
     }
 </div>
 

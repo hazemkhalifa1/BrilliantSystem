@@ -40,6 +40,12 @@
         var leave = details.LeaveRecordDto;
         var steps = Steps;
 
+        <RequestDocumentHeader Title="@Loc.T("requestDoc.titleLeave")"
+                               DocumentNo="@($"LV-{leave.Id.ToString("N")[..8].ToUpperInvariant()}")"
+                               Requester="@request.RequestedByName"
+                               CreatedAt="@request.CreatedAt"
+                               StatusText="@StatusLabel(request.Status)" />
+
         <section class="spec-grid">
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("leaveRequest.employee")</span>
@@ -169,6 +175,8 @@
                 }
             </div>
         </section>
+
+        <RequestDocumentFooter Requester="@request.RequestedByName" />
     }
 </div>
 

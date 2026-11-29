@@ -1,0 +1,39 @@
+@inject LocalizationService Loc
+
+@* Print-only official letterhead for request detail pages. *@
+<header class="doc-head">
+    <div class="doc-head__brand">
+        <img class="doc-head__logo" src="logo_GOey.png" alt="Brilliant System" />
+        <div class="doc-head__brand-text">
+            <span class="doc-head__company">Brilliant System</span>
+            <span class="doc-head__tagline">@Loc.T("requestDoc.tagline")</span>
+        </div>
+    </div>
+    <div class="doc-head__stamp">
+        <span class="doc-head__stamp-label">@Loc.T("requestDoc.document")</span>
+        <span class="doc-head__stamp-no">@DocumentNo</span>
+    </div>
+</header>
+
+<h1 class="doc-title">@Title</h1>
+
+<table class="doc-meta">
+    <tbody>
+        <tr>
+            <th>@Loc.T("requestDoc.requester")</th>
+            <td>@Requester</td>
+            <th>@Loc.T("requestDoc.date")</th>
+            <td class="mono">@CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            <th>@Loc.T("requestDoc.status")</th>
+            <td>@StatusText</td>
+        </tr>
+    </tbody>
+</table>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string DocumentNo { get; set; } = string.Empty;
+    [Parameter] public string Requester { get; set; } = string.Empty;
+    [Parameter] public DateTime CreatedAt { get; set; }
+    [Parameter] public string StatusText { get; set; } = string.Empty;
+}

@@ -40,6 +40,12 @@
         var order = details.PurchaseOrderDto;
         var steps = Steps;
 
+        <RequestDocumentHeader Title="@Loc.T("requestDoc.titlePurchase")"
+                               DocumentNo="@($"PO-{order.PurchaseOrderNum:D4}")"
+                               Requester="@request.RequestedByName"
+                               CreatedAt="@request.CreatedAt"
+                               StatusText="@StatusLabel(request.Status)" />
+
         <section class="spec-grid">
             <div class="spec-box">
                 <span class="spec-box__label mono">@Loc.T("poRequest.orderNo")</span>
@@ -193,6 +199,8 @@
                 }
             </div>
         </section>
+
+        <RequestDocumentFooter Requester="@request.RequestedByName" />
     }
 </div>
 

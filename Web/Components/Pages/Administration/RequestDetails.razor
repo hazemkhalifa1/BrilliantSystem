@@ -37,6 +37,12 @@
     else
     {
         @* ── Request summary — NO IDs ── *@
+        <RequestDocumentHeader Title="@Loc.T("requestDoc.titleRequest")"
+                               DocumentNo="@($"REQ-{request.Id.ToString("N")[..8].ToUpperInvariant()}")"
+                               Requester="@request.RequestedByName"
+                               CreatedAt="@request.CreatedAt"
+                               StatusText="@RequestStatusLabel(EffectiveStatus)" />
+
         <section class="spec-grid">
             <div class="spec-box spec-box--blue">
                 <span class="spec-box__label mono">@Loc.T("requestDetails.type")</span>
@@ -58,7 +64,7 @@
 
         @if (!string.IsNullOrWhiteSpace(request.Description))
         {
-            <section class="panel no-print">
+            <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.description")</span></div>
                 <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
             </section>
@@ -171,7 +177,7 @@
         @* ── Accept / Reject actions ── *@
         @if (EffectiveStatus == 0)
         {
-            <section class="panel">
+            <section class="panel no-print">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.decision")</span></div>
                 <div style="display:flex; gap:12px; justify-content:flex-end; padding:16px; flex-wrap:wrap;">
                     <RequestAttachmentPicker Disabled="@acting" FileSelected="OnAttachmentSelected" />
@@ -186,10 +192,12 @@
         }
         else
         {
-            <section class="panel">
+            <section class="panel no-print">
                 <div class="empty mono">@Loc.T("requestDetails.already", RequestStatusLabel(EffectiveStatus))</div>
             </section>
         }
+
+        <RequestDocumentFooter Requester="@request.RequestedByName" />
     }
 </div>
 
@@ -350,6 +358,9 @@
                         __builder.AddContent(34, h);
                         __builder.CloseElement();
                     }
+                    __builder.OpenElement(50, "th");
+                    __builder.AddContent(51, Loc.T("requestActions.attachment"));
+                    __builder.CloseElement();
                     __builder.CloseElement();
                     __builder.CloseElement();
                     __builder.OpenElement(35, "tbody");
@@ -375,6 +386,22 @@
                         Td(s.StartedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
                         Td(s.ActionedAt?.ToString("dd MMM yyyy HH:mm") ?? "—", "mono muted");
                         Td(s.Comment ?? "—");
+                        __builder.OpenElement(52, "td");
+                        if (!string.IsNullOrWhiteSpace(s.AttachmentUrl))
+                        {
+                            __builder.OpenElement(53, "a");
+                            __builder.AddAttribute(54, "class", "mono acted-file");
+                            __builder.AddAttribute(55, "href", Api.AttachmentUrl(s.AttachmentUrl));
+                            __builder.AddAttribute(56, "target", "_blank");
+                            __builder.AddAttribute(57, "rel", "noopener");
+                            __builder.AddContent(58, string.IsNullOrWhiteSpace(s.AttachmentFileName) ? Loc.T("requestActions.viewAttachment") : s.AttachmentFileName);
+                            __builder.CloseElement();
+                        }
+                        else
+                        {
+                            __builder.AddContent(59, "—");
+                        }
+                        __builder.CloseElement();
                         __builder.CloseElement();
                     }
                     __builder.CloseElement();

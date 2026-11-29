@@ -2138,25 +2138,36 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
     .decision__file { flex: 1 1 100%; }
 }
 
-/* ============ PRINTABLE REQUEST PAGES ============ */
+/* ============ OFFICIAL PRINT DOCUMENT (request pages) ============ */
+
+/* the letterhead and signature area only exist on paper */
+.doc-head,
+.doc-title,
+.doc-meta,
+.doc-sign,
+.doc-foot { display: none; }
 
 @media print {
     @page {
-        size: A4;
-        margin: 0mm;
+        size: A4 portrait;
     }
 
     body:has(.page--printable) {
         background: #fff !important;
+        color: #000 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
+    /* strip the application shell: only the document is printed */
     .shell:has(.page--printable) .sidebar,
     .shell:has(.page--printable) .sidebar-backdrop,
     .shell:has(.page--printable) .content__head,
     .shell:has(.page--printable) .statusbar,
-    .shell:has(.page--printable) .no-print {
+    .shell:has(.page--printable) .no-print,
+    .page--printable .page__head,
+    .page--printable .modal-backdrop,
+    .page--printable .confirm-dialog {
         display: none !important;
     }
 
@@ -2165,60 +2176,351 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
         margin: 0 !important;
     }
 
-    .shell:has(.page--printable) .page {
-        padding: 12mm !important;
+    .page--printable {
+        padding: 0 !important;
+        margin: 0 !important;
         max-width: none !important;
-        color: #101010 !important;
+        color: #000 !important;
+        background: #fff !important;
+        font-family: var(--font-body);
+        font-size: 10.5pt;
+        line-height: 1.45;
     }
 
-    /* الهيدر */
-    .page--printable .page__head {
-        border-bottom: 2px solid #101010;
-        margin-bottom: 12px;
-        padding-bottom: 8px;
+    /* ---------- letterhead ---------- */
+    .page--printable .doc-head {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 10px;
+        border-bottom: 3px double #000;
     }
 
-    /* تثبيت الكروت اللي فوق في صف واحد بدل ما تتبعتر */
+    .page--printable .doc-head__brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .page--printable .doc-head__logo {
+        max-height: 46px;
+        max-width: 150px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .page--printable .doc-head__brand-text {
+        display: grid;
+        gap: 2px;
+    }
+
+    .page--printable .doc-head__company {
+        font-family: var(--font-display);
+        font-size: 15pt;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        line-height: 1.1;
+    }
+
+    .page--printable .doc-head__tagline {
+        font-family: var(--font-mono);
+        font-size: 7.5pt;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: #444;
+    }
+
+    .page--printable .doc-head__stamp {
+        flex: none;
+        min-width: 130px;
+        padding: 6px 12px;
+        border: 1.5px solid #000;
+        text-align: end;
+    }
+
+    .page--printable .doc-head__stamp-label {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 7pt;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: #444;
+    }
+
+    .page--printable .doc-head__stamp-no {
+        display: block;
+        margin-top: 2px;
+        font-family: var(--font-mono);
+        font-size: 11pt;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+
+    .page--printable .doc-title {
+        display: block !important;
+        margin: 14px 0 10px;
+        text-align: center;
+        font-family: var(--font-display);
+        font-size: 16pt;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+
+    .page--printable .doc-meta {
+        display: table !important;
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 14px;
+    }
+
+    .page--printable .doc-meta th,
+    .page--printable .doc-meta td {
+        border: 1px solid #000;
+        padding: 5px 8px;
+        font-size: 9.5pt;
+        vertical-align: middle;
+        text-align: start;
+    }
+
+    .page--printable .doc-meta th {
+        width: 1%;
+        white-space: nowrap;
+        background: #ececec;
+        font-family: var(--font-mono);
+        font-size: 7.5pt;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    /* ---------- summary strip ---------- */
     .page--printable .spec-grid {
-        display: grid !important;
-        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
-        gap: 8px !important;
-        margin-bottom: 12px !important;
+        display: table !important;
+        width: 100% !important;
+        table-layout: fixed;
+        border-collapse: collapse;
+        margin: 0 0 12px !important;
         break-inside: avoid;
     }
 
-    /* شيل الظلال التقيلة وتخفيف الألوان الغامقة في الطباعة */
-    .page--printable .spec-box,
-    .page--printable .panel {
+    .page--printable .spec-box {
+        display: table-cell !important;
+        border: 1px solid #000 !important;
         box-shadow: none !important;
-        border: 1px solid #101010 !important;
-        break-inside: avoid;
-        margin-bottom: 10px !important;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 6px 9px !important;
+        margin: 0 !important;
+        vertical-align: top;
     }
 
-    .page--printable .spec-box--blue,
-    .page--printable .spec-box--black {
-        background: #f5f5f5 !important;
-        color: #101010 !important;
+    .page--printable .spec-box__label {
+        display: block;
+        color: #444 !important;
+        font-size: 7pt !important;
+        letter-spacing: .1em;
+    }
+
+    .page--printable .spec-box__value {
+        display: block;
+        margin-top: 2px;
+        font-size: 10.5pt !important;
+        line-height: 1.25;
+    }
+
+    /* ---------- sections ---------- */
+    .page--printable .panel {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        margin: 0 0 10px !important;
+        break-inside: avoid;
     }
 
     .page--printable .panel__head {
-        background: #f2f2f2 !important;
-        color: #101010 !important;
-        border-bottom: 1px solid #101010 !important;
-        padding: 6px 10px !important;
+        background: #ececec !important;
+        color: #000 !important;
+        border-bottom: 1px solid #000 !important;
+        border-inline-start: 4px solid #000 !important;
+        padding: 4px 9px !important;
+        font-size: 8.5pt !important;
+        letter-spacing: .1em;
+    }
+
+    .page--printable .panel__head .mono {
+        font-size: 8.5pt !important;
+    }
+
+    .page--printable .empty {
+        padding: 9px 10px !important;
+        font-size: 9.5pt !important;
+        color: #000 !important;
+    }
+
+    /* ---------- tables ---------- */
+    .page--printable .table-wrap {
+        overflow: visible !important;
+    }
+
+    .page--printable .table {
+        width: 100%;
+        border-collapse: collapse;
     }
 
     .page--printable .table th {
-        background: #f2f2f2 !important;
-        color: #101010 !important;
-        border-bottom: 1px solid #101010 !important;
+        background: #ececec !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        font-size: 7.5pt !important;
+        letter-spacing: .06em;
+        padding: 4px 7px !important;
     }
 
-    .page--printable .table td,
-    .page--printable .table th {
-        padding: 6px 8px !important;
-        font-size: 12px !important;
+    .page--printable .table td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        font-size: 9pt !important;
+        padding: 4px 7px !important;
+        vertical-align: top !important;
+    }
+
+    .page--printable .table--kv td:first-child {
+        width: 34%;
+        background: #f6f6f6;
+    }
+
+    .page--printable .table thead {
+        display: table-header-group;
+    }
+
+    .page--printable .table tr {
+        break-inside: avoid;
+    }
+
+    /* ---------- approval route ---------- */
+    .page--printable .route {
+        display: block !important;
+    }
+
+    .page--printable .route-step {
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 6px 9px !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        margin-bottom: 5px;
+        break-inside: avoid;
+    }
+
+    .page--printable .route-step__rail {
+        width: 30px;
+        height: 24px;
+    }
+
+    .page--printable .route-step__num {
+        width: 24px;
+        height: 24px;
+        background: #000 !important;
+        color: #fff !important;
+        box-shadow: none !important;
+        font-size: 8pt !important;
+    }
+
+    .page--printable .route-step:not(:last-child) .route-step__rail::after,
+    .page--printable .route-step:not(:last-child) .route-step__rail::before {
+        display: none !important;
+    }
+
+    .page--printable .route-step__who {
+        font-size: 9.5pt;
+    }
+
+    .page--printable .route-step__acted,
+    .page--printable .route-step__acted .acted-cmt,
+    .page--printable .route-step__acted .acted-at {
+        white-space: normal !important;
+        font-size: 8.5pt !important;
+    }
+
+    .page--printable .acted-file {
+        color: #000 !important;
+        text-decoration: underline !important;
+        font-size: 8pt !important;
+    }
+
+    /* ---------- badges become plain stamps ---------- */
+    .page--printable .badge {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        padding: 0 5px !important;
+        font-size: 7.5pt !important;
+        line-height: 1.5;
+    }
+
+    /* ---------- signature area ---------- */
+    .page--printable .doc-sign {
+        display: flex !important;
+        gap: 24px;
+        margin-top: 26px;
+        break-inside: avoid;
+    }
+
+    .page--printable .doc-sign__col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .page--printable .doc-sign__role {
+        font-family: var(--font-mono);
+        font-size: 7.5pt;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .page--printable .doc-sign__name {
+        min-height: 14px;
+        margin-top: 3px;
+        font-size: 9.5pt;
+    }
+
+    .page--printable .doc-sign__line {
+        display: block;
+        margin-top: 22px;
+        border-bottom: 1px solid #000;
+    }
+
+    .page--printable .doc-sign__hint {
+        display: block;
+        margin-top: 3px;
+        text-align: center;
+        font-size: 7pt;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: #444;
+    }
+
+    .page--printable .doc-foot {
+        display: flex !important;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 10px;
+        padding-top: 5px;
+        border-top: 1px solid #000;
+        font-family: var(--font-mono);
+        font-size: 7pt;
+        color: #333;
     }
 }
 
