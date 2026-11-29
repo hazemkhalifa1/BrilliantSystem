@@ -1966,6 +1966,7 @@ public sealed class LocalizationService
             // shared request actions: print + decision attachment
             ["requestActions.print"] = "Print",
             ["requestActions.printTitle"] = "REQUEST",
+            ["requestActions.comment"] = "Comment",
             ["requestActions.attachment"] = "Supporting document",
             ["requestActions.attachmentHint"] = "Optional — attach a signed document or a photo (PDF / JPG / PNG, max 10 MB).",
             ["requestActions.invalidFile"] = "Only PDF, PNG, JPG or JPEG files are allowed.",
@@ -4498,6 +4499,7 @@ public sealed class LocalizationService
             // shared request actions: print + decision attachment
             ["requestActions.print"] = "طباعة",
             ["requestActions.printTitle"] = "الطلب",
+            ["requestActions.comment"] = "التعليق",
             ["requestActions.attachment"] = "مستند مرفق",
             ["requestActions.attachmentHint"] = "اختياري — أرفق مستنداً موقعاً أو صورة (PDF / JPG / PNG بحد أقصى 10 ميجا).",
             ["requestActions.invalidFile"] = "الملفات المسموح بها هي PDF أو PNG أو JPG أو JPEG فقط.",

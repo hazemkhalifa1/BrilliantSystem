@@ -1,4 +1,4 @@
-﻿@page "/administration/requests/{Id:guid}"
+@page "/administration/requests/{Id:guid}"
 @attribute [Authorize]
 @inject RequestService Api
 @inject CustomAuthStateProvider AuthState
@@ -179,14 +179,19 @@
         {
             <section class="panel no-print">
                 <div class="panel__head"><span class="mono">@Loc.T("requestDetails.decision")</span></div>
-                <div style="display:flex; gap:12px; justify-content:flex-end; padding:16px; flex-wrap:wrap;">
+                <div class="decision">
                     <RequestAttachmentPicker Disabled="@acting" FileSelected="OnAttachmentSelected" />
-                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
-                        @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.reject"))
-                    </button>
-                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
-                        @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.accept"))
-                    </button>
+                    <div class="field decision__actions">
+                        <span class="label decision__label-spacer" aria-hidden="true">&nbsp;</span>
+                        <div class="decision__btns">
+                            <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                                @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.reject"))
+                            </button>
+                            <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                                @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.accept"))
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </section>
         }

@@ -160,14 +160,22 @@
             <div class="decision">
                 @if (IsPending)
                 {
-                    <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("leaveRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    <div class="field decision__comment-field">
+                        <label class="label">@Loc.T("requestActions.comment")</label>
+                        <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("leaveRequest.commentPlaceholder")" @bind="comment"></textarea>
+                    </div>
                     <RequestAttachmentPicker Disabled="@acting" FileSelected="OnAttachmentSelected" />
-                    <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
-                        @(acting ? Loc.T("leaveRequest.processing") : Loc.T("leaveRequest.reject"))
-                    </button>
-                    <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
-                        @(acting ? Loc.T("leaveRequest.processing") : Loc.T("leaveRequest.accept"))
-                    </button>
+                    <div class="field decision__actions">
+                        <span class="label decision__label-spacer" aria-hidden="true">&nbsp;</span>
+                        <div class="decision__btns">
+                            <button type="button" class="btn btn--ghost" disabled="@acting" @onclick="OnReject">
+                                @(acting ? Loc.T("leaveRequest.processing") : Loc.T("leaveRequest.reject"))
+                            </button>
+                            <button type="button" class="btn btn--primary" disabled="@acting" @onclick="OnAccept">
+                                @(acting ? Loc.T("leaveRequest.processing") : Loc.T("leaveRequest.accept"))
+                            </button>
+                        </div>
+                    </div>
                 }
                 else
                 {
