@@ -78,7 +78,7 @@
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("roRequest.description")</span></div>
-                <div class="empty" style="padding: 16px; text-align: left;">@requestDto.Description</div>
+                <div class="panel__text">@requestDto.Description</div>
             </section>
         }
 
@@ -112,7 +112,8 @@
                                     <td>@it.WarehouseName</td>
                                     <td class="mono">@it.Quantity.ToString("N0")</td>
                                     <td class="mono">
-                                        <input type="number" step="0.01" class="input input--inline mono" @bind="it.Price" />
+                                        <input type="number" step="0.01" class="input input--inline mono no-print" @bind="it.Price" />
+                                        <span class="print-only mono">@Fmt(it.Price)</span>
                                     </td>
                                 </tr>
                             }
@@ -247,6 +248,8 @@
             return Loc.T("roRequest.defaultTitle");
         }
     }
+
+    private static string Fmt(decimal? value) => value.HasValue ? value.Value.ToString("N2") : "—";
 
     private string StatusLabel(int value) => value switch
     {

@@ -74,7 +74,7 @@
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("aoRequest.description")</span></div>
-                <div class="empty" style="padding: 16px; text-align: left;">@requestDto.Description</div>
+                <div class="panel__text">@requestDto.Description</div>
             </section>
         }
 
@@ -110,7 +110,8 @@
                                     <td class="mono">@it.Quantity.ToString("N0")</td>
                                     <td class="mono">@Fmt(it.CostPrice)</td>
                                     <td class="mono">
-                                        <input type="number" step="0.01" class="input input--inline mono" @bind="it.NewPrice" />
+                                        <input type="number" step="0.01" class="input input--inline mono no-print" @bind="it.NewPrice" />
+                                        <span class="print-only mono">@Fmt(it.NewPrice)</span>
                                     </td>
                                 </tr>
                             }

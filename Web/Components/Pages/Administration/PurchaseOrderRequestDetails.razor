@@ -73,7 +73,7 @@
         {
             <section class="panel">
                 <div class="panel__head"><span class="mono">@Loc.T("poRequest.description")</span></div>
-                <div class="empty" style="padding: 16px; text-align: left;">@request.Description</div>
+                <div class="panel__text">@request.Description</div>
             </section>
         }
 
@@ -97,6 +97,14 @@
                             </tr>
                         }
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="mono">@Loc.T("poRequest.thTotal")</td>
+                            <td class="mono">@order.Items.Sum(x => x.Quantity).ToString("N2")</td>
+                            <td></td>
+                            <td class="mono">@order.Amount.ToString("N2")</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
         </section>
