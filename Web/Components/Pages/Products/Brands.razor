@@ -1,5 +1,6 @@
 ﻿@page "/brands"
 @attribute [Authorize]
+@implements IDisposable
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject BrandService Api
@@ -27,174 +28,293 @@
     }
     else
     {
-    @if (editing is not null)
-    {
-        <div class="modal-backdrop">
-            <div class="modal modal--wide" @onclick:stopPropagation="true">
-                <div class="modal__head">
-                    <span class="modal__title">@(isEdit ? @Loc.T("brands.editTitle") : @Loc.T("brands.newTitle"))</span>
-                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
-                </div>
-                <StatusBar @ref="status" />
-                <div class="modal__body">
-                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
-                        <DataAnnotationsValidator />
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("brands.name") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" />
-                            <ValidationMessage For="() => editing.Name" class="field__error" />
-                        </div>
-                        <div class="form__actions field--wide">
-                            <button type="submit" class="btn btn--primary">@Loc.T("brands.save")</button>
-                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("brands.cancel")</button>
-                        </div>
-                    </EditForm>
-
-                    @if (CanUpdate)
-                    {
-                        <div class="field field--wide brand-cats">
-                            <label class="label">@Loc.T("brands.categories")</label>
-
-                            @if (isEdit)
-                            {
-                                if (editCategories.Count == 0)
-                                {
-                                    <p class="mono muted">@Loc.T("brands.noCategories")</p>
-                                }
-                                @foreach (var (c, depth) in CategoryTree(editCategories))
-                                {
-                                    <div class="stock-row" style="padding-inline-start: @(depth * 18)px">
-                                        @if (renamingCat is not null && renamingCat == c.Id)
-                                        {
-                                            <input class="input mono" value="@renameValue"
-                                                   @oninput="OnRenameInput" @onkeydown="e => OnRenameKey(c.BrandId, e)" />
-                                            <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(c.BrandId)">@Loc.T("brands.save")</button>
-                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
-                                        }
-                                        else
-                                        {
-                                            <span class="mono">@c.Name</span>
-                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>
-                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategory(c)">@Loc.T("brands.del")</button>
-                                        }
-                                    </div>
-                                }
-                            }
-                            else
-                            {
-                                <p class="mono muted">@Loc.T("brands.categoriesPending")</p>
-                            }
-
-                            @foreach (var name in pendingCategories)
-                            {
-                                <div class="stock-row">
-                                    <span class="mono">@name</span>
-                                    <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePending(name)">@Loc.T("brands.del")</button>
-                                </div>
-                            }
-
-                            <div class="stock-row">
-                                <input class="input mono" placeholder="@Loc.T("brands.categoryPlaceholder")"
-                                       value="@newCategoryName" @oninput="OnCategoryNameInput" />
-                                @if (isEdit && editCategories.Count > 0)
-                                {
-                                    <select class="input mono" value="@newCategoryParent" @onchange="OnCategoryParentChanged"
-                                            title="@Loc.T("brands.parentCategory")">
-                                        <option value="">@Loc.T("brands.parentNone")</option>
-                                        @foreach (var (c, depth) in CategoryTree(editCategories))
-                                        {
-                                            <option value="@c.Id">@DepthPrefix(depth)@c.Name</option>
-                                        }
-                                    </select>
-                                }
-                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">@Loc.T("brands.addCategory")</button>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-        </div>
-    }
-
-    <section class="panel">
-        <div class="panel__head"><span class="mono">@Loc.T("brands.records", items.Count)</span></div>
-
-        @if (loading)
+        @if (editing is not null)
         {
-            <div class="empty mono">@Loc.T("brands.loading")</div>
-        }
-        else if (items.Count == 0)
-        {
-            <div class="empty mono">@Loc.T("brands.empty")</div>
-        }
-        else
-        {
-            <div class="table-wrap"><table class="table table--center">
-                <thead><tr><th style="width:40px"></th><th>@Loc.T("brands.thName")</th>@if(CanUpdate||CanDelete){<th>@Loc.T("brands.thActions")</th>}</tr></thead>
-                <tbody>
-                    @foreach (var b in items)
-                    {
-                        <tr>
-                            <td>
-                                <button type="button" class="btn btn--ghost btn--sm mono"
-                                        title="@Loc.T("brands.toggleCategories")"
-                                        @onclick="() => ToggleExpand(b)">@(expanded.Contains(b.Id) ? "−" : "+")</button>
-                            </td>
-                            <td>@b.Name</td>
-                            @if(CanUpdate||CanDelete){
-                            <td class="actions">
-                                @if(CanUpdate){<button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(b)">@Loc.T("brands.edit")</button>}
-                                @if(CanDelete){<button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">@Loc.T("brands.del")</button>}
-                            </td>
-                            }
-                        </tr>
-                        @if (expanded.Contains(b.Id))
+            <div class="modal-backdrop" @onclick="CloseEditor">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? Loc.T("brands.editTitle") : Loc.T("brands.newTitle"))</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <div class="modal__body">
+                        @if (!string.IsNullOrWhiteSpace(modalError))
                         {
-                            <tr class="brand-cats-row">
-                                <td></td>
-                                <td colspan="@(CanUpdate || CanDelete ? 2 : 1)">
-                                    <div class="brand-cats-list">
-                                        @if (!brandCats.TryGetValue(b.Id, out var cats))
-                                        {
-                                            <span class="mono muted">@Loc.T("brands.loading")</span>
-                                        }
-                                        else if (cats.Count == 0)
-                                        {
-                                            <span class="mono muted">@Loc.T("brands.noCategories")</span>
-                                        }
-                                        else
-                                        {
-                                            @foreach (var (c, depth) in CategoryTree(cats))
+                            <div class="form__alert form__alert--error">
+                                <span class="form__alert-icon">!</span>
+                                <span class="form__alert-msg">@modalError</span>
+                                <button type="button" class="form__alert-close" @onclick="() => modalError = null">×</button>
+                            </div>
+                        }
+
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("brands.name") *</label>
+                                <InputText @bind-Value="editing.Name" class="input" />
+                                <ValidationMessage For="() => editing.Name" class="field__error" />
+                            </div>
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("brands.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("brands.cancel")</button>
+                            </div>
+                        </EditForm>
+
+                        @if (CanUpdate)
+                        {
+                            <div class="br-modal-section">
+                                <label class="label">@Loc.T("brands.categories")</label>
+
+                                @if (isEdit)
+                                {
+                                    @if (editCategories.Count == 0)
+                                    {
+                                        <p class="mono muted" style="margin:0; font-size:12px;">@Loc.T("brands.noCategories")</p>
+                                    }
+                                    else
+                                    {
+                                        <div class="br-tree">
+                                            @foreach (var (c, depth) in CategoryTree(editCategories))
                                             {
-                                                <div class="stock-row" style="padding-inline-start: @(depth * 18)px">
-                                                    <span class="mono">@c.Name</span>
+                                                <div class="br-tree__row">
+                                                    @if (depth > 0)
+                                                    {
+                                                        <span class="br-tree__guides" aria-hidden="true">
+                                                            @for (var i = 0; i < depth; i++)
+                                                            {
+                                                                <span class="br-tree__guide"></span>
+                                                            }
+                                                        </span>
+                                                    }
+                                                    <span class="coa-dot" aria-hidden="true"></span>
+
+                                                    @if (renamingCat is not null && renamingCat == c.Id)
+                                                    {
+                                                        <input class="input mono br-tree__edit-input" value="@renameValue"
+                                                               @oninput="OnRenameInput" @onkeydown="e => OnRenameKey(c.BrandId, e)" />
+                                                        <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(c.BrandId)">@Loc.T("brands.save")</button>
+                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="br-tree__name">@c.Name</span>
+                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>
+                                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategory(c)">@Loc.T("brands.del")</button>
+                                                    }
                                                 </div>
                                             }
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="mono muted" style="margin:0; font-size:12px;">@Loc.T("brands.categoriesPending")</p>
+                                    @if (pendingCategories.Count > 0)
+                                    {
+                                        <div class="br-pending-list">
+                                            @foreach (var name in pendingCategories)
+                                            {
+                                                <span class="br-pending-chip">
+                                                    <span>@name</span>
+                                                    <button type="button" class="br-pending-chip__del" @onclick="() => RemovePending(name)">×</button>
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                }
+
+                                <div class="br-cat-add @(isEdit && editCategories.Count > 0 ? "br-cat-add--with-parent" : null)">
+                                    <input class="input mono" placeholder="@Loc.T("brands.categoryPlaceholder")"
+                                           value="@newCategoryName" @oninput="OnCategoryNameInput" @onkeydown="OnModalCategoryKey" />
+                                    @if (isEdit && editCategories.Count > 0)
+                                    {
+                                        <select class="input mono" value="@newCategoryParent" @onchange="OnCategoryParentChanged"
+                                                title="@Loc.T("brands.parentCategory")">
+                                            <option value="">@Loc.T("brands.parentNone")</option>
+                                            @foreach (var (c, depth) in CategoryTree(editCategories))
+                                            {
+                                                <option value="@c.Id">@DepthPrefix(depth)@c.Name</option>
+                                            }
+                                        </select>
+                                    }
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">@Loc.T("brands.addCategory")</button>
+                                </div>
+                            </div>
                         }
-                    }
-                </tbody>
-            </table></div>
+                    </div>
+                </div>
+            </div>
         }
-    </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("brands.records", FilteredBrands.Count)</span>
+                <div class="searchbox">
+                    <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <div class="table-wrap">
+                    <table class="table table--skeleton br-table" aria-hidden="true">
+                        <thead>
+                            <tr>
+                                <th style="width:48px"></th>
+                                <th>@Loc.T("brands.thName")</th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th class="br-table__actions-col" style="width:160px">@Loc.T("brands.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < 5; i++)
+                            {
+                                <tr class="skel-row">
+                                    <td><span class="skel skel--text" style="width:22px"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(40 + (i * 15) % 40)%"></span></td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td><span class="skel skel--text" style="width:90px"></span></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("brands.empty")</div>
+            }
+            else if (FilteredBrands.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("common.noRecords")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table br-table">
+                        <thead>
+                            <tr>
+                                <th style="width:48px"></th>
+                                <th>@Loc.T("brands.thName")</th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th class="br-table__actions-col" style="width:160px">@Loc.T("brands.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in FilteredBrands)
+                            {
+                                var isOpen = expanded.Contains(b.Id);
+                                <tr class="@(isOpen ? "br-row--open" : null)">
+                                    <td>
+                                        <button type="button"
+                                                class="coa-toggle @(isOpen ? "is-open" : null)"
+                                                title="@Loc.T("brands.toggleCategories")"
+                                                @onclick="() => ToggleExpand(b)">
+                                            @(isOpen ? "−" : "+")
+                                        </button>
+                                    </td>
+                                    <td class="br-brand-name">@b.Name</td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td class="actions">
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(b)">@Loc.T("brands.edit")</button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(b)">@Loc.T("brands.del")</button>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+
+                                @if (isOpen)
+                                {
+                                    <tr class="brand-cats-row">
+                                        <td></td>
+                                        <td colspan="@(CanUpdate || CanDelete ? 2 : 1)">
+                                            <div class="brand-cats-list">
+                                                @if (!brandCats.TryGetValue(b.Id, out var cats))
+                                                {
+                                                    <span class="mono muted">@Loc.T("brands.loading")</span>
+                                                }
+                                                else if (cats.Count == 0)
+                                                {
+                                                    <span class="mono muted">@Loc.T("brands.noCategories")</span>
+                                                }
+                                                else
+                                                {
+                                                    <div class="br-tree">
+                                                        @foreach (var (c, depth, hasChildren, childCount) in VisibleCategoryRows(cats))
+                                                        {
+                                                            var isCatOpen = expandedCats.Contains(c.Id);
+                                                            <div class="br-tree__row">
+                                                                @if (depth > 0)
+                                                                {
+                                                                    <span class="br-tree__guides" aria-hidden="true">
+                                                                        @for (var i = 0; i < depth; i++)
+                                                                        {
+                                                                            <span class="br-tree__guide"></span>
+                                                                        }
+                                                                    </span>
+                                                                }
+
+                                                                @if (hasChildren)
+                                                                {
+                                                                    <button type="button"
+                                                                            class="br-cat-toggle @(isCatOpen ? "is-open" : null)"
+                                                                            title="@Loc.T("brands.toggleCategories")"
+                                                                            @onclick="() => ToggleCategoryExpand(c.Id)">
+                                                                        @(isCatOpen ? "−" : "+")
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="coa-dot" aria-hidden="true"></span>
+                                                                }
+
+                                                                <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@c.Name</span>
+
+                                                                @if (hasChildren)
+                                                                {
+                                                                    <span class="br-sub-count mono">@childCount</span>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
     }
 </div>
 
 <ConfirmDialog @ref="confirm" />
 
 @code {
-    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
     private List<BrandDto> items = new();
     private bool loading = true;
+    private string search = string.Empty;
 
     private BrandForm? editing;
     private bool isEdit;
+    private string? modalError;
 
     // Categories managed inline from the brand: in edit mode they hit the API
     // immediately (the brand already exists); in create mode they accumulate
@@ -203,6 +323,63 @@
     private List<string> pendingCategories = new();
     private string newCategoryName = string.Empty;
     private string newCategoryParent = string.Empty;
+
+    private HashSet<Guid> expanded = new();
+    private HashSet<Guid> expandedCats = new();
+    private Dictionary<Guid, List<ProductCategoryDto>> brandCats = new();
+    private Guid? renamingCat;
+    private string renameValue = string.Empty;
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public void Dispose() => Loc.OnLanguageChanged -= StateHasChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private List<BrandDto> FilteredBrands
+    {
+        get
+        {
+            var term = search.Trim();
+            if (term.Length == 0) return items;
+            return items.Where(b => b.Name.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+    }
+
+    private void OnSearchInput(ChangeEventArgs e) => search = e.Value?.ToString() ?? string.Empty;
+
+    /// <summary>
+    /// Returns only root categories initially; sub-categories appear only when their parent is expanded.
+    /// </summary>
+    private List<(ProductCategoryDto Cat, int Depth, bool HasChildren, int ChildCount)> VisibleCategoryRows(List<ProductCategoryDto> flat)
+    {
+        if (flat.Count == 0) return new();
+
+        var ids = flat.Select(c => c.Id).ToHashSet();
+        var byParent = flat
+            .GroupBy(c => c.ParentCategoryId.HasValue && ids.Contains(c.ParentCategoryId.Value) ? c.ParentCategoryId.Value : Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList());
+
+        var result = new List<(ProductCategoryDto Cat, int Depth, bool HasChildren, int ChildCount)>();
+        void Walk(Guid parentKey, int depth)
+        {
+            if (!byParent.TryGetValue(parentKey, out var children)) return;
+            foreach (var c in children)
+            {
+                var childCount = byParent.TryGetValue(c.Id, out var sub) ? sub.Count : 0;
+                var hasChildren = childCount > 0;
+                result.Add((c, depth, hasChildren, childCount));
+                if (hasChildren && expandedCats.Contains(c.Id))
+                    Walk(c.Id, depth + 1);
+            }
+        }
+        Walk(Guid.Empty, 0);
+        return result;
+    }
 
     /// <summary>Orders a flat category list depth-first (roots first), each item with its tree depth.</summary>
     private static List<(ProductCategoryDto Cat, int Depth)> CategoryTree(List<ProductCategoryDto> flat)
@@ -233,19 +410,6 @@
 
     private static string DepthPrefix(int depth) => depth <= 0 ? string.Empty : string.Concat(Enumerable.Repeat("— ", depth));
 
-    // Inline categories view: the "+" on each brand row expands a sub-row with
-    // its categories, each of which can be renamed (inline edit) or deleted.
-    private HashSet<Guid> expanded = new();
-    private Dictionary<Guid, List<ProductCategoryDto>> brandCats = new();
-    private Guid? renamingCat;
-    private string renameValue = string.Empty;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        await Load();
-    }
-
     private async Task Load()
     {
         loading = true;
@@ -254,16 +418,32 @@
         finally { loading = false; StateHasChanged(); }
     }
 
-    private void OpenCreate() { if (!CanCreate) return; isEdit = false; pendingCategories = new(); ResetCategoryInput(); editing = new BrandForm(); }
-    private void CloseEditor() => editing = null;
+    private void OpenCreate()
+    {
+        if (!CanCreate) return;
+        isEdit = false;
+        modalError = null;
+        pendingCategories = new();
+        ResetCategoryInput();
+        editing = new BrandForm();
+    }
+
+    private void CloseEditor()
+    {
+        editing = null;
+        modalError = null;
+        CancelRename();
+    }
 
     private void OpenEdit(BrandDto b)
     {
         if (!CanUpdate) return;
         isEdit = true;
+        modalError = null;
         editCategories = new();
         pendingCategories = new();
         ResetCategoryInput();
+        CancelRename();
         editing = new BrandForm { Id = b.Id, Name = b.Name };
         _ = LoadBrandCategories(b.Id);
     }
@@ -271,13 +451,14 @@
     private async Task LoadBrandCategories(Guid brandId)
     {
         try { editCategories = (await Categories.GetAllAsync(brandId: brandId, pageSize: 200))?.Items ?? new(); }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { modalError = ex.Message; }
         StateHasChanged();
     }
 
     private async Task Save()
     {
         if (editing is null) return;
+        modalError = null;
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
@@ -300,11 +481,17 @@
             editing = null;
             await Load();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { modalError = ex.Message; }
+    }
+
+    private async Task OnModalCategoryKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await AddCategory();
     }
 
     private async Task AddCategory()
     {
+        modalError = null;
         var name = newCategoryName.Trim();
         if (name.Length == 0) return;
 
@@ -313,9 +500,9 @@
         if (isEdit)
         {
             if (editing is null) return;
-            if (editCategories.Where(c=>c.Id==parentId).Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            if (editCategories.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
-                status.Error(Loc.T("products.categoryDuplicate"));
+                modalError = Loc.T("products.categoryDuplicate");
                 return;
             }
 
@@ -325,15 +512,16 @@
                 status.Success(Loc.T("brands.categoryCreated"));
                 newCategoryName = string.Empty;
                 newCategoryParent = string.Empty;
+                await ReloadBrandCats(editing.Id);
                 await LoadBrandCategories(editing.Id);
             }
-            catch (ApiException ex) { status.Error(ex.Message); }
+            catch (ApiException ex) { modalError = ex.Message; }
         }
         else
         {
             if (pendingCategories.Any(c => c.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
-                status.Error(Loc.T("products.categoryDuplicate"));
+                modalError = Loc.T("products.categoryDuplicate");
                 return;
             }
             pendingCategories.Add(name);
@@ -377,16 +565,21 @@
                 await Categories.DeleteAsync(c.Id);
                 status.Success(Loc.T("brands.categoryDeleted"));
                 if (renamingCat == c.Id) CancelRename();
-                await ReloadBrandCats(c.BrandId); // keep the inline view in sync
+                expandedCats.Remove(c.Id);
+                await ReloadBrandCats(c.BrandId);
                 await LoadBrandCategories(editing.Id);
             }
-            catch (ApiException ex) { status.Error(ex.Message); }
+            catch (ApiException ex) { modalError = ex.Message; }
         }));
     }
 
     private void OnCategoryNameInput(ChangeEventArgs e) => newCategoryName = e.Value?.ToString() ?? string.Empty;
 
-    private void ResetCategoryInput() => newCategoryName = string.Empty;
+    private void ResetCategoryInput()
+    {
+        newCategoryName = string.Empty;
+        newCategoryParent = string.Empty;
+    }
 
     private async Task ToggleExpand(BrandDto b)
     {
@@ -394,9 +587,20 @@
         {
             expanded.Add(b.Id);
             renamingCat = null;
-            try { brandCats[b.Id] = (await Categories.GetAllAsync(brandId: b.Id, pageSize: 200))?.Items ?? new(); }
-            catch (ApiException ex) { status.Error(ex.Message); }
+            await ReloadBrandCats(b.Id);
+            // Collapse all sub-categories for this brand so only root categories show initially.
+            if (brandCats.TryGetValue(b.Id, out var cats))
+            {
+                foreach (var c in cats)
+                    expandedCats.Remove(c.Id);
+            }
         }
+    }
+
+    private void ToggleCategoryExpand(Guid categoryId)
+    {
+        if (!expandedCats.Remove(categoryId))
+            expandedCats.Add(categoryId);
     }
 
     private async Task ReloadBrandCats(Guid brandId)
@@ -431,10 +635,10 @@
         var name = renameValue.Trim();
         if (name.Length == 0) return;
 
-        var cats = brandCats.TryGetValue(brandId, out var list) ? list : new List<ProductCategoryDto>();
+        var cats = brandCats.TryGetValue(brandId, out var list) ? list : editCategories;
         if (cats.Any(c => c.Id != renamingCat && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
-            status.Error(Loc.T("products.categoryDuplicate"));
+            modalError = Loc.T("products.categoryDuplicate");
             return;
         }
 
@@ -450,26 +654,10 @@
             renameValue = string.Empty;
             await ReloadBrandCats(brandId);
             if (editing is not null && editing.Id == brandId)
-                await LoadBrandCategories(brandId); // keep the modal list in sync
+                await LoadBrandCategories(brandId);
             StateHasChanged();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
-    }
-
-    private Task AskDeleteCategoryInline(Guid brandId, ProductCategoryDto c)
-    {
-        return InvokeAsync(() => confirm.Show(Loc.T("brands.deleteCategoryTitle"), Loc.T("brands.deleteCategoryConfirm", c.Name), async () =>
-        {
-            try
-            {
-                await Categories.DeleteAsync(c.Id);
-                status.Success(Loc.T("brands.categoryDeleted"));
-                if (renamingCat == c.Id) CancelRename();
-                await ReloadBrandCats(brandId);
-                StateHasChanged();
-            }
-            catch (ApiException ex) { status.Error(ex.Message); }
-        }));
+        catch (ApiException ex) { modalError = ex.Message; }
     }
 
     private sealed class BrandForm
