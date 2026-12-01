@@ -30,6 +30,7 @@
     {
         @if (editing is not null)
         {
+            var hasModalCategories = isEdit ? editCategories.Count > 0 : pendingCategories.Count > 0;
             <div class="modal-backdrop" @onclick="CloseEditor">
                 <div class="modal modal--wide" @onclick:stopPropagation="true">
                     <div class="modal__head">
@@ -59,14 +60,18 @@
                             </div>
                         </EditForm>
 
-                        @if (CanUpdate)
+                        @if (isEdit ? CanUpdate : CanCreate)
                         {
                             <div class="br-modal-section">
                                 <label class="label">@Loc.T("brands.categories")</label>
 
                                 @if (isEdit)
                                 {
-                                    @if (editCategories.Count == 0)
+                                    @if (loadingEditCategories)
+                                    {
+                                        <p class="mono muted" style="margin:0; font-size:12px;">@Loc.T("brands.loading")</p>
+                                    }
+                                    else if (editCategories.Count == 0)
                                     {
                                         <p class="mono muted" style="margin:0; font-size:12px;">@Loc.T("brands.noCategories")</p>
                                     }
@@ -89,16 +94,22 @@
 
                                                     @if (renamingCat is not null && renamingCat == c.Id)
                                                     {
-                                                        <input class="input mono br-tree__edit-input" value="@renameValue"
-                                                               @oninput="OnRenameInput" @onkeydown="e => OnRenameKey(c.BrandId, e)" />
-                                                        <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(c.BrandId)">@Loc.T("brands.save")</button>
-                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
+                                                        <input class="input mono br-tree__edit-input"
+                                                               @bind="renameValue" @bind:event="oninput"
+                                                               @onkeydown="e => OnRenameKey(c.BrandId, e)" />
+                                                        <div class="br-tree__actions">
+                                                            <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(c.BrandId)">@Loc.T("brands.save")</button>
+                                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
+                                                        </div>
                                                     }
                                                     else
                                                     {
-                                                        <span class="br-tree__name">@c.Name</span>
-                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>
-                                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategory(c)">@Loc.T("brands.del")</button>
+                                                        <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@c.Name</span>
+                                                        <div class="br-tree__actions">
+                                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => SelectParent(c.Id)">@Loc.T("brands.addSub")</button>
+                                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>
+                                                            <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteCategory(c)">@Loc.T("brands.del")</button>
+                                                        </div>
                                                     }
                                                 </div>
                                             }
@@ -110,33 +121,57 @@
                                     <p class="mono muted" style="margin:0; font-size:12px;">@Loc.T("brands.categoriesPending")</p>
                                     @if (pendingCategories.Count > 0)
                                     {
-                                        <div class="br-pending-list">
-                                            @foreach (var name in pendingCategories)
+                                        <div class="br-tree">
+                                            @foreach (var (p, depth) in PendingCategoryTree(pendingCategories))
                                             {
-                                                <span class="br-pending-chip">
-                                                    <span>@name</span>
-                                                    <button type="button" class="br-pending-chip__del" @onclick="() => RemovePending(name)">×</button>
-                                                </span>
+                                                <div class="br-tree__row">
+                                                    @if (depth > 0)
+                                                    {
+                                                        <span class="br-tree__guides" aria-hidden="true">
+                                                            @for (var i = 0; i < depth; i++)
+                                                            {
+                                                                <span class="br-tree__guide"></span>
+                                                            }
+                                                        </span>
+                                                    }
+                                                    <span class="coa-dot" aria-hidden="true"></span>
+                                                    <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@p.Name</span>
+                                                    <div class="br-tree__actions">
+                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => SelectParent(p.TempId)">@Loc.T("brands.addSub")</button>
+                                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePending(p.TempId)">@Loc.T("brands.del")</button>
+                                                    </div>
+                                                </div>
                                             }
                                         </div>
                                     }
                                 }
 
-                                <div class="br-cat-add @(isEdit && editCategories.Count > 0 ? "br-cat-add--with-parent" : null)">
-                                    <input class="input mono" placeholder="@Loc.T("brands.categoryPlaceholder")"
-                                           value="@newCategoryName" @oninput="OnCategoryNameInput" @onkeydown="OnModalCategoryKey" />
-                                    @if (isEdit && editCategories.Count > 0)
+                                <div class="br-cat-add @(hasModalCategories ? "br-cat-add--with-parent" : null)">
+                                    <input class="input mono"
+                                           placeholder="@Loc.T("brands.categoryPlaceholder")"
+                                           @bind="newCategoryName" @bind:event="oninput"
+                                           @onkeydown="OnModalCategoryKey" />
+                                    @if (hasModalCategories)
                                     {
-                                        <select class="input mono" value="@newCategoryParent" @onchange="OnCategoryParentChanged"
-                                                title="@Loc.T("brands.parentCategory")">
+                                        <select class="input mono" @bind="newCategoryParent" title="@Loc.T("brands.parentCategory")">
                                             <option value="">@Loc.T("brands.parentNone")</option>
-                                            @foreach (var (c, depth) in CategoryTree(editCategories))
+                                            @if (isEdit)
                                             {
-                                                <option value="@c.Id">@DepthPrefix(depth)@c.Name</option>
+                                                @foreach (var (c, depth) in CategoryTree(editCategories))
+                                                {
+                                                    <option value="@c.Id">@DepthPrefix(depth)@c.Name</option>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                @foreach (var (p, depth) in PendingCategoryTree(pendingCategories))
+                                                {
+                                                    <option value="@p.TempId">@DepthPrefix(depth)@p.Name</option>
+                                                }
                                             }
                                         </select>
                                     }
-                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="AddCategory">@Loc.T("brands.addCategory")</button>
+                                    <button type="button" class="btn btn--primary btn--sm" @onclick="AddCategory">@Loc.T("brands.addCategory")</button>
                                 </div>
                             </div>
                         }
@@ -314,13 +349,14 @@
 
     private BrandForm? editing;
     private bool isEdit;
+    private bool loadingEditCategories;
     private string? modalError;
 
     // Categories managed inline from the brand: in edit mode they hit the API
     // immediately (the brand already exists); in create mode they accumulate
-    // as pending names and are created right after the brand is saved.
+    // in memory (preserving parent/child links) and are created after the brand.
     private List<ProductCategoryDto> editCategories = new();
-    private List<string> pendingCategories = new();
+    private List<PendingCategory> pendingCategories = new();
     private string newCategoryName = string.Empty;
     private string newCategoryParent = string.Empty;
 
@@ -381,29 +417,39 @@
         return result;
     }
 
-    /// <summary>Orders a flat category list depth-first (roots first), each item with its tree depth.</summary>
     private static List<(ProductCategoryDto Cat, int Depth)> CategoryTree(List<ProductCategoryDto> flat)
+        => BuildTree(flat, c => c.Id, c => c.ParentCategoryId, c => c.Name);
+
+    private static List<(PendingCategory Cat, int Depth)> PendingCategoryTree(List<PendingCategory> flat)
+        => BuildTree(flat, p => p.TempId, p => p.ParentTempId, p => p.Name);
+
+    /// <summary>Orders a flat hierarchy depth-first (roots first), each item with its tree depth.</summary>
+    private static List<(T Item, int Depth)> BuildTree<T>(
+        List<T> flat,
+        Func<T, Guid> getId,
+        Func<T, Guid?> getParent,
+        Func<T, string> getName)
     {
         if (flat.Count == 0) return new();
-        var byParent = flat.GroupBy(c => c.ParentCategoryId ?? Guid.Empty)
-            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList());
-        var result = new List<(ProductCategoryDto Cat, int Depth)>(flat.Count);
+        var byParent = flat.GroupBy(x => getParent(x) ?? Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(getName, StringComparer.OrdinalIgnoreCase).ToList());
+        var result = new List<(T Item, int Depth)>(flat.Count);
         void Dfs(Guid? parent, int depth)
         {
             if (!byParent.TryGetValue(parent ?? Guid.Empty, out var children)) return;
-            foreach (var c in children)
+            foreach (var item in children)
             {
-                result.Add((c, depth));
-                Dfs(c.Id, depth + 1);
+                result.Add((item, depth));
+                Dfs(getId(item), depth + 1);
             }
         }
         Dfs(null, 0);
         if (result.Count < flat.Count)
         {
-            var seen = result.Select(r => r.Cat.Id).ToHashSet();
-            result.AddRange(flat.Where(c => !seen.Contains(c.Id))
-                .OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(c => (c, 0)));
+            var seen = result.Select(r => getId(r.Item)).ToHashSet();
+            result.AddRange(flat.Where(x => !seen.Contains(getId(x)))
+                .OrderBy(getName, StringComparer.OrdinalIgnoreCase)
+                .Select(x => (x, 0)));
         }
         return result;
     }
@@ -422,6 +468,7 @@
     {
         if (!CanCreate) return;
         isEdit = false;
+        loadingEditCategories = false;
         modalError = null;
         pendingCategories = new();
         ResetCategoryInput();
@@ -435,24 +482,31 @@
         CancelRename();
     }
 
-    private void OpenEdit(BrandDto b)
+    private async Task OpenEdit(BrandDto b)
     {
         if (!CanUpdate) return;
         isEdit = true;
+        loadingEditCategories = true;
         modalError = null;
         editCategories = new();
         pendingCategories = new();
         ResetCategoryInput();
         CancelRename();
         editing = new BrandForm { Id = b.Id, Name = b.Name };
-        _ = LoadBrandCategories(b.Id);
+        await LoadBrandCategories(b.Id);
     }
 
     private async Task LoadBrandCategories(Guid brandId)
     {
-        try { editCategories = (await Categories.GetAllAsync(brandId: brandId, pageSize: 200))?.Items ?? new(); }
+        loadingEditCategories = true;
+        try
+        {
+            var loaded = (await Categories.GetAllAsync(brandId: brandId, pageSize: 200))?.Items ?? new();
+            editCategories = loaded;
+            brandCats[brandId] = loaded;
+        }
         catch (ApiException ex) { modalError = ex.Message; }
-        StateHasChanged();
+        finally { loadingEditCategories = false; StateHasChanged(); }
     }
 
     private async Task Save()
@@ -466,14 +520,12 @@
             {
                 await Api.CreateAsync(editing.Name);
 
-                // Find the just-created brand and materialize the pending categories.
                 if (pendingCategories.Count > 0)
                 {
                     var created = (await Api.GetAllAsync(search: editing.Name, pageSize: 200))
                         ?.Items?.FirstOrDefault(b => string.Equals(b.Name, editing.Name, StringComparison.OrdinalIgnoreCase));
                     if (created is not null)
-                        foreach (var n in pendingCategories)
-                            await Categories.CreateAsync(n, created.Id);
+                        await MaterializePendingCategories(created.Id);
                 }
                 pendingCategories = new();
             }
@@ -482,6 +534,46 @@
             await Load();
         }
         catch (ApiException ex) { modalError = ex.Message; }
+    }
+
+    /// <summary>Creates pending categories depth-by-depth so sub-categories resolve their real parent IDs.</summary>
+    private async Task MaterializePendingCategories(Guid brandId)
+    {
+        var idMap = new Dictionary<Guid, Guid>();
+        var byDepth = PendingCategoryTree(pendingCategories).GroupBy(x => x.Depth).OrderBy(g => g.Key);
+
+        foreach (var level in byDepth)
+        {
+            foreach (var (p, _) in level)
+            {
+                Guid? realParentId = p.ParentTempId.HasValue && idMap.TryGetValue(p.ParentTempId.Value, out var mapped)
+                    ? mapped
+                    : null;
+                await Categories.CreateAsync(p.Name, brandId, realParentId);
+            }
+
+            if (level.Key < byDepth.Max(g => g.Key))
+            {
+                var createdCats = (await Categories.GetAllAsync(brandId: brandId, pageSize: 200))?.Items ?? new();
+                foreach (var (p, _) in level)
+                {
+                    Guid? realParentId = p.ParentTempId.HasValue && idMap.TryGetValue(p.ParentTempId.Value, out var mapped)
+                        ? mapped
+                        : null;
+                    var match = createdCats.FirstOrDefault(c =>
+                        c.ParentCategoryId == realParentId &&
+                        string.Equals(c.Name, p.Name, StringComparison.OrdinalIgnoreCase));
+                    if (match is not null)
+                        idMap[p.TempId] = match.Id;
+                }
+            }
+        }
+    }
+
+    private void SelectParent(Guid parentId)
+    {
+        newCategoryParent = parentId.ToString();
+        modalError = null;
     }
 
     private async Task OnModalCategoryKey(KeyboardEventArgs e)
@@ -500,7 +592,7 @@
         if (isEdit)
         {
             if (editing is null) return;
-            if (editCategories.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            if (editCategories.Any(c => c.ParentCategoryId == parentId && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
                 modalError = Loc.T("products.categoryDuplicate");
                 return;
@@ -512,29 +604,41 @@
                 status.Success(Loc.T("brands.categoryCreated"));
                 newCategoryName = string.Empty;
                 newCategoryParent = string.Empty;
-                await ReloadBrandCats(editing.Id);
                 await LoadBrandCategories(editing.Id);
             }
             catch (ApiException ex) { modalError = ex.Message; }
         }
         else
         {
-            if (pendingCategories.Any(c => c.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            if (pendingCategories.Any(c => c.ParentTempId == parentId && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
                 modalError = Loc.T("products.categoryDuplicate");
                 return;
             }
-            pendingCategories.Add(name);
+            pendingCategories.Add(new PendingCategory { Name = name, ParentTempId = parentId });
             newCategoryName = string.Empty;
+            newCategoryParent = string.Empty;
             StateHasChanged();
         }
     }
 
-    private void OnCategoryParentChanged(ChangeEventArgs e) => newCategoryParent = e.Value?.ToString() ?? string.Empty;
-
-    private void RemovePending(string name)
+    private void RemovePending(Guid tempId)
     {
-        pendingCategories.Remove(name);
+        var toRemove = new HashSet<Guid> { tempId };
+        var added = true;
+        while (added)
+        {
+            added = false;
+            foreach (var p in pendingCategories)
+            {
+                if (p.ParentTempId.HasValue && toRemove.Contains(p.ParentTempId.Value) && toRemove.Add(p.TempId))
+                    added = true;
+            }
+        }
+
+        pendingCategories.RemoveAll(p => toRemove.Contains(p.TempId));
+        if (Guid.TryParse(newCategoryParent, out var selected) && toRemove.Contains(selected))
+            newCategoryParent = string.Empty;
         StateHasChanged();
     }
 
@@ -566,14 +670,13 @@
                 status.Success(Loc.T("brands.categoryDeleted"));
                 if (renamingCat == c.Id) CancelRename();
                 expandedCats.Remove(c.Id);
-                await ReloadBrandCats(c.BrandId);
+                if (Guid.TryParse(newCategoryParent, out var selected) && selected == c.Id)
+                    newCategoryParent = string.Empty;
                 await LoadBrandCategories(editing.Id);
             }
             catch (ApiException ex) { modalError = ex.Message; }
         }));
     }
-
-    private void OnCategoryNameInput(ChangeEventArgs e) => newCategoryName = e.Value?.ToString() ?? string.Empty;
 
     private void ResetCategoryInput()
     {
@@ -621,8 +724,6 @@
         renameValue = string.Empty;
     }
 
-    private void OnRenameInput(ChangeEventArgs e) => renameValue = e.Value?.ToString() ?? string.Empty;
-
     private void OnRenameKey(Guid brandId, KeyboardEventArgs e)
     {
         if (e.Key == "Enter") _ = SaveRename(brandId);
@@ -636,7 +737,9 @@
         if (name.Length == 0) return;
 
         var cats = brandCats.TryGetValue(brandId, out var list) ? list : editCategories;
-        if (cats.Any(c => c.Id != renamingCat && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        var current = cats.FirstOrDefault(c => c.Id == renamingCat.Value)
+            ?? editCategories.FirstOrDefault(c => c.Id == renamingCat.Value);
+        if (cats.Any(c => c.Id != renamingCat && c.ParentCategoryId == current?.ParentCategoryId && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
             modalError = Loc.T("products.categoryDuplicate");
             return;
@@ -646,15 +749,14 @@
         {
             // preserve the current parent: the API treats a missing/null parent
             // as "make it a root category", which would flatten sub-categories.
-            var current = cats.FirstOrDefault(c => c.Id == renamingCat.Value)
-                ?? editCategories.FirstOrDefault(c => c.Id == renamingCat.Value);
             await Categories.UpdateAsync(renamingCat.Value, name, brandId, current?.ParentCategoryId);
             status.Success(Loc.T("brands.categoryUpdated"));
             renamingCat = null;
             renameValue = string.Empty;
-            await ReloadBrandCats(brandId);
             if (editing is not null && editing.Id == brandId)
                 await LoadBrandCategories(brandId);
+            else
+                await ReloadBrandCats(brandId);
             StateHasChanged();
         }
         catch (ApiException ex) { modalError = ex.Message; }
@@ -665,6 +767,13 @@
         public Guid Id { get; set; }
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
+    }
+
+    private sealed class PendingCategory
+    {
+        public Guid TempId { get; set; } = Guid.NewGuid();
+        public string Name { get; set; } = string.Empty;
+        public Guid? ParentTempId { get; set; }
     }
 
     private bool CanView => Easy("Inventory.Brands.View");

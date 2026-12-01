@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceReport
 {
-    public record GetAttendanceReportQuery(DateOnly? From, DateOnly? To) : IQuery<AttendanceReportDto>;
+    public record GetAttendanceReportQuery(DateOnly? From, DateOnly? To, int? status = null) : IQuery<AttendanceReportDto>;
 
     public class GetAttendanceReportQueryHandler : IQueryHandler<GetAttendanceReportQuery, AttendanceReportDto>
     {
@@ -30,8 +30,14 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceR
                 .Select(l => new { l.EmployeeId, l.Date, l.Status, l.TotalLate })
                 .ToListAsync(cancellationToken);
 
-            var employees = await _unitOfWork.Repository<Employee>()
-                .Query()
+            var empQuery = _unitOfWork.Repository<Employee>().Query();
+            if (request.status.HasValue && request.status.Value >= 0)
+            {
+                var targetStatus = (EmployeeStatus)request.status.Value;
+                empQuery = empQuery.Where(e => e.Status == targetStatus);
+            }
+
+            var employees = await empQuery
                 .Select(e => new
                 {
                     e.Id,

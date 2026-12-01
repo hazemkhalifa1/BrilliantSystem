@@ -2,6 +2,7 @@
 @using System.Globalization
 @using BrilliantSystem.Web.Models
 @attribute [Authorize]
+@implements IDisposable
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject AttendanceService AttendanceApi
@@ -12,9 +13,10 @@
 
 <div class="page hxp">
     @* ---------- Header ---------- *@
-    <header class="hxp__head">
+    <header class="page__head">
         <div>
-            <div class="hxp__title">@Loc.T("hrReports.title")</div>
+            <div class="mono page__kicker">@Loc.T("hrReports.kicker")</div>
+            <h1 class="page__title">@Loc.T("hrReports.title")</h1>
             <div class="hxp__sub">
                 @if (Tab == TabKind.Attendance)
                 {
@@ -36,9 +38,9 @@
         {
             <div class="hxp__tabs" role="tablist">
                 <button type="button" class="hxp__tab @(Tab == TabKind.Attendance ? "hxp__tab--active" : null)"
-                        @onclick="() => SwitchTab(TabKind.Attendance)">@Loc.T("hrReports.tabAttendance")</button>
+                        @onclick="() => SwitchTabAsync(TabKind.Attendance)">@Loc.T("hrReports.tabAttendance")</button>
                 <button type="button" class="hxp__tab @(Tab == TabKind.Employees ? "hxp__tab--active" : null)"
-                        @onclick="() => SwitchTab(TabKind.Employees)">@Loc.T("hrReports.tabEmployees")</button>
+                        @onclick="() => SwitchTabAsync(TabKind.Employees)">@Loc.T("hrReports.tabEmployees")</button>
             </div>
         }
     </header>
@@ -55,35 +57,40 @@
         {
             @* ---------- Filter toolbar ---------- *@
             <section class="hxp-bar">
-                <div class="hxp__filters">
-                    <div class="hxp__seg" role="group">
-                        @foreach (var p in Presets)
-                        {
-                            <button type="button" class="hxp__segbtn @(Preset == p ? "hxp__segbtn--active" : null)"
-                                    title="@PresetLabel(p)" @onclick="() => ApplyPresetAsync(p)">@PresetLabel(p)</button>
-                        }
+                <div class="hxp-bar__row">
+                    <div class="hxp__filters">
+                        <div class="hxp__seg" role="group">
+                            @foreach (var p in Presets)
+                            {
+                                <button type="button" class="hxp__segbtn @(Preset == p ? "hxp__segbtn--active" : null)"
+                                        title="@PresetLabel(p)" @onclick="() => ApplyPresetAsync(p)">@PresetLabel(p)</button>
+                            }
+                        </div>
+                        <label class="hxp__datefield">
+                            <span>@Loc.T("hrReports.from")</span>
+                            <input type="date" class="hxp__date mono" value="@attFromStr" @onchange="OnAttFromChange" />
+                        </label>
+                        <label class="hxp__datefield">
+                            <span>@Loc.T("hrReports.to")</span>
+                            <input type="date" class="hxp__date mono" value="@attToStr" @onchange="OnAttToChange" />
+                        </label>
                     </div>
-                    <label class="hxp__datefield">
-                        <span>@Loc.T("hrReports.from")</span>
-                        <input type="date" class="hxp__date mono" value="@attFromStr" @onchange="OnAttFromChange" />
-                    </label>
-                    <label class="hxp__datefield">
-                        <span>@Loc.T("hrReports.to")</span>
-                        <input type="date" class="hxp__date mono" value="@attToStr" @onchange="OnAttToChange" />
-                    </label>
+                    <div class="hxp__actions">
+                        <button type="button" class="hxp-btn hxp-btn--secondary" disabled="@attExporting" @onclick="ExportAttendanceAsync">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hxp__ico"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            @(attExporting ? Loc.T("hrReports.exporting") : Loc.T("hrReports.export"))
+                        </button>
+                        <button type="button" class="hxp-btn hxp-btn--primary" @onclick="LoadAttendanceAsync">@Loc.T("hrReports.generate")</button>
+                    </div>
                 </div>
-                <div class="hxp__actions">
-                    <button type="button" class="hxp-btn hxp-btn--secondary" disabled="@attExporting" @onclick="ExportAttendanceAsync">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hxp__ico"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        @(attExporting ? Loc.T("hrReports.exporting") : Loc.T("hrReports.export"))
-                    </button>
-                    <button type="button" class="hxp-btn hxp-btn--primary" @onclick="LoadAttendanceAsync">@Loc.T("hrReports.generate")</button>
+                <div class="hxp-bar__sub">
+                    @RenderStatusFilter()
                 </div>
             </section>
 
             @if (attLoading)
             {
-                <div class="hxp-card hxp-empty">@Loc.T("hrReports.loading")</div>
+                @RenderLoadingSkeleton()
             }
             else if (Attendance is null || Attendance.Rows.Count == 0)
             {
@@ -96,8 +103,8 @@
             {
                 @* ---------- KPI cards ---------- *@
                 <section class="hxp-kpis">
-                    <div class="hxp-kpi">
-                        <div class="hxp-kpi__icon hxp-kpi__icon--blue">
+                    <div class="hxp-kpi hxp-kpi--ink">
+                        <div class="hxp-kpi__icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                         </div>
                         <div>
@@ -171,7 +178,11 @@
                     }
                     else
                     {
-                        var topVal = (int)Math.Ceiling((Attendance.Days.Max(x => x.Present + x.Absent) + 1) / 10.0) * 10;
+                        var topVal = Math.Max(10, (int)Math.Ceiling((Attendance.Days.Max(x => Math.Max(x.Present, x.Absent)) + 1) / 10.0) * 10);
+                        var presSeries = Attendance.Days.Select(x => (double)x.Present).ToList();
+                        var absSeries = Attendance.Days.Select(x => (double)x.Absent).ToList();
+                        var (presLine, presArea) = BuildSmoothCurve(presSeries, topVal);
+                        var (absLine, absArea) = BuildSmoothCurve(absSeries, topVal);
                         <div class="hxp-chart">
                             <div class="hxp-y">
                                 <span>@topVal</span>
@@ -179,35 +190,48 @@
                                 <span>0</span>
                             </div>
                             <div class="hxp-plot">
-                                <div class="hxp-cols">
-                                    @foreach (var d in Attendance.Days)
-                                    {
-                                        var presH = (double)d.Present / topVal * 100;
-                                        var absH = (double)d.Absent / topVal * 100;
-                                        var isWeekend = d.Date.DayOfWeek == DayOfWeek.Friday || d.Date.DayOfWeek == DayOfWeek.Saturday;
-                                        var dow = Loc.IsArabic
-                                            ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)
-                                            : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek);
-                                        var tip = $"{d.Date:yyyy-MM-dd} ({dow}) — {Loc.T("hrReports.statPresent")}: {d.Present} · {Loc.T("hrReports.statAbsent")}: {d.Absent} · {Loc.T("hrReports.statLate")}: {d.Late}";
-                                        <div class="hxp-col @(isWeekend ? "is-weekend" : null)" data-tip="@tip">
-                                            <div class="hxp-stack">
-                                                @if (d.Present > 0)
-                                                {
-                                                    <span class="hxp-val">@d.Present</span>
-                                                }
+                                <div class="hxp-curve-stage" style="min-width: @(Attendance.Days.Count * 48)px;">
+                                    <svg class="hxp-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="hxpAttBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#0059BB" stop-opacity="0.28" />
+                                                <stop offset="100%" stop-color="#0059BB" stop-opacity="0.02" />
+                                            </linearGradient>
+                                            <linearGradient id="hxpAttRedGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#BA1A1A" stop-opacity="0.18" />
+                                                <stop offset="100%" stop-color="#BA1A1A" stop-opacity="0.01" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="@absArea" fill="url(#hxpAttRedGrad)" />
+                                        <path d="@presArea" fill="url(#hxpAttBlueGrad)" />
+                                        <path d="@absLine" class="hxp-curve-line hxp-curve-line--abs" />
+                                        <path d="@presLine" class="hxp-curve-line hxp-curve-line--pres" />
+                                    </svg>
+                                    <div class="hxp-cols">
+                                        @foreach (var d in Attendance.Days)
+                                        {
+                                            var presPct = Math.Clamp((double)d.Present / topVal * 100, 0, 100);
+                                            var absPct = Math.Clamp((double)d.Absent / topVal * 100, 0, 100);
+                                            var isWeekend = d.Date.DayOfWeek == DayOfWeek.Friday || d.Date.DayOfWeek == DayOfWeek.Saturday;
+                                            var dow = Loc.IsArabic
+                                                ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)
+                                                : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek);
+                                            var tip = $"{d.Date:yyyy-MM-dd} ({dow}) — {Loc.T("hrReports.statPresent")}: {d.Present} · {Loc.T("hrReports.statAbsent")}: {d.Absent} · {Loc.T("hrReports.statLate")}: {d.Late}";
+                                            <div class="hxp-col @(isWeekend ? "is-weekend" : null)" data-tip="@tip">
                                                 @if (d.Absent > 0)
                                                 {
-                                                    <div class="hxp-bar hxp-bar--abs" style="height:@($"{absH:0.#}%")"></div>
+                                                    <span class="hxp-pt hxp-pt--abs" style="bottom:@($"{absPct:0.##}%")"></span>
                                                 }
+                                                <span class="hxp-pt hxp-pt--pres" style="bottom:@($"{presPct:0.##}%")"></span>
                                                 @if (d.Present > 0)
                                                 {
-                                                    <div class="hxp-bar hxp-bar--pres" style="height:@($"{presH:0.#}%")"></div>
+                                                    <span class="hxp-pt-val" style="bottom:@($"{presPct:0.##}%")">@d.Present</span>
                                                 }
+                                                <div class="hxp-x mono">@d.Date.ToString("dd/MM", CultureInfo.InvariantCulture)</div>
+                                                <div class="hxp-dow mono">@dow</div>
                                             </div>
-                                            <div class="hxp-x mono">@d.Date.ToString("dd/MM", CultureInfo.InvariantCulture)</div>
-                                            <div class="hxp-dow mono">@dow</div>
-                                        </div>
-                                    }
+                                        }
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -219,53 +243,73 @@
                     <div class="hxp-card__head">
                         <div class="hxp-card__title">
                             @Loc.T("hrReports.tableTitle")
-                            <span class="hxp-card__meta">@Loc.T("hrReports.empCount", Attendance.Rows.Count)</span>
+                            <span class="hxp-card__meta">@Loc.T("hrReports.empCount", FilteredAttRows.Count)</span>
+                        </div>
+                        <div class="hxp-card__tools">
+                            <select class="input input--sm mono" value="@attDept" @onchange="OnAttDeptChange">
+                                <option value="">@Loc.T("hrReports.allDepts")</option>
+                                @foreach (var dept in AttDepartments)
+                                {
+                                    <option value="@dept">@dept</option>
+                                }
+                            </select>
+                            <input class="input input--sm mono"
+                                   placeholder="@Loc.T("hrReports.searchEmp")"
+                                   value="@attSearch"
+                                   @oninput="OnAttSearchInput" />
                         </div>
                     </div>
-                    <div class="hxp-tablewrap">
-                        <table class="hxp-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>@Loc.T("hrReports.thName")</th>
-                                    <th>@Loc.T("hrReports.thDept")</th>
-                                    <th>@Loc.T("hrReports.thCode")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thLogged")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thPresent")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thLateDay")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thLateTime")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thEarly")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thNoLog")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thAbsent")</th>
-                                    <th class="hxp-th__num">@Loc.T("hrReports.thLeave")</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var (r, i) in AttPageRows.Select((r, i) => (r, i)))
-                                {
+                    @if (FilteredAttRows.Count == 0)
+                    {
+                        <div class="hxp-empty">@Loc.T("hrReports.noFilterMatch")</div>
+                    }
+                    else
+                    {
+                        <div class="hxp-tablewrap">
+                            <table class="hxp-table">
+                                <thead>
                                     <tr>
-                                        <td class="mono hxp-td__dim">@((attPage - 1) * AttPageSize + i + 1)</td>
-                                        <td class="hxp-td__name">@r.EmployeeName</td>
-                                        <td class="hxp-td__dim">@r.DepartmentName</td>
-                                        <td class="mono hxp-td__dim">@r.EmployeeCode</td>
-                                        <td class="hxp-td__num @(r.DaysLogged == 0 ? "hxz" : null)">@r.DaysLogged</td>
-                                        <td class="hxp-td__num @(r.PresentDays == 0 ? "hxz" : null)">@r.PresentDays</td>
-                                        <td class="hxp-td__num @(r.LateArrivalDays == 0 ? "hxz" : null)">@r.LateArrivalDays</td>
-                                        <td class="hxp-td__num @(r.LateMinutes == 0 ? "hxz" : null)">@(r.LateMinutes == 0 ? "--" : $"{r.LateMinutes / 60}:{r.LateMinutes % 60:00}")</td>
-                                        <td class="hxp-td__num @(r.EarlyLeaveDays == 0 ? "hxz" : null)">@r.EarlyLeaveDays</td>
-                                        <td class="hxp-td__num @(r.AbsentNoLogDays > 0 ? "hxw" : "hxz")">@r.AbsentNoLogDays</td>
-                                        <td class="hxp-td__num @(r.AbsentMarkedDays > 0 ? "hxw" : "hxz")">@r.AbsentMarkedDays</td>
-                                        <td class="hxp-td__num @(r.LeaveDays == 0 ? "hxz" : null)">@r.LeaveDays.ToString("0.##", CultureInfo.InvariantCulture)</td>
+                                        <th>#</th>
+                                        <th>@Loc.T("hrReports.thName")</th>
+                                        <th>@Loc.T("hrReports.thDept")</th>
+                                        <th>@Loc.T("hrReports.thCode")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thLogged")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thPresent")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thLateDay")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thLateTime")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thEarly")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thNoLog")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thAbsent")</th>
+                                        <th class="hxp-th__num">@Loc.T("hrReports.thLeave")</th>
                                     </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="hxp-tablefoot">
-                        <span class="hxp-tablefoot__info">@Loc.T("hrReports.pageOf", attPage, AttTotalPages)</span>
-                        <button type="button" class="hxp-pagebtn" disabled="@(attPage <= 1)" @onclick="AttGoPrev" aria-label="prev">‹</button>
-                        <button type="button" class="hxp-pagebtn" disabled="@(attPage >= AttTotalPages)" @onclick="AttGoNext" aria-label="next">›</button>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    @foreach (var (r, i) in AttPageRows.Select((r, i) => (r, i)))
+                                    {
+                                        <tr>
+                                            <td class="mono hxp-td__dim">@((attPage - 1) * AttPageSize + i + 1)</td>
+                                            <td class="hxp-td__name">@r.EmployeeName</td>
+                                            <td class="hxp-td__dim">@r.DepartmentName</td>
+                                            <td class="mono hxp-td__dim">@r.EmployeeCode</td>
+                                            <td class="hxp-td__num @(r.DaysLogged == 0 ? "hxz" : null)">@r.DaysLogged</td>
+                                            <td class="hxp-td__num @(r.PresentDays == 0 ? "hxz" : null)">@r.PresentDays</td>
+                                            <td class="hxp-td__num @(r.LateArrivalDays == 0 ? "hxz" : null)">@r.LateArrivalDays</td>
+                                            <td class="hxp-td__num @(r.LateMinutes == 0 ? "hxz" : null)">@(r.LateMinutes == 0 ? "--" : $"{r.LateMinutes / 60}:{r.LateMinutes % 60:00}")</td>
+                                            <td class="hxp-td__num @(r.EarlyLeaveDays == 0 ? "hxz" : null)">@r.EarlyLeaveDays</td>
+                                            <td class="hxp-td__num @(r.AbsentNoLogDays > 0 ? "hxw" : "hxz")">@r.AbsentNoLogDays</td>
+                                            <td class="hxp-td__num @(r.AbsentMarkedDays > 0 ? "hxw" : "hxz")">@r.AbsentMarkedDays</td>
+                                            <td class="hxp-td__num @(r.LeaveDays == 0 ? "hxz" : null)">@r.LeaveDays.ToString("0.##", CultureInfo.InvariantCulture)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="hxp-tablefoot">
+                            <span class="hxp-tablefoot__info">@Loc.T("hrReports.pageOf", attPage, AttTotalPages)</span>
+                            <button type="button" class="hxp-pagebtn" disabled="@(attPage <= 1)" @onclick="AttGoPrev" aria-label="prev">‹</button>
+                            <button type="button" class="hxp-pagebtn" disabled="@(attPage >= AttTotalPages)" @onclick="AttGoNext" aria-label="next">›</button>
+                        </div>
+                    }
                 </section>
             }
         }
@@ -280,35 +324,40 @@
         {
             @* ---------- Filter toolbar (workforce — months / years) ---------- *@
             <section class="hxp-bar">
-                <div class="hxp__filters">
-                    <div class="hxp__seg" role="group">
-                        @foreach (var p in WfPresets)
-                        {
-                            <button type="button" class="hxp__segbtn @(WfPreset == p ? "hxp__segbtn--active" : null)"
-                                    title="@WfPresetLabel(p)" @onclick="() => ApplyWfPresetAsync(p)">@WfPresetLabel(p)</button>
-                        }
+                <div class="hxp-bar__row">
+                    <div class="hxp__filters">
+                        <div class="hxp__seg" role="group">
+                            @foreach (var p in WfPresets)
+                            {
+                                <button type="button" class="hxp__segbtn @(WfPreset == p ? "hxp__segbtn--active" : null)"
+                                        title="@WfPresetLabel(p)" @onclick="() => ApplyWfPresetAsync(p)">@WfPresetLabel(p)</button>
+                            }
+                        </div>
+                        <label class="hxp__datefield">
+                            <span>@Loc.T("hrReports.fromMonth")</span>
+                            <input type="month" class="hxp__date mono" value="@wfFromMonth" @onchange="OnWfFromChange" />
+                        </label>
+                        <label class="hxp__datefield">
+                            <span>@Loc.T("hrReports.toMonth")</span>
+                            <input type="month" class="hxp__date mono" value="@wfToMonth" @onchange="OnWfToChange" />
+                        </label>
                     </div>
-                    <label class="hxp__datefield">
-                        <span>@Loc.T("hrReports.fromMonth")</span>
-                        <input type="month" class="hxp__date mono" value="@wfFromMonth" @onchange="OnWfFromChange" />
-                    </label>
-                    <label class="hxp__datefield">
-                        <span>@Loc.T("hrReports.toMonth")</span>
-                        <input type="month" class="hxp__date mono" value="@wfToMonth" @onchange="OnWfToChange" />
-                    </label>
+                    <div class="hxp__actions">
+                        <button type="button" class="hxp-btn hxp-btn--secondary" disabled="@wfExporting" @onclick="ExportWorkforceAsync">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hxp__ico"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            @(wfExporting ? Loc.T("hrReports.exporting") : Loc.T("hrReports.export"))
+                        </button>
+                        <button type="button" class="hxp-btn hxp-btn--primary" @onclick="LoadWorkforceAsync">@Loc.T("hrReports.generate")</button>
+                    </div>
                 </div>
-                <div class="hxp__actions">
-                    <button type="button" class="hxp-btn hxp-btn--secondary" disabled="@wfExporting" @onclick="ExportWorkforceAsync">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hxp__ico"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        @(wfExporting ? Loc.T("hrReports.exporting") : Loc.T("hrReports.export"))
-                    </button>
-                    <button type="button" class="hxp-btn hxp-btn--primary" @onclick="LoadWorkforceAsync">@Loc.T("hrReports.generate")</button>
+                <div class="hxp-bar__sub">
+                    @RenderStatusFilter()
                 </div>
             </section>
 
             @if (wfLoading)
             {
-                <div class="hxp-card hxp-empty">@Loc.T("hrReports.loading")</div>
+                @RenderLoadingSkeleton()
             }
             else if (Workforce is null)
             {
@@ -321,8 +370,8 @@
             {
                 @* ---------- Workforce KPI cards ---------- *@
                 <section class="hxp-kpis">
-                    <div class="hxp-kpi">
-                        <div class="hxp-kpi__icon hxp-kpi__icon--blue">
+                    <div class="hxp-kpi hxp-kpi--ink">
+                        <div class="hxp-kpi__icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         </div>
                         <div>
@@ -397,39 +446,66 @@
                             <span>0</span>
                         </div>
                         <div class="hxp-plot">
-                            <div class="hxp-cols">
-                                @foreach (var p in Workforce.Periods)
-                                {
-                                    var ci = Loc.IsArabic ? new CultureInfo("ar-EG") : new CultureInfo("en-US");
-                                    var label = p.IsYear
-                                        ? p.Year.ToString(CultureInfo.InvariantCulture)
-                                        : new DateOnly(2000, p.Month, 1).ToString("MMM", ci);
-                                    var totalH = (double)p.Total / WorkforceTop * 100;
-                                    var leftH = (double)p.Left / WorkforceTop * 100;
-                                    var tip = $"{p.Year}/{(p.IsYear ? "—" : p.Month)} — {Loc.T("hrReports.statTotal")}: {p.Total} · {Loc.T("hrReports.statNew")}: +{p.NewHires} · {Loc.T("hrReports.statLeft")}: -{p.Left}";
-                                    <div class="hxp-col" data-tip="@tip">
-                                        <div class="hxp-stack">
-                                            <span class="hxp-val">@p.Total</span>
-                                            @if (p.Left > 0)
-                                            {
-                                                <div class="hxp-bar hxp-bar--abs" style="height:@($"{leftH:0.#}%")"></div>
-                                            }
-                                            <div class="hxp-bar hxp-bar--pres" style="height:@($"{totalH - leftH:0.#}%")"></div>
-                                        </div>
-                                        <div class="hxp-x mono">
-                                            @if (p.NewHires > 0)
-                                            {
-                                                <span class="hxp-delta hxp-delta--plus">+@p.NewHires</span>
-                                            }
-                                            @if (p.Left > 0)
-                                            {
-                                                <span class="hxp-delta hxp-delta--minus">-@p.Left</span>
-                                            }
-                                        </div>
-                                        <div class="hxp-dow mono">@label</div>
+                            @if (Workforce.Periods.Count == 0)
+                            {
+                                <div class="hxp-empty">@Loc.T("hrReports.noData")</div>
+                            }
+                            else
+                            {
+                                var wfTotalSeries = Workforce.Periods.Select(x => (double)x.Total).ToList();
+                                var wfLeftSeries = Workforce.Periods.Select(x => (double)x.Left).ToList();
+                                var (wfLine, wfArea) = BuildSmoothCurve(wfTotalSeries, WorkforceTop);
+                                var (wfLeftLine, wfLeftArea) = BuildSmoothCurve(wfLeftSeries, WorkforceTop);
+                                <div class="hxp-curve-stage" style="min-width: @(Workforce.Periods.Count * 56)px;">
+                                    <svg class="hxp-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="hxpWfBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#0059BB" stop-opacity="0.28" />
+                                                <stop offset="100%" stop-color="#0059BB" stop-opacity="0.02" />
+                                            </linearGradient>
+                                            <linearGradient id="hxpWfRedGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#BA1A1A" stop-opacity="0.18" />
+                                                <stop offset="100%" stop-color="#BA1A1A" stop-opacity="0.01" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="@wfLeftArea" fill="url(#hxpWfRedGrad)" />
+                                        <path d="@wfArea" fill="url(#hxpWfBlueGrad)" />
+                                        <path d="@wfLeftLine" class="hxp-curve-line hxp-curve-line--abs" />
+                                        <path d="@wfLine" class="hxp-curve-line hxp-curve-line--pres" />
+                                    </svg>
+                                    <div class="hxp-cols">
+                                        @foreach (var p in Workforce.Periods)
+                                        {
+                                            var ci = Loc.IsArabic ? new CultureInfo("ar-EG") : new CultureInfo("en-US");
+                                            var label = p.IsYear
+                                                ? p.Year.ToString(CultureInfo.InvariantCulture)
+                                                : new DateOnly(2000, p.Month, 1).ToString("MMM", ci);
+                                            var totalPct = Math.Clamp((double)p.Total / WorkforceTop * 100, 0, 100);
+                                            var leftPct = Math.Clamp((double)p.Left / WorkforceTop * 100, 0, 100);
+                                            var tip = $"{p.Year}/{(p.IsYear ? "—" : p.Month)} — {Loc.T("hrReports.statTotal")}: {p.Total} · {Loc.T("hrReports.statNew")}: +{p.NewHires} · {Loc.T("hrReports.statLeft")}: -{p.Left}";
+                                            <div class="hxp-col" data-tip="@tip">
+                                                @if (p.Left > 0)
+                                                {
+                                                    <span class="hxp-pt hxp-pt--abs" style="bottom:@($"{leftPct:0.##}%")"></span>
+                                                }
+                                                <span class="hxp-pt hxp-pt--pres" style="bottom:@($"{totalPct:0.##}%")"></span>
+                                                <span class="hxp-pt-val" style="bottom:@($"{totalPct:0.##}%")">@p.Total</span>
+                                                <div class="hxp-x mono">
+                                                    @if (p.NewHires > 0)
+                                                    {
+                                                        <span class="hxp-delta hxp-delta--plus">+@p.NewHires</span>
+                                                    }
+                                                    @if (p.Left > 0)
+                                                    {
+                                                        <span class="hxp-delta hxp-delta--minus">-@p.Left</span>
+                                                    }
+                                                </div>
+                                                <div class="hxp-dow mono">@label</div>
+                                            </div>
+                                        }
                                     </div>
-                                }
-                            </div>
+                                </div>
+                            }
                         </div>
                     </div>
                 </section>
@@ -472,94 +548,94 @@
                     </div>
                 </section>
 
-                @* ---------- New hires ---------- *@
-                <section class="hxp-card">
-                    <div class="hxp-card__head">
-                        <div class="hxp-card__title">
-                            @Loc.T("hrReports.newHires")
-                            <span class="hxp-card__meta">@Loc.T("hrReports.empCount", Workforce.NewHireRows.Count)</span>
+                @* ---------- New hires & Leavers side-by-side ---------- *@
+                <div class="hxp-split">
+                    <section class="hxp-card">
+                        <div class="hxp-card__head">
+                            <div class="hxp-card__title">
+                                @Loc.T("hrReports.newHires")
+                                <span class="hxp-card__meta">@Loc.T("hrReports.empCount", Workforce.NewHireRows.Count)</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="hxp-tablewrap">
-                        <table class="hxp-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>@Loc.T("hrReports.thName")</th>
-                                    <th>@Loc.T("hrReports.thDept")</th>
-                                    <th>@Loc.T("hrReports.thCode")</th>
-                                    <th>@Loc.T("hrReports.thHiringDate")</th>
-                                    <th>@Loc.T("hrReports.thContract")</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Workforce.NewHireRows.Count == 0)
-                                {
-                                    <tr><td colspan="6" class="hxp-empty">@Loc.T("hrReports.noNewHires")</td></tr>
-                                }
-                                @foreach (var (e, i) in Workforce.NewHireRows.Select((e, i) => (e, i)))
-                                {
+                        <div class="hxp-tablewrap">
+                            <table class="hxp-table">
+                                <thead>
                                     <tr>
-                                        <td class="mono hxp-td__dim">@(i + 1)</td>
-                                        <td class="hxp-td__name">@e.Name</td>
-                                        <td class="hxp-td__dim">@e.DepartmentName</td>
-                                        <td class="mono hxp-td__dim">@e.EmployeeCode</td>
-                                        <td class="mono hxp-td__dim">@e.HiringDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
-                                        <td class="hxp-td__dim">@ContractName(e.ContractType)</td>
+                                        <th>#</th>
+                                        <th>@Loc.T("hrReports.thName")</th>
+                                        <th>@Loc.T("hrReports.thDept")</th>
+                                        <th>@Loc.T("hrReports.thCode")</th>
+                                        <th>@Loc.T("hrReports.thHiringDate")</th>
+                                        <th>@Loc.T("hrReports.thContract")</th>
                                     </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                                </thead>
+                                <tbody>
+                                    @if (Workforce.NewHireRows.Count == 0)
+                                    {
+                                        <tr><td colspan="6" class="hxp-empty">@Loc.T("hrReports.noNewHires")</td></tr>
+                                    }
+                                    @foreach (var (e, i) in Workforce.NewHireRows.Select((e, i) => (e, i)))
+                                    {
+                                        <tr>
+                                            <td class="mono hxp-td__dim">@(i + 1)</td>
+                                            <td class="hxp-td__name">@e.Name</td>
+                                            <td class="hxp-td__dim">@e.DepartmentName</td>
+                                            <td class="mono hxp-td__dim">@e.EmployeeCode</td>
+                                            <td class="mono hxp-td__dim">@e.HiringDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                                            <td class="hxp-td__dim">@ContractName(e.ContractType)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
 
-                @* ---------- Leavers ---------- *@
-                <section class="hxp-card">
-                    <div class="hxp-card__head">
-                        <div class="hxp-card__title">
-                            @Loc.T("hrReports.leavers")
-                            <span class="hxp-card__meta">@Loc.T("hrReports.empCount", Workforce.LeftRows.Count)</span>
+                    <section class="hxp-card">
+                        <div class="hxp-card__head">
+                            <div class="hxp-card__title">
+                                @Loc.T("hrReports.leavers")
+                                <span class="hxp-card__meta">@Loc.T("hrReports.empCount", Workforce.LeftRows.Count)</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="hxp-tablewrap">
-                        <table class="hxp-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>@Loc.T("hrReports.thName")</th>
-                                    <th>@Loc.T("hrReports.thDept")</th>
-                                    <th>@Loc.T("hrReports.thCode")</th>
-                                    <th>@Loc.T("hrReports.thLeftOn")</th>
-                                    <th>@Loc.T("hrReports.thStatus")</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @if (Workforce.LeftRows.Count == 0)
-                                {
-                                    <tr><td colspan="6" class="hxp-empty">@Loc.T("hrReports.noLeavers")</td></tr>
-                                }
-                                @foreach (var (e, i) in Workforce.LeftRows.Select((e, i) => (e, i)))
-                                {
+                        <div class="hxp-tablewrap">
+                            <table class="hxp-table">
+                                <thead>
                                     <tr>
-                                        <td class="mono hxp-td__dim">@(i + 1)</td>
-                                        <td class="hxp-td__name">@e.Name</td>
-                                        <td class="hxp-td__dim">@e.DepartmentName</td>
-                                        <td class="mono hxp-td__dim">@e.EmployeeCode</td>
-                                        <td class="mono hxp-td__dim">@e.LastUpdated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
-                                        <td class="hxp-td__dim">@StatusName(e.Status)</td>
+                                        <th>#</th>
+                                        <th>@Loc.T("hrReports.thName")</th>
+                                        <th>@Loc.T("hrReports.thDept")</th>
+                                        <th>@Loc.T("hrReports.thCode")</th>
+                                        <th>@Loc.T("hrReports.thLeftOn")</th>
+                                        <th>@Loc.T("hrReports.thStatus")</th>
                                     </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                                </thead>
+                                <tbody>
+                                    @if (Workforce.LeftRows.Count == 0)
+                                    {
+                                        <tr><td colspan="6" class="hxp-empty">@Loc.T("hrReports.noLeavers")</td></tr>
+                                    }
+                                    @foreach (var (e, i) in Workforce.LeftRows.Select((e, i) => (e, i)))
+                                    {
+                                        <tr>
+                                            <td class="mono hxp-td__dim">@(i + 1)</td>
+                                            <td class="hxp-td__name">@e.Name</td>
+                                            <td class="hxp-td__dim">@e.DepartmentName</td>
+                                            <td class="mono hxp-td__dim">@e.EmployeeCode</td>
+                                            <td class="mono hxp-td__dim">@e.LastUpdated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                                            <td class="hxp-td__dim">@StatusName(e.Status)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
             }
         }
     }
 </div>
 
 @code {
-    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
     private bool Has(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
 
@@ -578,6 +654,13 @@
     private bool attExporting;
     private bool wfExporting;
 
+    // null = All, 0 = Active, 1 = Inactive, 2 = Terminated (matches Domain.Enums.EmployeeStatus)
+    private int? empStatus;
+    private static readonly int?[] StatusOptions = [null, 0, 1, 2];
+
+    private string attSearch = string.Empty;
+    private string attDept = string.Empty;
+
     private string attFromStr = DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd");
     private string attToStr = DateTime.Today.ToString("yyyy-MM-dd");
 
@@ -591,37 +674,188 @@
     private static readonly int AttPageSize = 15;
     private int attPage = 1;
 
-    private IEnumerable<AttendanceReportRowDto> AttPageRows =>
-        Attendance?.Rows.Skip((attPage - 1) * AttPageSize).Take(AttPageSize) ?? Enumerable.Empty<AttendanceReportRowDto>();
-
-    private int AttTotalPages =>
-        Attendance?.Rows.Count == null || Attendance.Rows.Count == 0
-            ? 1
-            : (int)Math.Ceiling(Attendance.Rows.Count / (double)AttPageSize);
-
-    private void AttGoPrev()
+    protected override void OnInitialized()
     {
-        attPage = Math.Max(1, attPage - 1);
+        Loc.OnLanguageChanged += StateHasChanged;
+        if (!Has("Hr.Attendance.View") && Has("Hr.Employees.View"))
+            Tab = TabKind.Employees;
     }
 
-    private void AttGoNext()
+    private RenderFragment RenderStatusFilter() => __builder =>
     {
-        attPage = Math.Min(AttTotalPages, attPage + 1);
+        <div class="hxp-status-group" role="group" aria-label="@Loc.T("hrReports.statusFilter")">
+            <span class="hxp-status-group__label">@Loc.T("hrReports.statusFilter"):</span>
+            @foreach (var s in StatusOptions)
+            {
+                var isActive = empStatus == s;
+                var extraCls = s == 2 ? "hxp-status-btn--terminated" : null;
+                var dotCls = s.HasValue ? $"hxp-status-dot--{s.Value}" : "hxp-status-dot--all";
+                <button type="button"
+                        class="hxp-status-btn @extraCls @(isActive ? "is-active" : null)"
+                        @onclick="() => ApplyStatusAsync(s)">
+                    <span class="hxp-status-dot @dotCls" aria-hidden="true"></span>
+                    <span>@(s.HasValue ? StatusName(s.Value) : Loc.T("hrReports.statusAll"))</span>
+                </button>
+            }
+        </div>
+    };
+
+    private RenderFragment RenderLoadingSkeleton() => __builder =>
+    {
+        <section class="hxp-kpis" aria-hidden="true">
+            @for (var i = 0; i < 6; i++)
+            {
+                <div class="hxp-kpi">
+                    <span class="skel skel--avatar"></span>
+                    <div style="flex:1; display:grid; gap:8px;">
+                        <span class="skel skel--text" style="width:70%; height:10px;"></span>
+                        <span class="skel skel--text" style="width:45%; height:22px;"></span>
+                    </div>
+                </div>
+            }
+        </section>
+        <section class="hxp-card hxp-empty" aria-hidden="true">@Loc.T("hrReports.loading")</section>
+    };
+
+    private List<string> AttDepartments =>
+        Attendance?.Rows
+            .Select(r => r.DepartmentName)
+            .Where(d => !string.IsNullOrWhiteSpace(d))
+            .Distinct()
+            .OrderBy(d => d)
+            .ToList() ?? [];
+
+    private List<AttendanceReportRowDto> FilteredAttRows
+    {
+        get
+        {
+            if (Attendance is null) return [];
+            IEnumerable<AttendanceReportRowDto> q = Attendance.Rows;
+            if (!string.IsNullOrWhiteSpace(attDept))
+                q = q.Where(r => string.Equals(r.DepartmentName, attDept, StringComparison.OrdinalIgnoreCase));
+            var term = attSearch.Trim();
+            if (term.Length > 0)
+                q = q.Where(r =>
+                    r.EmployeeName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    r.EmployeeCode.Contains(term, StringComparison.OrdinalIgnoreCase));
+            return q.ToList();
+        }
+    }
+
+    private IEnumerable<AttendanceReportRowDto> AttPageRows =>
+        FilteredAttRows.Skip((attPage - 1) * AttPageSize).Take(AttPageSize);
+
+    private int AttTotalPages =>
+        FilteredAttRows.Count == 0
+            ? 1
+            : (int)Math.Ceiling(FilteredAttRows.Count / (double)AttPageSize);
+
+    private void AttGoPrev() => attPage = Math.Max(1, attPage - 1);
+
+    private void AttGoNext() => attPage = Math.Min(AttTotalPages, attPage + 1);
+
+    private void OnAttSearchInput(ChangeEventArgs e)
+    {
+        attSearch = e.Value?.ToString() ?? string.Empty;
+        attPage = 1;
+    }
+
+    private void OnAttDeptChange(ChangeEventArgs e)
+    {
+        attDept = e.Value?.ToString() ?? string.Empty;
+        attPage = 1;
     }
 
     private int WorkforceTop =>
         Workforce == null || Workforce.Periods.Count == 0
-            ? 1
-            : (int)Math.Ceiling((Workforce.Periods.Max(x => x.Total) + 1) / 10.0) * 10;
+            ? 10
+            : Math.Max(10, (int)Math.Ceiling((Workforce.Periods.Max(x => x.Total) + 1) / 10.0) * 10);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        await LoadAttendanceAsync();
+        if (Has("Hr.Attendance.View")) await LoadAttendanceAsync();
         if (Has("Hr.Employees.View")) await LoadWorkforceAsync();
     }
 
-    private async Task SwitchTab(TabKind tab) => Tab = tab;
+    private async Task SwitchTabAsync(TabKind tab)
+    {
+        Tab = tab;
+        if (tab == TabKind.Attendance && Has("Hr.Attendance.View"))
+            await LoadAttendanceAsync();
+        else if (tab == TabKind.Employees && Has("Hr.Employees.View"))
+            await LoadWorkforceAsync();
+    }
+
+    private async Task ApplyStatusAsync(int? newStatus)
+    {
+        if (empStatus == newStatus) return;
+        empStatus = newStatus;
+        if (Tab == TabKind.Attendance)
+            await LoadAttendanceAsync();
+        else
+            await LoadWorkforceAsync();
+    }
+
+    /// <summary>
+    /// Generates monotone cubic Bezier SVG line and area paths inside a 1000x220 viewBox
+    /// whose x-coordinates align with the centers of N equal-width flex columns.
+    /// </summary>
+    private static (string LinePath, string AreaPath) BuildSmoothCurve(IReadOnlyList<double> values, double maxVal)
+    {
+        var n = values.Count;
+        if (n == 0 || maxVal <= 0) return (string.Empty, string.Empty);
+
+        const double W = 1000.0;
+        const double H = 220.0;
+        static string F(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+
+        if (n == 1)
+        {
+            var y = H - Math.Clamp(values[0] / maxVal, 0.0, 1.0) * H;
+            var line = $"M 340 {F(y)} L 660 {F(y)}";
+            var area = $"{line} L 660 {F(H)} L 340 {F(H)} Z";
+            return (line, area);
+        }
+
+        var xs = new double[n];
+        var ys = new double[n];
+        for (var i = 0; i < n; i++)
+        {
+            xs[i] = (i + 0.5) / n * W;
+            ys[i] = H - Math.Clamp(values[i] / maxVal, 0.0, 1.0) * H;
+        }
+
+        var d = new double[n - 1];
+        for (var i = 0; i < n - 1; i++)
+            d[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+
+        var m = new double[n];
+        m[0] = d[0];
+        m[n - 1] = d[n - 2];
+        for (var i = 1; i < n - 1; i++)
+        {
+            m[i] = d[i - 1] * d[i] <= 0.0
+                ? 0.0
+                : 2.0 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+        }
+
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"M {F(xs[0])} {F(ys[0])}");
+        for (var i = 0; i < n - 1; i++)
+        {
+            var dx = xs[i + 1] - xs[i];
+            var cp1x = xs[i] + dx / 3.0;
+            var cp1y = Math.Clamp(ys[i] + m[i] * dx / 3.0, 0.0, H);
+            var cp2x = xs[i + 1] - dx / 3.0;
+            var cp2y = Math.Clamp(ys[i + 1] - m[i + 1] * dx / 3.0, 0.0, H);
+            sb.Append($" C {F(cp1x)} {F(cp1y)}, {F(cp2x)} {F(cp2y)}, {F(xs[i + 1])} {F(ys[i + 1])}");
+        }
+
+        var linePath = sb.ToString();
+        var areaPath = $"{linePath} L {F(xs[n - 1])} {F(H)} L {F(xs[0])} {F(H)} Z";
+        return (linePath, areaPath);
+    }
 
     private async Task ApplyPresetAsync(PresetKind p)
     {
@@ -728,7 +962,7 @@
         try
         {
             var (f, t) = ParseRange(attFromStr, attToStr);
-            Attendance = await AttendanceApi.GetReportAsync(f, t);
+            Attendance = await AttendanceApi.GetReportAsync(f, t, empStatus);
             attPage = 1;
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -741,7 +975,7 @@
         try
         {
             var (f, t) = WfRange();
-            Workforce = await EmployeeApi.GetWorkforceReportAsync(f, t);
+            Workforce = await EmployeeApi.GetWorkforceReportAsync(f, t, empStatus);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { wfLoading = false; StateHasChanged(); }
@@ -787,7 +1021,7 @@
         try
         {
             var (f, t) = ParseRange(attFromStr, attToStr);
-            var bytes = await AttendanceApi.ExportReportAsync(f, t);
+            var bytes = await AttendanceApi.ExportReportAsync(f, t, empStatus);
             await DownloadAsync(bytes, $"AttendanceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
         catch (ApiException ex) { status.Error(ex.Message); }
@@ -803,7 +1037,7 @@
         try
         {
             var (f, t) = WfRange();
-            var bytes = await EmployeeApi.ExportWorkforceReportAsync(f, t);
+            var bytes = await EmployeeApi.ExportWorkforceReportAsync(f, t, empStatus);
             await DownloadAsync(bytes, $"WorkforceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
         catch (ApiException ex) { status.Error(ex.Message); }

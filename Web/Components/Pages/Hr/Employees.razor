@@ -1,5 +1,6 @@
 ﻿@page "/hr/employees"
 @attribute [Authorize]
+@implements IDisposable
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject EmployeeService Api
@@ -15,40 +16,66 @@
             <div class="mono page__kicker">@Loc.T("employees.kicker")</div>
             <h1 class="page__title">@Loc.T("employees.title")</h1>
         </div>
-        @if (CanView)
+        @if (CanView || CanCreate)
         {
             <div class="page__actions">
-                <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
-                    @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAll"))
-                </button>
-                <button type="button" class="btn btn--ghost" disabled="@exportingMissing" @onclick="ExportMissingDocs">
-                    @(exportingMissing ? Loc.T("employees.exporting") : Loc.T("employees.exportMissingDocs"))
-                </button>
+                @if (CanView)
+                {
+                    <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
+                        @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAll"))
+                    </button>
+                    <button type="button" class="btn btn--ghost" disabled="@exportingMissing" @onclick="ExportMissingDocs">
+                        @(exportingMissing ? Loc.T("employees.exporting") : Loc.T("employees.exportMissingDocs"))
+                    </button>
+                }
+                @if (CanCreate)
+                {
+                    <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("employees.new")</button>
+                }
             </div>
-        }
-        @if (CanCreate)
-        {
-            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("employees.new")</button>
         }
     </header>
 
     <StatusBar @ref="status" />
+
     @if (!CanView)
     {
         <div class="empty mono">@Loc.T("employees.empty")</div>
     }
     else
     {
+        <section class="kpis">
+            <div class="kpi kpi--ink">
+                <span class="kpi__label mono">@Loc.T("employees.totalEmployees")</span>
+                <span class="kpi__value">@(loading && totalCount == 0 ? "…" : totalCount.ToString("N0"))</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("employees.showing")</span>
+                <span class="kpi__value">@(totalCount == 0 ? "0" : $"{FirstRow}-{LastRow}")</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("employees.page")</span>
+                <span class="kpi__value">@(page)<span class="kpi__sub">/@(totalPages == 0 ? 1 : totalPages)</span></span>
+            </div>
+            <div class="kpi">
+                <span class="kpi__label mono">@Loc.T("employees.perPage")</span>
+                <select class="kpi__select mono" value="@pageSize" @onchange="OnPageSizeSelect">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </section>
 
         @if (editing is not null)
         {
-            <div class="modal-backdrop">
+            <div class="modal-backdrop" @onclick="CloseEditor">
                 <div class="modal modal--wide" @onclick:stopPropagation="true">
                     <div class="modal__head">
-                        <span class="modal__title">@(isEdit ? "EDIT EMPLOYEE" : "NEW EMPLOYEE")</span>
+                        <span class="modal__title">@(isEdit ? Loc.T("employees.editTitle") : Loc.T("employees.newTitle"))</span>
                         <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
                     </div>
-                    <StatusBar @ref="status" />
                     <div class="modal__body">
                         @if (!string.IsNullOrWhiteSpace(formError))
                         {
@@ -180,52 +207,133 @@
         }
 
         <section class="panel">
-            <div class="panel__head">
-                <span class="mono">@Loc.T("employees.records", items.Count, page)</span>
-                <div class="toolbar">
-                    <div class="field field--inline">
-                        <label class="label mono">@Loc.T("attendance.from")</label>
-                        <input type="date" class="input input--sm mono" value="@fromDateStr" @onchange="OnFromChange" />
-                    </div>
-                    <div class="field field--inline">
-                        <label class="label mono">@Loc.T("attendance.to")</label>
-                        <input type="date" class="input input--sm mono" value="@toDateStr" @onchange="OnToChange" />
-                    </div>
-                    @if (!string.IsNullOrWhiteSpace(fromDateStr) || !string.IsNullOrWhiteSpace(toDateStr) || !string.IsNullOrWhiteSpace(statusFilter))
-                    {
-                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("attendance.clear")</button>
-                    }
-                    <div class="searchbox">
+            <div class="emp-bar">
+                <div class="emp-bar__row">
+                    <span class="mono results-note">@Loc.T("employees.records", totalCount, page)</span>
+                    <div class="emp-bar__search">
                         <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
+                        @if (HasActiveFilters)
+                        {
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("employees.clearFilters")</button>
+                        }
                     </div>
-                    <div class="field field--inline">
-                        <label class="label mono">@Loc.T("employees.thStatus")</label>
-                        <select class="input input--sm mono" value="@statusFilter" @onchange="OnStatusChange">
-                            <option value="">@Loc.T("common.all")</option>
-                            <option value="Active">@Loc.T("employees.active")</option>
-                            <option value="Inactive">@Loc.T("employees.inactive")</option>
-                            <option value="Terminated">@Loc.T("employees.terminated")</option>
-                        </select>
+                </div>
+
+                <div class="emp-bar__row">
+                    <div class="hxp-status-group" role="group" aria-label="@Loc.T("employees.thStatus")">
+                        <span class="hxp-status-group__label">@Loc.T("employees.thStatus"):</span>
+                        @foreach (var opt in StatusOptions)
+                        {
+                            var isActive = statusFilter == opt.Value;
+                            var extraCls = opt.Value == "Terminated" ? "hxp-status-btn--terminated" : null;
+                            <button type="button"
+                                    class="hxp-status-btn @extraCls @(isActive ? "is-active" : null)"
+                                    @onclick="() => SelectStatusAsync(opt.Value)">
+                                <span class="hxp-status-dot @opt.DotClass" aria-hidden="true"></span>
+                                <span>@Loc.T(opt.LabelKey)</span>
+                            </button>
+                        }
+                    </div>
+
+                    <div class="emp-bar__controls">
+                        <label class="emp-field">
+                            <span class="emp-field__label">@Loc.T("employees.department")</span>
+                            <select class="input input--sm mono" value="@departmentFilter" @onchange="OnDepartmentChange">
+                                <option value="">@Loc.T("employees.allDepts")</option>
+                                @foreach (var d in deptOptions)
+                                {
+                                    <option value="@d.Id.ToString()">@d.Name</option>
+                                }
+                            </select>
+                        </label>
+                        <label class="emp-field">
+                            <span class="emp-field__label">@Loc.T("attendance.from")</span>
+                            <input type="date" class="input input--sm mono" value="@fromDateStr" @onchange="OnFromChange" />
+                        </label>
+                        <label class="emp-field">
+                            <span class="emp-field__label">@Loc.T("attendance.to")</span>
+                            <input type="date" class="input input--sm mono" value="@toDateStr" @onchange="OnToChange" />
+                        </label>
                     </div>
                 </div>
             </div>
 
             @if (loading)
             {
-                <div class="empty mono">@Loc.T("employees.loading")</div>
+                <div class="table-wrap">
+                    <table class="table table--skeleton emp-table" aria-hidden="true">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("employees.thName")</th>
+                                <th class="col-extra">@Loc.T("employees.thDept")</th>
+                                <th>@Loc.T("employees.thCode")</th>
+                                <th>@Loc.T("employees.thLevel")</th>
+                                <th>@Loc.T("employees.thAttendance")</th>
+                                <th>@Loc.T("employees.thLate")</th>
+                                <th>@Loc.T("employees.thStatus")</th>
+                                @if (CanViewSalary)
+                                {
+                                    <th>@Loc.T("employees.thSalary")</th>
+                                }
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th>@Loc.T("employees.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Math.Min(pageSize, 8); i++)
+                            {
+                                <tr class="skel-row">
+                                    <td>
+                                        <div class="cust-cell">
+                                            <span class="skel skel--avatar"></span>
+                                            <span class="skel skel--text" style="width:@(50 + (i * 17) % 35)%"></span>
+                                        </div>
+                                    </td>
+                                    <td class="col-extra"><span class="skel skel--text" style="width:70%"></span></td>
+                                    <td><span class="skel skel--text" style="width:55px"></span></td>
+                                    <td><span class="skel skel--text" style="width:65px"></span></td>
+                                    <td><span class="skel skel--text" style="width:35px"></span></td>
+                                    <td><span class="skel skel--text" style="width:50px"></span></td>
+                                    <td><span class="skel skel--text" style="width:65px"></span></td>
+                                    @if (CanViewSalary)
+                                    {
+                                        <td><span class="skel skel--text" style="width:65px"></span></td>
+                                    }
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td><span class="skel skel--text" style="width:90px"></span></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
             else if (items.Count == 0)
             {
-                <div class="empty mono">@Loc.T("employees.empty")</div>
+                <div class="empty empty--rich">
+                    <div class="empty__icon mono">[]</div>
+                    <div class="empty__title">@Loc.T("employees.empty")</div>
+                    @if (HasActiveFilters)
+                    {
+                        <div class="empty__hint">@Loc.T("employees.noMatch")</div>
+                        <button type="button" class="btn btn--sm" @onclick="ClearFilters">@Loc.T("employees.clearFilters")</button>
+                    }
+                    else if (CanCreate)
+                    {
+                        <button type="button" class="btn btn--blue btn--sm" @onclick="OpenCreate">@Loc.T("employees.new")</button>
+                    }
+                </div>
             }
             else
             {
                 <div class="table-wrap">
-                    <table class="table table--center">
+                    <table class="table table--center emp-table">
                         <thead>
                             <tr>
                                 <th>@Loc.T("employees.thName")</th>
-                                <th class="col-extra">@Loc.T("employees.thTitle")</th>
                                 <th class="col-extra">@Loc.T("employees.thDept")</th>
                                 <th>@Loc.T("employees.thCode")</th>
                                 <th>@Loc.T("employees.thLevel")</th>
@@ -245,18 +353,28 @@
                         <tbody>
                             @foreach (var e in items.OrderBy(e => e.Name))
                             {
-                                <tr class="row--clickable" @onclick="() => NavTo(e)">
-                                    <td><a href="#" class="link" @onclick="(() => { NavTo(e); })" @onclick:preventDefault="true">@e.Name</a></td>
-                                    <td class="col-extra">@e.TitleSpec</td>
+                                <tr class="row--clickable @(e.Status != "Active" ? "row--inactive" : null)" @onclick="() => NavTo(e)">
+                                    <td>
+                                        <div class="cust-cell">
+                                            <span class="cust-avatar @AvatarColorClass(e.Name)">@Initials(e.Name)</span>
+                                            <div class="emp-cell__meta">
+                                                <a href="#" class="link" @onclick="() => NavTo(e)" @onclick:preventDefault="true">@e.Name</a>
+                                                @if (!string.IsNullOrWhiteSpace(e.TitleSpec))
+                                                {
+                                                    <span class="emp-cell__sub">@e.TitleSpec</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
                                     <td class="col-extra">@e.DepartmentName</td>
-                                    <td>@e.EmployeeCode</td>
-                                    <td><span class="badge badge--black mono">@e.Level.ToUpper()</span></td>
+                                    <td class="mono">@e.EmployeeCode</td>
+                                    <td><span class="badge badge--black mono">@LevelLabel(e.Level)</span></td>
                                     <td class="mono">@e.TotalAttendance</td>
                                     <td class="mono">@FormatLate(e.TotalLate)</td>
-                                    <td><span class="badge @(e.Status == "Active" ? "badge--blue" : "badge--red") mono">@e.Status.ToUpper()</span></td>
+                                    <td><span class="badge @StatusBadgeClass(e.Status) mono">@StatusLabel(e.Status)</span></td>
                                     @if (CanViewSalary)
                                     {
-                                        <td class=" mono">@e.Salary.ToString("N2")</td>
+                                        <td class="mono">@e.Salary.ToString("N2")</td>
                                     }
                                     @if (CanUpdate || CanDelete)
                                     {
@@ -278,7 +396,13 @@
                 </div>
             }
 
-            <Pager Page="page" PageSize="@pageSize" HasNext="hasNext" OnPageChanged="GoToPage" OnPageSizeChanged="OnPageSizeChanged" />
+            <Pager Page="page"
+                   PageSize="@pageSize"
+                   HasNext="hasNext"
+                   TotalCount="@totalCount"
+                   TotalPages="@totalPages"
+                   OnPageChanged="GoToPage"
+                   OnPageSizeChanged="OnPageSizeChanged" />
         </section>
     }
 </div>
@@ -302,10 +426,29 @@
     private string search = string.Empty;
     private int page = 1;
     private bool hasNext;
-    private int pageSize = 20;
+    private int totalCount;
+    private int totalPages;
+    private int pageSize = 50;
     private string fromDateStr = string.Empty;
     private string toDateStr = string.Empty;
     private string statusFilter = "Active";
+    private string departmentFilter = string.Empty;
+
+    private static readonly (string Value, string LabelKey, string DotClass)[] StatusOptions =
+    [
+        ("", "common.all", "hxp-status-dot--all"),
+        ("Active", "employees.active", "hxp-status-dot--0"),
+        ("Inactive", "employees.inactive", "hxp-status-dot--1"),
+        ("Terminated", "employees.terminated", "hxp-status-dot--2")
+    ];
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public void Dispose()
+    {
+        Loc.OnLanguageChanged -= StateHasChanged;
+        debounce?.Dispose();
+    }
 
     protected override void OnParametersSet()
     {
@@ -316,9 +459,23 @@
             fromDateStr = ListState.FromDate;
             toDateStr = ListState.ToDate;
             statusFilter = ListState.Status;
+            departmentFilter = ListState.DepartmentId;
             ListState.HasState = false;
         }
     }
+
+    private int FirstRow => totalCount == 0 ? 0 : (page - 1) * pageSize + 1;
+    private int LastRow => Math.Min(page * pageSize, totalCount);
+
+    private bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(search) ||
+        !string.IsNullOrWhiteSpace(departmentFilter) ||
+        !string.IsNullOrWhiteSpace(fromDateStr) ||
+        !string.IsNullOrWhiteSpace(toDateStr) ||
+        !string.IsNullOrWhiteSpace(statusFilter);
+
+    private Guid? SelectedDepartmentId =>
+        Guid.TryParse(departmentFilter, out var id) && id != Guid.Empty ? id : null;
 
     private async Task Load()
     {
@@ -327,12 +484,29 @@
         {
             DateOnly? from = DateOnly.TryParse(fromDateStr, out var f) ? f : null;
             DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
-            var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter);
+            var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter, SelectedDepartmentId);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
+            totalCount = paged?.TotalCount ?? items.Count;
+            totalPages = paged?.TotalPages ?? (totalCount == 0 ? 1 : (int)Math.Ceiling(totalCount / (double)pageSize));
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { loading = false; StateHasChanged(); }
+    }
+
+    private async Task SelectStatusAsync(string value)
+    {
+        if (statusFilter == value) return;
+        statusFilter = value;
+        page = 1;
+        await Load();
+    }
+
+    private void OnDepartmentChange(ChangeEventArgs ev)
+    {
+        departmentFilter = ev.Value?.ToString() ?? string.Empty;
+        page = 1;
+        _ = InvokeAsync(Load);
     }
 
     private void OnFromChange(ChangeEventArgs ev)
@@ -351,6 +525,8 @@
 
     private void ClearFilters()
     {
+        search = string.Empty;
+        departmentFilter = string.Empty;
         fromDateStr = string.Empty;
         toDateStr = string.Empty;
         statusFilter = string.Empty;
@@ -358,15 +534,50 @@
         _ = InvokeAsync(Load);
     }
 
-    private void OnStatusChange(ChangeEventArgs ev)
-    {
-        statusFilter = ev.Value?.ToString() ?? "Active";
-        page = 1;
-        _ = InvokeAsync(Load);
-    }
-
     private static string FormatLate(TimeSpan late) =>
         late == TimeSpan.Zero ? "—" : $"{late.Hours}h {late.Minutes}m";
+
+    private static string Initials(string name)
+    {
+        var parts = name.Split([' ', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+            return $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}";
+        var clean = name.Trim();
+        if (clean.Length >= 2)
+            return clean[..2].ToUpperInvariant();
+        return clean.Length == 1 ? clean.ToUpperInvariant() : "EM";
+    }
+
+    private static string AvatarColorClass(string name)
+    {
+        var sum = 0;
+        foreach (var ch in name) sum += ch;
+        return $"cust-avatar--{(sum % 5) + 1}";
+    }
+
+    private string LevelLabel(string level) => level switch
+    {
+        "Junior" => Loc.T("employees.junior"),
+        "Mid" => Loc.T("employees.mid"),
+        "Senior" => Loc.T("employees.senior"),
+        "Interior" => Loc.T("employees.interior"),
+        _ => level.ToUpperInvariant()
+    };
+
+    private string StatusLabel(string s) => s switch
+    {
+        "Active" => Loc.T("employees.active"),
+        "Inactive" => Loc.T("employees.inactive"),
+        "Terminated" => Loc.T("employees.terminated"),
+        _ => s.ToUpperInvariant()
+    };
+
+    private static string StatusBadgeClass(string s) => s switch
+    {
+        "Active" => "badge--blue",
+        "Inactive" => "badge--amber",
+        _ => "badge--red"
+    };
 
     private EmployeeForm? editing;
     private bool isEdit;
@@ -402,6 +613,7 @@
         ListState.FromDate = fromDateStr;
         ListState.ToDate = toDateStr;
         ListState.Status = statusFilter;
+        ListState.DepartmentId = departmentFilter;
     }
 
     private void OpenCreate()
@@ -435,6 +647,7 @@
             Status = ParseStatus(e.Status),
             Age = e.Age,
             IsDisability = e.IsDisability,
+            Have30 = e.Have30,
             HiringDate = e.HiringDate,
             SocialInsurance = e.SocialInsurance,
             MedicalGovInsurance = e.MedicalGovInsurance,
@@ -506,7 +719,7 @@
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
             else await Api.CreateAsync(req);
 
-            status.Success(isEdit ? "Employee updated." : "Employee created.");
+            status.Success(isEdit ? Loc.T("employees.updated") : Loc.T("employees.created"));
             editing = null;
             await Load();
         }
@@ -514,13 +727,19 @@
     }
 
     private Task AskDelete(EmployeeDto e) =>
-        InvokeAsync(() => confirm.Show("DELETE EMPLOYEE", $"Delete employee '{e.Name}'?", async () =>
+        InvokeAsync(() => confirm.Show(Loc.T("employees.deleteTitle"), Loc.T("employees.deleteConfirm", e.Name), async () =>
         {
-            try { await Api.DeleteAsync(e.Id); status.Success("Employee deleted."); await Load(); }
+            try { await Api.DeleteAsync(e.Id); status.Success(Loc.T("employees.deleted")); await Load(); }
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
 
     private async Task GoToPage(int p) { page = p; await Load(); }
+
+    private async Task OnPageSizeSelect(ChangeEventArgs ev)
+    {
+        if (int.TryParse(ev.Value?.ToString(), out var size) && size > 0)
+            await OnPageSizeChanged(size);
+    }
 
     private bool exporting;
     private async Task ExportExcel()
@@ -534,7 +753,9 @@
             DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
             var bytes = await Api.ExportAsync(
                 string.IsNullOrWhiteSpace(search) ? null : search,
-                from, to);
+                from, to,
+                SelectedDepartmentId,
+                string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter);
             var base64 = Convert.ToBase64String(bytes);
             var fileName = $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -608,9 +829,3 @@
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
     private bool AdminOr(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", p) == true;
 }
-
-
-
-
-
-

@@ -1,4 +1,5 @@
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
@@ -6,82 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BrilliantSystem.Application.Features.Employees.Queries.GetWorkforceReport
 {
-    public record WorkforceReportEmployeeDto
-    {
-        public Guid Id { get; set; }
-        public string EmployeeCode { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
-        public string DepartmentName { get; set; } = string.Empty;
-        public int ContractType { get; set; }
-        public DateTime HiringDate { get; set; }
 
-        /// <summary>For leavers: current status (Inactive/Terminated).</summary>
-        public int Status { get; set; }
-
-        /// <summary>Proxy date used to place a leaver in the period (UpdatedAt, else CreatedAt).</summary>
-        public DateTime LastUpdated { get; set; }
-
-        public EmployeeStatus StatusEnum => (EmployeeStatus)Status;
-    }
-
-    public record WorkforceReportDepartmentDto
-    {
-        public string DepartmentName { get; set; } = string.Empty;
-        public int Total { get; set; }
-        public int Active { get; set; }
-        public int Inactive { get; set; }
-        public int Terminated { get; set; }
-        public int NewHires { get; set; }
-        public int Left { get; set; }
-    }
-
-    public record WorkforceReportPeriodDto
-    {
-        public int Year { get; set; }
-
-        /// <summary>1-12, or 0 when the row is a year roll-up.</summary>
-        public int Month { get; set; }
-
-        /// <summary>Cumulative headcount at the end of the period (hired on/before its end).</summary>
-        public int Total { get; set; }
-
-        /// <summary>Headcount still active at the end of the period.</summary>
-        public int Active { get; set; }
-
-        /// <summary>Employees hired inside the period.</summary>
-        public int NewHires { get; set; }
-
-        /// <summary>Leavers dated inside the period (last-update proxy).</summary>
-        public int Left { get; set; }
-
-        public bool IsYear => Month == 0;
-    }
-
-    public record WorkforceReportDto
-    {
-        public DateOnly From { get; set; }
-        public DateOnly To { get; set; }
-
-        public int Total { get; set; }
-        public int Active { get; set; }
-        public int Inactive { get; set; }
-        public int Terminated { get; set; }
-
-        /// <summary>Employees hired inside the period.</summary>
-        public int NewHires { get; set; }
-
-        /// <summary>Employees not Active anymore, dated inside the period by their last update (proxy).</summary>
-        public int Left { get; set; }
-
-        /// <summary>Headcount split by month — or by year when the span is long.</summary>
-        public List<WorkforceReportPeriodDto> Periods { get; set; } = new();
-
-        public List<WorkforceReportDepartmentDto> Departments { get; set; } = new();
-        public List<WorkforceReportEmployeeDto> NewHireRows { get; set; } = new();
-        public List<WorkforceReportEmployeeDto> LeftRows { get; set; } = new();
-    }
-
-    public record GetWorkforceReportQuery(DateOnly? From, DateOnly? To) : IQuery<WorkforceReportDto>;
+    public record GetWorkforceReportQuery(DateOnly? From, DateOnly? To, int? status) : IQuery<WorkforceReportDto>;
 
     public class GetWorkforceReportQueryHandler : IQueryHandler<GetWorkforceReportQuery, WorkforceReportDto>
     {
@@ -98,7 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetWorkforceRep
             var from = request.From ?? new DateOnly(to.Year, 1, 1);
 
             var employees = await _unitOfWork.Repository<Employee>()
-                .Query()
+                .Query(e => !request.status.HasValue || e.Status == (EmployeeStatus)request.status)
                 .Select(e => new
                 {
                     e.Id,

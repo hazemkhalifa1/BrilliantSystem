@@ -68,9 +68,9 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("report")]
         [Authorize(Policy = Permissions.Attendance.View)]
         [ProducesResponseType(typeof(ApiResponse<AttendanceReportDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> GetReport(DateOnly? from = null, DateOnly? to = null, int? status = null, CancellationToken cancellationToken = default)
         {
-            var result = await Mediator.Send(new GetAttendanceReportQuery(from, to), cancellationToken);
+            var result = await Mediator.Send(new GetAttendanceReportQuery(from, to, status), cancellationToken);
             return Ok(ApiResponse<AttendanceReportDto>.SuccessResult(result));
         }
 
@@ -86,9 +86,9 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("report/export")]
         [Authorize(Policy = Permissions.Attendance.View)]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-        public async Task<IActionResult> ExportReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> ExportReport(DateOnly? from = null, DateOnly? to = null, int? status = null, CancellationToken cancellationToken = default)
         {
-            var report = await Mediator.Send(new GetAttendanceReportQuery(from, to), cancellationToken);
+            var report = await Mediator.Send(new GetAttendanceReportQuery(from, to, status), cancellationToken);
 
             const int lastCol = 12;
             using var wb = new XLWorkbook();

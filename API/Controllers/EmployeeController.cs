@@ -160,6 +160,8 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> Export(
             [FromQuery] string? search = null,
+            [FromQuery] Guid? departmentId = null,
+            [FromQuery] EmployeeStatus? status = null,
             [FromQuery] DateOnly? from = null,
             [FromQuery] DateOnly? to = null,
             CancellationToken cancellationToken = default)
@@ -169,7 +171,7 @@ namespace BrilliantSystem.Api.Controllers
             while (page <= 200)
             {
                 var batch = await Mediator.Send(
-                    new GetAllEmployeesQuery { Search = search, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500, Status = EmployeeStatus.Active },
+                    new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
                     cancellationToken);
                 employees.AddRange(batch.Items);
                 if (batch.Items.Count < 500) break;
@@ -529,18 +531,18 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("workforce-report")]
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(ApiResponse<WorkforceReportDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetWorkforceReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> GetWorkforceReport(DateOnly? from = null, DateOnly? to = null, int? Status = null, CancellationToken cancellationToken = default)
         {
-            var result = await Mediator.Send(new GetWorkforceReportQuery(from, to), cancellationToken);
+            var result = await Mediator.Send(new GetWorkforceReportQuery(from, to, Status), cancellationToken);
             return Ok(ApiResponse<WorkforceReportDto>.SuccessResult(result));
         }
 
         [HttpGet("workforce-report/export")]
         [Authorize(Policy = Permissions.Employees.View)]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-        public async Task<IActionResult> ExportWorkforceReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> ExportWorkforceReport(DateOnly? from = null, DateOnly? to = null, int? Status = null, CancellationToken cancellationToken = default)
         {
-            var report = await Mediator.Send(new GetWorkforceReportQuery(from, to), cancellationToken);
+            var report = await Mediator.Send(new GetWorkforceReportQuery(from, to, Status), cancellationToken);
 
             using var wb = new XLWorkbook();
 

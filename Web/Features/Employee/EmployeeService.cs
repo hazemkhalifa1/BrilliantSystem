@@ -8,12 +8,13 @@ public class EmployeeService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
 
-    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, CancellationToken ct = default)
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, CancellationToken ct = default)
     {
         var query = new PagedQuery(search, page, pageSize).ToQueryString();
         if (from.HasValue) query += $"&from={from.Value:yyyy-MM-dd}";
         if (to.HasValue) query += $"&to={to.Value:yyyy-MM-dd}";
         if (!string.IsNullOrWhiteSpace(status)) query += $"&status={Uri.EscapeDataString(status)}";
+        if (departmentId.HasValue && departmentId.Value != Guid.Empty) query += $"&departmentId={departmentId.Value}";
         return api.GetAsync<PagedDto<EmployeeDto>>($"Employee?{query}", ct);
     }
 
@@ -23,10 +24,12 @@ public class EmployeeService(ApiClient api)
     /// <summary>
     /// Excel export honouring the same search and date filters as the table.
     /// </summary>
-    public Task<byte[]> ExportAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    public Task<byte[]> ExportAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
+        if (departmentId.HasValue && departmentId.Value != Guid.Empty) query.Add($"departmentId={departmentId.Value}");
+        if (!string.IsNullOrWhiteSpace(status)) query.Add($"status={Uri.EscapeDataString(status)}");
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
@@ -43,11 +46,12 @@ public class EmployeeService(ApiClient api)
     /// <summary>
     /// Workforce report: headcount, new hires, leavers, department distribution.
     /// </summary>
-    public Task<WorkforceReportDto?> GetWorkforceReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    public Task<WorkforceReportDto?> GetWorkforceReportAsync(DateOnly? from = null, DateOnly? to = null, int? status = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        if (status.HasValue) query.Add($"status={status}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return api.GetAsync<WorkforceReportDto>($"Employee/workforce-report{suffix}", ct);
     }
@@ -55,11 +59,12 @@ public class EmployeeService(ApiClient api)
     /// <summary>
     /// Excel export of the workforce report (3 sheets: Workforce, New Hires, Leavers).
     /// </summary>
-    public Task<byte[]> ExportWorkforceReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    public Task<byte[]> ExportWorkforceReportAsync(DateOnly? from = null, DateOnly? to = null, int? status = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        if (status.HasValue) query.Add($"status={status}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return api.GetFileAsync($"Employee/workforce-report/export{suffix}", ct);
     }
