@@ -1,7 +1,9 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Employees.Dtos;
+using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,14 +15,16 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
     {
         private readonly ILogger<UpdateEmployeeCommandHandler> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IAccountService _accountService;
         private readonly IUnitOfWork _unitOfWork;
 
 
-        public UpdateEmployeeCommandHandler(ILogger<UpdateEmployeeCommandHandler> logger, IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager)
+        public UpdateEmployeeCommandHandler(ILogger<UpdateEmployeeCommandHandler> logger, IUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager, IAccountService accountService)
         {
             _logger = logger;
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _accountService = accountService;
         }
 
         public async Task<EmployeeDto> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
@@ -40,8 +44,9 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
                 var employeeAcc = await _unitOfWork.Repository<Account>().Query(a => a.Id == oldEntity.AccountId).FirstOrDefaultAsync(cancellationToken);
                 if (employeeAcc is null)
                 {
-                    _logger.LogError("Account for Employee with id : {id} is not found", request.Id);
-                    throw new NotFoundException($"Account for Employee with id : {request.Id} is not found");
+                    _logger.LogWarning("Account for Employee with id : {id} is not found", request.Id);
+                    oldEntity.AccountId = await _accountService.CreateAccountAsync(711, request.Name, 4, true, AccountType.Assets, cancellationToken);
+
                 }
                 else
                 {
