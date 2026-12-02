@@ -17,7 +17,7 @@ namespace BrilliantSystem.Application.Features.Suppliers.Queries.GetSupplierName
 
         public async Task<List<ItemNameDto>> Handle(GetSupplierNamesQuery request, CancellationToken cancellationToken)
         {
-            var ListSupplierNames = await _unitOfWork.Repository<Supplier>().Query().Select(s => new ItemNameDto
+            var ListSupplierNames = await _unitOfWork.Repository<Supplier>().Query(s => s.SupplierType == request.SupplierType).Select(s => new ItemNameDto
             {
                 Id = s.Id,
                 Name = s.Name

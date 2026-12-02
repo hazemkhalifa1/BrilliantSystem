@@ -9,6 +9,7 @@ using BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers;
 using BrilliantSystem.Application.Features.Suppliers.Queries.GetSupplierById;
 using BrilliantSystem.Application.Features.Suppliers.Queries.GetSupplierNames;
 using BrilliantSystem.Domain.Common;
+using BrilliantSystem.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,9 +20,9 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("names")]
         [Authorize]
         [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(int supplierType, CancellationToken cancellationToken)
         {
-            var result = await Mediator.Send(new GetSupplierNamesQuery(), cancellationToken);
+            var result = await Mediator.Send(new GetSupplierNamesQuery((PurchaseOrderType)supplierType), cancellationToken);
             return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
         }
 

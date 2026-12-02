@@ -1675,10 +1675,10 @@ select.input option,
 
 /* Password visibility toggle (login) */
 .pw-field { position: relative; }
-.pw-input { padding-left: 12px; padding-right: 44px; }
+.pw-input { padding-inline-start: 12px; padding-inline-end: 44px; }
 .pw-toggle {
     position: absolute;
-    right: 8px;
+    inset-inline-end: 8px;
     top: 50%;
     transform: translateY(-50%);
     display: inline-flex;
@@ -2281,7 +2281,9 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 
 .lgx {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
+    overflow-x: hidden;
 }
 
 /* ---- Hero panel ---- */
@@ -2292,7 +2294,7 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
     min-width: 380px;
     background: var(--primary);
     color: var(--on-primary);
-    border-right: 4px solid var(--primary);
+    border-inline-end: 4px solid var(--primary);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -2429,55 +2431,104 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 }
 
 .lgx-card__body { padding: 24px 20px 20px; display: grid; gap: 16px; }
+.lgx-card__body .statusbar { margin-bottom: 0; }
+.lgx-card__body .statusbar__msg { min-width: 0; overflow-wrap: anywhere; }
 
 .lgx-form { display: grid; gap: 16px; }
 
 .lgx-foot {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 10px;
+    gap: 6px 12px;
     padding-top: 14px;
     border-top: 2px dashed var(--outline-variant);
     font-size: 9.5px;
     color: var(--on-surface-variant);
     font-weight: 700;
     letter-spacing: 0.04em;
+    word-break: break-word;
 }
-
-/* Password toggle (shared) */
-.pw-field { position: relative; }
-.pw-input { padding-left: 12px; padding-right: 44px; }
-.pw-toggle {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border: none;
-    background: transparent;
-    color: var(--on-surface-variant);
-    cursor: pointer;
-    padding: 0;
-}
-.pw-toggle:hover { color: var(--secondary); }
 
 @media (max-width: 980px) {
     .lgx { flex-direction: column; }
     .lgx-hero {
         width: 100%;
         min-width: 0;
-        border-right: none;
+        border-inline-end: none;
         border-bottom: 4px solid var(--primary);
-        padding: 22px 20px;
-        gap: 18px;
+        padding: 16px 20px;
+        gap: 12px;
     }
-    .lgx-hero__title { font-size: clamp(34px, 8vw, 48px); }
-    .lgx-meta { max-width: 480px; }
-    .lgx-pane { padding: 28px 16px 48px; }
+    .lgx-hero--portal { border-bottom-color: var(--secondary); }
+    .lgx-hero__top { padding-bottom: 12px; border-bottom-width: 2px; }
+    .lgx-hero__logo {
+        height: 40px;
+        padding: 6px 10px;
+        box-shadow: 4px 4px 0 var(--secondary);
+    }
+    .lgx-hero__mid { padding: 4px 0 0; gap: 10px; }
+    .lgx-hero__title { font-size: clamp(26px, 6.5vw, 42px); line-height: 1; }
+    .lgx-hero__sub { margin: 0; font-size: 10.5px; line-height: 1.5; }
+    .lgx-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: none;
+    }
+    .lgx-meta__row { padding: 7px 10px; gap: 8px; }
+    .lgx-meta__row:nth-child(odd) { border-inline-end: 1px solid var(--inverse-surface); }
+    .lgx-meta__row:nth-last-child(-n+2) { border-bottom: none; }
+    .lgx-stamp { display: none; }
+    .lgx-pane {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 16px;
+        padding: 20px 16px 36px;
+    }
+    .lgx-lang-pos {
+        position: static;
+        align-self: flex-end;
+    }
+    .lgx-form .input {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    .lgx-form .pw-input { padding-inline-end: 46px; }
+    .lgx-form .pw-toggle {
+        width: 38px;
+        height: 38px;
+        inset-inline-end: 4px;
+    }
+}
+
+@media (max-width: 640px) {
+    .lgx-hero { padding: 14px 16px; gap: 10px; }
+    .lgx-hero__top { padding-bottom: 10px; }
+    .lgx-hero__logo {
+        height: 36px;
+        padding: 5px 8px;
+        box-shadow: 3px 3px 0 var(--secondary);
+    }
+    .lgx-hero__ver { font-size: 9.5px; }
+    .lgx-hero__mid { padding: 0; gap: 6px; }
+    .lgx-hero__title { font-size: clamp(22px, 6.5vw, 30px); line-height: 1.02; }
+    .lgx-hero__sub { font-size: 10px; line-height: 1.45; }
+    .lgx-meta { display: none; }
+    .lgx-pane { padding: 14px 14px 32px; gap: 12px; }
+    .lgx-lang-pos { padding: 7px 12px; }
+    .lgx-card {
+        width: 100%;
+        max-width: 460px;
+        box-shadow: 6px 6px 0 var(--secondary), 6px 6px 0 3px var(--primary);
+    }
+    .lgx-card__head {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .lgx-card__head-title { font-size: 13px; letter-spacing: 0.08em; }
+    .lgx-card__body { padding: 18px 16px 16px; gap: 14px; }
+    .lgx-form { gap: 14px; }
+    .lgx-foot { padding-top: 12px; font-size: 9px; }
 }
 
 /* ============ DASHBOARD ============ */
@@ -3903,7 +3954,7 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 
 .portal-body .page { padding: 0; max-width: 1280px; margin: 0 auto; }
 
-.lgx-hero--portal { border-right-color: var(--secondary); }
+.lgx-hero--portal { border-inline-end-color: var(--secondary); }
 .lgx-meta__val--green { color: #3fbf6f; }
 
 /* ===== Printable document (journal entry) ===== */

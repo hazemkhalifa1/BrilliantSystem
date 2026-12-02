@@ -191,7 +191,7 @@
         loading = true;
         try
         {
-            var suppliers = await Suppliers.GetNamesAsync();
+            var suppliers = await Suppliers.GetNamesAsync(PurchaseOrderType);
             var products = await Products.GetNamesAsync();
             supplierOptions.AddRange(suppliers ?? new List<SupplierNameDto>());
             productOptions.AddRange(products ?? new List<ProductNameDto>());

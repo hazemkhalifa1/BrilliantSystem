@@ -21,9 +21,9 @@ namespace BrilliantSystem.Application.Features.Suppliers.Queries.GetAllSuppliers
         public async Task<PagedResult<SupplierDto>> Handle(GetAllSuppliersQuery request, CancellationToken cancellationToken)
         {
             var query = _unitOfWork.Repository<Supplier>().Query(s =>
-                s.Name.Contains(request.Search ?? string.Empty) ||
-                s.PhoneNumber.Contains(request.Search ?? string.Empty) ||
-                s.Email.Contains(request.Search ?? string.Empty));
+                s.Name.ToLower().Contains((request.Search ?? string.Empty).ToLower()) ||
+                s.PhoneNumber.ToLower().Contains((request.Search ?? string.Empty).ToLower()) ||
+                s.Email.ToLower().Contains((request.Search ?? string.Empty).ToLower()));
 
             var totalCount = await query.CountAsync(cancellationToken);
 

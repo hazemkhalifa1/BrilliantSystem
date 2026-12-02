@@ -7,11 +7,8 @@ public class SupplierService(ApiClient api)
     public Task<List<SupplierDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
         => api.GetAsync<List<SupplierDto>>($"Suppliers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
-    /// <summary>
-    /// Lightweight Id + Name list (GET api/Suppliers/names) for dropdowns.
-    /// </summary>
-    public Task<List<SupplierNameDto>?> GetNamesAsync(CancellationToken ct = default)
-        => api.GetAsync<List<SupplierNameDto>>("Suppliers/names", ct);
+    public Task<List<SupplierNameDto>?> GetNamesAsync(int supplierType, CancellationToken ct = default)
+        => api.GetAsync<List<SupplierNameDto>>($"Suppliers/names?supplierType={supplierType}", ct);
 
     public Task<PagedDto<SupplierDto>?> GetPagedAsync(string? search = null, int page = 1, int pageSize = 20, CancellationToken ct = default)
         => api.GetAsync<PagedDto<SupplierDto>>($"Suppliers?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);

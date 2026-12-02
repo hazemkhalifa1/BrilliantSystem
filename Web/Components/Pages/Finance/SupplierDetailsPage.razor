@@ -38,6 +38,10 @@
                 <span class="spec-box__label mono">@Loc.T("supplierDetails.kpiName")</span>
                 <span class="spec-box__value">@details.Name</span>
             </div>
+            <div class="spec-box spec-box--red">
+                <span class="spec-box__label mono">@Loc.T("supplierDetails.kpiType")</span>
+                <span class="spec-box__value" style="font-size:14px; word-break:break-all">@(TypeLabel(details.SupplierType))</span>
+            </div>
             <div class="spec-box spec-box--blue">
                 <span class="spec-box__label mono">@Loc.T("supplierDetails.kpiEmail")</span>
                 <span class="spec-box__value" style="font-size:14px; word-break:break-all">@(string.IsNullOrWhiteSpace(details.Email) ? "—" : details.Email)</span>
@@ -63,6 +67,10 @@
                     <tr>
                         <td class="mono muted">@Loc.T("suppliers.thVendor")</td>
                         <td>@details.Name</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("supplierDetails.kpiType")</td>
+                        <td class="mono">@(TypeLabel(details.SupplierType))</td>
                     </tr>
                     <tr>
                         <td class="mono muted">@Loc.T("suppliers.thEmail")</td>
@@ -167,5 +175,12 @@
         2 => "blue",
         3 => "black",
         _ => "black"
+    };
+
+    private string TypeLabel(int value) => value switch
+    {
+        1 => Loc.T("poOrder.typeWarehouse"),
+        2 => Loc.T("poOrder.typeAdministrative"),
+        _ => value.ToString()
     };
 }

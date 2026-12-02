@@ -163,6 +163,7 @@
                     <tr>
                         <th style="width:52px">#</th>
                         <th>@Loc.T("suppliers.thVendor")</th>
+                        <th>@Loc.T("supplierDetails.kpiType")</th>
                         <th>@Loc.T("suppliers.thEmail")</th>
                         <th>@Loc.T("suppliers.thPhone")</th>
                         <th >@Loc.T("suppliers.thAmount")</th>
@@ -181,6 +182,7 @@
                                     <b>@s.Name</b>
                                 </div>
                             </td>
+                                <td class="mono cell-trunc">@(TypeLabel(s.SupplierType))</td>
                             <td class="mono cell-trunc">@s.Email</td>
                             <td class="mono">@s.PhoneNumber</td>
                             <td ><span class="mono"><b>@s.Amount.ToString("N2")</b></span></td>
@@ -234,6 +236,13 @@
         if (!firstRender) return;
         await LoadAsync();
     }
+
+    private string TypeLabel(int value) => value switch
+    {
+        1 => Loc.T("poOrder.typeWarehouse"),
+        2 => Loc.T("poOrder.typeAdministrative"),
+        _ => value.ToString()
+    };
 
     private async Task LoadAsync()
     {

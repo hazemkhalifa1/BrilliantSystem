@@ -10,7 +10,7 @@ namespace BrilliantSystem.Domain.Entities
         public DateTime? TimeOut { get; set; }
         public TimeSpan TotalLate { get; set; }
         public TimeSpan TotalOvertime { get; set; }
-        public string Notes { get; set; }
+        public string? Notes { get; set; }
         public Guid? EmployeeId { get; set; }
         public Employee? Employee { get; set; }
 

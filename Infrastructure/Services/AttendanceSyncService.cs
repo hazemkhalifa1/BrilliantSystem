@@ -85,6 +85,9 @@ namespace BrilliantSystem.Infrastructure.Services
                 .Include(e => e.ExitPermits)
                 .ToListAsync(cancellationToken);
             // Group by (EmployeeCode, Date-only).
+
+            var HalfDayleavre = await _unitOfWork.Repository<LeaveRecord>().Query(l => l.Days == 0.5m).ToListAsync(cancellationToken);
+
             var grouped = logs
                 .Where(l => l.EmployeeCode != null)
                 .GroupBy(l => new { l.EmployeeCode, l.DateTime.Date })
@@ -149,6 +152,16 @@ namespace BrilliantSystem.Infrastructure.Services
                         timeOut = timeOut.Value.AddHours(-exitPermit.Houers);
                 }
 
+                var halfDayLeave = HalfDayleavre.FirstOrDefault(l => l.EmployeeId == employee?.Id && l.LeaveDate <= date && l.ToDate >= date);
+                TimeSpan haveDay = (shift.End - shift.Start) / 2;
+
+                if (halfDayLeave is not null)
+                {
+                    if (halfDayLeave.Notes?.ToLower().Contains("in") == true)
+                        timeInTimeOnly = timeInTimeOnly.AddHours(-haveDay.TotalHours);
+                    else if (halfDayLeave.Notes?.ToLower().Contains("out") == true && timeOut.HasValue)
+                        timeOut = timeOut.Value.AddHours(-haveDay.TotalHours);
+                }
 
                 if (timeInTimeOnly > shift.Start.AddMinutes(shift.LateGracePeriod))
                 {
@@ -210,8 +223,8 @@ namespace BrilliantSystem.Infrastructure.Services
                         TimeOut = timeOut,
                         TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero,
                         //TotalOvertime = shift.End < TimeOnly.FromDateTime(timeOut.) ? (TimeOnly.FromDateTime(timeOut ?? timeIn) - shift.End) : TimeSpan.Zero,
-                        TotalOvertime = timeOut.HasValue && TimeOnly.FromDateTime(timeOut.Value) > shift.End
-                            ? TimeOnly.FromDateTime(timeOut.Value) - shift.End
+                        TotalOvertime = timeOut.HasValue && TimeOnly.FromDateTime(timeOut.Value) > shift.End.AddHours(1)
+                            ? TimeOnly.FromDateTime(timeOut.Value.AddSeconds(-timeOut.Value.Second)) - shift.End
                             : TimeSpan.Zero,
                         Status = status,
                         CreatedAt = DateTime.Now,

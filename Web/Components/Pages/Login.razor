@@ -68,14 +68,14 @@
                     <DataAnnotationsValidator />
                     <div class="field">
                         <label class="label" for="email">@Loc.T("login.email")</label>
-                        <InputText id="email" @bind-Value="form.Email" class="input mono" placeholder="@Loc.T("login.emailPh")" />
+                        <InputText id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" @bind-Value="form.Email" class="input mono" placeholder="@Loc.T("login.emailPh")" />
                         <ValidationMessage For="() => form.Email" class="field__error" />
                     </div>
 
                     <div class="field">
                         <label class="label" for="password">@Loc.T("login.password")</label>
                         <div class="pw-field">
-                            <InputText type="@(_showPassword ? "text" : "password")" id="password" @bind-Value="form.Password" class="input mono pw-input" placeholder="@Loc.T("login.passwordPh")" />
+                            <InputText type="@(_showPassword ? "text" : "password")" id="password" autocomplete="current-password" @bind-Value="form.Password" class="input mono pw-input" placeholder="@Loc.T("login.passwordPh")" />
                             <button type="button" class="pw-toggle" @onclick="TogglePassword" aria-label="@Loc.T("login.togglePassword")" title="@(_showPassword ? @Loc.T("login.hidePassword") : @Loc.T("login.showPassword"))">
                                 @if (_showPassword)
                                 {
