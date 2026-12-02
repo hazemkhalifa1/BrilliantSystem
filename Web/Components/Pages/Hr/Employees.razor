@@ -356,7 +356,7 @@
                                 <tr class="row--clickable @(e.Status != "Active" ? "row--inactive" : null)" @onclick="() => NavTo(e)">
                                     <td>
                                         <div class="cust-cell">
-                                            <span class="cust-avatar @AvatarColorClass(e.Name)">@Initials(e.Name)</span>
+                                            <span class="cust-avatar @AvatarColorClass(e.TitleSpec)">@Initials(e.Name)</span>
                                             <div class="emp-cell__meta">
                                                 <a href="#" class="link" @onclick="() => NavTo(e)" @onclick:preventDefault="true">@e.Name</a>
                                                 @if (!string.IsNullOrWhiteSpace(e.TitleSpec))

@@ -349,13 +349,14 @@ namespace BrilliantSystem.Api.Controllers
                 new[] { 8, 14, 12, 10, 14, 40 });
 
             WriteTableSheet(wb, "Daily Logs",
-                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "LATE", "STATUS", "NOTES" },
+                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "LATE", "OVER TIME", "STATUS", "NOTES" },
                 data.Logs.Select((d, i) => new object[]
                 {
                     i + 1, d.Date.ToString("yyyy-MM-dd"),
                     d.TimeIn?.ToString("hh:mm:ss tt") ?? "--",
                     d.TimeOut?.ToString("hh:mm:ss tt") ?? "--",
                     d.Late == TimeSpan.Zero ? "-" : d.Late.ToString(@"hh\:mm\:ss"),
+                    d.Overtime == TimeSpan.Zero ? "-" : d.Overtime.ToString(@"hh\:mm\:ss"),
                     d.Status, d.Notes
                 }),
                 new[] { 8, 14, 12, 12, 12, 20, 40 });
@@ -364,7 +365,7 @@ namespace BrilliantSystem.Api.Controllers
             wb.SaveAs(ms);
             return File(ms.ToArray(),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                $"EmployeeDetails_{data.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+                $"{data.Name}_Details_{data.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
         /// <summary>

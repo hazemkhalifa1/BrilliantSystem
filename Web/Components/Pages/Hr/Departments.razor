@@ -44,17 +44,21 @@
                             <InputText @bind-Value="editing.Name" class="input" />
                             <ValidationMessage For="() => editing.Name" class="field__error" />
                         </div>
-                        @if (isEdit && departmentEmployees.Count > 0)
+                        @if (isEdit && employeesNames.Count > 0)
                         {
                             <div class="field field--wide">
                                 <label class="label">@Loc.T("departments.manager")</label>
-                                <InputSelect @bind-Value="managerIdString" class="input">
-                                    <option value="">@Loc.T("departments.none")</option>
-                                    @foreach (var e in departmentEmployees)
-                                    {
-                                        <option value="@e.Id">@e.Name</option>
-                                    }
-                                </InputSelect>
+                                <SearchableSelect TItem="EmployeeNameDto"
+                                                  Items="employeesNames"
+                                                  IdOf="EmployeeId"
+                                                  LabelOf="EmployeeName"
+                                                  @bind-Value="managerId"
+                                                  Placeholder="@Loc.T("departments.searchManager")"
+                                                  EmptyText="@Loc.T("departments.noResults")" />
+                                @if (managerId is not null)
+                                {
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearManager">@Loc.T("common.clear")</button>
+                                }
                             </div>
                         }
                         <div class="form__actions field--wide">
@@ -116,10 +120,9 @@
     private bool loading = true;
     private DepartmentForm? editing;
     private bool isEdit;
-    private string managerIdString = "";
+    private Guid? managerId;
 
-    private List<EmployeeNameDto> departmentEmployees = new();
-    private List<EmployeeNameDto> employeeNames = new();
+    private List<EmployeeNameDto> employeesNames = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -144,8 +147,8 @@
         if (!CanCreate) return;
         isEdit = false;
         editing = new DepartmentForm();
-        departmentEmployees = new();
-        managerIdString = "";
+        employeesNames = new();
+        managerId = null;
     }
 
     private void CloseEditor() => editing = null;
@@ -155,13 +158,13 @@
         if (!CanUpdate) return;
         isEdit = true;
         editing = new DepartmentForm { Id = d.Id, Name = d.Name };
-        managerIdString = d.ManagerId?.ToString() ?? "";
+        managerId = d.ManagerId;
 
         try
         {
-            departmentEmployees = await EmployeeApi.GetNamesAsync(d.Name) ?? new();
+            employeesNames = await EmployeeApi.GetNamesAsync() ?? new();
         }
-        catch { departmentEmployees = new(); }
+        catch { employeesNames = new(); }
 
         StateHasChanged();
     }
@@ -171,9 +174,6 @@
         if (editing is null) return;
         try
         {
-            var managerId = string.IsNullOrEmpty(managerIdString)
-                ? (Guid?)null
-                : Guid.TryParse(managerIdString, out var g) ? g : null;
             if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name, managerId);
             else await Api.CreateAsync(editing.Name, managerId);
             status.Success(isEdit ? "Department updated." : "Department created.");
@@ -192,6 +192,11 @@
             catch (ApiException ex) { status.Error(ex.Message); }
         }));
     }
+
+    private void ClearManager() => managerId = null;
+
+    private static Guid EmployeeId(EmployeeNameDto e) => e.Id;
+    private static string EmployeeName(EmployeeNameDto e) => e.Name;
 
     private sealed class DepartmentForm
     {

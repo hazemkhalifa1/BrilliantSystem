@@ -209,6 +209,10 @@ namespace BrilliantSystem.Infrastructure.Services
                         TimeIn = timeIn,
                         TimeOut = timeOut,
                         TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero,
+                        //TotalOvertime = shift.End < TimeOnly.FromDateTime(timeOut.) ? (TimeOnly.FromDateTime(timeOut ?? timeIn) - shift.End) : TimeSpan.Zero,
+                        TotalOvertime = timeOut.HasValue && TimeOnly.FromDateTime(timeOut.Value) > shift.End
+                            ? TimeOnly.FromDateTime(timeOut.Value) - shift.End
+                            : TimeSpan.Zero,
                         Status = status,
                         CreatedAt = DateTime.Now,
                         Notes = $"Auto-generated from ZKTeco logs on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"

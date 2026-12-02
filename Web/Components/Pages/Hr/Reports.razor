@@ -167,8 +167,21 @@
                             <span class="hxp-card__meta">@Loc.T("hrReports.capturedDays", Attendance.CapturedDays)</span>
                         </div>
                         <div class="hxp-legend">
-                            <span class="hxp-legend__dot hxp-legend__dot--pres"></span>@Loc.T("hrReports.legendPresent")
-                            <span class="hxp-legend__dot hxp-legend__dot--abs"></span>@Loc.T("hrReports.legendAbsent")
+                            <label class="hxp-check hxp-check--pres @(!showPresent ? "is-off" : null)">
+                                <input type="checkbox" @bind="showPresent" />
+                                <span class="hxp-legend__dot hxp-legend__dot--pres"></span>
+                                <span>@Loc.T("hrReports.legendPresent")</span>
+                            </label>
+                            <label class="hxp-check hxp-check--abs @(!showAbsent ? "is-off" : null)">
+                                <input type="checkbox" @bind="showAbsent" />
+                                <span class="hxp-legend__dot hxp-legend__dot--abs"></span>
+                                <span>@Loc.T("hrReports.legendAbsent")</span>
+                            </label>
+                            <label class="hxp-check hxp-check--vac @(!showVacation ? "is-off" : null)">
+                                <input type="checkbox" @bind="showVacation" />
+                                <span class="hxp-legend__dot hxp-legend__dot--vac"></span>
+                                <span>@Loc.T("hrReports.legendVacation")</span>
+                            </label>
                         </div>
                     </div>
 
@@ -176,61 +189,173 @@
                     {
                         <div class="hxp-empty">@Loc.T("hrReports.noData")</div>
                     }
+                    else if (!showPresent && !showAbsent && !showVacation)
+                    {
+                        <div class="hxp-empty">@Loc.T("hrReports.noData")</div>
+                    }
                     else
                     {
-                        var topVal = Math.Max(10, (int)Math.Ceiling((Attendance.Days.Max(x => Math.Max(x.Present, x.Absent)) + 1) / 10.0) * 10);
+                        var maxSeriesVal = Attendance.Days.Max(x => Math.Max(
+                            showPresent ? x.Present : 0,
+                            Math.Max(showAbsent ? x.Absent : 0, showVacation ? x.Vacation : 0)));
+                        var topVal = Math.Max(10, (int)Math.Ceiling((maxSeriesVal + 1) / 10.0) * 10);
                         var presSeries = Attendance.Days.Select(x => (double)x.Present).ToList();
                         var absSeries = Attendance.Days.Select(x => (double)x.Absent).ToList();
-                        var (presLine, presArea) = BuildSmoothCurve(presSeries, topVal);
-                        var (absLine, absArea) = BuildSmoothCurve(absSeries, topVal);
-                        <div class="hxp-chart">
-                            <div class="hxp-y">
-                                <span>@topVal</span>
-                                <span>@(topVal / 2)</span>
-                                <span>0</span>
-                            </div>
-                            <div class="hxp-plot">
-                                <div class="hxp-curve-stage" style="min-width: @(Attendance.Days.Count * 48)px;">
-                                    <svg class="hxp-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-                                        <defs>
-                                            <linearGradient id="hxpAttBlueGrad" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0%" stop-color="#0059BB" stop-opacity="0.28" />
-                                                <stop offset="100%" stop-color="#0059BB" stop-opacity="0.02" />
-                                            </linearGradient>
-                                            <linearGradient id="hxpAttRedGrad" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0%" stop-color="#BA1A1A" stop-opacity="0.18" />
-                                                <stop offset="100%" stop-color="#BA1A1A" stop-opacity="0.01" />
-                                            </linearGradient>
-                                        </defs>
-                                        <path d="@absArea" fill="url(#hxpAttRedGrad)" />
-                                        <path d="@presArea" fill="url(#hxpAttBlueGrad)" />
-                                        <path d="@absLine" class="hxp-curve-line hxp-curve-line--abs" />
-                                        <path d="@presLine" class="hxp-curve-line hxp-curve-line--pres" />
-                                    </svg>
-                                    <div class="hxp-cols">
-                                        @foreach (var d in Attendance.Days)
+                        var vacSeries = Attendance.Days.Select(x => (double)x.Vacation).ToList();
+                        var (presLine, presArea) = showPresent ? BuildSmoothCurve(presSeries, topVal) : (string.Empty, string.Empty);
+                        var (absLine, absArea) = showAbsent ? BuildSmoothCurve(absSeries, topVal) : (string.Empty, string.Empty);
+                        var (vacLine, vacArea) = showVacation ? BuildSmoothCurve(vacSeries, topVal) : (string.Empty, string.Empty);
+                        var totalCols = Attendance.Days.Count;
+
+                        <div class="hxp-chart-wrap" @onmouseleave="OnChartMouseLeave">
+                            @if (ActiveNode is not null)
+                            {
+                                var node = ActiveNode;
+                                var names = NodeNames(node.Day, node.Kind);
+                                var sideCls = node.Index >= totalCols / 2 ? "hxp-node-pop--left" : "hxp-node-pop--right";
+                                var kindCls = NodeKindClass(node.Kind);
+                                var dowPop = Loc.IsArabic
+                                    ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(node.Day.Date.DayOfWeek)
+                                    : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(node.Day.Date.DayOfWeek);
+                                <div class="hxp-node-pop hxp-node-pop--@kindCls @sideCls" @onclick:stopPropagation="true">
+                                    <div class="hxp-node-pop__head hxp-node-pop__head--@kindCls">
+                                        <span>@node.Day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) (@dowPop) · @NodeKindLabel(node.Kind) (@names.Count)</span>
+                                        @if (pinnedNode is not null)
                                         {
-                                            var presPct = Math.Clamp((double)d.Present / topVal * 100, 0, 100);
-                                            var absPct = Math.Clamp((double)d.Absent / topVal * 100, 0, 100);
-                                            var isWeekend = d.Date.DayOfWeek == DayOfWeek.Friday || d.Date.DayOfWeek == DayOfWeek.Saturday;
-                                            var dow = Loc.IsArabic
-                                                ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)
-                                                : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek);
-                                            var tip = $"{d.Date:yyyy-MM-dd} ({dow}) — {Loc.T("hrReports.statPresent")}: {d.Present} · {Loc.T("hrReports.statAbsent")}: {d.Absent} · {Loc.T("hrReports.statLate")}: {d.Late}";
-                                            <div class="hxp-col @(isWeekend ? "is-weekend" : null)" data-tip="@tip">
-                                                @if (d.Absent > 0)
-                                                {
-                                                    <span class="hxp-pt hxp-pt--abs" style="bottom:@($"{absPct:0.##}%")"></span>
-                                                }
-                                                <span class="hxp-pt hxp-pt--pres" style="bottom:@($"{presPct:0.##}%")"></span>
-                                                @if (d.Present > 0)
-                                                {
-                                                    <span class="hxp-pt-val" style="bottom:@($"{presPct:0.##}%")">@d.Present</span>
-                                                }
-                                                <div class="hxp-x mono">@d.Date.ToString("dd/MM", CultureInfo.InvariantCulture)</div>
-                                                <div class="hxp-dow mono">@dow</div>
-                                            </div>
+                                            <button type="button" class="hxp-node-pop__close" @onclick="ClearPinnedNode" aria-label="close">×</button>
                                         }
+                                    </div>
+                                    @if (names.Count == 0)
+                                    {
+                                        <div class="hxp-node-pop__empty">@Loc.T("hrReports.noNodeEmployees")</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="hxp-node-pop__list">
+                                            @for (var nIdx = 0; nIdx < names.Count; nIdx++)
+                                            {
+                                                <div class="hxp-node-pop__item">
+                                                    <span class="hxp-node-pop__idx">@(nIdx + 1).</span>
+                                                    <span>@names[nIdx]</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    @if (pinnedNode is null)
+                                    {
+                                        <div class="hxp-node-pop__foot">@Loc.T("hrReports.clickToPin")</div>
+                                    }
+                                </div>
+                            }
+
+                            <div class="hxp-chart">
+                                <div class="hxp-y">
+                                    <span>@topVal</span>
+                                    <span>@(topVal / 2)</span>
+                                    <span>0</span>
+                                </div>
+                                <div class="hxp-plot">
+                                    <div class="hxp-curve-stage" style="min-width: @(totalCols * 48)px;">
+                                        <svg class="hxp-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+                                            <defs>
+                                                <linearGradient id="hxpAttBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="#0059BB" stop-opacity="0.28" />
+                                                    <stop offset="100%" stop-color="#0059BB" stop-opacity="0.02" />
+                                                </linearGradient>
+                                                <linearGradient id="hxpAttRedGrad" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="#BA1A1A" stop-opacity="0.18" />
+                                                    <stop offset="100%" stop-color="#BA1A1A" stop-opacity="0.01" />
+                                                </linearGradient>
+                                                <linearGradient id="hxpAttGreenGrad" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="#12805c" stop-opacity="0.22" />
+                                                    <stop offset="100%" stop-color="#12805c" stop-opacity="0.01" />
+                                                </linearGradient>
+                                            </defs>
+                                            @if (showAbsent)
+                                            {
+                                                <path d="@absArea" fill="url(#hxpAttRedGrad)" />
+                                            }
+                                            @if (showVacation)
+                                            {
+                                                <path d="@vacArea" fill="url(#hxpAttGreenGrad)" />
+                                            }
+                                            @if (showPresent)
+                                            {
+                                                <path d="@presArea" fill="url(#hxpAttBlueGrad)" />
+                                            }
+                                            @if (showAbsent)
+                                            {
+                                                <path d="@absLine" class="hxp-curve-line hxp-curve-line--abs" />
+                                            }
+                                            @if (showVacation)
+                                            {
+                                                <path d="@vacLine" class="hxp-curve-line hxp-curve-line--vac" />
+                                            }
+                                            @if (showPresent)
+                                            {
+                                                <path d="@presLine" class="hxp-curve-line hxp-curve-line--pres" />
+                                            }
+                                        </svg>
+                                        <div class="hxp-cols">
+                                            @for (var colIdx = 0; colIdx < totalCols; colIdx++)
+                                            {
+                                                var idx = colIdx;
+                                                var d = Attendance.Days[idx];
+                                                var presPct = Math.Clamp((double)d.Present / topVal * 100, 0, 100);
+                                                var absPct = Math.Clamp((double)d.Absent / topVal * 100, 0, 100);
+                                                var vacPct = Math.Clamp((double)d.Vacation / topVal * 100, 0, 100);
+                                                var isWeekend = d.Date.DayOfWeek == DayOfWeek.Friday || d.Date.DayOfWeek == DayOfWeek.Saturday;
+                                                var dow = Loc.IsArabic
+                                                    ? new CultureInfo("ar-EG").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek)
+                                                    : new CultureInfo("en-US").DateTimeFormat.GetAbbreviatedDayName(d.Date.DayOfWeek);
+                                                var tip = ActiveNode is null
+                                                    ? $"{d.Date:yyyy-MM-dd} ({dow}) — {Loc.T("hrReports.statPresent")}: {d.Present} · {Loc.T("hrReports.statAbsent")}: {d.Absent} · {Loc.T("hrReports.vacation")}: {d.Vacation}"
+                                                    : null;
+                                                <div class="hxp-col @(isWeekend ? "is-weekend" : null)" data-tip="@tip">
+                                                    @if (showAbsent)
+                                                    {
+                                                        <button type="button"
+                                                                class="hxp-pt hxp-pt--abs @(IsSelectedNode(d.Date, NodeKind.Absent) ? "is-selected" : null)"
+                                                                style="bottom:@($"{absPct:0.##}%")"
+                                                                aria-label="@($"{d.Date:yyyy-MM-dd} {Loc.T("hrReports.statAbsent")} {d.Absent}")"
+                                                                @onmouseenter="() => OnNodeEnter(d, NodeKind.Absent, idx)"
+                                                                @onclick="() => OnNodeClick(d, NodeKind.Absent, idx)"></button>
+                                                        @if (!showPresent && d.Absent > 0)
+                                                        {
+                                                            <span class="hxp-pt-val" style="bottom:@($"{absPct:0.##}%")">@d.Absent</span>
+                                                        }
+                                                    }
+                                                    @if (showVacation)
+                                                    {
+                                                        <button type="button"
+                                                                class="hxp-pt hxp-pt--vac @(IsSelectedNode(d.Date, NodeKind.Vacation) ? "is-selected" : null)"
+                                                                style="bottom:@($"{vacPct:0.##}%")"
+                                                                aria-label="@($"{d.Date:yyyy-MM-dd} {Loc.T("hrReports.vacation")} {d.Vacation}")"
+                                                                @onmouseenter="() => OnNodeEnter(d, NodeKind.Vacation, idx)"
+                                                                @onclick="() => OnNodeClick(d, NodeKind.Vacation, idx)"></button>
+                                                        @if (!showPresent && !showAbsent && d.Vacation > 0)
+                                                        {
+                                                            <span class="hxp-pt-val" style="bottom:@($"{vacPct:0.##}%")">@d.Vacation</span>
+                                                        }
+                                                    }
+                                                    @if (showPresent)
+                                                    {
+                                                        <button type="button"
+                                                                class="hxp-pt hxp-pt--pres @(IsSelectedNode(d.Date, NodeKind.Present) ? "is-selected" : null)"
+                                                                style="bottom:@($"{presPct:0.##}%")"
+                                                                aria-label="@($"{d.Date:yyyy-MM-dd} {Loc.T("hrReports.statPresent")} {d.Present}")"
+                                                                @onmouseenter="() => OnNodeEnter(d, NodeKind.Present, idx)"
+                                                                @onclick="() => OnNodeClick(d, NodeKind.Present, idx)"></button>
+                                                        @if (d.Present > 0)
+                                                        {
+                                                            <span class="hxp-pt-val" style="bottom:@($"{presPct:0.##}%")">@d.Present</span>
+                                                        }
+                                                    }
+                                                    <div class="hxp-x mono">@d.Date.ToString("dd/MM", CultureInfo.InvariantCulture)</div>
+                                                    <div class="hxp-dow mono">@dow</div>
+                                                </div>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -658,6 +783,17 @@
     private int? empStatus;
     private static readonly int?[] StatusOptions = [null, 0, 1, 2];
 
+    // Attendance chart series toggles & node inspector state
+    private bool showPresent = true;
+    private bool showAbsent = true;
+    private bool showVacation = true;
+
+    private enum NodeKind { Present, Absent, Vacation }
+    private sealed record ChartNodeSelection(AttendanceReportDayDto Day, NodeKind Kind, int Index);
+    private ChartNodeSelection? hoveredNode;
+    private ChartNodeSelection? pinnedNode;
+    private ChartNodeSelection? ActiveNode => pinnedNode ?? hoveredNode;
+
     private string attSearch = string.Empty;
     private string attDept = string.Empty;
 
@@ -959,6 +1095,8 @@
     private async Task LoadAttendanceAsync()
     {
         attLoading = true;
+        hoveredNode = null;
+        pinnedNode = null;
         try
         {
             var (f, t) = ParseRange(attFromStr, attToStr);
@@ -968,6 +1106,57 @@
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { attLoading = false; StateHasChanged(); }
     }
+
+    private void OnNodeEnter(AttendanceReportDayDto day, NodeKind kind, int index)
+    {
+        hoveredNode = new ChartNodeSelection(day, kind, index);
+    }
+
+    private void OnNodeClick(AttendanceReportDayDto day, NodeKind kind, int index)
+    {
+        if (pinnedNode is not null && pinnedNode.Day.Date == day.Date && pinnedNode.Kind == kind)
+            pinnedNode = null;
+        else
+            pinnedNode = new ChartNodeSelection(day, kind, index);
+    }
+
+    private void OnChartMouseLeave()
+    {
+        hoveredNode = null;
+    }
+
+    private void ClearPinnedNode()
+    {
+        pinnedNode = null;
+        hoveredNode = null;
+    }
+
+    private bool IsSelectedNode(DateOnly date, NodeKind kind)
+        => ActiveNode is not null && ActiveNode.Day.Date == date && ActiveNode.Kind == kind;
+
+    private static List<string> NodeNames(AttendanceReportDayDto day, NodeKind kind) => kind switch
+    {
+        NodeKind.Present => day.PresentNames,
+        NodeKind.Absent => day.AbsentNames,
+        NodeKind.Vacation => day.VacationNames,
+        _ => []
+    };
+
+    private static string NodeKindClass(NodeKind kind) => kind switch
+    {
+        NodeKind.Present => "pres",
+        NodeKind.Absent => "abs",
+        NodeKind.Vacation => "vac",
+        _ => "pres"
+    };
+
+    private string NodeKindLabel(NodeKind kind) => kind switch
+    {
+        NodeKind.Present => Loc.T("hrReports.statPresent"),
+        NodeKind.Absent => Loc.T("hrReports.thAbsent"),
+        NodeKind.Vacation => Loc.T("hrReports.vacation"),
+        _ => string.Empty
+    };
 
     private async Task LoadWorkforceAsync()
     {

@@ -142,7 +142,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                         TimeIn = d.TimeIn,
                         TimeOut = d.TimeOut,
                         Late = d.TotalLate,
-                        Status = ((AttendanceDailyStatus)d.Status).ToString(),
+                        Overtime = d.TotalOvertime,
+                        Status = d.Status.ToString(),
                         Notes = d.Notes
                     })
                     .ToList()

@@ -32,6 +32,14 @@
                         <input type="date" class="input input--sm mono"
                                value="@todayDate.ToString("yyyy-MM-dd")" @onchange="OnDateChange" />
                     </div>
+                    <div class="field field--inline">
+                        <label class="label mono">@Loc.T("products.fSearch")</label>
+                        <input class="input input--sm mono" placeholder="@Loc.T("hrReports.searchEmp")" value="@search" @oninput="OnSearchInput" />
+                    </div>
+                        @if (HasActiveFilters)
+                        {
+                            <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("employees.clearFilters")</button>
+                        }
                 </div>
             </div>
 
@@ -39,7 +47,7 @@
             {
                 <div class="empty mono">@Loc.T("attendance.loading")</div>
             }
-            else if (todayItems.Count == 0)
+            else if (filteredItems.Count == 0)
             {
                 <div class="empty empty--rich">
                     <div class="empty__icon mono">[]</div>
@@ -64,7 +72,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var log in todayItems)
+                            @foreach (var log in filteredItems)
                             {
                                 <tr>
                                     <td class="mono">@log.EmployeeName</td>
@@ -209,10 +217,13 @@
     };
 
     private List<DailyAttendanceDto> todayItems = new();
+    private List<DailyAttendanceDto> filteredItems = new();
     private bool loading = true;
 
     private int todayPage = 1;
-    private int todayPageSize = 15;
+    private int todayPageSize = 50;
+    private string search = string.Empty;
+    private bool HasActiveFilters => !string.IsNullOrWhiteSpace(search);
     private int todayCount;
     private int todayTotalPages;
     private DateOnly todayDate = DateOnly.FromDateTime(DateTime.Today);
@@ -236,6 +247,7 @@
         {
             var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize, date: todayDate);
             todayItems = result?.Items ?? new();
+            filteredItems = todayItems;
             todayCount = result?.TotalCount ?? 0;
             todayTotalPages = result?.TotalPages ?? 0;
         }
@@ -248,6 +260,23 @@
             loading = false;
             StateHasChanged();
         }
+    }
+
+    private void OnSearchInput(ChangeEventArgs ev)
+    {
+        search = ev.Value?.ToString() ?? string.Empty;
+        todayPage = 1;
+        filteredItems = todayItems
+            .Where(d => d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                        d.EmployeeCode.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private void ClearFilters()
+    {
+        search = string.Empty;
+        todayPage = 1;
+        filteredItems = todayItems.ToList();
     }
 
     private async Task OnDateChange(ChangeEventArgs ev)

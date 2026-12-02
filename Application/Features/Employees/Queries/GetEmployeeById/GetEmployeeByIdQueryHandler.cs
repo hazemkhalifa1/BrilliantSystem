@@ -57,15 +57,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
                 .Where(d => d.TotalLate != TimeSpan.Zero).Aggregate(TimeSpan.Zero, (acc, t) => acc + t.TotalLate);
 
             employee.TotalOvertime = DalyAttendance
-                .Where(d => d.TimeOut.HasValue)
-                .Select(d =>
-                {
-                    var timeOut = TimeOnly.FromDateTime(d.TimeOut.Value);
-                    return timeOut > shift.End
-                        ? (timeOut - shift.End)
-                        : TimeSpan.Zero;
-                })
-                .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
+                .Where(d => d.TotalOvertime != TimeSpan.Zero).Aggregate(TimeSpan.Zero, (acc, t) => acc + t.TotalOvertime);
 
             return employee;
         }

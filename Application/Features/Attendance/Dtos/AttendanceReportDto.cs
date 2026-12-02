@@ -70,10 +70,17 @@ namespace BrilliantSystem.Application.Features.Attendance.Dtos
         /// <summary>Employees with a log on this day (any non-absent status).</summary>
         public int Present { get; set; }
 
-        /// <summary>Employees absent this day (no log / marked absent).</summary>
+        /// <summary>Employees absent this day (no log / marked absent, excluding leave).</summary>
         public int Absent { get; set; }
+
+        /// <summary>Employees on approved leave/vacation overlapping this day.</summary>
+        public int Vacation { get; set; }
 
         /// <summary>Employees that arrived late this day.</summary>
         public int Late { get; set; }
+
+        public List<string> PresentNames { get; set; } = new();
+        public List<string> AbsentNames { get; set; } = new();
+        public List<string> VacationNames { get; set; } = new();
     }
 }

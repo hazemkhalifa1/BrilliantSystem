@@ -72,6 +72,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
             public DateTime? TimeIn { get; set; }
             public DateTime? TimeOut { get; set; }
             public TimeSpan Late { get; set; }
+            public TimeSpan Overtime { get; set; }
             public string Status { get; set; } = string.Empty;
             public string Notes { get; set; } = string.Empty;
         }

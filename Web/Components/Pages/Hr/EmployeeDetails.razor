@@ -191,6 +191,13 @@
                                value="@exportFromDateStr" @onchange="OnExportFromChange" />
                     </div>
                 </div>
+                <div class="modal__body">
+                    <div class="field">
+                        <label class="label">@Loc.T("employeeDetails.exportTo")</label>
+                        <input type="date" class="input mono"
+                               value="@exportToDateStr" @onchange="OnExportToChange" />
+                    </div>
+                </div>
                 <div class="modal__actions">
                     <button type="button" class="btn btn--ghost" @onclick="CloseExportFilter" disabled="@exportingDetails">@Loc.T("common.cancel")</button>
                     <button type="button" class="btn btn--primary" @onclick="ConfirmExport" disabled="@exportingDetails">
@@ -1521,7 +1528,9 @@
     private bool showExportFilter;
     private bool exportingDetails;
     private DateOnly? exportFromDate;
+    private DateOnly? exportToDate;
     private string? exportFromDateStr => exportFromDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private string? exportToDateStr => exportToDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private void OpenExportFilter()
     {
@@ -1543,6 +1552,12 @@
         exportFromDate = DateOnly.TryParse(val, CultureInfo.InvariantCulture, out var d) ? d : null;
     }
 
+    private void OnExportToChange(ChangeEventArgs args)
+    {
+        var val = args?.Value?.ToString();
+        exportToDate = DateOnly.TryParse(val, CultureInfo.InvariantCulture, out var d) ? d : null;
+    }
+
     private async Task ConfirmExport()
     {
         if (exportingDetails || employee is null) return;
@@ -1552,7 +1567,7 @@
         {
             // From = user-picked date, To = open-ended (up to now) so the
             // same date applies to leaves, exit permits and daily logs.
-            var bytes = await Api.ExportDetailsAsync(Id, exportFromDate, null);
+            var bytes = await Api.ExportDetailsAsync(Id, exportFromDate, exportToDate);
             var base64 = Convert.ToBase64String(bytes);
             var fileName = $"EmployeeDetails_{employee.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64,

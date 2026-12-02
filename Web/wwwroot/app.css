@@ -795,6 +795,7 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 700;
@@ -803,17 +804,53 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     color: var(--on-surface-variant);
 }
 
+.hxp-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border: 2px solid var(--primary);
+    background: var(--container-lowest);
+    color: var(--on-surface);
+    cursor: pointer;
+    user-select: none;
+    transition: background .12s ease, opacity .12s ease, box-shadow .12s ease;
+}
+.hxp-check:hover {
+    background: var(--container-low);
+    box-shadow: 2px 2px 0 var(--primary);
+}
+.hxp-check input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+.hxp-check--pres input[type="checkbox"] { accent-color: var(--secondary); }
+.hxp-check--abs input[type="checkbox"] { accent-color: var(--tertiary-accent); }
+.hxp-check--vac input[type="checkbox"] { accent-color: #12805c; }
+.hxp-check.is-off {
+    opacity: 0.52;
+    background: var(--surface);
+}
+
 .hxp-legend__dot {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     border: 2px solid var(--primary);
     border-radius: 0;
     display: inline-block;
-    margin-inline-start: 8px;
+    flex: none;
 }
 
 .hxp-legend__dot--pres { background: var(--secondary); }
 .hxp-legend__dot--abs { background: var(--tertiary-accent); }
+.hxp-legend__dot--vac { background: #12805c; }
+
+.hxp-chart-wrap {
+    position: relative;
+}
 
 .hxp-chart {
     display: grid;
@@ -876,6 +913,7 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 
 .hxp-curve-line--pres { stroke: var(--secondary); }
 .hxp-curve-line--abs { stroke: var(--tertiary-accent); stroke-dasharray: 6 4; stroke-width: 2.5; }
+.hxp-curve-line--vac { stroke: #12805c; stroke-width: 2.5; }
 
 .hxp-cols {
     position: relative;
@@ -938,28 +976,129 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
 .hxp-pt {
     position: absolute;
     left: 50%;
-    width: 9px;
-    height: 9px;
+    width: 11px;
+    height: 11px;
+    padding: 0;
     transform: translate(-50%, 50%);
     border: 2px solid var(--primary);
-    transition: transform .1s ease;
-    pointer-events: none;
+    transition: transform .1s ease, box-shadow .1s ease;
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 .hxp-pt--pres {
     background: var(--secondary);
-    z-index: 3;
+    z-index: 4;
 }
 
 .hxp-pt--abs {
     background: var(--tertiary-accent);
-    width: 8px;
-    height: 8px;
-    z-index: 2;
+    width: 10px;
+    height: 10px;
+    z-index: 3;
+}
+
+.hxp-pt--vac {
+    background: #12805c;
+    width: 10px;
+    height: 10px;
+    z-index: 5;
 }
 
 .hxp-col:hover .hxp-pt {
-    transform: translate(-50%, 50%) scale(1.35);
+    transform: translate(-50%, 50%) scale(1.22);
+}
+
+.hxp-pt:hover,
+.hxp-pt.is-selected {
+    transform: translate(-50%, 50%) scale(1.55) !important;
+    box-shadow: 0 0 0 2px var(--container-lowest), 0 0 0 4px var(--primary);
+    z-index: 8;
+}
+
+/* Floating Node Employee List Popover */
+.hxp-node-pop {
+    position: absolute;
+    top: 12px;
+    z-index: 40;
+    width: min(300px, calc(100% - 76px));
+    background: var(--container-lowest);
+    border: var(--border-w) solid var(--primary);
+    box-shadow: 6px 6px 0 var(--primary);
+    pointer-events: auto;
+}
+.hxp-node-pop--left { left: 60px; }
+.hxp-node-pop--right { right: 16px; }
+.hxp-node-pop--pres { box-shadow: 6px 6px 0 var(--secondary); }
+.hxp-node-pop--abs { box-shadow: 6px 6px 0 var(--tertiary-accent); }
+.hxp-node-pop--vac { box-shadow: 6px 6px 0 #12805c; }
+
+.hxp-node-pop__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+}
+.hxp-node-pop__head--pres { border-bottom: 3px solid var(--secondary); }
+.hxp-node-pop__head--abs { border-bottom: 3px solid var(--tertiary-accent); }
+.hxp-node-pop__head--vac { border-bottom: 3px solid #12805c; }
+
+.hxp-node-pop__close {
+    border: 0;
+    background: transparent;
+    color: var(--on-primary);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.hxp-node-pop__list {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    scrollbar-width: thin;
+}
+.hxp-node-pop__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 2px;
+    border-bottom: 1px dashed var(--container-high);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-surface);
+}
+.hxp-node-pop__item:last-child { border-bottom: none; }
+.hxp-node-pop__idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--on-surface-variant);
+    min-width: 20px;
+}
+.hxp-node-pop__empty {
+    padding: 14px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--on-surface-variant);
+    text-align: center;
+}
+.hxp-node-pop__foot {
+    padding: 5px 10px;
+    background: var(--container-low);
+    border-top: 1px solid var(--container-high);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--on-surface-variant);
 }
 
 .hxp-pt-val {

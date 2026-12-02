@@ -46,6 +46,8 @@
     private string q = string.Empty;
     private bool open;
     private int active = -1;
+    private Guid? lastValue;
+    private bool hasLastValue;
 
     private List<TItem> Results
     {
@@ -60,9 +62,21 @@
 
     protected override void OnParametersSet()
     {
-        if (string.IsNullOrEmpty(display) && Value is Guid v && Items is { Count: > 0 })
+        var externalChange = hasLastValue && Value != lastValue;
+        lastValue = Value;
+        hasLastValue = true;
+
+        if (externalChange)
         {
-            var sel = Items.FirstOrDefault(i => IdOf(i) == v);
+            display = Value is Guid v && Items is { Count: > 0 } && Items.FirstOrDefault(i => IdOf(i) == v) is { } found
+                ? LabelOf(found)
+                : string.Empty;
+            return;
+        }
+
+        if (string.IsNullOrEmpty(display) && Value is Guid current && Items is { Count: > 0 })
+        {
+            var sel = Items.FirstOrDefault(i => IdOf(i) == current);
             if (sel is not null) display = LabelOf(sel);
         }
     }

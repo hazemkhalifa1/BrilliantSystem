@@ -53,7 +53,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceR
                 .Query()
                 // record overlaps the period when its range [LeaveDate..ToDate] touches it
                 .Where(x => x.LeaveDate <= to && x.ToDate >= from)
-                .Select(x => new { x.EmployeeId, x.Days })
+                .Select(x => new { x.EmployeeId, x.LeaveDate, x.ToDate, x.Days })
                 .ToListAsync(cancellationToken);
 
             var capturedDays = logs.Select(l => l.Date).Distinct().Count();
@@ -102,16 +102,61 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceR
                 .ToList();
 
             // per-day people counts for the daily chart
+            var employeeIdSet = employees.Select(e => e.Id).ToHashSet();
             var dayGroups = logs.GroupBy(l => l.Date).OrderBy(g => g.Key).ToList();
-            var empCount = employees.Count(e => DateOnly.FromDateTime(e.HiringDate) <= to);
             var days = dayGroups.Select(g =>
             {
-                var dayEmps = g.Where(l => l.EmployeeId != null).Select(l => l.EmployeeId!.Value).Distinct().ToList();
-                var present = dayEmps.Count(id =>
-                    g.Where(l => l.EmployeeId == id).Any(l => l.Status != AttendanceDailyStatus.Absent));
+                var date = g.Key;
+                var eligible = employees
+                    .Where(e => DateOnly.FromDateTime(e.HiringDate) <= date)
+                    .ToList();
+
+                var dayEmps = g
+                    .Where(l => l.EmployeeId != null && employeeIdSet.Contains(l.EmployeeId.Value))
+                    .Select(l => l.EmployeeId!.Value)
+                    .Distinct()
+                    .ToList();
+
+                var presentSet = dayEmps
+                    .Where(id => g.Where(l => l.EmployeeId == id).Any(l => l.Status != AttendanceDailyStatus.Absent))
+                    .ToHashSet();
+
+                var vacationSet = leaveDays
+                    .Where(x => x.LeaveDate <= date && x.ToDate >= date && employeeIdSet.Contains(x.EmployeeId))
+                    .Select(x => x.EmployeeId)
+                    .ToHashSet();
+
+                var presentNames = eligible
+                    .Where(e => presentSet.Contains(e.Id))
+                    .OrderBy(e => e.Name)
+                    .Select(e => e.Name)
+                    .ToList();
+
+                var vacationNames = eligible
+                    .Where(e => vacationSet.Contains(e.Id))
+                    .OrderBy(e => e.Name)
+                    .Select(e => e.Name)
+                    .ToList();
+
+                var absentNames = eligible
+                    .Where(e => !presentSet.Contains(e.Id) && !vacationSet.Contains(e.Id))
+                    .OrderBy(e => e.Name)
+                    .Select(e => e.Name)
+                    .ToList();
+
                 var late = dayEmps.Count(id => g.Any(l => l.EmployeeId == id && l.TotalLate > TimeSpan.Zero));
-                var absent = Math.Max(0, empCount - present);
-                return new AttendanceReportDayDto { Date = g.Key, Present = present, Late = late, Absent = absent };
+
+                return new AttendanceReportDayDto
+                {
+                    Date = date,
+                    Present = presentNames.Count,
+                    Absent = absentNames.Count,
+                    Vacation = vacationNames.Count,
+                    Late = late,
+                    PresentNames = presentNames,
+                    AbsentNames = absentNames,
+                    VacationNames = vacationNames
+                };
             }).ToList();
 
             return new AttendanceReportDto
