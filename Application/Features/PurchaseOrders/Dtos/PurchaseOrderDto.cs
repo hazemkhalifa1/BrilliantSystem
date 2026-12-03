@@ -10,6 +10,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Dtos
         public int PurchaseOrderNum { get; set; }
         public PurchaseOrderStatus Status { get; set; }
         public decimal Amount { get; set; }
+        public string? FilePath { get; set; }
         public PurchaseOrderType PurchaseOrderType { get; set; }
         public DateOnly ArrivedDate { get; set; }
         public Guid SupplierId { get; set; }
@@ -30,6 +31,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Dtos
                 SupplierId = p.SupplierId ?? Guid.Empty,
                 SupplierName = p.Supplier != null ? p.Supplier.Name : string.Empty,
                 RequestId = p.RequestId,
+                FilePath = p.FilePath,
                 CreatedAt = p.CreatedAt,
                 Items = p.OrderItems.Select(oi => new PurchaseOrderItemDto
                 {

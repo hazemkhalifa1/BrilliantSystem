@@ -48,7 +48,7 @@
         }
 
         var extension = System.IO.Path.GetExtension(file.Name).ToLowerInvariant();
-        if (extension is not (".pdf" or ".png" or ".jpg" or ".jpeg"))
+        if (extension is not (".pdf" or ".png" or ".jpg" or ".jpeg" or ".xlsx" or ".doc" or ".docx" or ".xls" or ".xlsm"))
         {
             fileName = null;
             error = Loc.T("requestActions.invalidFile");

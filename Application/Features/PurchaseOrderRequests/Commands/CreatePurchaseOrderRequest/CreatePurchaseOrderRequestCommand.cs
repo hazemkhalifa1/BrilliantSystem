@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Domain.Enums;
+using Microsoft.AspNetCore.Http;
 
 namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.CreatePurchaseOrderRequest
 {
@@ -7,6 +8,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
     {
         public Guid EmployeeId { get; set; }
         public Guid? SupplierId { get; set; }
+        public IFormFile? File { get; set; }
         public PurchaseOrderType PurchaseOrderType { get; set; }
         public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
         public string? Description { get; set; }

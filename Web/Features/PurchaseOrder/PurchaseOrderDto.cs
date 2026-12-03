@@ -11,6 +11,7 @@ public class PurchaseOrderDto
     public int PurchaseOrderType { get; set; }
     public string SupplierName { get; set; } = string.Empty;
     public Guid? RequestId { get; set; }
+    public string? FilePath { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<PurchaseOrderItemDto> Items { get; set; } = new();
 }

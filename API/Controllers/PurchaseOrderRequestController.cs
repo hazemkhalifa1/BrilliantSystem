@@ -20,9 +20,10 @@ namespace BrilliantSystem.Api.Controllers
     {
         [HttpPost("create")]
         [Authorize(Policy = Permissions.PurchaseOrders.Create)]
+        [RequestSizeLimit(52_428_800)]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<bool>>> Create(
-            [FromBody] CreatePurchaseOrderRequestCommand command,
+            [FromForm] CreatePurchaseOrderRequestCommand command,
             CancellationToken cancellationToken)
         {
             command.EmployeeId = CurrentEmployeeId;

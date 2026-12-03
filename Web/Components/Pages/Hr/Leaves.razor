@@ -344,7 +344,7 @@
         public DateOnly ToDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
         public int Reason { get; set; }
         [Range(0.1, 364.99, ErrorMessage = "Days must be between 0.1 and 364.99.")]
-        public decimal Days { get; set; }
+        public decimal Days { get; set; } = 1;
         public string Notes { get; set; } = string.Empty;
     }
 

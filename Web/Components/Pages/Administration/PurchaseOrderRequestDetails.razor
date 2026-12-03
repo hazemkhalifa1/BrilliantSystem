@@ -350,11 +350,6 @@
 
     private void OnAttachmentSelected(IBrowserFile? file) => attachmentFile = file;
 
-    /// <summary>
-    /// Uploads the optional supporting document before the decision is recorded.
-    /// Returns false (and shows an error) when the upload fails, so the accept is
-    /// never saved without the document the approver chose.
-    /// </summary>
     private async Task<bool> UploadAttachmentAsync()
     {
         if (attachmentFile is null) return true;

@@ -247,7 +247,10 @@
         {
             var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize, date: todayDate);
             todayItems = result?.Items ?? new();
-            filteredItems = todayItems;
+            filteredItems = todayItems
+                .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                            d.EmployeeCode.Contains(search, StringComparison.OrdinalIgnoreCase))
+                .ToList();
             todayCount = result?.TotalCount ?? 0;
             todayTotalPages = result?.TotalPages ?? 0;
         }
@@ -267,7 +270,7 @@
         search = ev.Value?.ToString() ?? string.Empty;
         todayPage = 1;
         filteredItems = todayItems
-            .Where(d => d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase) )||
                         d.EmployeeCode.Contains(search, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }

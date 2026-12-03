@@ -10,8 +10,37 @@ public class PurchaseOrderService(ApiClient api)
     public Task<PurchaseOrderDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<PurchaseOrderDto>($"PurchaseOrder/{id}", ct);
 
-    public Task<bool> CreateRequestAsync(CreatePurchaseOrderRequest req, CancellationToken ct = default)
-        => api.PostAsync<CreatePurchaseOrderRequest, bool>("PurchaseOrderRequest/create", req, ct);
+    public async Task<bool> CreateRequestAsync(CreatePurchaseOrderRequest req, Microsoft.AspNetCore.Components.Forms.IBrowserFile? file = null, CancellationToken ct = default)
+    {
+        using var content = new MultipartFormDataContent();
+        if (req.SupplierId.HasValue)
+            content.Add(new StringContent(req.SupplierId.Value.ToString()), "SupplierId");
+        content.Add(new StringContent(req.ArrivedDate.ToString("yyyy-MM-dd")), "ArrivedDate");
+        content.Add(new StringContent(req.PurchaseOrderType.ToString()), "PurchaseOrderType");
+        if (!string.IsNullOrWhiteSpace(req.Description))
+            content.Add(new StringContent(req.Description), "Description");
+
+        for (var i = 0; i < req.Items.Count; i++)
+        {
+            var item = req.Items[i];
+            content.Add(new StringContent(item.ProductId.ToString()), $"Items[{i}].ProductId");
+            content.Add(new StringContent(item.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture)), $"Items[{i}].Quantity");
+            content.Add(new StringContent(item.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)), $"Items[{i}].Price");
+        }
+
+        if (file is not null)
+        {
+            var buffer = new MemoryStream();
+            await using (var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024, ct))
+                await stream.CopyToAsync(buffer, ct);
+            buffer.Position = 0;
+            content.Add(new StreamContent(buffer), "File", file.Name);
+        }
+
+        return await api.PostMultipartAsync<bool>(
+            HttpMethod.Post, "PurchaseOrderRequest/create", content, ct,
+            tag: $"pocreate:{req.SupplierId}:{req.PurchaseOrderType}:{req.Items.Count}:{file?.Name}:{file?.Size}") ;
+    }
 
     public Task<bool> FinishAsync(Guid purchaseOrderId, CancellationToken ct = default)
         => api.PostAsync<FinishPurchaseOrderRequest, bool>("PurchaseOrder/finish", new FinishPurchaseOrderRequest { PurchaseOrderId = purchaseOrderId }, ct);

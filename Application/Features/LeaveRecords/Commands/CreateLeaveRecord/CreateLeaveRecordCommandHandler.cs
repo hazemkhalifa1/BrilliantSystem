@@ -1,4 +1,5 @@
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +26,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
             if (employee is null)
             {
                 _logger.LogError("Employee {EmployeeId} not found while creating LeaveRecord", request.EmployeeId);
-                throw new ArgumentException("Employee not found");
+                throw new ConflictException("Employee not found");
             }
 
             if (await _unitOfWork.Repository<LeaveRecord>().Query()
@@ -35,7 +36,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
                             && x.Days == request.Days, cancellationToken))
             {
                 _logger.LogError("This leave record already exists");
-                throw new ArgumentException("This leave record already exists");
+                throw new ConflictException("This leave record already exists");
             }
 
             var existingRecord = await _unitOfWork.Repository<LeaveRecord>().Query()

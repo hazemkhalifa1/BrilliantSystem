@@ -4,6 +4,7 @@ using BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptAddOr
 using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Application.Features.Requests.Commands.AcceptRequest;
 using BrilliantSystem.Application.Features.Requests.Commands.RejectRequest;
+using BrilliantSystem.Application.Features.Requests.Commands.UploadRequestAttachment;
 using BrilliantSystem.Application.Features.Requests.Queries.GetAllRequests;
 using BrilliantSystem.Application.Features.Requests.Queries.GetRequestById;
 using BrilliantSystem.Application.Features.Requests.Queries.GetRequestsCount;
@@ -18,7 +19,7 @@ namespace BrilliantSystem.Api.Controllers
     {
         public class AddOrderAcceptPayload
         {
-            public List<Application.Features.AddOrderRequests.Commands.AcceptAddOrderRequest.UpdateAddOrderItemDto>? Items { get; set; }
+            public List<UpdateAddOrderItemDto>? Items { get; set; }
             public bool ConfirmPriceChanges { get; set; }
         }
 
@@ -70,10 +71,6 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<RequestDto>.SuccessResult(result));
         }
 
-        /// <summary>
-        /// Uploads the supporting document (PDF / image) of the decision for the
-        /// workflow step that is currently awaiting approval.
-        /// </summary>
         [HttpPost("{id:guid}/attachment")]
         [Authorize(Policy = Permissions.Requests.View)]
         [RequestSizeLimit(52_428_800)]
@@ -88,7 +85,7 @@ namespace BrilliantSystem.Api.Controllers
                 return BadRequest(ApiResponse<string>.FailureResult("No file was provided."));
 
             var url = await Mediator.Send(
-                new Application.Features.Requests.Commands.UploadRequestAttachment.UploadRequestAttachmentCommand
+                new UploadRequestAttachmentCommand
                 {
                     RequestId = id,
                     File = file
@@ -113,14 +110,12 @@ namespace BrilliantSystem.Api.Controllers
             if (approverId == Guid.Empty)
                 return BadRequest(ApiResponse<bool>.FailureResult("Unable to resolve approver identity."));
             var roleName = User.FindAll(ClaimTypes.Role).Select(c => c.Value).FirstOrDefault();
-            // If caller supplied add-order items payload and the request is of type AddOrderRequest
             if (payload is not null)
             {
                 var req = await Mediator.Send(new GetRequestByIdQuery(id), cancellationToken);
                 if (req.RequestType == Domain.Enums.RequestType.AddOrderRequest)
                 {
-                    // Map payload to application command and dispatch AddOrder-specific accept
-                    var cmd = new Application.Features.AddOrderRequests.Commands.AcceptAddOrderRequest.AcceptAddOrderRequestCommand
+                    var cmd = new AcceptAddOrderRequestCommand
                     {
                         RequestId = id,
                         UserId = approverId,

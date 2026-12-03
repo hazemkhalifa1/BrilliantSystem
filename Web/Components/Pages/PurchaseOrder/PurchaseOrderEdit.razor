@@ -39,22 +39,22 @@
             <div style="padding: 16px;">
                 <div class="form form--inline">
                     <div class="field">
-                        <label class="label">@Loc.T("poEdit.supplier")</label>
-                        <InputSelect @bind-Value="supplierIdString" class="input mono">
-                            <option value="">@Loc.T("poEdit.selectSupplier")</option>
-                            @foreach (var s in supplierOptions)
-                            {
-                                <option value="@s.Id">@s.Name</option>
-                            }
+                        <label class="label">@Loc.T("poEdit.type")</label>
+                        <InputSelect @bind-Value="PurchaseOrderType" @bind-Value:after="OnPurchaseOrderTypeChange" class="input mono">
+                            <option value="0">@Loc.T("poEdit.selectType")</option>
+                            <option value="1">@TypeLabel(1)</option>
+                            <option value="2">@TypeLabel(2)</option>
                         </InputSelect>
                     </div>
                     <div class="field">
-                        <label class="label">@Loc.T("poEdit.type")</label>
-                        <InputSelect @bind-Value="PurchaseOrderType" class="input mono">
-                            <option value="0">@Loc.T("poEdit.selectType")</option>
-                                <option value="1">@TypeLabel(1)</option>
-                                <option value="2">@TypeLabel(2)</option>
-                        </InputSelect>
+                        <label class="label">@Loc.T("poEdit.supplier")</label>
+                        <SearchableSelect TItem="SupplierNameDto"
+                                          Items="supplierOptions"
+                                          IdOf="SupplierId"
+                                          LabelOf="SupplierName"
+                                          @bind-Value="supplierIdString"
+                                          Placeholder="@Loc.T("poEdit.selectSupplier")"
+                                          EmptyText="@Loc.T("departments.noResults")" />
                     </div>
                     <div class="field">
                         <label class="label">@Loc.T("poEdit.arrivedDate")</label>
@@ -64,6 +64,9 @@
                 <div class="field field--wide" style="margin-top: 12px;">
                     <label class="label">@Loc.T("poEdit.description")</label>
                     <textarea class="input" rows="2" @bind="description"></textarea>
+                </div>
+                <div class="field field--wide" style="margin-top: 12px;">
+                    <RequestAttachmentPicker FileSelected="OnFileSelected" />
                 </div>
             </div>
         </section>
@@ -98,13 +101,20 @@
                             <div class="ao-line">
                                 <div class="field">
                                     <label class="label">@Loc.T("poEdit.product")</label>
-                                    <InputSelect @bind-Value="line.ProductId" class="input mono">
+@*                                     <InputSelect @bind-Value="line.ProductId" class="input mono">
                                         <option value="@Guid.Empty">@Loc.T("poEdit.selectProduct")</option>
                                         @foreach (var p in productOptions)
                                         {
                                             <option value="@p.Id">@ProductLabel(p)</option>
                                         }
-                                    </InputSelect>
+                                    </InputSelect> *@
+                                    <SearchableSelect TItem="ProductNameDto"
+                                                      Items="productOptions"
+                                                      IdOf="ProductId"
+                                                      LabelOf="ProductLabel"
+                                                      @bind-Value="line.ProductId"
+                                                      Placeholder="@Loc.T("poEdit.selectProduct")"
+                                                      EmptyText="@Loc.T("departments.noResults")" />
                                 </div>
                                 <div class="field">
                                     <label class="label">@Loc.T("poEdit.quantity")</label>
@@ -171,10 +181,13 @@
     private bool loading = true;
     private bool submitting;
     private string? formError;
-    private string supplierIdString = string.Empty;
+    private Guid? supplierIdString;
+    private static Guid SupplierId(SupplierNameDto e) => e.Id;
+    private static string SupplierName(SupplierNameDto e) => e.Name;
     private int PurchaseOrderType=0;
     private DateOnly? arrivedDate = DateOnly.FromDateTime(DateTime.Now);
     private string? description;
+    private IBrowserFile? attachmentFile;
 
     private readonly List<SupplierNameDto> supplierOptions = new();
     private readonly List<ProductNameDto> productOptions = new();
@@ -203,6 +216,22 @@
         StateHasChanged();
     }
 
+    private async Task OnPurchaseOrderTypeChange()
+    {
+        supplierIdString = null;
+        supplierOptions.Clear();
+        formError = null;
+
+        if (PurchaseOrderType == 0) return;
+
+        try
+        {
+            var suppliers = await Suppliers.GetNamesAsync(PurchaseOrderType);
+            supplierOptions.AddRange(suppliers ?? new List<SupplierNameDto>());
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
     private string TypeLabel(int value) => value switch
     {
         1 => Loc.T("poOrder.typeWarehouse"),
@@ -210,13 +239,17 @@
         _ => value.ToString()
     };
 
-    private static string ProductLabel(ProductNameDto p) => $"{p.Name}";
+    private static Guid ProductId(ProductNameDto p) => p.Id;
+
+    private static string ProductLabel(ProductNameDto p) => p.Name;
 
     private static decimal LineTotal(Line line) => line.Quantity * (line.Price ?? 0m);
 
     private void AddLine() => lines.Add(new Line());
 
     private void RemoveLine(Line line) => lines.Remove(line);
+
+    private void OnFileSelected(IBrowserFile? file) => attachmentFile = file;
 
     private async Task Submit()
     {
@@ -230,11 +263,10 @@
             return;
         }
 
-        var supplierId = Guid.Empty;
-        var hasSupplier = Guid.TryParse(supplierIdString, out supplierId);
+        var supplierId = supplierIdString;
 
         // Warehouse orders must reference a real supplier; administrative orders may have none.
-        if (!hasSupplier && PurchaseOrderType == 1)
+        if (!supplierId.HasValue && PurchaseOrderType == 1)
         {
             formError = Loc.T("poEdit.supplierRequired");
             return;
@@ -269,19 +301,19 @@
         {
             var req = new CreatePurchaseOrderRequest
             {
-                SupplierId = supplierId == Guid.Empty ? null : supplierId,
+                SupplierId = supplierId,
                 ArrivedDate = arrivedDate ?? DateOnly.FromDateTime(DateTime.Now),
                 Description = description,
                 PurchaseOrderType = PurchaseOrderType,
                 Items = lines.Select(l => new CreatePurchaseOrderItemRequest
                 {
-                    ProductId = l.ProductId,
+                    ProductId = l.ProductId.HasValue?l.ProductId.Value : Guid.Empty,
                     Quantity = l.Quantity,
                     Price = l.Price ?? 0m
                 }).ToList()
             };
 
-            var ok = await Api.CreateRequestAsync(req);
+            var ok = await Api.CreateRequestAsync(req, attachmentFile);
             if (ok)
             {
                 status.Success(Loc.T("poEdit.saved"));
@@ -300,7 +332,7 @@
 
     private sealed class Line
     {
-        public Guid ProductId { get; set; } = Guid.Empty;
+        public Guid? ProductId { get; set; } = Guid.Empty;
         public decimal Quantity { get; set; } = 1;
         public decimal? Price { get; set; }
         public string? Error { get; set; }

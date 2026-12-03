@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Interfaces;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
@@ -12,17 +13,22 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
         private readonly IRequestService _requestService;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<CreatePurchaseOrderRequestCommandHandler> _logger;
+        private readonly ISequenceService _sequenceService;
+        private static readonly HashSet<string> AllowedExtensions =
+    new(StringComparer.OrdinalIgnoreCase) { ".pdf", ".png", ".jpg", ".jpeg", ".xlsx", ".xlsm", ".doc", ".docx", ".xls" };
 
-        public CreatePurchaseOrderRequestCommandHandler(IRequestService requestService, ILogger<CreatePurchaseOrderRequestCommandHandler> logger, IUnitOfWork unitOfWork)
+        public CreatePurchaseOrderRequestCommandHandler(IRequestService requestService, ILogger<CreatePurchaseOrderRequestCommandHandler> logger, IUnitOfWork unitOfWork, ISequenceService sequenceService)
         {
             _requestService = requestService;
             _logger = logger;
             _unitOfWork = unitOfWork;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(CreatePurchaseOrderRequestCommand request, CancellationToken cancellationToken)
         {
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
+
             try
             {
                 if (request.Items.Count == 0)
@@ -44,6 +50,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
                     PurchaseOrderType = request.PurchaseOrderType,
                     RequestId = requestId,
                     Amount = request.Items.Sum(i => i.Quantity * i.Price),
+                    PurchaseOrderNum = await _sequenceService.NextAsync(ISequenceService.PurchaseOrder, cancellationToken),
                     OrderItems = request.Items.Select(item => new OrderItem
                     {
                         ProductId = item.ProductId,
@@ -51,6 +58,15 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
                         Price = item.Price
                     }).ToList()
                 };
+
+                if (request.File is not null)
+                {
+                    var originalName = Path.GetFileName(request.File.FileName);
+                    var extension = Path.GetExtension(originalName);
+                    if (!AllowedExtensions.Contains(extension))
+                        throw new InvalidOperationException("Only PDF, PNG, JPG, JPEG, XLSX, XLSM, DOC, DOCX or XLS files are allowed.");
+                    order.FilePath = DocumentSetting.UploadFile(request.File, "PurchaseOrders");
+                }
 
                 await _unitOfWork.Repository<PurchaseOrder>().AddAsync(order, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);

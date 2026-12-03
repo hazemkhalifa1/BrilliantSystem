@@ -13,14 +13,13 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Ac
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<AcceptPurchaseOrderRequestCommandHandler> _logger;
         private readonly IRequestService _requestService;
-        private readonly ISequenceService _sequenceService;
 
-        public AcceptPurchaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptPurchaseOrderRequestCommandHandler> logger, IRequestService requestService, ISequenceService sequenceService)
+
+        public AcceptPurchaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptPurchaseOrderRequestCommandHandler> logger, IRequestService requestService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _requestService = requestService;
-            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(AcceptPurchaseOrderRequestCommand request, CancellationToken cancellationToken)
@@ -47,8 +46,6 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Ac
                 throw new Exception($"Purchase Order with Request Id {request.RequestId} Is not Planned");
             }
 
-            // RequestService.AcceptRequestAsync owns the transaction - opening one here too
-            // makes EF reject the nested transaction ("already in a transaction").
             var accepted = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
             if (!accepted)
             {
@@ -57,7 +54,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Ac
             }
 
             purchaseOrder.Status = PurchaseOrderStatus.InProgress;
-            purchaseOrder.PurchaseOrderNum = await _sequenceService.NextAsync(ISequenceService.PurchaseOrder, cancellationToken);
+
             await _unitOfWork.CompleteAsync(cancellationToken);
             return true;
         }

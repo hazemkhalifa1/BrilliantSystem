@@ -14,7 +14,7 @@ namespace BrilliantSystem.Application.Features.Requests.Commands.UploadRequestAt
         private const long MaxFileSize = 10 * 1024 * 1024; // 10 MB
 
         private static readonly HashSet<string> AllowedExtensions =
-            new(StringComparer.OrdinalIgnoreCase) { ".pdf", ".png", ".jpg", ".jpeg" };
+            new(StringComparer.OrdinalIgnoreCase) { ".pdf", ".png", ".jpg", ".jpeg", ".xlsx", ".xlsm", ".doc", ".docx", ".xls" };
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UploadRequestAttachmentCommandHandler> _logger;
@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.Requests.Commands.UploadRequestAt
             var originalName = Path.GetFileName(file.FileName);
             var extension = Path.GetExtension(originalName);
             if (!AllowedExtensions.Contains(extension))
-                throw BadRequest("Only PDF, PNG, JPG or JPEG files are allowed.");
+                throw BadRequest("Only PDF, PNG, JPG, JPEG, XLSX, XLSM, DOC, DOCX or XLS files are allowed.");
 
             if (file.Length > MaxFileSize)
                 throw BadRequest("The file must be 10 MB or smaller.");
