@@ -36,14 +36,9 @@ namespace BrilliantSystem.Application.Features.SheetOffers.Commands.UpdateSheetO
             {
                 var previousCode = existing.Code;
 
-                var projectNum = await _unitOfWork.Repository<Project>()
-                    .Query(p => p.Id == request.ProjectId)
-                    .Select(p => p.ProjectNum)
-                    .FirstOrDefaultAsync(cancellationToken);
-
                 var newRev = new SheetOffer();           // Id هيتولد جديد
                 UpdateSheetOfferCommand.ToEntity(request, ref newRev);
-                newRev.Code = SheetOfferCode.Next(previousCode, request.Date.Year, projectNum);
+                newRev.Code = SheetOfferCode.Next(previousCode, request.Date.Year, existing.OfferNum);
 
                 await _unitOfWork.Repository<SheetOffer>().AddAsync(newRev);
             }

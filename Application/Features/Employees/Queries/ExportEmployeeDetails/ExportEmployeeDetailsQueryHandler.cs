@@ -42,13 +42,19 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
             var shift = await _unitOfWork.Repository<Shift>()
                 .GetByIdAsync(employee.ShiftId);
 
-            // Guard against names imported with embedded line breaks.
             employee.NormalizeText();
+
+            var year = DateTime.Now.Year;
+            var usedLeaveDays = await _unitOfWork.Repository<LeaveRecord>()
+                .Query(lr => lr.EmployeeId == request.Id
+                    && lr.LeaveDate.Year == year
+                    && (lr.Reason == LeaveReason.A || lr.Reason == LeaveReason.C || lr.Reason == LeaveReason.S))
+                .SumAsync(lr => (decimal?)lr.Days, cancellationToken) ?? 0m;
+            employee.RemainingBalance = employee.AnnualBalance - usedLeaveDays;
 
             var dailyLogs = await _unitOfWork.Repository<DailyAttendanceLog>()
                 .GetAsync(d => d.EmployeeId == request.Id && d.Date >= from && d.Date <= to, cancellationToken);
 
-            // Overtime mirrors GetEmployeeByIdQueryHandler: time spent past the shift end.
             var totalOvertime = shift is null
                 ? TimeSpan.Zero
                 : dailyLogs
@@ -58,7 +64,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                         : TimeSpan.Zero)
                     .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
 
-            // Leaves overlapping the period — same overlap rule used by the attendance report.
             var leaveRows = await _unitOfWork.Repository<LeaveRecord>()
                 .Query(lr => lr.EmployeeId == request.Id && lr.LeaveDate <= to && lr.ToDate >= from)
                 .AsNoTracking()
@@ -74,8 +79,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                 })
                 .ToListAsync(cancellationToken);
 
-            // [Display] attributes cannot be translated to SQL, so the reason
-            // name is resolved in memory after the rows are materialised.
             var leaves = leaveRows
                 .Select(lr => new EmployeeDetailsExportDto.LeaveRow
                 {
@@ -117,6 +120,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                 CompanyPhoneNumber = employee.CompanyPhoneNumber,
                 ShiftName = employee.ShiftName,
                 RenewContractDate = employee.RenewContractDate,
+                RemainingBalance = employee.RemainingBalance,
                 HiringDocTypeName = employee.HiringDocTypeName,
                 HiringDate = employee.HiringDate,
                 Birthday = employee.Birthday,
@@ -150,10 +154,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
             };
         }
 
-        /// <summary>
-        /// Reads the [Display(Name = ...)] of an enum member; falls back to the
-        /// member name when no attribute is present.
-        /// </summary>
         private static string DisplayName(LeaveReason reason) =>
             typeof(LeaveReason).GetMember(reason.ToString())
                 .FirstOrDefault()?

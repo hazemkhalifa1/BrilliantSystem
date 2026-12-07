@@ -45,7 +45,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords
                     TimeOut = null,
                     TotalLate = TimeSpan.Zero,
                     Status = StatusFor(reason),
-                    Notes = $"Auto-generated leave log on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
+                    Notes = employee.GetRemainingBalance() > 0 ? "In Limit" : "Out Limit"
                 }, cancellationToken);
             }
         }

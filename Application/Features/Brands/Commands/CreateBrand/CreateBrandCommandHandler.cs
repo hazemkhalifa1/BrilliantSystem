@@ -1,5 +1,5 @@
 ﻿using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Brands.DTOs;
+using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.Extensions.Logging;
@@ -19,13 +19,18 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.CreateBrand
 
         public async Task<bool> Handle(CreateBrandCommand request, CancellationToken cancellationToken)
         {
-            var brand = new Brand() { Name = request.Name };
+            if (!(await _unitOfWork.Repository<Sector>().ExistsAsync(s => s.Id == request.SectorId)))
+            {
+                _logger.LogError($"Sector with ID {request.SectorId} not found");
+                throw new NotFoundException("Sector", request.SectorId);
+            }
+            var brand = new Brand() { Name = request.Name, SectorId = request.SectorId };
             await _unitOfWork.Repository<Brand>().AddAsync(brand);
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
             if (result <= 0)
             {
                 _logger.LogError("Failed to create brand");
-                return false;
+                throw new Exception("Failed to create brand");
             }
             return true;
         }

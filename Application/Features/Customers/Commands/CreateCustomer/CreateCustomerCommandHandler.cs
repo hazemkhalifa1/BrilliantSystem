@@ -1,7 +1,7 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.Customers.Responses;
 using BrilliantSystem.Application.Interfaces.Accounts;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
@@ -23,20 +23,42 @@ public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustome
 
     public async Task<bool> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
+        var requestEmails = request.ContactPeople.Select(r => r.Email).ToList();
+
         if (await _unitOfWork.Repository<Customer>().ExistsAsync(
-                c => c.Email == request.Email, cancellationToken))
+                c => c.ContactPeople.Any(cp => requestEmails.Contains(cp.Email)), cancellationToken))
         {
             _logger.LogWarning("Attempted to create a customer with a duplicate email.");
-            throw new ConflictException($"A customer with email '{request.Email}' already exists.");
+            throw new ConflictException($"Attempted to create a customer with a duplicate email.");
         }
+
+
 
         var customer = new Customer
         {
             Name = request.Name,
-            Email = request.Email,
-            PhoneNumber = request.PhoneNumber,
             Address = request.Address,
+            ContactPeople = request.ContactPeople.Select(p => new ContactPerson
+            {
+                Name = p.Name,
+                Title = p.Title,
+                PhoneNumber = p.PhoneNumber,
+                Email = p.Email
+            }).ToList()
         };
+
+        if (request.TaxCardDocument is not null)
+            customer.TaxCardDocument = DocumentSetting.UploadFile(request.TaxCardDocument, request.Name);
+
+        if (request.CommercialRegisterDocument is not null)
+            customer.CommercialRegisterDocument = DocumentSetting.UploadFile(request.CommercialRegisterDocument, request.Name);
+
+        if (request.VatCertificateDocument is not null)
+            customer.VatCertificateDocument = DocumentSetting.UploadFile(request.VatCertificateDocument, request.Name);
+
+        if (request.ManufacturingCertificateDocument is not null)
+            customer.ManufacturingCertificateDocument = DocumentSetting.UploadFile(request.ManufacturingCertificateDocument, request.Name);
+
         await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
 
         try
@@ -60,6 +82,19 @@ public sealed class CreateCustomerCommandHandler : ICommandHandler<CreateCustome
         {
 
             _logger.LogError(ex.Message);
+
+            if (customer.TaxCardDocument is not null)
+                DocumentSetting.DeleteFile(customer.TaxCardDocument);
+
+            if (customer.CommercialRegisterDocument is not null)
+                DocumentSetting.DeleteFile(customer.CommercialRegisterDocument);
+
+            if (customer.VatCertificateDocument is not null)
+                DocumentSetting.DeleteFile(customer.VatCertificateDocument);
+
+            if (customer.ManufacturingCertificateDocument is not null)
+                DocumentSetting.DeleteFile(customer.ManufacturingCertificateDocument);
+
             await trans.RollbackAsync(cancellationToken);
             throw;
 

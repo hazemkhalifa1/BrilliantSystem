@@ -1436,7 +1436,7 @@ html[dir="rtl"] .nav__link.active { border-right-color: var(--tertiary-accent); 
     right: 0;
     z-index: 50;
     min-width: 220px;
-    max-height: 200px;
+    max-height: 400px;
     overflow-y: auto;
     border: 2px solid var(--primary);
     background: var(--container-lowest);
@@ -3675,6 +3675,238 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 .cust-avatar--3 { background: #6941c6; }
 .cust-avatar--4 { background: #b25e09; }
 .cust-avatar--5 { background: #474747; }
+
+.cust-modal__body { padding: 18px 20px; }
+.cust-form { display: flex; flex-direction: column; gap: 16px; }
+.cust-section {
+    background: var(--container-low);
+    border: 2px solid var(--primary);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.cust-section__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--surface-dim);
+}
+.cust-section__title-wrap { display: flex; align-items: center; gap: 8px; }
+.cust-section__title {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+.cust-section__hint { font-size: 10.5px; color: var(--outline); }
+.cust-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cust-contacts { display: flex; flex-direction: column; gap: 10px; }
+.cust-empty {
+    padding: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--outline);
+    border: 2px dashed var(--outline-variant);
+    background: var(--container-lowest);
+}
+.cust-contact-card {
+    background: var(--container-lowest);
+    border: 2px solid var(--primary);
+    box-shadow: 3px 3px 0 var(--primary);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.cust-contact-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid var(--surface-dim);
+}
+.cust-contact-card__index {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--secondary);
+}
+.cust-contact-card__remove { min-width: 28px; height: 26px; padding: 0 8px; line-height: 1; }
+.cust-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+}
+@media (max-width: 640px) {
+    .cust-contact-grid { grid-template-columns: 1fr; }
+}
+
+.cust-doc-card {
+    background: var(--container-lowest);
+    border: 2px solid var(--primary);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color .12s ease, box-shadow .12s ease;
+}
+.cust-doc-card--selected {
+    border-color: var(--secondary);
+    box-shadow: 3px 3px 0 var(--secondary);
+}
+.cust-doc-card--existing { box-shadow: 3px 3px 0 var(--primary); }
+.cust-doc-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.cust-doc-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border: 1.5px solid var(--outline-variant);
+    color: var(--outline);
+    background: var(--surface);
+    white-space: nowrap;
+}
+.cust-doc-badge--req {
+    border-color: var(--tertiary-accent);
+    color: var(--tertiary-accent);
+    background: #fff4f3;
+}
+.cust-doc-badge--ok {
+    border-color: #12805c;
+    color: #12805c;
+    background: #e8f7f1;
+}
+.cust-doc-badge--ready {
+    border-color: var(--secondary);
+    color: var(--on-secondary);
+    background: var(--secondary);
+}
+.cust-doc-card__existing {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    padding: 5px 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--surface-dim);
+    min-width: 0;
+}
+.cust-doc-card__link {
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cust-doc-card__link:hover { text-decoration: underline; }
+.cust-doc-card__picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.cust-file-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 7px 12px;
+    border: 2px solid var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.cust-file-btn:hover { background: var(--secondary); }
+.cust-file-btn--disabled { opacity: 0.55; pointer-events: none; }
+.cust-file-btn__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+.cust-doc-card__file {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+.cust-doc-card__filename {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cust-doc-card__size { font-size: 11px; flex: none; }
+.cust-doc-card__placeholder {
+    font-size: 11.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cust-doc-card__clear {
+    background: none;
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
+    width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    flex: none;
+    padding: 0;
+}
+.cust-doc-card__clear:hover {
+    background: var(--tertiary-accent);
+    color: #fff;
+    border-color: var(--tertiary-accent);
+}
+.cust-form__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 2px solid var(--primary);
+}
 
 .cell-trunc {
     max-width: 240px;

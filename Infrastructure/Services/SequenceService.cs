@@ -16,23 +16,25 @@ namespace BrilliantSystem.Infrastructure.Services
 
         public async Task<int> NextAsync(string key, CancellationToken cancellationToken = default)
         {
-            var updated = await _db.Sequences
+            var Current = await _db.Sequences
                 .Where(s => s.Key == key)
-                .ExecuteUpdateAsync(
-                    set => set.SetProperty(s => s.CurrentValue, s => s.CurrentValue + 1),
-                    cancellationToken);
+                .FirstOrDefaultAsync(cancellationToken);
 
-            if (updated == 0)
+            if (Current == null)
             {
                 _db.Sequences.Add(new Sequence { Key = key, CurrentValue = 1 });
-                await _db.SaveChangesAsync(cancellationToken);
                 return 1;
             }
+            else if (Current.CurrentValue == 0)
+            {
+                Current.CurrentValue = 1;
+            }
 
-            return await _db.Sequences
-                .Where(s => s.Key == key)
-                .Select(s => s.CurrentValue)
-                .FirstAsync(cancellationToken);
+            var result = Current.CurrentValue;
+
+            Current.CurrentValue++;
+
+            return result;
         }
     }
 }

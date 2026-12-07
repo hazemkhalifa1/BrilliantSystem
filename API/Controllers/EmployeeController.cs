@@ -179,81 +179,52 @@ namespace BrilliantSystem.Api.Controllers
             }
             employees = employees.OrderBy(e => e.Name).ToList();
             var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
-            var lastCol = canViewSalary ? 14 : 13;
 
             using var wb = new XLWorkbook();
-            var ws = wb.Worksheets.Add("Employees");
-            ws.Range(1, 1, 1, lastCol).Merge();
-            ws.Cell(1, 1).Value = "EMPLOYEES";
-            ws.Cell(1, 1).Style.Font.Bold = true;
-            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
-            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
-            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-
-            var headers = new List<string> { "NO.", "NAME", "TITLE", "DEPARTMENT", "CODE", "EMAIL", "PERSONAL PHONE", "COMPANY PHONE", "LEVEL", "ATTENDANCE", "LATE", "STATUS", "RENEW CONTRACT DATE" };
-            if (canViewSalary) headers.Add("SALARY");
-            for (var c = 0; c < headers.Count; c++)
+            if (employees.Count == 0)
             {
-                var cell = ws.Cell(2, c + 1);
-                cell.Value = headers[c];
-                cell.Style.Font.Bold = true;
-                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
-                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                var empty = wb.Worksheets.Add("Employees");
+                empty.Cell(1, 1).Value = "No employees.";
             }
 
-            var r = 3;
+            var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (var i = 0; i < employees.Count; i++)
             {
-                var e = employees[i];
-                ws.Cell(r, 1).Value = i + 1;
-                ws.Cell(r, 2).Value = e.Name;
-                ws.Cell(r, 3).Value = e.TitleSpec;
-                ws.Cell(r, 4).Value = e.DepartmentName;
-                ws.Cell(r, 5).Value = e.EmployeeCode;
-                ws.Cell(r, 6).Value = e.Email;
-                ws.Cell(r, 7).Value = e.PersonalPhoneNumber;
-                ws.Cell(r, 8).Value = e.CompanyPhoneNumber;
-                ws.Cell(r, 9).Value = e.Level;
-                ws.Cell(r, 10).Value = e.TotalAttendance;
-                ws.Cell(r, 11).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
-                ws.Cell(r, 12).Value = e.Status;
-                ws.Cell(r, 13).Value = e.RenewContractDate?.ToString("yyyy-MM-dd") ?? "-";
-
-
-                ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                if (canViewSalary)
-                {
-                    ws.Cell(r, 14).Value = e.Salary;
-                    ws.Cell(r, 14).Style.NumberFormat.Format = "#,##0.00";
-                    ws.Cell(r, 14).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
-                }
-                ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-                r++;
+                var data = await Mediator.Send(new ExportEmployeeDetailsQuery(employees[i].Id, from, to), cancellationToken);
+                var sheetName = MakeSheetName(data.Name, data.EmployeeCode, i + 1, usedNames);
+                FillEmployeeDetailsSheet(wb, data, canViewSalary, sheetName);
             }
-            ws.Column(1).Width = 8;
-            ws.Column(2).Width = 35;
-            ws.Column(3).Width = 25;
-            ws.Column(4).Width = 30;
-            ws.Column(5).Width = 15;
-            ws.Column(6).Width = 30;
-            ws.Column(7).Width = 18;
-            ws.Column(8).Width = 18;
-            ws.Column(9).Width = 14;
-            ws.Column(10).Width = 12;
-            ws.Column(11).Width = 12;
-            ws.Column(12).Width = 14;
-            ws.Column(13).Width = 22;
-            if (canViewSalary) ws.Column(14).Width = 15;
 
             using var ms = new MemoryStream();
             wb.SaveAs(ms);
-            var bytes = ms.ToArray();
-            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+            return File(ms.ToArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+
+        private static string MakeSheetName(string name, string code, int index, HashSet<string> used)
+        {
+            static string Clean(string value)
+            {
+                var invalid = new[] { ':', '\\', '/', '?', '*', '[', ']' };
+                var chars = (value ?? string.Empty).Select(ch => invalid.Contains(ch) ? ' ' : ch).ToArray();
+                return new string(chars).Trim();
+            }
+
+            var baseName = Clean(name);
+            if (string.IsNullOrWhiteSpace(baseName)) baseName = Clean(code);
+            if (string.IsNullOrWhiteSpace(baseName)) baseName = $"Employee {index}";
+            if (baseName.Length > 31) baseName = baseName[..31].Trim();
+
+            var candidate = baseName;
+            var suffix = 2;
+            while (!used.Add(candidate))
+            {
+                var tail = $" {suffix++}";
+                var cut = Math.Max(1, 31 - tail.Length);
+                candidate = baseName.Length > cut ? baseName[..cut].TrimEnd() + tail : baseName + tail;
+            }
+            return candidate;
         }
 
         [HttpGet("{id:guid}/export-details")]
@@ -269,97 +240,7 @@ namespace BrilliantSystem.Api.Controllers
             var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
 
             using var wb = new XLWorkbook();
-
-            // ---------- Sheet 1: Employee info ----------
-            var ws = wb.Worksheets.Add("Employee");
-            ws.Range(1, 1, 1, 2).Merge();
-            ws.Cell(1, 1).Value = $"EMPLOYEE DETAILS  {data.Name}  ({data.EmployeeCode})";
-            ws.Cell(1, 1).Style.Font.Bold = true;
-            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
-            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
-            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            ws.Range(1, 1, 1, 2).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            ws.Range(1, 1, 1, 2).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-
-            var info = new List<(string Key, object Value)>
-            {
-                ("PERIOD", data.To == DateOnly.MaxValue
-                    ? $"{data.From:yyyy-MM-dd} -> NOW"
-                    : $"{data.From:yyyy-MM-dd} -> {data.To:yyyy-MM-dd}"),
-                ("NAME", data.Name),
-                ("CODE", data.EmployeeCode),
-                ("TITLE", data.TitleSpec),
-                ("DEPARTMENT", data.DepartmentName),
-                ("LEVEL", data.Level),
-                ("CONTRACT", data.ContractType),
-                ("STATUS", data.Status),
-                ("EMAIL", data.Email),
-                ("PERSONAL PHONE", data.PersonalPhoneNumber),
-                ("COMPANY PHONE", data.CompanyPhoneNumber),
-                ("SHIFT", data.ShiftName),
-                ("HIRING DOC TYPE", data.HiringDocTypeName),
-                ("HIRING DATE", data.HiringDate.ToString("yyyy-MM-dd")),
-                ("RENEW CONTRACT DATE", data.RenewContractDate?.ToString("yyyy-MM-dd") ?? "-"),
-                ("BIRTHDAY", data.Birthday.ToString("yyyy-MM-dd")),
-                ("AGE", data.Age),
-                ("TOTAL ATTENDANCE (PERIOD)", data.TotalAttendance),
-                ("TOTAL LATE (PERIOD)", data.TotalLate == TimeSpan.Zero ? "-" : $"{data.TotalLate.Hours}h {data.TotalLate.Minutes}m"),
-                ("TOTAL OVERTIME (PERIOD)", data.TotalOvertime == TimeSpan.Zero ? "-" : $"{data.TotalOvertime.Hours}h {data.TotalOvertime.Minutes}m"),
-                ("ANNUAL BALANCE", data.AnnualBalance),
-                ("IMPREST", data.Imprest),
-                ("SOCIAL INSURANCE", data.SocialInsurance ? "YES" : "NO"),
-                ("MEDICAL INSURANCE", data.MedicalGovInsurance ? "YES" : "NO"),
-                ("DISABILITY", data.IsDisability ? "YES" : "NO")
-            };
-            if (canViewSalary) info.Insert(19, ("SALARY", data.Salary));
-
-            for (var i = 0; i < info.Count; i++)
-            {
-                var keyCell = ws.Cell(i + 2, 1);
-                keyCell.Value = info[i].Key;
-                keyCell.Style.Font.Bold = true;
-                keyCell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
-                keyCell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                keyCell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-
-                var valueCell = ws.Cell(i + 2, 2);
-                valueCell.Value = XLCellValue.FromObject(info[i].Value);
-                valueCell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                valueCell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-            }
-            ws.Column(1).Width = 26;
-            ws.Column(2).Width = 42;
-            ws.SheetView.FreezeRows(1);
-
-            WriteTableSheet(wb, "Leaves",
-                new[] { "NO.", "FROM", "TO", "REASON", "DAYS", "STATUS", "NOTES" },
-                data.Leaves.Select((l, i) => new object[]
-                {
-                    i + 1, l.LeaveDate.ToString("yyyy-MM-dd"), l.ToDate.ToString("yyyy-MM-dd"),
-                    l.Reason, l.Days, l.Status, l.Notes
-                }),
-                new[] { 8, 14, 14, 16, 10, 14, 40 });
-
-            WriteTableSheet(wb, "Exit Permits",
-                new[] { "NO.", "DATE", "TYPE", "HOURS", "STATUS", "NOTES" },
-                data.Permits.Select((p, i) => new object[]
-                {
-                    i + 1, p.Date.ToString("yyyy-MM-dd"), p.Type, p.Hours, p.Status, p.Notes
-                }),
-                new[] { 8, 14, 12, 10, 14, 40 });
-
-            WriteTableSheet(wb, "Daily Logs",
-                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "LATE", "OVER TIME", "STATUS", "NOTES" },
-                data.Logs.Select((d, i) => new object[]
-                {
-                    i + 1, d.Date.ToString("yyyy-MM-dd"),
-                    d.TimeIn?.ToString("hh:mm:ss tt") ?? "--",
-                    d.TimeOut?.ToString("hh:mm:ss tt") ?? "--",
-                    d.Late == TimeSpan.Zero ? "-" : d.Late.ToString(@"hh\:mm\:ss"),
-                    d.Overtime == TimeSpan.Zero ? "-" : d.Overtime.ToString(@"hh\:mm\:ss"),
-                    d.Status, d.Notes
-                }),
-                new[] { 8, 14, 12, 12, 12, 20, 40 });
+            FillEmployeeDetailsSheet(wb, data, canViewSalary, "Employee Details");
 
             using var ms = new MemoryStream();
             wb.SaveAs(ms);
@@ -368,53 +249,156 @@ namespace BrilliantSystem.Api.Controllers
                 $"{data.Name}_Details_{data.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
-        /// <summary>
-        /// Adds a titled table sheet with the shared export styling:
-        /// dark banner, grey headers, thin borders and fixed column widths.
-        /// </summary>
-        private static void WriteTableSheet(XLWorkbook wb, string sheetName, string[] headers,
-            IEnumerable<object[]> rows, int[] widths)
+        private static void FillEmployeeDetailsSheet(XLWorkbook wb, EmployeeDetailsExportDto data, bool canViewSalary, string sheetName)
         {
-            var lastCol = headers.Length;
             var ws = wb.Worksheets.Add(sheetName);
-            ws.Range(1, 1, 1, lastCol).Merge();
-            ws.Cell(1, 1).Value = sheetName.ToUpperInvariant();
-            ws.Cell(1, 1).Style.Font.Bold = true;
-            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
-            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
-            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-            ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-            ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            // Layout: left = employee info (A:B), gap (C), right = tables (D:I) => 9 cols total
+            const int lastCol = 10;
+            const int rightStart = 4; // column D
+            const int rightCols = 7;  // D..I
 
-            for (var c = 0; c < headers.Length; c++)
+            static void StyleBox(IXLRange range, XLColor? fill = null, bool bold = false, XLColor? font = null, XLAlignmentHorizontalValues h = XLAlignmentHorizontalValues.Left)
             {
-                var cell = ws.Cell(2, c + 1);
-                cell.Value = headers[c];
-                cell.Style.Font.Bold = true;
-                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
-                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                range.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                range.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                range.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                range.Style.Alignment.Horizontal = h;
+                range.Style.Alignment.WrapText = true;
+                if (fill is not null) range.Style.Fill.BackgroundColor = fill;
+                range.Style.Font.Bold = bold;
+                if (font is not null) range.Style.Font.FontColor = font;
             }
 
-            var r = 3;
-            foreach (var row in rows)
+            int Banner(int row, int col, int colSpan, string title, XLColor? fill = null)
             {
-                for (var c = 0; c < row.Length && c < lastCol; c++)
+                var range = ws.Range(row, col, row, col + colSpan - 1);
+                range.Merge();
+                ws.Cell(row, col).Value = title;
+                StyleBox(range, fill ?? XLColor.FromArgb(45, 45, 45), bold: true, font: XLColor.White, h: XLAlignmentHorizontalValues.Center);
+                ws.Row(row).Height = 25;
+                return row + 1;
+            }
+
+            int Section(int row, int col, int colSpan, string title) => Banner(row, col, colSpan, title, XLColor.FromArgb(0, 70, 127));
+
+            int WriteInfo(int row, List<(string Key, object Value)> items)
+            {
+                foreach (var item in items)
                 {
-                    var cell = ws.Cell(r, c + 1);
-                    cell.Value = XLCellValue.FromObject(row[c]);
-                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                    cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                    ws.Cell(row, 1).Value = item.Key;
+                    ws.Cell(row, 2).Value = XLCellValue.FromObject(item.Value);
+                    StyleBox(ws.Range(row, 1, row, 1), XLColor.FromArgb(220, 220, 220), bold: true, h: XLAlignmentHorizontalValues.Left);
+                    StyleBox(ws.Range(row, 2, row, 2), h: XLAlignmentHorizontalValues.Left);
+                    row++;
                 }
-                r++;
+                return row;
             }
 
-            for (var c = 0; c < widths.Length && c < lastCol; c++)
-                ws.Column(c + 1).Width = widths[c];
-            ws.Row(1).Height = 20;
-            ws.SheetView.FreezeRows(2);
+            int WriteTable(int row, int col, int colSpan, string[] headers, IEnumerable<object[]> dataRows)
+            {
+                var last = col + colSpan - 1;
+                for (var c = 0; c < colSpan; c++)
+                {
+                    ws.Cell(row, col + c).Value = c < headers.Length ? headers[c] : string.Empty;
+                    StyleBox(ws.Range(row, col + c, row, col + c), XLColor.FromArgb(220, 220, 220), bold: true, h: XLAlignmentHorizontalValues.Center);
+                }
+                row++;
+
+                var any = false;
+                foreach (var dataRow in dataRows)
+                {
+                    any = true;
+                    for (var c = 0; c < colSpan; c++)
+                    {
+                        ws.Cell(row, col + c).Value = c < dataRow.Length ? XLCellValue.FromObject(dataRow[c]) : string.Empty;
+                        StyleBox(ws.Range(row, col + c, row, col + c), h: XLAlignmentHorizontalValues.Center);
+                    }
+                    row++;
+                }
+
+                if (!any)
+                {
+                    var range = ws.Range(row, col, row, last);
+                    range.Merge();
+                    ws.Cell(row, col).Value = "No records.";
+                    StyleBox(range, h: XLAlignmentHorizontalValues.Center);
+                    row++;
+                }
+
+                return row;
+            }
+
+            var info = new List<(string Key, object Value)>
+            {
+                ("NAME", data.Name),
+                ("ANNUAL BALANCE", data.AnnualBalance),
+                ("REMAINING BALANCE",data.RemainingBalance),
+            };
+
+            // Top banner across full sheet
+            Banner(1, 1, lastCol, $"EMPLOYEE DETAILS  -  {data.Name}  ({data.EmployeeCode})");
+
+            // Left: employee info
+            var leftRow = 2;
+            leftRow = Section(leftRow, 1, 2, "EMPLOYEE INFO");
+            leftRow = WriteInfo(leftRow, info);
+
+            // Right: attendance / leaves / permits
+            var rightRow = 2;
+            rightRow = Section(rightRow, rightStart, rightCols, "DAILY LOGS (ATTENDANCE)");
+            rightRow = WriteTable(rightRow, rightStart, rightCols,
+                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "STATUS", "LATE", "NOTES" },
+                data.Logs.Select((d, i) => new object[]
+                {
+                    i + 1,
+                    d.Date.ToString("yyyy-MM-dd"),
+                    d.TimeIn?.ToString("hh:mm:ss tt") ?? "--",
+                    d.TimeOut?.ToString("hh:mm:ss tt") ?? "--",
+                    d.Status,
+                    d.Late == TimeSpan.Zero ? "-" : d.Late.ToString(@"hh\:mm\:ss"),
+                    d.Notes
+                }));
+            rightRow++;
+
+            rightRow = Section(rightRow, rightStart, rightCols, "LEAVES");
+            rightRow = WriteTable(rightRow, rightStart, rightCols,
+                new[] { "NO.", "FROM", "TO", "REASON", "DAYS", "STATUS", "NOTES" },
+                data.Leaves.Select((l, i) => new object[]
+                {
+                    i + 1, l.LeaveDate.ToString("yyyy-MM-dd"), l.ToDate.ToString("yyyy-MM-dd"),
+                    l.Reason, l.Days, l.Status , l.Notes
+                }));
+            rightRow++;
+
+            rightRow = Section(rightRow, rightStart, rightCols, "EXIT PERMITS");
+            rightRow = WriteTable(rightRow, rightStart, rightCols,
+                new[] { "NO.", "DATE", "TYPE", "HOURS", "STATUS", "NOTES" },
+                data.Permits.Select((p, i) => new object[]
+                {
+                    i + 1, p.Date.ToString("yyyy-MM-dd"), p.Type, p.Hours, p.Status, p.Notes
+                }));
+
+            ws.Column(1).Width = 20; // labels
+            ws.Column(2).Width = 20; // values
+            ws.Column(3).Width = 4;  // gap
+            ws.Column(4).Width = 6; //No
+            ws.Column(5).Width = 14;    //Date
+            ws.Column(6).Width = 14;    //Time In
+            ws.Column(7).Width = 14;    //Time Out
+            ws.Column(8).Width = 20;    //Status
+            ws.Column(9).Width = 14;    //Late
+            ws.Column(10).Width = 52;   //Notes
+            ws.SheetView.FreezeRows(1);
+            // keep the spacer column visually empty without styling the whole column (ClosedXML can explode on that)
+            foreach (var row in ws.RowsUsed())
+            {
+                if (row.Height < 18) row.Height = 18;
+                var gap = ws.Cell(row.RowNumber(), 3);
+                gap.Style.Fill.BackgroundColor = XLColor.White;
+                gap.Style.Border.OutsideBorder = XLBorderStyleValues.None;
+                gap.Style.Border.InsideBorder = XLBorderStyleValues.None;
+            }
+
         }
 
         [HttpGet("missing-docs")]
@@ -483,7 +467,7 @@ namespace BrilliantSystem.Api.Controllers
             ws.Column(1).Width = 8;
             ws.Column(2).Width = 40;
             ws.Column(3).Width = 50;
-            ws.Row(1).Height = 20;
+            ws.Row(1).Height = 25;
             ws.SheetView.FreezeRows(2);
 
             using var ms = new MemoryStream();

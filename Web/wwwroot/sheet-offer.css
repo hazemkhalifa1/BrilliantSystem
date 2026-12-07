@@ -207,7 +207,8 @@
 
 .so-terms td {
     font-weight: 700;
-    padding: 6px 10px;
+    padding: 10px 10px;
+    vertical-align: middle;
 }
 
 .so-terms__k {
@@ -215,9 +216,24 @@
     text-align: center;
     width: 22%;
     white-space: nowrap;
+    font-size: 13px;
 }
 
 .so-terms__v { text-align: start; unicode-bidi: plaintext; }
+
+.so-terms .so-input {
+    min-height: 42px;
+    padding: 9px 8px;
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+
+.so-doc .so-terms textarea.so-input {
+    min-height: 58px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    resize: vertical;
+}
 
 .so-terms__note { background: var(--so-gray-strong); }
 

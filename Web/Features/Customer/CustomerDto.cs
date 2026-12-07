@@ -4,9 +4,24 @@ public class CustomerDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string PhoneNumber { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
+    public string? TaxCardDocument { get; set; }
+    public string? CommercialRegisterDocument { get; set; }
+    public string? VatCertificateDocument { get; set; }
+    public string? ManufacturingCertificateDocument { get; set; }
+    public List<ContactPersonDto> ContactPeople { get; set; } = new();
+
+    public ContactPersonDto? PrimaryContact => ContactPeople.FirstOrDefault();
+    public string PhoneNumber => PrimaryContact?.PhoneNumber ?? string.Empty;
+    public string Email => PrimaryContact?.Email ?? string.Empty;
+}
+
+public class ContactPersonDto
+{
+    public string? Name { get; set; }
+    public string? Title { get; set; }
+    public string? PhoneNumber { get; set; }
+    public string? Email { get; set; }
 }
 
 /// <summary>

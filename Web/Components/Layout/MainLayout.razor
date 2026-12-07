@@ -22,6 +22,10 @@
                 {
                     <NavLink class="nav__link" href="/products" title="@Loc.T("nav.products")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.products")</NavLink>
                 }
+                @if (Has("Inventory.Products.View"))
+                {
+                    <NavLink class="nav__link" href="/sectors" title="@Loc.T("nav.sectors")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.sectors")</NavLink>
+                }
                 @if (Has("Inventory.Brands.View"))
                 {
                     <NavLink class="nav__link" href="/brands" title="@Loc.T("nav.brands")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.brands")</NavLink>

@@ -1,4 +1,5 @@
 ﻿@page "/finance/customers"
+@using System.ComponentModel.DataAnnotations
 @attribute [Authorize]
 @inject CustomerService Api
 @inject CustomAuthStateProvider AuthState
@@ -58,10 +59,9 @@
             <div class="modal modal--wide" @onclick:stopPropagation="true">
                 <div class="modal__head">
                     <span class="modal__title">@(isEdit ? @Loc.T("customers.editTitle") : @Loc.T("customers.newTitle"))</span>
-                    <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    <button type="button" class="modal__close" @onclick="CloseEditor" disabled="@saving">×</button>
                 </div>
-                <StatusBar @ref="status" />
-                <div class="modal__body">
+                <div class="modal__body cust-modal__body">
                     @if (!string.IsNullOrWhiteSpace(formError))
                     {
                         <div class="form__alert form__alert--error">
@@ -70,31 +70,88 @@
                             <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
                         </div>
                     }
-                    <EditForm Model="editing" OnValidSubmit="Save" class="form form--inline">
+                    <EditForm Model="editing" OnValidSubmit="Save" class="cust-form">
                         <DataAnnotationsValidator />
-                        <div class="field field--grow">
-                            <label class="label">@Loc.T("customers.name") *</label>
-                            <InputText @bind-Value="editing.Name" class="input" />
-                            <ValidationMessage For="() => editing.Name" class="field__error" />
-                        </div>
-                        <div class="field field--grow">
-                            <label class="label">@Loc.T("customers.email")</label>
-                            <InputText @bind-Value="editing.Email" class="input mono" placeholder="@Loc.T("customers.emailPh")" />
-                            <ValidationMessage For="() => editing.Email" class="field__error" />
-                        </div>
-                        <div class="field">
-                            <label class="label">@Loc.T("customers.phone")</label>
-                            <InputText @bind-Value="editing.PhoneNumber" class="input mono" placeholder="@Loc.T("customers.phonePh")" />
-                            <ValidationMessage For="() => editing.PhoneNumber" class="field__error" />
-                        </div>
-                        <div class="field field--wide">
-                            <label class="label">@Loc.T("customers.address")</label>
-                            <InputText @bind-Value="editing.Address" class="input" />
-                            <ValidationMessage For="() => editing.Address" class="field__error" />
-                        </div>
-                        <div class="form__actions">
-                            <button type="submit" class="btn btn--primary">@Loc.T("common.save")</button>
-                            <button type="button" class="btn btn--ghost" @onclick="() => editing = null">@Loc.T("common.cancel")</button>
+
+                        <section class="cust-section">
+                            <div class="cust-section__head">
+                                <span class="cust-section__title">@Loc.T("customers.basicInfo")</span>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label class="label">@Loc.T("customers.name") *</label>
+                                    <InputText @bind-Value="editing.Name" class="input" maxlength="100" placeholder="@Loc.T("customers.namePh")" />
+                                    <ValidationMessage For="() => editing.Name" class="field__error" />
+                                </div>
+                                <div class="field">
+                                    <label class="label">@Loc.T("customers.address")</label>
+                                    <InputText @bind-Value="editing.Address" class="input" maxlength="200" placeholder="@Loc.T("customers.addressPh")" />
+                                    <ValidationMessage For="() => editing.Address" class="field__error" />
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="cust-section">
+                            <div class="cust-section__head">
+                                <div class="cust-section__title-wrap">
+                                    <span class="cust-section__title">@Loc.T("customers.contacts")</span>
+                                    <span class="cust-count mono">@editing.ContactPeople.Count</span>
+                                </div>
+                                <button type="button" class="btn btn--ghost btn--sm" @onclick="AddContact" disabled="@saving">@Loc.T("customers.addContact")</button>
+                            </div>
+                            <div class="cust-contacts">
+                                @if (editing.ContactPeople.Count == 0)
+                                {
+                                    <div class="cust-empty mono">@Loc.T("customers.noContacts")</div>
+                                }
+                                @for (var i = 0; i < editing.ContactPeople.Count; i++)
+                                {
+                                    var idx = i;
+                                    var contact = editing.ContactPeople[idx];
+                                    <div class="cust-contact-card">
+                                        <div class="cust-contact-card__head">
+                                            <span class="cust-contact-card__index mono">@Loc.T("customers.contactIndex", idx + 1)</span>
+                                            <button type="button" class="btn btn--danger btn--sm cust-contact-card__remove" @onclick="() => RemoveContact(idx)" disabled="@saving" title="@Loc.T("common.remove")">×</button>
+                                        </div>
+                                        <div class="cust-contact-grid">
+                                            <div class="field">
+                                                <label class="label">@Loc.T("customers.contactName")</label>
+                                                <InputText @bind-Value="contact.Name" class="input" maxlength="100" placeholder="@Loc.T("customers.contactNamePh")" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("customers.contactTitle")</label>
+                                                <InputText @bind-Value="contact.Title" class="input" maxlength="100" placeholder="@Loc.T("customers.contactTitlePh")" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("customers.phone")</label>
+                                                <InputText @bind-Value="contact.PhoneNumber" class="input mono" maxlength="30" placeholder="@Loc.T("customers.phonePh")" />
+                                            </div>
+                                            <div class="field">
+                                                <label class="label">@Loc.T("customers.email")</label>
+                                                <InputText @bind-Value="contact.Email" class="input mono" maxlength="150" placeholder="@Loc.T("customers.emailPh")" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </section>
+
+                        <section class="cust-section">
+                            <div class="cust-section__head">
+                                <span class="cust-section__title">@Loc.T("customers.documents")</span>
+                                <span class="cust-section__hint mono">@Loc.T("customers.docFormats")</span>
+                            </div>
+                            <div class="form-grid">
+                                @DocCard(Loc.T("customers.taxCardDocument"), !isEdit, editing.ExistingTaxCardDocument, editing.TaxCardDocument, OnTaxCardSelected, () => editing.TaxCardDocument = null)
+                                @DocCard(Loc.T("customers.commercialRegisterDocument"), !isEdit, editing.ExistingCommercialRegisterDocument, editing.CommercialRegisterDocument, OnCommercialRegisterSelected, () => editing.CommercialRegisterDocument = null)
+                                @DocCard(Loc.T("customers.vatCertificateDocument"), !isEdit, editing.ExistingVatCertificateDocument, editing.VatCertificateDocument, OnVatCertificateSelected, () => editing.VatCertificateDocument = null)
+                                @DocCard(Loc.T("customers.manufacturingCertificateDocument"), false, editing.ExistingManufacturingCertificateDocument, editing.ManufacturingCertificateDocument, OnManufacturingCertificateSelected, () => editing.ManufacturingCertificateDocument = null)
+                            </div>
+                        </section>
+
+                        <div class="cust-form__footer">
+                            <button type="button" class="btn btn--ghost" @onclick="CloseEditor" disabled="@saving">@Loc.T("common.cancel")</button>
+                            <button type="submit" class="btn btn--primary" disabled="@saving">@(saving ? Loc.T("common.saving") : Loc.T("common.save"))</button>
                         </div>
                     </EditForm>
                 </div>
@@ -167,8 +224,6 @@
                     <tr>
                         <th style="width:52px">#</th>
                         <th>@Loc.T("customers.thClient")</th>
-                        <th>@Loc.T("customers.thEmail")</th>
-                        <th>@Loc.T("customers.thPhone")</th>
                         <th class="col-extra">@Loc.T("customers.thAddress")</th>
                         @if (CanView || CanUpdate || CanDelete){<th style="width:180px">@Loc.T("customers.thActions")</th>}
                     </tr>
@@ -183,11 +238,13 @@
                                 <div class="cust-cell">
                                     <span class="cust-avatar cust-avatar--@AvatarHue(c.Name)">@Initials(c.Name)</span>
                                     <b>@c.Name</b>
+                                    @if (c.ContactPeople.Count > 0)
+                                    {
+                                        <span class="br-sub-count mono" title="@Loc.T("customers.contacts")">@c.ContactPeople.Count</span>
+                                    }
                                 </div>
                             </td>
-                            <td class="mono cell-trunc">@c.Email</td>
-                            <td class="mono">@c.PhoneNumber</td>
-                            <td class="cell-trunc col-extra" title="@c.Address">@c.Address</td>
+                            <td class="cell-trunc col-extra" title="@c.Address">@(string.IsNullOrWhiteSpace(c.Address) ? "—" : c.Address)</td>
                             @if (CanView || CanUpdate || CanDelete)
                             {
                                 <td class="actions">
@@ -291,6 +348,9 @@
     }
 
     private string? formError;
+    private bool saving;
+    private const long MaxDocumentBytes = 50 * 1024 * 1024;
+    private static readonly EmailAddressAttribute EmailValidator = new();
 
     private bool CanView => Easy("Finance.Customers.View");
     private bool CanCreate => Easy("Finance.Customers.Create");
@@ -298,28 +358,213 @@
     private bool CanDelete => Easy("Finance.Customers.Delete");
     private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
 
-    private void OpenCreate() { if (!CanCreate) return; isEdit = false; formError = null; editing = new CustomerForm(); }
+    private RenderFragment DocCard(
+        string label,
+        bool required,
+        string? existingPath,
+        IBrowserFile? selected,
+        Action<InputFileChangeEventArgs> onChange,
+        Action onClear) => __builder =>
+    {
+        var hasExisting = isEdit && !string.IsNullOrWhiteSpace(existingPath);
+        var stateClass = selected is not null
+            ? "cust-doc-card--selected"
+            : hasExisting ? "cust-doc-card--existing" : string.Empty;
+        <div class="cust-doc-card @stateClass">
+            <div class="cust-doc-card__head">
+                <span class="label">@label@(required ? " *" : "")</span>
+                @if (selected is not null)
+                {
+                    <span class="cust-doc-badge cust-doc-badge--ready mono">@Loc.T("customers.selectedBadge")</span>
+                }
+                else if (hasExisting)
+                {
+                    <span class="cust-doc-badge cust-doc-badge--ok mono">@Loc.T("customers.uploadedBadge")</span>
+                }
+                else if (required)
+                {
+                    <span class="cust-doc-badge cust-doc-badge--req mono">@Loc.T("customers.requiredBadge")</span>
+                }
+                else
+                {
+                    <span class="cust-doc-badge mono">@Loc.T("customers.optionalBadge")</span>
+                }
+            </div>
+
+            @if (hasExisting)
+            {
+                <div class="cust-doc-card__existing">
+                    <span class="mono muted">@Loc.T("customers.currentFile"):</span>
+                    <a class="cust-doc-card__link mono" href="@Api.DocumentUrl(existingPath)" target="_blank" rel="noopener">@CustomerService.DocumentName(existingPath)</a>
+                </div>
+            }
+
+            <div class="cust-doc-card__picker">
+                <label class="cust-file-btn @(saving ? "cust-file-btn--disabled" : null)">
+                    <span>@(selected is not null || hasExisting ? Loc.T("customers.replaceFile") : Loc.T("customers.chooseFile"))</span>
+                    <InputFile class="cust-file-btn__input" accept=".pdf,.png,.jpg,.jpeg" OnChange="onChange" disabled="@saving" />
+                </label>
+                <div class="cust-doc-card__file">
+                    @if (selected is not null)
+                    {
+                        <span class="cust-doc-card__filename mono" title="@selected.Name">@selected.Name</span>
+                        <span class="cust-doc-card__size mono muted">@FormatSize(selected.Size)</span>
+                        <button type="button" class="cust-doc-card__clear" @onclick="onClear" disabled="@saving" title="@Loc.T("common.clear")">×</button>
+                    }
+                    else
+                    {
+                        <span class="cust-doc-card__placeholder mono muted">@Loc.T("customers.noFileSelected")</span>
+                    }
+                </div>
+            </div>
+        </div>;
+    };
+
+    private void OpenCreate()
+    {
+        if (!CanCreate) return;
+        isEdit = false;
+        formError = null;
+        editing = new CustomerForm
+        {
+            ContactPeople = new List<ContactPersonDto> { new() }
+        };
+    }
 
     private void ViewDetails(CustomerDto c) => Nav.NavigateTo($"/finance/customers/{c.Id}");
 
     private void OpenEdit(CustomerDto c)
     {
         if (!CanUpdate) return;
-        isEdit = true; formError = null;
-        editing = new CustomerForm { Id = c.Id, Name = c.Name, Email = c.Email, PhoneNumber = c.PhoneNumber, Address = c.Address };
+        isEdit = true;
+        formError = null;
+        editing = new CustomerForm
+        {
+            Id = c.Id,
+            Name = c.Name,
+            Address = c.Address,
+            ExistingTaxCardDocument = c.TaxCardDocument,
+            ExistingCommercialRegisterDocument = c.CommercialRegisterDocument,
+            ExistingVatCertificateDocument = c.VatCertificateDocument,
+            ExistingManufacturingCertificateDocument = c.ManufacturingCertificateDocument,
+            ContactPeople = c.ContactPeople.Select(p => new ContactPersonDto
+            {
+                Name = p.Name,
+                Title = p.Title,
+                PhoneNumber = p.PhoneNumber,
+                Email = p.Email
+            }).ToList()
+        };
     }
+
+    private void OnTaxCardSelected(InputFileChangeEventArgs e)
+        => AssignDocument(e.File, Loc.T("customers.taxCardDocument"), f => editing!.TaxCardDocument = f);
+
+    private void OnCommercialRegisterSelected(InputFileChangeEventArgs e)
+        => AssignDocument(e.File, Loc.T("customers.commercialRegisterDocument"), f => editing!.CommercialRegisterDocument = f);
+
+    private void OnVatCertificateSelected(InputFileChangeEventArgs e)
+        => AssignDocument(e.File, Loc.T("customers.vatCertificateDocument"), f => editing!.VatCertificateDocument = f);
+
+    private void OnManufacturingCertificateSelected(InputFileChangeEventArgs e)
+        => AssignDocument(e.File, Loc.T("customers.manufacturingCertificateDocument"), f => editing!.ManufacturingCertificateDocument = f);
+
+    private void AssignDocument(IBrowserFile? file, string docLabel, Action<IBrowserFile?> assign)
+    {
+        if (editing is null) return;
+        if (file is not null && file.Size > MaxDocumentBytes)
+        {
+            formError = Loc.T("customers.fileTooLarge", docLabel);
+            return;
+        }
+        formError = null;
+        assign(file);
+    }
+
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024d:0.#} KB",
+        _ => $"{bytes / (1024d * 1024d):0.##} MB"
+    };
+
+    private void AddContact()
+    {
+        editing?.ContactPeople.Add(new ContactPersonDto());
+    }
+
+    private void RemoveContact(int index)
+    {
+        if (editing is null || index < 0 || index >= editing.ContactPeople.Count) return;
+        editing.ContactPeople.RemoveAt(index);
+    }
+
+    private static bool HasContactData(ContactPersonDto contact)
+        => !string.IsNullOrWhiteSpace(contact.Name)
+           || !string.IsNullOrWhiteSpace(contact.Title)
+           || !string.IsNullOrWhiteSpace(contact.PhoneNumber);
+
+    private static string Clean(string? value) => value?.Trim() ?? string.Empty;
 
     private async Task Save()
     {
-        if (editing is null) return;
+        if (editing is null || saving) return;
         formError = null;
+
+        var contacts = new List<ContactPersonDto>();
+        for (var i = 0; i < editing.ContactPeople.Count; i++)
+        {
+            var contact = editing.ContactPeople[i];
+            if (!HasContactData(contact)) continue;
+
+            var email = Clean(contact.Email);
+
+            if (!string.IsNullOrWhiteSpace(email)&&!EmailValidator.IsValid(email))
+            {
+                formError = Loc.T("customers.contactEmailInvalid", i + 1);
+                return;
+            }
+
+            contacts.Add(new ContactPersonDto
+            {
+                Name = Clean(contact.Name),
+                Title = Clean(contact.Title),
+                PhoneNumber = Clean(contact.PhoneNumber),
+                Email = email
+            });
+        }
+
+        if (!isEdit)
+        {
+            if (editing.TaxCardDocument is null)
+            {
+                formError = Loc.T("customers.requiredDocMissing", Loc.T("customers.taxCardDocument"));
+                return;
+            }
+            if (editing.CommercialRegisterDocument is null)
+            {
+                formError = Loc.T("customers.requiredDocMissing", Loc.T("customers.commercialRegisterDocument"));
+                return;
+            }
+            if (editing.VatCertificateDocument is null)
+            {
+                formError = Loc.T("customers.requiredDocMissing", Loc.T("customers.vatCertificateDocument"));
+                return;
+            }
+        }
+
         var req = new CustomerSaveRequest
         {
-            Name = editing.Name,
-            Email = editing.Email ?? string.Empty,
-            PhoneNumber = editing.PhoneNumber ?? string.Empty,
-            Address = editing.Address ?? string.Empty
+            Name = Clean(editing.Name),
+            Address = Clean(editing.Address),
+            ContactPeople = contacts,
+            TaxCardDocument = editing.TaxCardDocument,
+            CommercialRegisterDocument = editing.CommercialRegisterDocument,
+            VatCertificateDocument = editing.VatCertificateDocument,
+            ManufacturingCertificateDocument = editing.ManufacturingCertificateDocument
         };
+
+        saving = true;
         try
         {
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
@@ -329,6 +574,7 @@
             await LoadAsync();
         }
         catch (ApiException ex) { formError = ex.Message; status.Error(ex.Message); }
+        finally { saving = false; }
     }
 
     private Task AskDelete(CustomerDto c)
@@ -348,7 +594,12 @@
         }));
     }
 
-    private void CloseEditor() { editing = null; formError = null; }
+    private void CloseEditor()
+    {
+        if (saving) return;
+        editing = null;
+        formError = null;
+    }
 
     private static string Initials(string name)
     {
@@ -375,11 +626,20 @@
     {
         public Guid Id { get; set; }
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, ErrorMessage = "Name must not exceed 100 characters.")]
         public string Name { get; set; } = string.Empty;
-        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
-        public string? Email { get; set; }
-        public string? PhoneNumber { get; set; }
+        [System.ComponentModel.DataAnnotations.StringLength(200, ErrorMessage = "Address must not exceed 200 characters.")]
         public string? Address { get; set; }
+        public List<ContactPersonDto> ContactPeople { get; set; } = new();
+
+        public string? ExistingTaxCardDocument { get; set; }
+        public string? ExistingCommercialRegisterDocument { get; set; }
+        public string? ExistingVatCertificateDocument { get; set; }
+        public string? ExistingManufacturingCertificateDocument { get; set; }
+
+        public IBrowserFile? TaxCardDocument { get; set; }
+        public IBrowserFile? CommercialRegisterDocument { get; set; }
+        public IBrowserFile? VatCertificateDocument { get; set; }
+        public IBrowserFile? ManufacturingCertificateDocument { get; set; }
     }
 }
-

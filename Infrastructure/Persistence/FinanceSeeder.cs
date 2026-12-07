@@ -1,5 +1,4 @@
-﻿using System.Text;
-using BrilliantSystem.Domain.Entities;
+﻿using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -127,9 +126,7 @@ public static class FinanceSeeder
             await dbContext.Set<Customer>().AddAsync(new Customer
             {
                 Name = customerName,
-                Email = email,
-                PhoneNumber = string.Empty,
-                Address = string.Empty,
+                Address = email,
                 TRAccountId = tr?.Id ?? Guid.Empty,
                 WIPAccountId = wip?.Id ?? Guid.Empty,
                 AdvancePaymentAccountId = advance?.Id ?? Guid.Empty,

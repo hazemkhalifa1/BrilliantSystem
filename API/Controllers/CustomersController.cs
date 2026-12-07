@@ -56,7 +56,7 @@ public class CustomersController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse<bool>>> Create(
-        [FromBody] CreateCustomerCommand command,
+        [FromForm] CreateCustomerCommand command,
         CancellationToken cancellationToken)
     {
         var result = await Mediator.Send(command, cancellationToken);
@@ -70,7 +70,7 @@ public class CustomersController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ApiResponse<bool>>> Update(
         Guid id,
-        [FromBody] UpdateCustomerCommand command,
+        [FromForm] UpdateCustomerCommand command,
         CancellationToken cancellationToken)
     {
         command.Id = id;

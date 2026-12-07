@@ -6,6 +6,7 @@ namespace BrilliantSystem.Domain.Entities
     {
         public string Entity { get; set; } = string.Empty;
         public DateTime Date { get; set; }
+        public int OfferNum { get; set; }
         public string AttentionTo { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
         public decimal TotalPriceExVAT { get; set; }

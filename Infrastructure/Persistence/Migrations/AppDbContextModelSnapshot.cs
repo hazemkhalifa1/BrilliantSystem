@@ -326,10 +326,15 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("SectorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SectorId");
 
                     b.ToTable("Brand");
                 });
@@ -464,34 +469,33 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AdvancePaymentAccountId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("CommercialRegistrationNumber")
+                    b.Property<string>("CommercialRegisterDocument")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
+                    b.Property<string>("ManufacturingCertificateDocument")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<Guid>("TRAccountId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("TaxCardNumber")
+                    b.Property<string>("TaxCardDocument")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("VatCertificateDocument")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("WIPAccountId")
                         .HasColumnType("uniqueidentifier");
@@ -1595,6 +1599,35 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("SalesDatas");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Sector", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ParentSectorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("Sector");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Sequence", b =>
                 {
                     b.Property<string>("Key")
@@ -1643,6 +1676,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<string>("Note")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OfferNum")
+                        .HasColumnType("int");
 
                     b.Property<string>("OfferValidity")
                         .IsRequired()
@@ -2322,6 +2358,15 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Bank");
                 });
 
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Brand", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Sector", "Sector")
+                        .WithMany("Brands")
+                        .HasForeignKey("SectorId");
+
+                    b.Navigation("Sector");
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Cash", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.Account", "Account")
@@ -2373,6 +2418,46 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Customer", b =>
+                {
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.ContactPerson", "ContactPeople", b1 =>
+                        {
+                            b1.Property<Guid>("CustomerId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Email")
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)");
+
+                            b1.Property<string>("Name")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)");
+
+                            b1.Property<string>("PhoneNumber")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar(30)");
+
+                            b1.Property<string>("Title")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)");
+
+                            b1.HasKey("CustomerId", "Id");
+
+                            b1.ToTable("CustomerContactPeople", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("CustomerId");
+                        });
+
+                    b.Navigation("ContactPeople");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.DailyAttendanceLog", b =>
@@ -2811,6 +2896,15 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Request");
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Sector", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.Sector", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId");
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.SheetOffer", b =>
@@ -3263,6 +3357,13 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("WorkflowInstance")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Sector", b =>
+                {
+                    b.Navigation("Brands");
+
+                    b.Navigation("Children");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Shift", b =>

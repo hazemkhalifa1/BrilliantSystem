@@ -1,5 +1,5 @@
 ﻿using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Brands.DTOs;
+using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -31,14 +31,20 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
             if (brand.Name != request.Name)
                 brand.Name = request.Name;
 
-            _unitOfWork.Repository<Brand>().Update(brand);
+            if (request.SectorId == Guid.Empty || await _unitOfWork.Repository<Sector>().ExistsAsync(s => s.Id == request.SectorId))
+            {
+                _logger.LogError($"Sector with ID {request.SectorId} not found");
+                throw new NotFoundException("Sector", request.SectorId);
+            }
+            else if (brand.SectorId != request.SectorId)
+                brand.SectorId = request.SectorId;
 
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
             if (result <= 0)
             {
                 _logger.LogError("Failed to update the brand.");
-                return false;
+                throw new ConflictException("Failed to update the brand.");
             }
 
             return true;

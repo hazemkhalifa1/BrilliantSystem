@@ -14,10 +14,10 @@ namespace BrilliantSystem.Application.Features.SheetOffers
         private static readonly Regex RevisionPattern =
             new(@"-Rev(\d+)\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        public static string Build(int year, int projectNum, int revision)
+        public static string Build(int year, int offerNum, int revision)
         {
             var yy = ((year % 100) + 100) % 100;
-            var number = projectNum > 0 ? projectNum.ToString() : "000";
+            var number = offerNum > 0 ? offerNum.ToString() : "000";
             return $"{Prefix}-{yy:00}-{number}-Rev{revision:00}";
         }
 
@@ -33,13 +33,13 @@ namespace BrilliantSystem.Application.Features.SheetOffers
         }
 
         /// <summary>Code of a brand new offer (Rev00).</summary>
-        public static string First(int year, int projectNum) => Build(year, projectNum, 0);
+        public static string First(int year, int offerNum) => Build(year, offerNum, 0);
 
-        /// <summary>Code of an edited offer: same year/project, revision + 1.</summary>
-        public static string Next(string? previousCode, int year, int projectNum)
+        /// <summary>Code of an edited offer: same year/offerNum, revision + 1.</summary>
+        public static string Next(string? previousCode, int year, int offerNum)
         {
             var previous = RevisionOf(previousCode);
-            return Build(year, projectNum, previous < 0 ? 0 : previous + 1);
+            return Build(year, offerNum, previous < 0 ? 0 : previous + 1);
         }
     }
 }

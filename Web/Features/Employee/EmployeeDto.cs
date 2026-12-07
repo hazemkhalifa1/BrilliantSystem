@@ -13,6 +13,7 @@ public class EmployeeDto
     public string EmployeeCode { get; set; } = string.Empty;
     public int Age { get; set; }
     public bool IsDisability { get; set; }
+    public decimal RemainingBalance { get; set; }
     public TimeSpan TotalLate { get; set; }
     public int TotalAttendance { get; set; }
     public TimeSpan TotalOvertime { get; set; }

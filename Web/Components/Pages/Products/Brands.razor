@@ -5,6 +5,7 @@
 @inject LocalizationService Loc
 @inject BrandService Api
 @inject ProductCategoryService Categories
+@inject SectorService Sectors
 
 <PageTitle>@Loc.T("brands.title") // Brilliant System</PageTitle>
 
@@ -53,6 +54,17 @@
                                 <label class="label">@Loc.T("brands.name") *</label>
                                 <InputText @bind-Value="editing.Name" class="input" />
                                 <ValidationMessage For="() => editing.Name" class="field__error" />
+                            </div>
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("brands.sector") *</label>
+                                <SearchableSelect TItem="SectorNameDto"
+                                                  Items="sectorOptions"
+                                                  IdOf="SectorId"
+                                                  LabelOf="SectorLabel"
+                                                  @bind-Value="editing.SectorId"
+                                                  Placeholder="@Loc.T("brands.selectSector")"
+                                                  EmptyText="@Loc.T("brands.noSectors")" />
+                                <ValidationMessage For="() => editing.SectorId" class="field__error" />
                             </div>
                             <div class="form__actions field--wide">
                                 <button type="submit" class="btn btn--primary">@Loc.T("brands.save")</button>
@@ -196,6 +208,7 @@
                             <tr>
                                 <th style="width:48px"></th>
                                 <th>@Loc.T("brands.thName")</th>
+                                <th>@Loc.T("brands.thSector")</th>
                                 @if (CanUpdate || CanDelete)
                                 {
                                     <th class="br-table__actions-col" style="width:160px">@Loc.T("brands.thActions")</th>
@@ -208,6 +221,7 @@
                                 <tr class="skel-row">
                                     <td><span class="skel skel--text" style="width:22px"></span></td>
                                     <td><span class="skel skel--text" style="width:@(40 + (i * 15) % 40)%"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(30 + (i * 10) % 30)%"></span></td>
                                     @if (CanUpdate || CanDelete)
                                     {
                                         <td><span class="skel skel--text" style="width:90px"></span></td>
@@ -234,6 +248,7 @@
                             <tr>
                                 <th style="width:48px"></th>
                                 <th>@Loc.T("brands.thName")</th>
+                                <th>@Loc.T("brands.thSector")</th>
                                 @if (CanUpdate || CanDelete)
                                 {
                                     <th class="br-table__actions-col" style="width:160px">@Loc.T("brands.thActions")</th>
@@ -254,6 +269,7 @@
                                         </button>
                                     </td>
                                     <td class="br-brand-name">@b.Name</td>
+                                    <td class="mono muted">@b.SectorName</td>
                                     @if (CanUpdate || CanDelete)
                                     {
                                         <td class="actions">
@@ -273,7 +289,7 @@
                                 {
                                     <tr class="brand-cats-row">
                                         <td></td>
-                                        <td colspan="@(CanUpdate || CanDelete ? 2 : 1)">
+                                        <td colspan="@(CanUpdate || CanDelete ? 3 : 2)">
                                             <div class="brand-cats-list">
                                                 @if (!brandCats.TryGetValue(b.Id, out var cats))
                                                 {
@@ -344,6 +360,7 @@
     public ConfirmDialog confirm = default!;
 
     private List<BrandDto> items = new();
+    private List<SectorNameDto> sectorOptions = new();
     private bool loading = true;
     private string search = string.Empty;
 
@@ -373,8 +390,18 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        await LoadSectors();
         await Load();
     }
+
+    private async Task LoadSectors()
+    {
+        try { sectorOptions = await Sectors.GetNamesAsync() ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+    }
+
+    private static Guid SectorId(SectorNameDto s) => s.Id;
+    private static string SectorLabel(SectorNameDto s) => s.Name;
 
     private List<BrandDto> FilteredBrands
     {
@@ -382,7 +409,9 @@
         {
             var term = search.Trim();
             if (term.Length == 0) return items;
-            return items.Where(b => b.Name.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+            return items.Where(b =>
+                b.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || b.SectorName.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
         }
     }
 
@@ -492,7 +521,7 @@
         pendingCategories = new();
         ResetCategoryInput();
         CancelRename();
-        editing = new BrandForm { Id = b.Id, Name = b.Name };
+        editing = new BrandForm { Id = b.Id, Name = b.Name, SectorId = b.SectorId == Guid.Empty ? null : b.SectorId };
         await LoadBrandCategories(b.Id);
     }
 
@@ -513,12 +542,20 @@
     {
         if (editing is null) return;
         modalError = null;
+
+        var sectorId = editing.SectorId ?? Guid.Empty;
+        if (sectorId == Guid.Empty)
+        {
+            modalError = Loc.T("brands.sectorRequired");
+            return;
+        }
+
         try
         {
-            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
+            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name, sectorId);
             else
             {
-                await Api.CreateAsync(editing.Name);
+                await Api.CreateAsync(editing.Name, sectorId);
 
                 if (pendingCategories.Count > 0)
                 {
@@ -765,8 +802,12 @@
     private sealed class BrandForm
     {
         public Guid Id { get; set; }
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Sector is required.")]
+        public Guid? SectorId { get; set; }
     }
 
     private sealed class PendingCategory

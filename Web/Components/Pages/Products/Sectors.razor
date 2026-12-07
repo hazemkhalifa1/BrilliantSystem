@@ -1,0 +1,474 @@
+@page "/sectors"
+@attribute [Authorize]
+@implements IDisposable
+@inject CustomAuthStateProvider AuthState
+@inject LocalizationService Loc
+@inject SectorService Api
+
+<PageTitle>@Loc.T("sectors.title") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("sectors.kicker")</div>
+            <h1 class="page__title">@Loc.T("sectors.title")</h1>
+        </div>
+        @if (CanCreate)
+        {
+            <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("sectors.new")</button>
+        }
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("common.noAccess")</div>
+    }
+    else
+    {
+        @if (editing is not null)
+        {
+            <div class="modal-backdrop" @onclick="CloseEditor">
+                <div class="modal modal--wide" @onclick:stopPropagation="true">
+                    <div class="modal__head">
+                        <span class="modal__title">@(isEdit ? Loc.T("sectors.editTitle") : Loc.T("sectors.newTitle"))</span>
+                        <button type="button" class="modal__close" @onclick="CloseEditor">×</button>
+                    </div>
+                    <div class="modal__body">
+                        @if (!string.IsNullOrWhiteSpace(modalError))
+                        {
+                            <div class="form__alert form__alert--error">
+                                <span class="form__alert-icon">!</span>
+                                <span class="form__alert-msg">@modalError</span>
+                                <button type="button" class="form__alert-close" @onclick="() => modalError = null">×</button>
+                            </div>
+                        }
+
+                        <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
+                            <DataAnnotationsValidator />
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("sectors.name") *</label>
+                                <InputText @bind-Value="editing.Name" class="input" />
+                                <ValidationMessage For="() => editing.Name" class="field__error" />
+                            </div>
+                            <div class="field field--wide">
+                                <label class="label">@Loc.T("sectors.parent")</label>
+                                <InputSelect @bind-Value="editing.ParentSectorId" class="input mono">
+                                    <option value="">@Loc.T("sectors.parentNone")</option>
+                                    @foreach (var (s, depth) in ParentOptions)
+                                    {
+                                        <option value="@s.Id">@DepthPrefix(depth)@s.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="form__actions field--wide">
+                                <button type="submit" class="btn btn--primary">@Loc.T("sectors.save")</button>
+                                <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("sectors.cancel")</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("sectors.records", FilteredSectors.Count)</span>
+                <div class="searchbox">
+                    <input class="input input--sm mono" placeholder="@Loc.T("common.search")" value="@search" @oninput="OnSearchInput" />
+                </div>
+            </div>
+
+            @if (loading)
+            {
+                <div class="table-wrap">
+                    <table class="table table--skeleton br-table" aria-hidden="true">
+                        <thead>
+                            <tr>
+                                <th style="width:48px"></th>
+                                <th>@Loc.T("sectors.thName")</th>
+                                <th>@Loc.T("sectors.thSubs")</th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th class="br-table__actions-col" style="width:160px">@Loc.T("sectors.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < 5; i++)
+                            {
+                                <tr class="skel-row">
+                                    <td><span class="skel skel--text" style="width:22px"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(40 + (i * 15) % 40)%"></span></td>
+                                    <td><span class="skel skel--text" style="width:@(24 + (i * 10) % 24)%"></span></td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td><span class="skel skel--text" style="width:90px"></span></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (items.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("sectors.empty")</div>
+            }
+            else if (FilteredSectors.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("common.noRecords")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table br-table">
+                        <thead>
+                            <tr>
+                                <th style="width:48px"></th>
+                                <th>@Loc.T("sectors.thName")</th>
+                                <th>@Loc.T("sectors.thSubs")</th>
+                                @if (CanUpdate || CanDelete)
+                                {
+                                    <th class="br-table__actions-col" style="width:160px">@Loc.T("sectors.thActions")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in FilteredSectors)
+                            {
+                                var isOpen = expanded.Contains(s.Id);
+                                var childCount = DirectChildCount(s.Id);
+                                <tr class="@(isOpen ? "br-row--open" : null)">
+                                    <td>
+                                        @if (childCount > 0)
+                                        {
+                                            <button type="button"
+                                                    class="coa-toggle @(isOpen ? "is-open" : null)"
+                                                    title="@Loc.T("sectors.thSubs")"
+                                                    @onclick="() => ToggleExpand(s)">
+                                                @(isOpen ? "−" : "+")
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="coa-dot" style="display:inline-block" aria-hidden="true"></span>
+                                        }
+                                    </td>
+                                    <td class="br-brand-name">@s.Name</td>
+                                    <td>
+                                        @if (childCount > 0)
+                                        {
+                                            <span class="br-sub-count mono">@childCount</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="mono muted">—</span>
+                                        }
+                                    </td>
+                                    @if (CanUpdate || CanDelete)
+                                    {
+                                        <td class="actions">
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(s)">@Loc.T("sectors.edit")</button>
+                                            }
+                                            @if (CanDelete)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(s)">@Loc.T("sectors.del")</button>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+
+                                @if (isOpen && childCount > 0)
+                                {
+                                    <tr class="brand-cats-row">
+                                        <td></td>
+                                        <td colspan="@(CanUpdate || CanDelete ? 3 : 2)">
+                                            <div class="brand-cats-list" style="max-width: 720px;">
+                                                <div class="br-tree">
+                                                    @foreach (var (child, depth, hasChildren, subCount) in VisibleChildRows(s.Id))
+                                                    {
+                                                        var isChildOpen = expanded.Contains(child.Id);
+                                                        <div class="br-tree__row">
+                                                            @if (depth > 0)
+                                                            {
+                                                                <span class="br-tree__guides" aria-hidden="true">
+                                                                    @for (var i = 0; i < depth; i++)
+                                                                    {
+                                                                        <span class="br-tree__guide"></span>
+                                                                    }
+                                                                </span>
+                                                            }
+
+                                                            @if (hasChildren)
+                                                            {
+                                                                <button type="button"
+                                                                        class="br-cat-toggle @(isChildOpen ? "is-open" : null)"
+                                                                        title="@Loc.T("sectors.thSubs")"
+                                                                        @onclick="() => ToggleExpand(child)">
+                                                                    @(isChildOpen ? "−" : "+")
+                                                                </button>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="coa-dot" aria-hidden="true"></span>
+                                                            }
+
+                                                            <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@child.Name</span>
+
+                                                            @if (hasChildren)
+                                                            {
+                                                                <span class="br-sub-count mono">@subCount</span>
+                                                            }
+
+                                                            @if (CanUpdate || CanDelete)
+                                                            {
+                                                                <div class="br-tree__actions">
+                                                                    @if (CanUpdate)
+                                                                    {
+                                                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenEdit(child)">@Loc.T("sectors.edit")</button>
+                                                                    }
+                                                                    @if (CanDelete)
+                                                                    {
+                                                                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDelete(child)">@Loc.T("sectors.del")</button>
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>
+
+<ConfirmDialog @ref="confirm" />
+
+@code {
+    public StatusBar status = default!;
+    public ConfirmDialog confirm = default!;
+
+    private List<SectorDto> items = new();
+    private bool loading = true;
+    private string search = string.Empty;
+
+    private SectorForm? editing;
+    private bool isEdit;
+    private string? modalError;
+
+    private HashSet<Guid> expanded = new();
+
+    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    public void Dispose() => Loc.OnLanguageChanged -= StateHasChanged;
+
+    private bool CanView => Easy("Inventory.Products.View");
+    private bool CanCreate => Easy("Inventory.Products.Create");
+    private bool CanUpdate => Easy("Inventory.Products.Update");
+    private bool CanDelete => Easy("Inventory.Products.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        try { items = (await Api.GetAllAsync(pageSize: 500))?.Items ?? new(); }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        finally { loading = false; StateHasChanged(); }
+    }
+
+    private List<SectorDto> FilteredSectors
+    {
+        get
+        {
+            var term = search.Trim();
+            if (term.Length > 0)
+                return items
+                    .Where(s => s.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+            var ids = items.Select(s => s.Id).ToHashSet();
+            return items
+                .Where(s => s.ParentSectorId is not Guid parent || !ids.Contains(parent))
+                .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+    }
+
+    private int DirectChildCount(Guid id) => items.Count(s => s.ParentSectorId == id);
+
+    private List<(SectorDto Sector, int Depth, bool HasChildren, int ChildCount)> VisibleChildRows(Guid parentId)
+    {
+        var result = new List<(SectorDto, int, bool, int)>();
+        void Walk(Guid id, int depth)
+        {
+            foreach (var child in items
+                .Where(s => s.ParentSectorId == id)
+                .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                var count = DirectChildCount(child.Id);
+                var hasChildren = count > 0;
+                result.Add((child, depth, hasChildren, count));
+                if (hasChildren && expanded.Contains(child.Id))
+                    Walk(child.Id, depth + 1);
+            }
+        }
+
+        Walk(parentId, 0);
+        return result;
+    }
+
+    private void ToggleExpand(SectorDto sector)
+    {
+        if (!expanded.Remove(sector.Id))
+            expanded.Add(sector.Id);
+    }
+
+    private List<(SectorDto Sector, int Depth)> ParentOptions
+    {
+        get
+        {
+            var excluded = new HashSet<Guid>();
+            if (editing is { Id: var id } && id != Guid.Empty)
+            {
+                excluded.Add(id);
+                var added = true;
+                while (added)
+                {
+                    added = false;
+                    foreach (var s in items)
+                    {
+                        if (s.ParentSectorId is Guid parent && excluded.Contains(parent) && excluded.Add(s.Id))
+                            added = true;
+                    }
+                }
+            }
+
+            return BuildTree(items.Where(s => !excluded.Contains(s.Id)).ToList());
+        }
+    }
+
+    private static string DepthPrefix(int depth) => depth <= 0 ? string.Empty : string.Concat(Enumerable.Repeat("— ", depth));
+
+    private static List<(SectorDto Sector, int Depth)> BuildTree(List<SectorDto> flat)
+    {
+        if (flat.Count == 0) return new();
+
+        var byParent = flat.GroupBy(s => s.ParentSectorId ?? Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList());
+
+        var result = new List<(SectorDto, int)>(flat.Count);
+        void Dfs(Guid? parent, int depth)
+        {
+            if (!byParent.TryGetValue(parent ?? Guid.Empty, out var children)) return;
+            foreach (var sector in children)
+            {
+                result.Add((sector, depth));
+                Dfs(sector.Id, depth + 1);
+            }
+        }
+
+        Dfs(null, 0);
+
+        // Orphans (broken parent chain) still appear at the root level.
+        if (result.Count < flat.Count)
+        {
+            var seen = result.Select(r => r.Item1.Id).ToHashSet();
+            result.AddRange(flat.Where(s => !seen.Contains(s.Id))
+                .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(s => (s, 0)));
+        }
+
+        return result;
+    }
+
+    private void OnSearchInput(ChangeEventArgs e) => search = e.Value?.ToString() ?? string.Empty;
+
+    private void OpenCreate()
+    {
+        if (!CanCreate) return;
+        isEdit = false;
+        modalError = null;
+        editing = new SectorForm();
+    }
+
+    private void OpenEdit(SectorDto sector)
+    {
+        if (!CanUpdate) return;
+        isEdit = true;
+        modalError = null;
+        editing = new SectorForm
+        {
+            Id = sector.Id,
+            Name = sector.Name,
+            ParentSectorId = sector.ParentSectorId
+        };
+    }
+
+    private void CloseEditor()
+    {
+        editing = null;
+        modalError = null;
+    }
+
+    private async Task Save()
+    {
+        if (editing is null) return;
+        modalError = null;
+        try
+        {
+            if (isEdit)
+                await Api.UpdateAsync(editing.Id, editing.Name.Trim(), editing.ParentSectorId);
+            else
+                await Api.CreateAsync(editing.Name.Trim(), editing.ParentSectorId);
+
+            status.Success(isEdit ? Loc.T("sectors.updated") : Loc.T("sectors.created"));
+            editing = null;
+            await Load();
+        }
+        catch (ApiException ex) { modalError = ex.Message; }
+    }
+
+    private Task AskDelete(SectorDto sector)
+    {
+        if (!CanDelete) return Task.CompletedTask;
+        return InvokeAsync(() => confirm.Show(Loc.T("sectors.deleteTitle"), Loc.T("sectors.deleteConfirm", sector.Name), async () =>
+        {
+            try
+            {
+                await Api.DeleteAsync(sector.Id);
+                status.Success(Loc.T("sectors.deleted"));
+                expanded.Remove(sector.Id);
+                await Load();
+            }
+            catch (ApiException ex) { status.Error(ex.Message); }
+        }));
+    }
+
+    private sealed class SectorForm
+    {
+        public Guid Id { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        public string Name { get; set; } = string.Empty;
+
+        public Guid? ParentSectorId { get; set; }
+    }
+}

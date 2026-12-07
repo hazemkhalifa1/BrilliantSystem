@@ -21,8 +21,11 @@ public sealed class GetCustomersQueryHandler : IQueryHandler<GetCustomersQuery, 
             var search = request.Search.Trim();
             query = query.Where(c =>
                 c.Name.Contains(search)
-                || c.Email.Contains(search)
-                || c.PhoneNumber.Contains(search));
+                || c.Address.Contains(search)
+                || c.ContactPeople.Any(p =>
+                    (p.Name != null && p.Name.Contains(search))
+                    || (p.PhoneNumber != null && p.PhoneNumber.Contains(search))
+                    || (p.Email != null && p.Email.Contains(search))));
         }
 
         var totalCount = await query.CountAsync(cancellationToken);

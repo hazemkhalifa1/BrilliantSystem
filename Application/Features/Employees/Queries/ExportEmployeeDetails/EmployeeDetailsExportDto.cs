@@ -12,6 +12,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
         public string EmployeeCode { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public string DepartmentName { get; set; } = string.Empty;
+        public decimal RemainingBalance { get; set; } = 0;
         public string Level { get; set; } = string.Empty;
         public string ContractType { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;

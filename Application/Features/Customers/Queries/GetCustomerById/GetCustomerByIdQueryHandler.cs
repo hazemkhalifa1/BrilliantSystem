@@ -44,9 +44,18 @@ public sealed class GetCustomerByIdQueryHandler : IQueryHandler<GetCustomerByIdQ
             {
                 Id = customer.Id.ToString(),
                 Name = customer.Name,
-                Email = customer.Email,
-                PhoneNumber = customer.PhoneNumber,
                 Address = customer.Address,
+                TaxCardDocument = customer.TaxCardDocument,
+                CommercialRegisterDocument = customer.CommercialRegisterDocument,
+                VatCertificateDocument = customer.VatCertificateDocument,
+                ManufacturingCertificateDocument = customer.ManufacturingCertificateDocument,
+                ContactPeople = customer.ContactPeople.Select(p => new ContactPersonDto
+                {
+                    Name = p.Name,
+                    Title = p.Title,
+                    PhoneNumber = p.PhoneNumber,
+                    Email = p.Email
+                }).ToList()
             },
             CustomerCashTransaction = cashTransactions
         };

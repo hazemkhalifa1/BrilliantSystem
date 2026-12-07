@@ -90,5 +90,13 @@ namespace BrilliantSystem.Domain.Entities
                 return 21;
         }
 
+        public decimal GetRemainingBalance()
+        {
+            var total = LeaveRecords?
+                .Where(l => l.LeaveDate.Year == DateTime.Now.Year && (l.Reason == LeaveReason.A || l.Reason == LeaveReason.C || l.Reason == LeaveReason.S))
+                .Sum(l => l.Days) ?? 0;
+            return GetAnnualLeaveEntitlement() - total;
+        }
+
     }
 }

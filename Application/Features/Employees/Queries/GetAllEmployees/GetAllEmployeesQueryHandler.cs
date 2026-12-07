@@ -41,6 +41,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             var employees = await query
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
+                .Include(e => e.LeaveRecords)
                 .Select(EmployeeDto.ToDto)
                 .ToListAsync(cancellationToken);
 

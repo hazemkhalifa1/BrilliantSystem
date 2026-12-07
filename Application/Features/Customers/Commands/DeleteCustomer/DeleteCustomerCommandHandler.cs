@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
+using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +60,18 @@ public sealed class DeleteCustomerCommandHandler : ICommandHandler<DeleteCustome
             _unitOfWork.Repository<Account>().Delete(WIPAcc);
             _unitOfWork.Repository<Account>().Delete(AdvancePaymentAcc);
             await trans.CommitAsync();
+
+            if (customer.TaxCardDocument is not null)
+                DocumentSetting.DeleteFile(customer.TaxCardDocument);
+
+            if (customer.CommercialRegisterDocument is not null)
+                DocumentSetting.DeleteFile(customer.CommercialRegisterDocument);
+
+            if (customer.VatCertificateDocument is not null)
+                DocumentSetting.DeleteFile(customer.VatCertificateDocument);
+
+            if (customer.ManufacturingCertificateDocument is not null)
+                DocumentSetting.DeleteFile(customer.ManufacturingCertificateDocument);
         }
         catch (Exception ex)
         {

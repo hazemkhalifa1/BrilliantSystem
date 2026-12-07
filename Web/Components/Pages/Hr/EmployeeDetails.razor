@@ -339,7 +339,7 @@
                         <tr><td class="mono muted">@Loc.T("employeeDetails.shift")</td><td class="mono">@employee.ShiftName</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.annualBalance")</td><td class="mono">@(employee.AnnualBalance.ToString("N2"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalLeaveTaken")</td><td class="mono">@((leaves.Where(l => (l.Stutas == 1) && (l.Reason == "A" || l.Reason == "C" || l.Reason == "S")).Sum(l => l.Days)).ToString("N2"))</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.remainingBalance")</td><td class="mono">@((employee.AnnualBalance - leaves.Where(l => (l.Stutas == 1) && (l.Reason == "A" || l.Reason == "C" || l.Reason == "S")).Sum(l => l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.remainingBalance")</td><td class="mono">@(employee.RemainingBalance.ToString("N1"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.leaveRecords")</td><td class="mono">@leaveCount</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.totalAttendance")</td><td class="mono">@employee.TotalAttendance</td></tr>
@@ -1569,7 +1569,7 @@
             // same date applies to leaves, exit permits and daily logs.
             var bytes = await Api.ExportDetailsAsync(Id, exportFromDate, exportToDate);
             var base64 = Convert.ToBase64String(bytes);
-            var fileName = $"EmployeeDetails_{employee.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            var fileName = $"{employee.Name}_Details_{employee.EmployeeCode}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             showExportFilter = false;

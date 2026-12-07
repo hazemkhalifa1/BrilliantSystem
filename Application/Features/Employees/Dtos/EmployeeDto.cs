@@ -34,6 +34,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public Guid DepartmentId { get; set; }
         public Guid HiringDocTypeId { get; set; }
         public bool Have30 { get; set; }
+        public decimal RemainingBalance { get; set; }
         public string DepartmentName { get; set; } = string.Empty;
         public string HiringDocTypeName { get; set; } = string.Empty;
         public Guid ShiftId { get; set; }
@@ -103,6 +104,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 AnnualBalance = e.GetAnnualLeaveEntitlement(),
                 Salary = e.Salary,
                 Imprest = e.Imprest,
+                RemainingBalance = e.GetRemainingBalance(),
                 DepartmentName = e.Department.Name,
                 HiringDocTypeName = e.HiringDocType.Name,
                 ShiftName = e.Shift.Name,
@@ -134,6 +136,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
             Status = e.Status.ToString(),
             AnnualBalance = e.GetAnnualLeaveEntitlement(),
             Salary = e.Salary,
+            RemainingBalance = e.GetRemainingBalance(),
             Imprest = e.Imprest,
             Have30 = e.Have30,
             DepartmentId = e.DepartmentId,

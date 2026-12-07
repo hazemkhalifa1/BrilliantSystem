@@ -4,6 +4,7 @@ namespace BrilliantSystem.Domain.Interfaces
     {
         /// <summary>Shared document-number counter (Advances, CashTransactions, JournalEntries...).</summary>
         public const string Doc = "Doc";
+        public const string Offer = "Offer";
         public const string Advance = "Advance";
         public const string AddOrder = "AddOrder";
         public const string ReleaseOrder = "ReleaseOrder";

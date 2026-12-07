@@ -305,7 +305,7 @@
     }
 
     private static DateOnly ComputeToDate(DateOnly leaveDate, decimal days)
-        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)days - 1));
+        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)(days - 1 > 0 ? days - 1 : 0 )));
 
     private async Task OnPageSizeChanged(int size)
     {
@@ -408,8 +408,7 @@
     private sealed class LeaveForm
     {
         public int Reason { get; set; }
-        [System.ComponentModel.DataAnnotations.Range(1, 365, ErrorMessage = "Days must be between 1 and 365.")]
-        public int Days { get; set; } = 1;
+        public decimal Days { get; set; } = 1;
         public string Notes { get; set; } = string.Empty;
         public DateOnly ToDate { get; set; }
         public DateOnly Date { get; set; }
