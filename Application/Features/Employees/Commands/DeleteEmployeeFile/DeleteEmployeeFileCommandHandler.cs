@@ -1,5 +1,4 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -13,7 +12,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee
     /// Removes the file at the given index from one of the employee file lists
     /// (Custodies / Permissions / Warning) and deletes the physical file.
     /// </summary>
-    public class DeleteEmployeeFileCommandHandler : IQueryHandler<DeleteEmployeeFileCommand, EmployeeDto>
+    public class DeleteEmployeeFileCommandHandler : IQueryHandler<DeleteEmployeeFileCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<DeleteEmployeeFileCommandHandler> _logger;
@@ -26,7 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee
             _logger = logger;
         }
 
-        public async Task<EmployeeDto> Handle(DeleteEmployeeFileCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(DeleteEmployeeFileCommand request, CancellationToken cancellationToken)
         {
             var employee = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.EmployeeId)
@@ -51,7 +50,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee
                 DocumentSetting.DeleteFile(filePath);
 
             _logger.LogInformation("Employee {EmployeeId}: {Field} file removed ({Path}).", request.EmployeeId, request.Field, filePath);
-            return EmployeeDto.FromEntity(employee);
+            return true;
         }
 
         public static List<string>? GetList(Employee employee, EmployeeFileField field) => field switch

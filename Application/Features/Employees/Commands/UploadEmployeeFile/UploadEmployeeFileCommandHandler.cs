@@ -1,5 +1,4 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -13,7 +12,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UploadEmployee
     /// Uploads a file (custody / permission / warning document) for an employee
     /// and appends its stored path to the matching list on the Employee entity.
     /// </summary>
-    public class UploadEmployeeFileCommandHandler : IQueryHandler<UploadEmployeeFileCommand, EmployeeDto>
+    public class UploadEmployeeFileCommandHandler : IQueryHandler<UploadEmployeeFileCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<UploadEmployeeFileCommandHandler> _logger;
@@ -26,7 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UploadEmployee
             _logger = logger;
         }
 
-        public async Task<EmployeeDto> Handle(UploadEmployeeFileCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UploadEmployeeFileCommand request, CancellationToken cancellationToken)
         {
             var employee = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.EmployeeId)
@@ -58,7 +57,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UploadEmployee
             await _unitOfWork.CompleteAsync(cancellationToken);
             _logger.LogInformation("Employee {EmployeeId}: {Field} file uploaded ({Path}).", request.EmployeeId, request.Field, filePath);
 
-            return EmployeeDto.FromEntity(employee);
+            return true;
         }
     }
 }

@@ -1,4 +1,4 @@
-@page "/portal/login"
+@* @page "/portal/login"
 @layout Layout.EmptyLayout
 @inject AuthApiService AuthApi
 @inject SessionState Session
@@ -170,3 +170,4 @@
         }
     }
 }
+ *@

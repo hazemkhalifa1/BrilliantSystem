@@ -20,11 +20,10 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs
 
             var query = _unitOfWork.Repository<DailyAttendanceLog>().Query().AsNoTracking();
 
-            if (!string.IsNullOrWhiteSpace(request.EmployeeCode))
+            if (request.EmployeeCode != 0)
             {
-                var code = request.EmployeeCode.Trim();
-                query = query.Where(x => x.EmployeeCode == code ||
-                                         x.Employee.Name.Contains(code));
+                query = query.Where(x => x.EmployeeCode == request.EmployeeCode ||
+                                         x.Employee.Name.Contains(request.EmployeeCode.ToString()));
             }
 
             if (request.FromDate.HasValue)

@@ -25,7 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             var query = _unitOfWork.Repository<Employee>()
                                    .Query(e => (string.IsNullOrEmpty(search) ||
                                           e.Name.Contains(search) ||
-                                          e.EmployeeCode.Contains(search) ||
+                                          e.EmployeeCode.ToString().Contains(search) ||
                                           e.Email.Contains(search) ||
                                           e.TitleSpec.Contains(search) ||
                                           e.CompanyPhoneNumber.Contains(search) ||
@@ -33,12 +33,27 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                                           e.Department.Name.Contains(search))
                                        && (!request.DepartmentId.HasValue || e.DepartmentId == request.DepartmentId.Value)
                                        && (!request.Status.HasValue || e.Status == request.Status.Value))
-                                   .OrderBy(e => e.Name)
                                    .AsNoTracking();
 
             var totalCount = await query.CountAsync(cancellationToken);
 
-            var employees = await query
+            var desc = request.SortDescending;
+            var ordered = request.SortBy switch
+            {
+                "name" => desc ? query.OrderByDescending(e => e.Name) : query.OrderBy(e => e.Name),
+                "employeeCode" => desc ? query.OrderByDescending(e => e.EmployeeCode) : query.OrderBy(e => e.EmployeeCode),
+                "level" => desc ? query.OrderByDescending(e => e.Level) : query.OrderBy(e => e.Level),
+                "department" => desc ? query.OrderByDescending(e => e.Department.Name) : query.OrderBy(e => e.Department.Name),
+                "status" => desc ? query.OrderByDescending(e => e.Status) : query.OrderBy(e => e.Status),
+                "hiringDate" => desc ? query.OrderByDescending(e => e.HiringDate) : query.OrderBy(e => e.HiringDate),
+                "birthday" => desc ? query.OrderByDescending(e => e.BirthDay) : query.OrderBy(e => e.BirthDay),
+                "salary" => desc ? query.OrderByDescending(e => e.Salary) : query.OrderBy(e => e.Salary),
+                "contractRenews" => desc ? query.OrderByDescending(e => e.ContractRenews) : query.OrderBy(e => e.ContractRenews),
+                "contractType" => desc ? query.OrderByDescending(e => e.ContractType) : query.OrderBy(e => e.ContractType),
+                _ => query.OrderBy(e => e.Name)
+            };
+
+            var employees = await ordered
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Include(e => e.LeaveRecords)
@@ -47,8 +62,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
 
             // Legacy rows may hold pasted line breaks in the name.
             employees.ForEach(e => e.NormalizeText());
-
-            await ApplyAttendanceAsync(employees, request, cancellationToken);
 
             return new PagedResult<EmployeeDto>
             {
@@ -59,29 +72,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             };
         }
 
-        private async Task ApplyAttendanceAsync(List<EmployeeDto> employees, GetAllEmployeesQuery request, CancellationToken cancellationToken)
-        {
-            if (employees.Count == 0) return;
 
-            var employeeIds = employees.Select(e => e.Id).ToArray();
-
-            var logs = await _unitOfWork.Repository<DailyAttendanceLog>()
-                .Query(d => d.EmployeeId.HasValue &&
-                            employeeIds.Contains(d.EmployeeId.Value) &&
-                            d.Date >= request.from &&
-                            (!request.to.HasValue || d.Date <= request.to.Value))
-                .Select(d => new { d.EmployeeId, d.Date, d.TimeIn, d.TotalLate })
-                .ToListAsync(cancellationToken);
-
-            foreach (var employee in employees)
-            {
-                var employeeLogs = logs.Where(l => l.EmployeeId == employee.Id).ToList();
-
-                employee.TotalAttendance = employeeLogs.Count;
-                employee.TotalLate = employeeLogs
-                    .Where(l => l.TotalLate != TimeSpan.Zero)
-                    .Aggregate(TimeSpan.Zero, (acc, l) => acc + l.TotalLate);
-            }
-        }
     }
 }

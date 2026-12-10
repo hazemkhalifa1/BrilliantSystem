@@ -1,6 +1,8 @@
 ﻿@page "/hr/employees/{Id:guid}"
 @attribute [Authorize]
+@using System.ComponentModel.DataAnnotations
 @using System.Globalization
+@using BrilliantSystem.Web.Features.Employee
 @inject LocalizationService Loc
 @inject CustomAuthStateProvider AuthState
 @inject EmployeeService Api
@@ -92,7 +94,7 @@
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("employees.employeeCode") *</label>
-                            <InputText @bind-Value="editing.EmployeeCode" class="input" />
+                            <InputNumber @bind-Value="editing.EmployeeCode" class="input" />
                             <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
                         </div>
                         <div class="field">
@@ -301,7 +303,7 @@
             {
                 <div class="spec-box @(docsOnFile >= requiredDocs.Count ? "spec-box--blue" : "")">
                     <span class="spec-box__label mono">@Loc.T("employeeDetails.docStatus")</span>
-                    <span class="spec-box__value mono">@docsOnFile / @requiredDocs.Count @(docsOnFile >= requiredDocs.Count ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</span>
+                    <span class="spec-box__value mono">@(employee.DocumentStatus ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</span>
                 </div>
             }
             @if (CanViewSalary)
@@ -891,7 +893,7 @@
         if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
         if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
 
-        if (string.IsNullOrWhiteSpace(editing.EmployeeCode)) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
+        if (editing.EmployeeCode != 0) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
         if (string.IsNullOrWhiteSpace(editing.Email)) { formError = Loc.T("employees.email") + " is required."; return; }
 
         var req = new EmployeeSaveRequest
@@ -932,12 +934,12 @@
     private sealed class EmployeeForm
     {
         public Guid Id { get; set; }
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        [Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Employee code is required.")]
-        public string EmployeeCode { get; set; } = string.Empty;
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
-        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
+        [Required(ErrorMessage = "Employee code is required.")]
+        public int EmployeeCode { get; set; } 
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email.")]
         public string Email { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;
         public string PersonalPhoneNumber { get; set; } = string.Empty;
@@ -956,7 +958,7 @@
         public decimal Imprest { get; set; }
     }
 
-    private EmployeeDto? employee;
+    private EmployeeProfileDto? employee;
     private List<LeaveRecordDto> leaves = new();
     private List<ExitPermitDto> permits = new();
     private bool permitLoading;

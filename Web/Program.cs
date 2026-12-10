@@ -9,7 +9,6 @@ using Serilog.Events;
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Threading;
 
 var culture = new CultureInfo("en-US");
 culture.DateTimeFormat.ShortDatePattern = "dd-MM-yyyy";
@@ -111,7 +110,7 @@ builder.Services.AddScoped<ProductCategoryService>();
 builder.Services.AddScoped<WarehouseService>();
 builder.Services.AddScoped<StockService>();
 builder.Services.AddScoped<AddOrderService>();
-    builder.Services.AddScoped<ReleaseOrderService>();
+builder.Services.AddScoped<ReleaseOrderService>();
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<HiringDocTypeService>();
@@ -124,7 +123,7 @@ builder.Services.AddScoped<SalesDataService>();
 builder.Services.AddScoped<BOQRequestService>();
 builder.Services.AddScoped<ShiftService>();
 builder.Services.AddScoped<BomService>();
-        builder.Services.AddScoped<ManufacturingOrderService>();
+builder.Services.AddScoped<ManufacturingOrderService>();
 builder.Services.AddScoped<PurchaseOrderService>();
 builder.Services.AddScoped<AttendanceService>();
 
@@ -137,12 +136,12 @@ builder.Services.AddScoped<SheetOfferService>();
 builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<AccountsService>();
 builder.Services.AddScoped<NotificationService>();
-    builder.Services.AddScoped<CashService>();
-    builder.Services.AddScoped<AdvanceService>();
-    builder.Services.AddScoped<JournalEntryService>();
+builder.Services.AddScoped<CashService>();
+builder.Services.AddScoped<AdvanceService>();
+builder.Services.AddScoped<JournalEntryService>();
 
 // ---- Employee Portal ----
-builder.Services.AddScoped<PortalService>();
+//builder.Services.AddScoped<PortalService>();
 
 // ---- Localization ----
 builder.Services.AddScoped<LocalizationService>();

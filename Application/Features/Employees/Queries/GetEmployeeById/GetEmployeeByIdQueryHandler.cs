@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
 {
-    public class GetEmployeeByIdQueryHandler : IQueryHandler<GetEmployeeByIdQuery, EmployeeDto>
+    public class GetEmployeeByIdQueryHandler : IQueryHandler<GetEmployeeByIdQuery, EmployeeProfileDto>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<GetEmployeeByIdQueryHandler> _logger;
@@ -20,13 +20,13 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
             _logger = logger;
         }
 
-        public async Task<EmployeeDto> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
+        public async Task<EmployeeProfileDto> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
         {
             var employee = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.Id)
                 .AsNoTracking()
                 .Include(e => e.LeaveRecords)
-                .Select(EmployeeDto.ToDto)
+                .Select(EmployeeProfileDto.ToDto)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (employee == null)

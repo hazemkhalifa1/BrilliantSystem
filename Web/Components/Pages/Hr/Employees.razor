@@ -1,7 +1,7 @@
 ﻿@page "/hr/employees"
+@using System.Globalization
 @attribute [Authorize]
 @implements IDisposable
-@using System.Globalization
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject EmployeeService Api
@@ -125,7 +125,7 @@
                             </div>
                             <div class="field">
                                 <label class="label">@Loc.T("employees.employeeCode") *</label>
-                                <InputText @bind-Value="editing.EmployeeCode" class="input" />
+                                <InputNumber @bind-Value="editing.EmployeeCode" class="input" />
                                 <ValidationMessage For="() => editing.EmployeeCode" class="field__error" />
                             </div>
                             <div class="field">
@@ -272,8 +272,8 @@
                                 <th class="col-extra">@Loc.T("employees.thDept")</th>
                                 <th>@Loc.T("employees.thCode")</th>
                                 <th>@Loc.T("employees.thLevel")</th>
-                                <th>@Loc.T("employees.thAttendance")</th>
-                                <th>@Loc.T("employees.thLate")</th>
+                                <th>@Loc.T("employees.hiringDate")</th>
+                                <th>@Loc.T("employees.thDocStatus")</th>
                                 <th>@Loc.T("employees.thStatus")</th>
                                 @if (CanViewSalary)
                                 {
@@ -337,12 +337,37 @@
                     <table class="table table--center emp-table">
                         <thead>
                             <tr>
-                                <th>@Loc.T("employees.thName")</th>
-                                <th class="col-extra">@Loc.T("employees.thDept")</th>
-                                <th>@Loc.T("employees.thCode")</th>
-                                <th>@Loc.T("employees.thLevel")</th>
-                                <th>@Loc.T("employees.thAttendance")</th>
-                                <th>@Loc.T("employees.thLate")</th>
+                                <th aria-sort='@AriaSort("name")'>
+                                    <button type="button" class='th-sort @SortClass("name")' @onclick='() => ToggleSort("name")'
+                                            title='@Loc.T("products.sortBy", Loc.T("employees.thName"))'>
+                                        <span>@Loc.T("employees.thName")</span><span class='th-sort__mark @SortMark("name")'></span>
+                                    </button>
+                                </th>
+                                <th class="col-extra" aria-sort='@AriaSort("department")'>
+                                    <button type="button" class='th-sort @SortClass("department")' @onclick='() => ToggleSort("department")'
+                                            title='@Loc.T("products.sortBy", @Loc.T("employees.thDept"))'>
+                                        <span>@Loc.T("employees.thDept")</span><span class='th-sort__mark @SortMark("department")'></span>
+                                    </button>
+                                </th>
+                                <th class="col-extra" aria-sort='@AriaSort("employeeCode")'>
+                                    <button type="button" class='th-sort @SortClass("employeeCode")' @onclick='() => ToggleSort("employeeCode")'
+                                            title='@Loc.T("products.sortBy", @Loc.T("employees.thCode"))'>
+                                        <span>@Loc.T("employees.thCode")</span><span class='th-sort__mark @SortMark("employeeCode")'></span>
+                                    </button>
+                                </th>
+                                <th class="col-extra" aria-sort='@AriaSort("level")'>
+                                    <button type="button" class='th-sort @SortClass("level")' @onclick='() => ToggleSort("level")'
+                                            title='@Loc.T("products.sortBy", @Loc.T("employees.thLevel"))'>
+                                        <span>@Loc.T("employees.thLevel")</span><span class='th-sort__mark @SortMark("level")'></span>
+                                    </button>
+                                </th>
+                                <th class="col-extra" aria-sort='@AriaSort("hiringDate")'>
+                                    <button type="button" class='th-sort @SortClass("hiringDate")' @onclick='() => ToggleSort("hiringDate")'
+                                            title='@Loc.T("products.sortBy", @Loc.T("employees.hiringDate"))'>
+                                        <span>@Loc.T("employees.hiringDate")</span><span class='th-sort__mark @SortMark("hiringDate")'></span>
+                                    </button>
+                                </th>
+                                <th>@Loc.T("employees.thDocStatus")</th>
                                 <th>@Loc.T("employees.thStatus")</th>
                                 @if (CanViewSalary)
                                 {
@@ -355,10 +380,10 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var e in items.OrderBy(e => e.Name))
+                            @foreach (var e in items)
                             {
                                 <tr class="row--clickable @(e.Status != "Active" ? "row--inactive" : null)" @onclick="() => NavTo(e)">
-                                    <td>
+                                    <td class ="mono">
                                         <div class="cust-cell">
                                             <span class="cust-avatar @AvatarColorClass(e.TitleSpec)">@Initials(e.Name)</span>
                                             <div class="emp-cell__meta">
@@ -373,8 +398,8 @@
                                     <td class="col-extra">@e.DepartmentName</td>
                                     <td class="mono">@e.EmployeeCode</td>
                                     <td><span class="badge badge--black mono">@LevelLabel(e.Level)</span></td>
-                                    <td class="mono">@e.TotalAttendance</td>
-                                    <td class="mono">@FormatLate(e.TotalLate)</td>
+                                    <td class="mono">@e.HiringDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="mono">@(e.DocumentStatus ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</td>
                                     <td><span class="badge @StatusBadgeClass(e.Status) mono">@StatusLabel(e.Status)</span></td>
                                     @if (CanViewSalary)
                                     {
@@ -437,6 +462,10 @@
     private string statusFilter = "Active";
     private string departmentFilter = string.Empty;
 
+    private List<string> sortByOptions = new() { "name", "employeeCode", "level", "department", "status", "hiringDate", "birthday", "salary", "contractRenews", "contractType" };
+    private string sortBy = "name";
+    private bool sortDescending;
+
     private static DateTime DefaultTo => new(DateTime.Now.Year, DateTime.Now.Month, 25);
     private static DateTime DefaultFrom => DefaultTo.AddMonths(-1).AddDays(1);
 
@@ -490,7 +519,8 @@
         {
             DateOnly? to = ParseDate(toDateStr);
             DateOnly? from = ParseDate(fromDateStr);
-            var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter, SelectedDepartmentId);
+            var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter, SelectedDepartmentId, sortBy: sortBy,
+                sortDescending: sortDescending);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
             totalCount = paged?.TotalCount ?? items.Count;
@@ -511,6 +541,12 @@
     private void OnDepartmentChange(ChangeEventArgs ev)
     {
         departmentFilter = ev.Value?.ToString() ?? string.Empty;
+        page = 1;
+        _ = InvokeAsync(Load);
+    }
+    private void OnSortChange(ChangeEventArgs ev)
+    {
+        sortBy = ev.Value?.ToString() ?? string.Empty;
         page = 1;
         _ = InvokeAsync(Load);
     }
@@ -558,6 +594,36 @@
             return clean[..2].ToUpperInvariant();
         return clean.Length == 1 ? clean.ToUpperInvariant() : "EM";
     }
+
+    private async Task ToggleSort(string column)
+    {
+        if (string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase))
+        {
+            sortDescending = !sortDescending;
+        }
+        else
+        {
+            sortBy = column;
+            sortDescending = false;
+        }
+
+        page = 1;
+        await Load();
+    }
+
+    private string SortMark(string column)
+        => string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase)
+            ? (sortDescending ? "is-desc" : "is-asc")
+            : "is-none";
+
+    private string SortClass(string column)
+        => string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase) ? "th-sort--active" : string.Empty;
+
+    private string AriaSort(string column)
+        => string.Equals(sortBy, column, StringComparison.OrdinalIgnoreCase)
+            ? (sortDescending ? "descending" : "ascending")
+            : "none";
+
 
     private static string AvatarColorClass(string name)
     {
@@ -698,7 +764,7 @@
         if (!Guid.TryParse(deptIdString, out var deptId)) { formError = Loc.T("employees.department") + " is required."; return; }
         if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
         if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
-        if (string.IsNullOrWhiteSpace(editing.EmployeeCode)) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
+        if (editing.EmployeeCode is null) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
 
         var req = new EmployeeSaveRequest
         {
@@ -708,7 +774,7 @@
             PersonalPhoneNumber = editing.PersonalPhoneNumber,
             TitleSpec = editing.TitleSpec,
             Level = editing.Level,
-            EmployeeCode = editing.EmployeeCode,
+            EmployeeCode = editing.EmployeeCode.Value,
             Age = editing.Age,
             IsDisability = editing.IsDisability,
             Have30 = editing.Have30,
@@ -833,7 +899,7 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Employee code is required.")]
-        public string EmployeeCode { get; set; } = string.Empty;
+        public int? EmployeeCode { get; set; } 
         [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
         public string Email { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;

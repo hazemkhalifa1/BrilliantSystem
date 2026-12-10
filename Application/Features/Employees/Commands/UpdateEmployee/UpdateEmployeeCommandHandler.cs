@@ -1,6 +1,5 @@
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
-using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -11,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
 {
-    public class UpdateEmployeeCommandHandler : IQueryHandler<UpdateEmployeeCommand, EmployeeDto>
+    public class UpdateEmployeeCommandHandler : IQueryHandler<UpdateEmployeeCommand, bool>
     {
         private readonly ILogger<UpdateEmployeeCommandHandler> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
@@ -27,7 +26,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             _accountService = accountService;
         }
 
-        public async Task<EmployeeDto> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
         {
             var oldEntity = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.Id)
@@ -71,7 +70,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
                 throw new Exception("Failed to Update Employee");
             }
 
-            return EmployeeDto.FromEntity(oldEntity);
+            return true;
         }
     }
 }

@@ -29,7 +29,7 @@ public class AttendanceService(ApiClient api)
     }
 
     public Task<PagedDto<DailyAttendanceDto>?> GetDailyAsync(
-        string? employeeCode = null,
+        int? employeeCode = null,
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int page = 1,
@@ -38,8 +38,8 @@ public class AttendanceService(ApiClient api)
     {
         var qs = new List<string> { $"page={page}", $"pageSize={pageSize}" };
 
-        if (!string.IsNullOrWhiteSpace(employeeCode))
-            qs.Add($"employeeCode={HttpUtility.UrlEncode(employeeCode)}");
+        if (employeeCode != 0)
+            qs.Add($"employeeCode={employeeCode}");
 
         if (fromDate.HasValue)
             qs.Add($"fromDate={HttpUtility.UrlEncode(fromDate.Value.ToString("yyyy-MM-dd"))}");

@@ -42,7 +42,7 @@
                         <input type="date" class="input input--sm mono"
                                value="@toDateStr" @onchange="OnToDateChange" />
                     </div>
-                    @if (!string.IsNullOrWhiteSpace(employeeCode) || fromDate is not null || toDate is not null)
+                    @if (employeeCode!=0 || fromDate is not null || toDate is not null)
                     {
                         <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("attendance.clear")</button>
                     }
@@ -120,7 +120,7 @@
 
     private List<DailyAttendanceDto> items = new();
     private bool loading = true;
-    private string employeeCode = string.Empty;
+    private int? employeeCode = null;
     private int pageNumber = 1;
     private int pageSize = 25;
     private int totalCount;
@@ -143,7 +143,7 @@
         try
         {
             var result = await Api.GetDailyAsync(
-                employeeCode: string.IsNullOrWhiteSpace(employeeCode) ? null : employeeCode,
+                employeeCode: employeeCode==0 ? null : employeeCode,
                 fromDate: fromDate,
                 toDate: toDate,
                 page: pageNumber,
@@ -181,7 +181,7 @@
 
     private void OnEmployeeCodeInput(ChangeEventArgs ev)
     {
-        employeeCode = ev.Value?.ToString() ?? string.Empty;
+        employeeCode = int.Parse(ev.Value?.ToString() ?? string.Empty);
         debounce?.Dispose();
         debounce = new Timer(async _ =>
         {
@@ -226,7 +226,7 @@
 
     private async Task ClearFilters()
     {
-        employeeCode = string.Empty;
+        employeeCode = null;
         fromDate = null;
         toDate = null;
         fromDateStr = null;

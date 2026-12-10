@@ -9,7 +9,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public string EmployeeCode { get; set; } = string.Empty;
+        public int EmployeeCode { get; set; }
         public string TitleSpec { get; set; } = string.Empty;
         public string DepartmentName { get; set; } = string.Empty;
         public decimal RemainingBalance { get; set; } = 0;

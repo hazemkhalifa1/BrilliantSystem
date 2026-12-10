@@ -7,7 +7,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
     {
         public Guid Id { get; set; }
         public Guid? EmployeeId { get; set; }
-        public string EmployeeCode { get; set; } = string.Empty;
+        public int EmployeeCode { get; set; }
         public DateOnly? Date { get; set; }
         public AttendanceDailyStatus Status { get; set; }
         public string Notes { get; set; } = string.Empty;

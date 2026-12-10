@@ -6,7 +6,7 @@ namespace BrilliantSystem.Domain.Entities
     public class Employee : BaseEntity
     {
         public string Name { get; set; } = null!;
-        public string EmployeeCode { get; set; } = null!;
+        public int EmployeeCode { get; set; }
         public string Email { get; set; } = null!;
         public string PersonalPhoneNumber { get; set; } = null!;
         public string CompanyPhoneNumber { get; set; } = null!;

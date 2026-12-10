@@ -33,7 +33,7 @@ namespace BrilliantSystem.Application.Features.EmployeeContractRenews.Queries.Ge
             if (!string.IsNullOrWhiteSpace(request.Search))
             {
                 var search = request.Search.Trim();
-                query = query.Where(cr => cr.Employee.Name.Contains(search) || cr.Employee.EmployeeCode.Contains(search));
+                query = query.Where(cr => cr.Employee.Name.Contains(search) || cr.Employee.EmployeeCode.ToString().Contains(search));
             }
 
             var totalCount = await query.CountAsync(cancellationToken);

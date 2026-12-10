@@ -1,12 +1,11 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 
 namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
 {
-    public record UpdateEmployeeCommand : IQuery<EmployeeDto>
+    public record UpdateEmployeeCommand : IQuery<bool>
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
@@ -14,7 +13,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public string PersonalPhoneNumber { get; set; } = null!;
         public string TitleSpec { get; set; } = string.Empty;
         public EmployeeLevels Level { get; set; }
-        public string EmployeeCode { get; set; } = string.Empty;
+        public int EmployeeCode { get; set; }
         public string Email { get; set; } = null!;
         public bool IsDisability { get; set; }
         public DateTime HiringDate { get; set; }

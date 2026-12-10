@@ -517,10 +517,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
-                    b.Property<string>("EmployeeCode")
-                        .IsRequired()
+                    b.Property<int>("EmployeeCode")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("int");
 
                     b.Property<Guid?>("EmployeeId")
                         .HasColumnType("uniqueidentifier");
@@ -616,9 +615,8 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("EmployeeCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("EmployeeCode")
+                        .HasColumnType("int");
 
                     b.Property<string>("EmployeeCustodies")
                         .IsRequired()

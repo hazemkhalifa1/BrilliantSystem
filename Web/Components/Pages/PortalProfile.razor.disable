@@ -1,4 +1,4 @@
-@page "/portal"
+@* @page "/portal"
 @layout PortalLayout
 @attribute [Authorize]
 @inject PortalService Api
@@ -472,3 +472,4 @@
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
 }
+ *@

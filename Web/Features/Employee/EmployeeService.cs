@@ -1,3 +1,4 @@
+using BrilliantSystem.Web.Features.Employee;
 using BrilliantSystem.Web.Models;
 using Microsoft.AspNetCore.Components.Forms;
 
@@ -8,18 +9,17 @@ public class EmployeeService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
 
-    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, CancellationToken ct = default)
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, CancellationToken ct = default)
     {
         var query = new PagedQuery(search, page, pageSize).ToQueryString();
         if (from.HasValue) query += $"&from={from.Value:yyyy-MM-dd}";
         if (to.HasValue) query += $"&to={to.Value:yyyy-MM-dd}";
         if (!string.IsNullOrWhiteSpace(status)) query += $"&status={Uri.EscapeDataString(status)}";
         if (departmentId.HasValue && departmentId.Value != Guid.Empty) query += $"&departmentId={departmentId.Value}";
+        if (!string.IsNullOrWhiteSpace(sortBy)) query += $"&sortBy={Uri.EscapeDataString(sortBy)}";
+        if (sortDescending) query += "&sortDescending=true";
         return api.GetAsync<PagedDto<EmployeeDto>>($"Employee?{query}", ct);
     }
-
-    public Task<PagedDto<EmployeeDto>?> GetByDepartmentAsync(Guid departmentId, CancellationToken ct = default)
-        => api.GetAsync<PagedDto<EmployeeDto>>($"Employee?departmentId={departmentId}&pageSize=500", ct);
 
     /// <summary>
     /// Excel export honouring the same search and date filters as the table.
@@ -87,13 +87,13 @@ public class EmployeeService(ApiClient api)
         return api.GetAsync<List<EmployeeNameDto>>(query, ct);
     }
 
-    public Task<EmployeeDto?> GetByIdAsync(Guid id, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    public Task<EmployeeProfileDto?> GetByIdAsync(Guid id, DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
-        return api.GetAsync<EmployeeDto>($"Employee/{id}{suffix}", ct);
+        return api.GetAsync<EmployeeProfileDto>($"Employee/{id}{suffix}", ct);
     }
 
     /// <summary>
@@ -109,18 +109,18 @@ public class EmployeeService(ApiClient api)
         return api.GetFileAsync($"Employee/{id}/export-details{suffix}", ct);
     }
 
-    public Task<EmployeeDto?> CreateAsync(EmployeeSaveRequest req, CancellationToken ct = default)
-        => api.PostAsync<EmployeeSaveRequest, EmployeeDto>("Employee", req, ct);
+    public Task<bool> CreateAsync(EmployeeSaveRequest req, CancellationToken ct = default)
+        => api.PostAsync<EmployeeSaveRequest, bool>("Employee", req, ct);
 
-    public Task<EmployeeDto?> UpdateAsync(Guid id, EmployeeSaveRequest req, CancellationToken ct = default)
-        => api.PutAsync<EmployeeSaveRequest, EmployeeDto>($"Employee/{id}", req, ct);
+    public Task<bool> UpdateAsync(Guid id, EmployeeSaveRequest req, CancellationToken ct = default)
+        => api.PutAsync<EmployeeSaveRequest, bool>($"Employee/{id}", req, ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Employee/{id}", ct);
 
     // ==================== Employee file lists (Custodies / Permissions / Warning) ====================
 
-    public async Task<EmployeeDto?> UploadFileAsync(Guid employeeId, string field, IBrowserFile file, CancellationToken ct = default)
+    public async Task<bool> UploadFileAsync(Guid employeeId, string field, IBrowserFile file, CancellationToken ct = default)
     {
         var buffer = new MemoryStream();
         await using (var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024))
@@ -132,11 +132,11 @@ public class EmployeeService(ApiClient api)
             { new StringContent(field), "field" },
             { new StreamContent(buffer), "file", file.Name }
         };
-        return await api.PostMultipartAsync<EmployeeDto>(HttpMethod.Post, $"Employee/{employeeId}/files", content, ct, tag: $"empfile:{employeeId}:{field}:{file.Name}");
+        return await api.PostMultipartAsync<bool>(HttpMethod.Post, $"Employee/{employeeId}/files", content, ct, tag: $"empfile:{employeeId}:{field}:{file.Name}");
     }
 
-    public Task<EmployeeDto?> DeleteFileAsync(Guid employeeId, string field, int index, CancellationToken ct = default)
-        => api.DeleteAsync<EmployeeDto>($"Employee/{employeeId}/files/{index}?field={field}", ct);
+    public Task<bool> DeleteFileAsync(Guid employeeId, string field, int index, CancellationToken ct = default)
+        => api.DeleteAsync<bool>($"Employee/{employeeId}/files/{index}?field={field}", ct);
 
     public Task<byte[]> GetFileAsync(Guid employeeId, string field, int index, CancellationToken ct = default)
         => api.GetFileAsync($"Employee/{employeeId}/files/{index}?field={field}", ct);

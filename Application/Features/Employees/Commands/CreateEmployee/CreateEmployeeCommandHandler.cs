@@ -1,5 +1,4 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -9,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
 {
-    public class CreateEmployeeCommandHandler : IQueryHandler<CreateEmployeeCommand, EmployeeDto>
+    public class CreateEmployeeCommandHandler : IQueryHandler<CreateEmployeeCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAccountService _accountService;
@@ -24,7 +23,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
             _userManager = userManager;
         }
 
-        public async Task<EmployeeDto> Handle(CreateEmployeeCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(CreateEmployeeCommand request, CancellationToken cancellationToken)
         {
             var entity = CreateEmployeeCommand.ToEntity(request);
 
@@ -40,7 +39,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 throw new Exception("Failed to create Employee");
             }
 
-            return EmployeeDto.FromEntity(entity);
+            return true;
         }
     }
 }

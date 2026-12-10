@@ -3,7 +3,7 @@ namespace BrilliantSystem.Web.Models;
 public class EmployeeSaveRequest
 {
     public string Name { get; set; } = string.Empty;
-    public string EmployeeCode { get; set; } = string.Empty;
+    public int EmployeeCode { get; set; }
     public string Email { get; set; } = string.Empty;
     public string CompanyPhoneNumber { get; set; } = string.Empty;
     public string PersonalPhoneNumber { get; set; } = string.Empty;

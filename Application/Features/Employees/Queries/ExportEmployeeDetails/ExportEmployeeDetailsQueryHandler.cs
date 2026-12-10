@@ -30,7 +30,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
             var employee = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.Id == request.Id)
                 .AsNoTracking()
-                .Select(EmployeeDto.ToDto)
+                .Select(EmployeeProfileDto.ToDto)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (employee is null)

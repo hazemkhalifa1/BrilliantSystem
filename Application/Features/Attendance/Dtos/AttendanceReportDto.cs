@@ -6,7 +6,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Dtos
     public class AttendanceReportRowDto
     {
         public Guid EmployeeId { get; set; }
-        public string EmployeeCode { get; set; } = string.Empty;
+        public int EmployeeCode { get; set; }
         public string EmployeeName { get; set; } = string.Empty;
         public string DepartmentName { get; set; } = string.Empty;
         public int EmployeeStatus { get; set; }

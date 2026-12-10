@@ -22,7 +22,7 @@ namespace BrilliantSystem.Api.Controllers
         public async Task<IActionResult> GetDailyLogs(
             int page = 1,
             int pageSize = 20,
-            string? employeeCode = null,
+            int? employeeCode = null,
             DateOnly? fromDate = null,
             DateOnly? toDate = null)
         {
@@ -30,7 +30,7 @@ namespace BrilliantSystem.Api.Controllers
             {
                 Page = page,
                 PageSize = pageSize,
-                EmployeeCode = employeeCode,
+                EmployeeCode = employeeCode.HasValue ? employeeCode.Value : 0,
                 FromDate = fromDate,
                 ToDate = toDate
             };

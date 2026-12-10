@@ -5,7 +5,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
     public record WorkforceReportEmployeeDto
     {
         public Guid Id { get; set; }
-        public string EmployeeCode { get; set; } = string.Empty;
+        public int EmployeeCode { get; set; }
         public string Name { get; set; } = string.Empty;
         public string DepartmentName { get; set; } = string.Empty;
         public int ContractType { get; set; }

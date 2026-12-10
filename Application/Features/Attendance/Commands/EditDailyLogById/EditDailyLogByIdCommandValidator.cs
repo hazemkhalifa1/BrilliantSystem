@@ -12,7 +12,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
                 .MaximumLength(250).WithMessage("Notes must not exceed 250 characters.");
             RuleFor(x => x)
                 .Must(x => x.Id != Guid.Empty
-                           || (!string.IsNullOrWhiteSpace(x.EmployeeCode) && x.Date.HasValue))
+                           || (x.EmployeeCode != 0 && x.Date.HasValue))
                 .WithMessage("Either Id or EmployeeCode with Date must be provided.");
         }
     }

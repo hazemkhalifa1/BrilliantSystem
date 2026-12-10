@@ -32,7 +32,7 @@ namespace BrilliantSystem.Api.Controllers
         public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetById(Guid id, [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(new GetEmployeeByIdQuery(id, from ?? DateOnly.MinValue, to), cancellationToken);
-            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result));
+            return Ok(ApiResponse<EmployeeProfileDto>.SuccessResult(result));
         }
 
         [HttpPost("{id:guid}/files")]
@@ -55,7 +55,7 @@ namespace BrilliantSystem.Api.Controllers
                 File = file
             };
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "File uploaded."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "File uploaded."));
         }
 
         [HttpDelete("{id:guid}/files/{index:int}")]
@@ -73,7 +73,7 @@ namespace BrilliantSystem.Api.Controllers
                 Field = ParseFileField(field),
                 Index = index
             }, cancellationToken);
-            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "File removed."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "File removed."));
         }
 
         [HttpGet("{id:guid}/files/{index:int}")]
@@ -144,12 +144,25 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] EmployeeStatus? status = null,
             [FromQuery] DateOnly? from = null,
             [FromQuery] DateOnly? to = null,
+            [FromQuery] string? sortBy = null,
+            [FromQuery] bool sortDescending = false,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(
-                new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = pageSize },
+                new GetAllEmployeesQuery
+                {
+                    Search = search,
+                    DepartmentId = departmentId,
+                    Status = status,
+                    from = from ?? DateOnly.MinValue,
+                    to = to,
+                    Page = page,
+                    PageSize = pageSize,
+                    SortBy = sortBy,
+                    SortDescending = sortDescending
+                },
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result));
@@ -216,8 +229,8 @@ namespace BrilliantSystem.Api.Controllers
                 ws.Cell(r, 7).Value = e.PersonalPhoneNumber;
                 ws.Cell(r, 8).Value = e.CompanyPhoneNumber;
                 ws.Cell(r, 9).Value = e.Level;
-                ws.Cell(r, 10).Value = e.TotalAttendance;
-                ws.Cell(r, 11).Value = e.TotalLate == TimeSpan.Zero ? "-" : $"{e.TotalLate.Hours}h {e.TotalLate.Minutes}m";
+                ws.Cell(r, 10).Value = e.HiringDate;
+                ws.Cell(r, 11).Value = e.DocumentStatus ? "Completed" : "InComplete";
                 ws.Cell(r, 12).Value = e.Status;
                 ws.Cell(r, 13).Value = e.RenewContractDate?.ToString("yyyy-MM-dd") ?? "-";
 
@@ -290,7 +303,7 @@ namespace BrilliantSystem.Api.Controllers
             for (var i = 0; i < employees.Count; i++)
             {
                 var data = await Mediator.Send(new ExportEmployeeDetailsQuery(employees[i].Id, from, to), cancellationToken);
-                var sheetName = MakeSheetName(data.Name, data.EmployeeCode, i + 1, usedNames);
+                var sheetName = MakeSheetName(data.Name, data.EmployeeCode.ToString(), i + 1, usedNames);
                 FillEmployeeDetailsSheet(wb, data, canViewSalary, sheetName);
             }
 
@@ -584,7 +597,7 @@ namespace BrilliantSystem.Api.Controllers
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "Employee created."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Employee created."));
         }
 
         [HttpPut("{id:guid}")]
@@ -599,7 +612,7 @@ namespace BrilliantSystem.Api.Controllers
         {
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
-            return Ok(ApiResponse<EmployeeDto>.SuccessResult(result, "Employee updated."));
+            return Ok(ApiResponse<bool>.SuccessResult(result, "Employee updated."));
         }
 
         [HttpDelete("{id:guid}")]

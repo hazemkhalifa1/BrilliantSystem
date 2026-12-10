@@ -8,6 +8,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Features\Portal\LeaveRequestDtos.cs.disable" />
+    <Compile Include="Features\Portal\PortalService.cs.disable" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Components\Pages\PortalLogin.razor.disable" />
+    <Content Include="Components\Pages\PortalProfile.razor.disable" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="7.4.0" />
   </ItemGroup>

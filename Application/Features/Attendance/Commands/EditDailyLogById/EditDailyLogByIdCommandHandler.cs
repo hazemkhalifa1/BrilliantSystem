@@ -27,16 +27,16 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
 
             // Absent employees are synthesised by GetTodayAttendance and have no
             // stored row yet, so fall back to matching on EmployeeCode + Date.
-            if (log is null && !string.IsNullOrWhiteSpace(request.EmployeeCode) && request.Date.HasValue)
+            if (log is null && request.EmployeeCode != 0 && request.Date.HasValue)
             {
-                var code = request.EmployeeCode.Trim();
+
                 var date = request.Date.Value;
-                log = await repository.SingleOrDefaultAsync(x => x.EmployeeCode == code && x.Date == date, cancellationToken);
+                log = await repository.SingleOrDefaultAsync(x => x.EmployeeCode == request.EmployeeCode && x.Date == date, cancellationToken);
             }
 
             if (log is null)
             {
-                if (string.IsNullOrWhiteSpace(request.EmployeeCode) || !request.Date.HasValue)
+                if (request.EmployeeCode != 0 || !request.Date.HasValue)
                 {
                     _logger.LogWarning("DailyAttendanceLog with Id {Id} not found.", request.Id);
                     throw new KeyNotFoundException($"DailyAttendanceLog with Id {request.Id} not found.");
@@ -44,7 +44,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
 
                 log = new DailyAttendanceLog
                 {
-                    EmployeeCode = request.EmployeeCode.Trim(),
+                    EmployeeCode = request.EmployeeCode,
                     EmployeeId = request.EmployeeId,
                     Date = request.Date.Value,
                     Status = request.Status,

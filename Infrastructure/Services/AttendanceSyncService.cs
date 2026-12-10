@@ -93,7 +93,7 @@ namespace BrilliantSystem.Infrastructure.Services
 
             var grouped = logs
                 .Where(l => l.EmployeeCode != null)
-                .GroupBy(l => new { l.EmployeeCode, l.DateTime.Date })
+                .GroupBy(l => new { EmployeeCode = int.Parse(l.EmployeeCode), Date = l.DateTime.Date })
                 .ToList();
 
             var today = DateOnly.FromDateTime(DateTime.Now);
@@ -250,7 +250,7 @@ namespace BrilliantSystem.Infrastructure.Services
 
             foreach (var remote in remoteEmployees)
             {
-                if (string.IsNullOrEmpty(remote.EmployeeCode))
+                if (remote.EmployeeCode != 0)
                     continue;
 
                 shiftById.TryGetValue(remote.ShiftId, out var shift);
