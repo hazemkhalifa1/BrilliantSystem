@@ -72,14 +72,17 @@ namespace BrilliantSystem.Infrastructure.Services
 
             _logger.LogInformation("Pulling attendance logs from device {Ip}:{Port}...", DeviceIp, DevicePort);
 
+            // get logs
             var logs = await zk.GetAttendanceLogsAsync(DeviceIp, DevicePort, DevicePassword, cancellationToken);
             _logger.LogInformation("Pulled {Count} raw log(s).", logs.Count);
 
             if (logs.Count == 0)
                 _logger.LogInformation("No raw attendance logs were pulled; only remote shift days will be processed.");
 
+            // get Shifts
             var Shifts = await _unitOfWork.Repository<Shift>().Query().Include(s => s.ShiftPolicyies).Include(s => s.ExceptionDays).ToListAsync(cancellationToken);
 
+            //get Employees
             var Employees = await _unitOfWork.Repository<Employee>()
                 .Query(e => e.EmployeeCode != null)
                 .Include(e => e.ExitPermits)
@@ -98,6 +101,7 @@ namespace BrilliantSystem.Infrastructure.Services
             var minDate = grouped.Count > 0
                 ? DateOnly.FromDateTime(grouped.Min(g => g.Key.Date))
                 : today;
+
             var maxDate = grouped.Count > 0
                 ? DateOnly.FromDateTime(grouped.Max(g => g.Key.Date))
                 : today;
@@ -110,6 +114,7 @@ namespace BrilliantSystem.Infrastructure.Services
             var existing = await _unitOfWork.Repository<DailyAttendanceLog>()
                 .Query(x => x.Date >= minDate && x.Date <= maxDate)
                 .ToListAsync(cancellationToken);
+
             var existingMap = existing
                 .ToDictionary(e => (e.EmployeeCode, e.Date));
 

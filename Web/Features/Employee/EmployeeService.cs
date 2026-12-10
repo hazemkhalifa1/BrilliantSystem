@@ -35,6 +35,17 @@ public class EmployeeService(ApiClient api)
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return api.GetFileAsync($"Employee/export{suffix}", ct);
     }
+    public Task<byte[]> ExportInfoAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
+        if (departmentId.HasValue && departmentId.Value != Guid.Empty) query.Add($"departmentId={departmentId.Value}");
+        if (!string.IsNullOrWhiteSpace(status)) query.Add($"status={Uri.EscapeDataString(status)}");
+        if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+        var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
+        return api.GetFileAsync($"Employee/exportInfo{suffix}", ct);
+    }
 
     /// <summary>
     /// Excel export of employees still missing hiring docs

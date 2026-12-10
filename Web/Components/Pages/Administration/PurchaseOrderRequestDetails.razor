@@ -47,7 +47,7 @@
                                StatusText="@StatusLabel(request.Status)" />
 
         <section class="spec-grid">
-            <div class="spec-box">
+            <div class="spec-box no-print">
                 <span class="spec-box__label mono">@Loc.T("poRequest.orderNo")</span>
                 <span class="spec-box__value mono">@order.PurchaseOrderNum.ToString("D4")</span>
             </div>
@@ -63,7 +63,7 @@
                 <span class="spec-box__label mono">@Loc.T("poRequest.arrivedDate")</span>
                 <span class="spec-box__value mono">@order.ArrivedDate.ToString("dd MMM yyyy")</span>
             </div>
-            <div class="spec-box">
+            <div class="spec-box no-print">
                 <span class="spec-box__label mono">@Loc.T("poRequest.status")</span>
                 <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
             </div>
@@ -109,7 +109,7 @@
             </div>
         </section>
 
-        <section class="panel">
+        <section class="panel no-print">
             <div class="panel__head">
                 <span class="mono">@Loc.T("poRequest.orderStatus")</span>
                 <span class="mono muted">@Loc.T("poRequest.requester") // @(request.RequestedByName)</span>
@@ -128,7 +128,7 @@
             </table>
         </section>
 
-        <section class="panel">
+        <section class="panel no-print">
             <div class="panel__head">
                 <span class="mono">@Loc.T("poRequest.approval")</span>
                 <span class="mono muted">@Loc.T("poRequest.workflow", WorkflowName)</span>

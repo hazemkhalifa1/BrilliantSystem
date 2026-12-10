@@ -21,7 +21,9 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
         public async Task<bool> Handle(CreateLeaveRecordCommand request, CancellationToken cancellationToken)
         {
             var employee = await _unitOfWork.Repository<Employee>()
-                .Query().FirstOrDefaultAsync(x => x.Id == request.EmployeeId, cancellationToken);
+                .Query(x => x.Id == request.EmployeeId)
+                .Include(x => x.LeaveRecords)
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (employee is null)
             {

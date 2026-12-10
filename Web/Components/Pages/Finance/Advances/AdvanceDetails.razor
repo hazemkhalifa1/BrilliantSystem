@@ -1,7 +1,6 @@
-﻿@* ØªÙ… ØªØ¹Ø·ÙŠÙ„ ÙˆØ­Ø¯Ø© Ø§Ù„Ø¹Ù‡Ø¯ (Advances) Ù…Ø¤Ù‚ØªØ§Ù‹ â€” ÙƒÙˆØ¯ Ø£ØµÙ„ÙŠ Ù…Ø­ÙÙˆØ¸ Ù„Ù„ØªÙØ¹ÙŠÙ„ Ù„Ø§Ø­Ù‚Ø§Ù‹ *@
-@* @page "/finance/advances/{Id:guid}" *@
+﻿@page "/finance/advances/{Id:guid}"
 @attribute [Authorize]
-@* @inject AdvanceService Api *@
+@inject AdvanceService Api
 @inject AccountsService Accounts
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
@@ -19,9 +18,9 @@
             @if (canComplete)
             {
                 @if (CanUpdate)
-        {
-            <button type="button" class="btn btn--blue" @onclick="OpenComplete">@Loc.T("advanceDetails.completeBtn")</button>
-        }
+                {
+                    <button type="button" class="btn btn--blue" @onclick="OpenComplete">@Loc.T("advanceDetails.completeBtn")</button>
+                }
             }
         </div>
     </header>

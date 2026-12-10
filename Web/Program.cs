@@ -138,7 +138,7 @@ builder.Services.AddScoped<SupplierService>();
 builder.Services.AddScoped<AccountsService>();
 builder.Services.AddScoped<NotificationService>();
     builder.Services.AddScoped<CashService>();
-    // builder.Services.AddScoped<AdvanceService>(); // تم تعطيل // العهد مؤقتاً
+    builder.Services.AddScoped<AdvanceService>();
     builder.Services.AddScoped<JournalEntryService>();
 
 // ---- Employee Portal ----

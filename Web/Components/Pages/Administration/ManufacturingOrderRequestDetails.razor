@@ -63,7 +63,7 @@
                 <span class="spec-box__label mono">@Loc.T("moRequest.plannedDate")</span>
                 <span class="spec-box__value mono">@(order.PlannedDate?.ToString("dd MMM yyyy") ?? "—")</span>
             </div>
-            <div class="spec-box">
+            <div class="spec-box no-print">
                 <span class="spec-box__label mono">@Loc.T("moRequest.status")</span>
                 <span class="spec-box__value"><RequestStatusBadge Status="@request.Status" /></span>
             </div>
@@ -100,7 +100,7 @@
             </table>
         </section>
 
-        <section class="panel">
+        <section class="panel no-print">
             <div class="panel__head">
                 <span class="mono">@Loc.T("moRequest.approval")</span>
                 <span class="mono muted">@Loc.T("moRequest.workflow", WorkflowName)</span>

@@ -1,6 +1,7 @@
 ﻿@page "/hr/employees"
 @attribute [Authorize]
 @implements IDisposable
+@using System.Globalization
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject EmployeeService Api
@@ -23,6 +24,9 @@
                 {
                     <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportExcel">
                         @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAll"))
+                    </button>
+                    <button type="button" class="btn btn--primary" disabled="@exporting" @onclick="ExportInfoExcel">
+                        @(exporting ? Loc.T("employees.exporting") : Loc.T("employees.exportAllInfo"))
                     </button>
                     <button type="button" class="btn btn--ghost" disabled="@exportingMissing" @onclick="ExportMissingDocs">
                         @(exportingMissing ? Loc.T("employees.exporting") : Loc.T("employees.exportMissingDocs"))
@@ -421,7 +425,6 @@
     private List<DepartmentNameDto> deptOptions = new();
     private List<HiringDocTypeNameDto> docTypeOptions = new();
     private List<ShiftName> shiftOptions = new();
-
     private bool loading = true;
     private string search = string.Empty;
     private int page = 1;
@@ -429,10 +432,13 @@
     private int totalCount;
     private int totalPages;
     private int pageSize = 50;
-    private string fromDateStr = string.Empty;
-    private string toDateStr = string.Empty;
+    private string toDateStr = DefaultTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    private string fromDateStr = DefaultFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private string statusFilter = "Active";
     private string departmentFilter = string.Empty;
+
+    private static DateTime DefaultTo => new(DateTime.Now.Year, DateTime.Now.Month, 25);
+    private static DateTime DefaultFrom => DefaultTo.AddMonths(-1).AddDays(1);
 
     private static readonly (string Value, string LabelKey, string DotClass)[] StatusOptions =
     [
@@ -470,8 +476,8 @@
     private bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(search) ||
         !string.IsNullOrWhiteSpace(departmentFilter) ||
-        !string.IsNullOrWhiteSpace(fromDateStr) ||
-        !string.IsNullOrWhiteSpace(toDateStr) ||
+        fromDateStr != DefaultFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ||
+        toDateStr != DefaultTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ||
         !string.IsNullOrWhiteSpace(statusFilter);
 
     private Guid? SelectedDepartmentId =>
@@ -482,8 +488,8 @@
         loading = true;
         try
         {
-            DateOnly? from = DateOnly.TryParse(fromDateStr, out var f) ? f : null;
-            DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
+            DateOnly? to = ParseDate(toDateStr);
+            DateOnly? from = ParseDate(fromDateStr);
             var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter, SelectedDepartmentId);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
@@ -527,12 +533,17 @@
     {
         search = string.Empty;
         departmentFilter = string.Empty;
-        fromDateStr = string.Empty;
-        toDateStr = string.Empty;
+        toDateStr = DefaultTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        fromDateStr = DefaultFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         statusFilter = string.Empty;
         page = 1;
         _ = InvokeAsync(Load);
     }
+
+    private static DateOnly? ParseDate(string value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+            ? d
+            : DateOnly.TryParse(value, CultureInfo.InvariantCulture, out var fallback) ? fallback : null;
 
     private static string FormatLate(TimeSpan late) =>
         late == TimeSpan.Zero ? "—" : $"{late.Hours}h {late.Minutes}m";
@@ -749,15 +760,38 @@
         StateHasChanged();
         try
         {
-            DateOnly? from = DateOnly.TryParse(fromDateStr, out var f) ? f : null;
-            DateOnly? to = DateOnly.TryParse(toDateStr, out var t) ? t : null;
+            DateOnly? from = ParseDate(fromDateStr);
+            DateOnly? to = ParseDate(toDateStr);
             var bytes = await Api.ExportAsync(
                 string.IsNullOrWhiteSpace(search) ? null : search,
                 from, to,
                 SelectedDepartmentId,
                 string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter);
             var base64 = Convert.ToBase64String(bytes);
-            var fileName = $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            var fileName = $"EmployeesLogs_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }
+        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (Exception ex) { status.Error(ex.Message); }
+        finally { exporting = false; StateHasChanged(); }
+    }
+
+    private async Task ExportInfoExcel()
+    {
+        if (exporting) return;
+        exporting = true;
+        StateHasChanged();
+        try
+        {
+            DateOnly? from = ParseDate(fromDateStr);
+            DateOnly? to = ParseDate(toDateStr);
+            var bytes = await Api.ExportInfoAsync(
+                string.IsNullOrWhiteSpace(search) ? null : search,
+                from, to,
+                SelectedDepartmentId,
+                string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter);
+            var base64 = Convert.ToBase64String(bytes);
+            var fileName = $"EmployeesInfo_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         }
         catch (ApiException ex) { status.Error(ex.Message); }

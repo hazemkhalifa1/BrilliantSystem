@@ -54,7 +54,6 @@
         </section>
 
         <div class="kpis-grid">
-            @* تم تعطيل قسم العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
             <section class="panel panel--accent">
                 <div class="panel__head">
                     <span class="mono">@Loc.T("cashDetails.pendingAdvances")</span>
@@ -75,8 +74,8 @@
                             {
                                 <tr>
                                     <td><span class="badge badge--black mono">@(idx + 1)</span></td>
-                                    <td><div class="cust-cell"><b>@adv.DocNum</b></div></td>
-                                    <td><div class="cust-cell"><b>@adv.EmployeeName</b></div></td>
+                                    <td><div ><b>@adv.DocNum</b></div></td>
+                                    <td><div ><b>@adv.EmployeeName</b></div></td>
                                     <td class="mono">@adv.Amount.ToString("N2")</td>
                                 </tr>
                             }
@@ -88,9 +87,8 @@
                     <div class="empty mono empty--accent" style="padding:24px">@Loc.T("cashDetails.noPending")</div>
                 }
             </section>
-            *@
 
-            <section class="panel panel--accent" style="grid-column: 1 / -1;">
+            <section class="panel panel--accent">
                 <div class="panel__head">
                     <span class="mono">@Loc.T("cashDetails.monetaryCategories")</span>
                 </div>
@@ -141,29 +139,32 @@
             </div>
             @if (cash.CashTransactions.Count > 0)
             {
-                <div class="table-wrap"><table class="table table--accent table--center">
+                <div class="table-wrap"><table class="table tx-table">
                     <thead>
                         <tr>
-                            <th style="width:120px">@Loc.T("cashDetails.thDate")</th>
-                            <th style="width:80px">@Loc.T("cashDetails.thDoc")</th>
-                            <th>@Loc.T("cashDetails.thDescription")</th>
-                            <th>@Loc.T("cashDetails.account")</th>
-                            <th style="width:120px">@Loc.T("cashDetails.thType")</th>
-                            <th style="width:140px">@Loc.T("cashDetails.thAmount")</th>
-                            <th style="width:90px">@Loc.T("common.actions")</th>
+                            <th class="tx-col-date">@Loc.T("cashDetails.thDate")</th>
+                            <th class="tx-col-doc">@Loc.T("cashDetails.thDoc")</th>
+                            <th class="tx-col-desc">@Loc.T("cashDetails.thDescription")</th>
+                            <th class="tx-col-account">@Loc.T("cashDetails.account")</th>
+                            <th class="tx-col-type">@Loc.T("cashDetails.thType")</th>
+                            <th class="tx-col-amount">@Loc.T("cashDetails.thAmount")</th>
+                            <th class="tx-col-actions">@Loc.T("common.actions")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var ct in cash.CashTransactions)
                         {
+                            var isIn = (int)ct.TransactionType == 0;
                             <tr>
-                                <td class="mono">@ct.Date.ToString("dd/MM/yyyy")</td>
-                                <td class="mono">@ct.DocNum</td>
-                                <td class="mono">@ct.Description</td>
-                                <td class="mono">@(string.IsNullOrWhiteSpace(ct.AccountName) ? "-" : ct.AccountName)</td>
-                                <td class="mono">@((int)ct.TransactionType == 0 ? @Loc.T("cashDetails.in") : @Loc.T("cashDetails.out"))</td>
-                                <td class="mono">@ct.Amount.ToString("N2")</td>
-                                <td class="actions"><button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintTransaction(ct)">@Loc.T("cashDetails.print")</button></td>
+                                <td class="mono tx-col-date">@ct.Date.ToString("dd/MM/yyyy")</td>
+                                <td class="mono tx-col-doc">@ct.DocNum</td>
+                                <td class="tx-col-desc" title="@ct.Description">@(string.IsNullOrWhiteSpace(ct.Description) ? "—" : ct.Description)</td>
+                                <td class="tx-col-account" title="@ct.AccountName">@(string.IsNullOrWhiteSpace(ct.AccountName) ? "—" : ct.AccountName)</td>
+                                <td class="tx-col-type">
+                                    <span class="badge @(isIn ? "badge--green" : "badge--red")">@(isIn ? Loc.T("cashDetails.in") : Loc.T("cashDetails.out"))</span>
+                                </td>
+                                <td class="mono tx-col-amount">@ct.Amount.ToString("N2")</td>
+                                <td class="tx-col-actions"><button type="button" class="btn btn--ghost btn--sm" @onclick="() => PrintTransaction(ct)">@Loc.T("cashDetails.print")</button></td>
                             </tr>
                         }
                     </tbody>

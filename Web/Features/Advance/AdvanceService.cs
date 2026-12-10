@@ -1,8 +1,4 @@
-﻿/*
- * تم تعطيل وحدة العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
- */
-// ØªÙ… ØªØ¹Ø·ÙŠÙ„ ÙˆØ­Ø¯Ø© Ø§Ù„Ø¹Ù‡Ø¯ (Advances) Ù…Ø¤Ù‚ØªØ§Ù‹ â€” ÙƒÙˆØ¯ Ø£ØµÙ„ÙŠ Ù…Ø­ÙÙˆØ¸ Ù„Ù„ØªÙØ¹ÙŠÙ„ Ù„Ø§Ø­Ù‚Ø§Ù‹
-/*
+﻿using BrilliantSystem.Web.Models;
 
 namespace BrilliantSystem.Web.Services;
 
@@ -45,5 +41,3 @@ public class AdvanceService(ApiClient api, CashService cashService)
         Cashes = await cashService.GetAllAsync(pageSize: 200, ct: ct) ?? new();
     }
 }
-// */
-

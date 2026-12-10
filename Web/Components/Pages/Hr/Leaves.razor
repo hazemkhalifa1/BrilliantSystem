@@ -199,7 +199,7 @@
     }
 
     private static DateOnly ComputeToDate(DateOnly leaveDate, decimal days)
-        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)days-1));
+        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)(days - 1 > 0 ? days - 1 : 0)));
 
     private async Task LoadEmployeeOptions()
     {

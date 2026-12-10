@@ -9,12 +9,25 @@ using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Infrastructure.Services
 {
-    public class HRSyncService : IHostedService
+    public class HRSyncService : IHostedService, IDisposable
     {
+        private static readonly (Func<DateOnly, DateOnly> Offset, string MessageSuffix)[] RenewalMilestones =
+        [
+            (d => d.AddMonths(-3), "in 3 months!"),
+            (d => d.AddMonths(-2), "in 2 months!"),
+            (d => d.AddMonths(-1), "in 1 month!"),
+            (d => d.AddDays(-21), "in 3 weeks!"),
+            (d => d.AddDays(-14), "in 2 weeks!"),
+            (d => d.AddDays(-7), "in 1 week!"),
+            (d => d.AddDays(-1), "tomorrow!"),
+            (d => d, "today!"),
+        ];
+
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<HRSyncService> _logger;
         private Timer? _timer;
-        private bool _running;
+        private CancellationTokenSource? _cts;
+        private int _running;
         private readonly TimeSpan _interval = TimeSpan.FromDays(1);
         private readonly TimeSpan _startupDelay = TimeSpan.FromSeconds(10);
 
@@ -27,24 +40,29 @@ namespace BrilliantSystem.Infrastructure.Services
         public Task StartAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("Hr sync service starting. First pull in {Delay}s.", _startupDelay.TotalSeconds);
+            _cts = new CancellationTokenSource();
             _timer = new Timer(SyncNow, null, _startupDelay, _interval);
             return Task.CompletedTask;
         }
 
         private void SyncNow(object? state)
         {
-            if (_running)
+            if (Interlocked.CompareExchange(ref _running, 1, 0) != 0)
             {
                 _logger.LogInformation("Hr sync already running; skipping this tick.");
                 return;
             }
 
-            _running = true;
+            var token = _cts?.Token ?? CancellationToken.None;
             _ = Task.Run(async () =>
             {
                 try
                 {
-                    await NotifyHr();
+                    await NotifyHr(token);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    // Service is stopping.
                 }
                 catch (Exception ex)
                 {
@@ -52,9 +70,9 @@ namespace BrilliantSystem.Infrastructure.Services
                 }
                 finally
                 {
-                    _running = false;
+                    Interlocked.Exchange(ref _running, 0);
                 }
-            });
+            }, token);
         }
 
         private async Task NotifyHr(CancellationToken cancellationToken = default)
@@ -64,42 +82,99 @@ namespace BrilliantSystem.Infrastructure.Services
             var _unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             try
             {
-                var employees = _unitOfWork.Repository<Employee>().Query(e => e.Status != EmployeeStatus.Terminated)
+                var today = DateOnly.FromDateTime(DateTime.Now);
+                var todayStartUtc = DateTime.Today.ToUniversalTime();
+                var todayEndUtc = DateTime.Today.AddDays(1).ToUniversalTime();
+
+                var sentTodayRows = await _unitOfWork.Repository<Notification>()
+                    .Query(n => n.CreatedAt >= todayStartUtc
+                             && n.CreatedAt < todayEndUtc
+                             && (n.Title == "Birthday" || n.Title == "ContractRenewal"))
+                    .AsNoTracking()
+                    .Select(n => new { n.Title, n.Message })
+                    .ToListAsync(cancellationToken);
+
+                var sentToday = sentTodayRows
+                    .Select(n => (n.Title, n.Message))
+                    .ToHashSet();
+
+                var employees = await _unitOfWork.Repository<Employee>()
+                    .Query(e => e.Status != EmployeeStatus.Terminated)
+                    .AsNoTracking()
                     .Include(e => e.ContractRenews
-                    .OrderByDescending(c => c.RenewDate)
-                    .Take(1));
+                        .OrderByDescending(c => c.RenewDate)
+                        .Take(1))
+                    .ToListAsync(cancellationToken);
+
                 foreach (var employee in employees)
                 {
-                    if (employee.BirthDay.Month == DateTime.Now.Month && employee.BirthDay.Day == DateTime.Now.Day)
+                    if (employee.BirthDay.Month == today.Month && employee.BirthDay.Day == today.Day)
                     {
-                        await notificationService.SendToRoleAsync("HR", "Birthday", $"{employee.Name} has a birthday today!", cancellationToken);
-                    }
-                    if ((employee.ContractRenews.Any() && employee.ContractRenews.First().RenewDate.AddYears(1).AddMonths(-2) == DateOnly.FromDateTime(DateTime.Now.Date)) || (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1).AddMonths(-2) == DateTime.Now.Date))
-                    {
-                        await notificationService.SendToRoleAsync("HR", "ContractRenewal", $"{employee.Name}'s contract is up for renewal in 2 months!", cancellationToken);
-                    }
-                    else if ((employee.ContractRenews.Any() && employee.ContractRenews.First().RenewDate.AddYears(1).AddMonths(-1) == DateOnly.FromDateTime(DateTime.Now.Date)) || (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1).AddMonths(-1) == DateTime.Now.Date))
-                    {
-                        await notificationService.SendToRoleAsync("HR", "ContractRenewal", $"{employee.Name}'s contract is up for renewal in 1 month!", cancellationToken);
-                    }
-                    else if ((employee.ContractRenews.Any() && employee.ContractRenews.First().RenewDate.AddYears(1) == DateOnly.FromDateTime(DateTime.Now.Date)) || (employee.HiringDate.AddYears((int)employee.GetServiceYears() + 1) == DateTime.Now.Date))
-                    {
-                        await notificationService.SendToRoleAsync("HR", "ContractRenewal", $"{employee.Name}'s contract is up for renewal today!", cancellationToken);
+                        var birthdayMessage = $"{employee.Name} has a birthday today!";
+                        if (sentToday.Add(("Birthday", birthdayMessage)))
+                        {
+                            await notificationService.SendToRoleAsync("HR", "Birthday", birthdayMessage, cancellationToken);
+                        }
                     }
 
+                    var nextRenewalDate = GetNextRenewalDate(employee, today);
+
+                    foreach (var (offset, suffix) in RenewalMilestones)
+                    {
+                        if (offset(nextRenewalDate) == today)
+                        {
+                            var renewalMessage = $"{employee.Name}'s contract is up for renewal {suffix}";
+                            if (sentToday.Add(("ContractRenewal", renewalMessage)))
+                            {
+                                await notificationService.SendToRoleAsync("HR", "ContractRenewal", renewalMessage, cancellationToken);
+                            }
+                            break;
+                        }
+                    }
                 }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while starting HR sync service.");
+                _logger.LogError(ex, "Error occurred during HR sync notification.");
             }
         }
-        public async Task StopAsync(CancellationToken cancellationToken)
+
+        private static DateOnly GetNextRenewalDate(Employee employee, DateOnly today)
+        {
+            if (employee.ContractRenews.Count > 0)
+            {
+                return employee.ContractRenews[0].RenewDate;
+            }
+
+            var hireDate = DateOnly.FromDateTime(employee.HiringDate);
+            var yearsSinceHire = today.Year - hireDate.Year;
+            var candidate = hireDate.AddYears(yearsSinceHire);
+
+            // Today is only a renewal day if at least one full year has passed since hiring.
+            if (candidate < today || candidate == hireDate)
+            {
+                candidate = hireDate.AddYears(yearsSinceHire + 1);
+            }
+
+            return candidate;
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation("HR sync service stopping.");
             _timer?.Change(Timeout.Infinite, Timeout.Infinite);
+            _cts?.Cancel();
+            return Task.CompletedTask;
+        }
+
+        public void Dispose()
+        {
             _timer?.Dispose();
-            await Task.CompletedTask;
+            _cts?.Dispose();
         }
     }
 }

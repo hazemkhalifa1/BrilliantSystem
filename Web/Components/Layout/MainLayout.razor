@@ -142,12 +142,10 @@
                 {
                     <NavLink class="nav__link" href="/finance/cash" title="@Loc.T("nav.cash")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.cash")</NavLink>
                 }
-                @* تم تعطيل // العهد (Advances) مؤقتاً — كود أصلي محفوظ للتفعيل لاحقاً
                 @if (Has("Finance.Advances.View"))
                 {
                     <NavLink class="nav__link" href="/finance/advances" title="@Loc.T("nav.advances")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.advances")</NavLink>
                 }
-                *@
                 @if (Has("Finance.Journal.View"))
                 {
                     <NavLink class="nav__link" href="/finance/journal-entries" title="@Loc.T("nav.journal")"><span class="nav__idx mono">@NextIdx()</span> @Loc.T("nav.journal")</NavLink>

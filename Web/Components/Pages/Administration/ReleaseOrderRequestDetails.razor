@@ -68,7 +68,7 @@
                 <span class="spec-box__label mono">@Loc.T("roRequest.releaseDate")</span>
                 <span class="spec-box__value mono">@(order.ReleaseDate.ToString("dd MMM yyyy"))</span>
             </div>
-            <div class="spec-box">
+            <div class="spec-box no-print">
                 <span class="spec-box__label mono">@Loc.T("roRequest.status")</span>
                 <span class="spec-box__value"><RequestStatusBadge Status="@StatusValue" /></span>
             </div>
@@ -123,7 +123,7 @@
             }
         </section>
 
-        <section class="panel">
+        <section class="panel no-print">
             <div class="panel__head">
                 <span class="mono">@Loc.T("roRequest.approval")</span>
                 <span class="mono muted">@Loc.T("roRequest.workflow", WorkflowName)</span>

@@ -58,20 +58,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 if (HiringDate == default)
                     return null;
 
-                return DateOnly.FromDateTime(HiringDate.AddYears(ServiceYears));
-            }
-        }
-
-        /// <summary>Completed years of service (mirrors <c>Employee.GetServiceYears</c>).</summary>
-        private int ServiceYears
-        {
-            get
-            {
-                var now = DateTime.Now;
-                var months = ((now.Year - HiringDate.Year) * 12)
-                             + now.Month - HiringDate.Month
-                             - (now.Day < HiringDate.Day ? 1 : 0);
-                return months / 12;
+                return null;
             }
         }
 

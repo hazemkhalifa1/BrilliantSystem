@@ -1,0 +1,74 @@
+/* ============ CASH TRANSACTIONS TABLE ============ */
+
+.tx-table {
+    width: 100%;
+    min-width: 900px;
+    table-layout: fixed;
+}
+
+.tx-table th,
+.tx-table td {
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* fixed widths keep the columns aligned row after row */
+.tx-col-date {
+    width: 110px;
+    text-align: center;
+}
+
+.tx-col-doc {
+    width: 80px;
+    text-align: center;
+}
+
+.tx-col-desc {
+    text-align: start;
+}
+
+.tx-col-account {
+    text-align: start;
+}
+
+.tx-col-type {
+    width: 90px;
+    text-align: center;
+}
+
+.tx-col-amount {
+    width: 135px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.tx-col-actions {
+    width: 110px;
+    text-align: center;
+}
+
+.tx-table tbody td {
+    font-size: 13px;
+}
+
+.tx-table tbody td.tx-col-amount {
+    font-weight: 700;
+}
+
+.tx-table tbody td.tx-col-actions .btn {
+    padding: 4px 12px;
+    font-size: 11px;
+}
+
+/* amount header lines up with the right edge of the numbers */
+.tx-table thead th.tx-col-amount {
+    padding-inline-end: 14px;
+}
+
+@media (max-width: 900px) {
+    .tx-table {
+        min-width: 760px;
+    }
+}

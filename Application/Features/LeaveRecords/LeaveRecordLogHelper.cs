@@ -35,7 +35,6 @@ namespace BrilliantSystem.Application.Features.LeaveRecords
             {
                 if (existingDates.Contains(date))
                     continue;
-
                 await unitOfWork.Repository<DailyAttendanceLog>().AddAsync(new DailyAttendanceLog
                 {
                     EmployeeId = employee.Id,
@@ -45,7 +44,7 @@ namespace BrilliantSystem.Application.Features.LeaveRecords
                     TimeOut = null,
                     TotalLate = TimeSpan.Zero,
                     Status = StatusFor(reason),
-                    Notes = employee.GetRemainingBalance() > 0 ? "In Limit" : "Out Limit"
+                    Notes = reason != LeaveReason.RD ? (employee.GetRemainingBalance() > 0 ? "In Limit" : "Out Limit") : $"Auto-generated leave log on {DateTime.Now:yyyy-MM-dd HH:mm:ss}"
                 }, cancellationToken);
             }
         }
