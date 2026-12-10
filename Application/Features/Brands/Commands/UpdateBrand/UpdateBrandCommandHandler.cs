@@ -31,14 +31,6 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
             if (brand.Name != request.Name)
                 brand.Name = request.Name;
 
-            if (request.SectorId == Guid.Empty || await _unitOfWork.Repository<Sector>().ExistsAsync(s => s.Id == request.SectorId))
-            {
-                _logger.LogError($"Sector with ID {request.SectorId} not found");
-                throw new NotFoundException("Sector", request.SectorId);
-            }
-            else if (brand.SectorId != request.SectorId)
-                brand.SectorId = request.SectorId;
-
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
 
             if (result <= 0)

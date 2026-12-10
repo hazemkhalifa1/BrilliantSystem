@@ -19,12 +19,7 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.CreateBrand
 
         public async Task<bool> Handle(CreateBrandCommand request, CancellationToken cancellationToken)
         {
-            if (!(await _unitOfWork.Repository<Sector>().ExistsAsync(s => s.Id == request.SectorId)))
-            {
-                _logger.LogError($"Sector with ID {request.SectorId} not found");
-                throw new NotFoundException("Sector", request.SectorId);
-            }
-            var brand = new Brand() { Name = request.Name, SectorId = request.SectorId };
+            var brand = new Brand() { Name = request.Name };
             await _unitOfWork.Repository<Brand>().AddAsync(brand);
             var result = await _unitOfWork.CompleteAsync(cancellationToken);
             if (result <= 0)

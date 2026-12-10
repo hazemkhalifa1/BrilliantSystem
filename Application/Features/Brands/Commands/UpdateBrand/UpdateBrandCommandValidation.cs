@@ -11,8 +11,6 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
                 .MaximumLength(100).WithMessage("Brand name must not exceed 100 characters.");
             RuleFor(x => x.Id)
                 .NotEmpty().WithMessage("Brand ID is required.");
-            RuleFor(x => x.SectorId)
-                .NotEmpty().WithMessage("Sector is required.");
         }
     }
 }

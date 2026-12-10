@@ -26,10 +26,10 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Delete
                 .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException($"Sector with Id {request.Id} not found.");
 
-            if (await _unitOfWork.Repository<Brand>().ExistsAsync(
-                    b => b.SectorId == request.Id, cancellationToken))
+            if (await _unitOfWork.Repository<ProductCategory>().ExistsAsync(
+                    c => c.Sectors.Any(s => s.Id == request.Id), cancellationToken))
             {
-                throw new ConflictException($"Sector '{category.Name}' still has Brands. Remove or reassign them first.");
+                throw new ConflictException($"Sector '{category.Name}' still has categories. Remove or reassign them first.");
             }
 
             if (await _unitOfWork.Repository<Sector>().ExistsAsync(

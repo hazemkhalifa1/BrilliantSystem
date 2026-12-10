@@ -6,6 +6,5 @@ namespace BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand
     {
         public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public Guid SectorId { get; set; }
     }
 }

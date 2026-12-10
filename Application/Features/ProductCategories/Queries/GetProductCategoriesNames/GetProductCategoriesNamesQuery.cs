@@ -7,5 +7,5 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Queries.GetProd
     /// Lightweight category lookup used by dropdowns (GET api/ProductCategories/names).
     /// When BrandId is supplied the list is narrowed to that brand's categories.
     /// </summary>
-    public record GetProductCategoriesNamesQuery(Guid? BrandId = null) : IQuery<List<ItemNameDto>>;
+    public record GetProductCategoriesNamesQuery(Guid? BrandId = null, Guid? SectorId = null) : IQuery<List<ItemNameDto>>;
 }

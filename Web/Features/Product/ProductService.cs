@@ -17,10 +17,11 @@ public class ProductService(ApiClient api)
         Guid? brandId = null,
         Guid? categoryId = null,
         string? productType = null,
+        Guid? sectorId = null,
         string? sortBy = null,
         bool sortDescending = false,
         CancellationToken ct = default)
-        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{BuildQuery(search, page, pageSize, brandId, categoryId, productType, sortBy, sortDescending)}", ct);
+        => api.GetAsync<PagedDto<ProductListItem>>($"Products?{BuildQuery(search, page, pageSize, brandId, categoryId, productType, sortBy, sortDescending, sectorId: sectorId)}", ct);
 
     /// <summary>
     /// Lightweight Id + Name list (GET api/Products/names) for dropdowns.
@@ -65,8 +66,9 @@ public class ProductService(ApiClient api)
         string? productType = null,
         string? sortBy = null,
         bool sortDescending = false,
+        Guid? sectorId = null,
         CancellationToken ct = default)
-        => api.GetFileAsync($"Products/export?{BuildQuery(search, 1, 0, brandId, null, productType, sortBy, sortDescending, includePaging: false)}", ct);
+        => api.GetFileAsync($"Products/export?{BuildQuery(search, 1, 0, brandId, null, productType, sortBy, sortDescending, includePaging: false, sectorId: sectorId)}", ct);
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"Products/{id}", ct);
@@ -80,11 +82,13 @@ public class ProductService(ApiClient api)
         string? productType = null,
         string? sortBy = null,
         bool sortDescending = false,
-        bool includePaging = true)
+        bool includePaging = true,
+        Guid? sectorId = null)
     {
         var qs = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) qs.Add($"search={Uri.EscapeDataString(search.Trim())}");
         if (brandId.HasValue && brandId.Value != Guid.Empty) qs.Add($"brandId={brandId.Value}");
+        if (sectorId.HasValue && sectorId.Value != Guid.Empty) qs.Add($"sectorId={sectorId.Value}");
         if (categoryId.HasValue && categoryId.Value != Guid.Empty)
         {
             qs.Add($"categoryId={categoryId.Value}");

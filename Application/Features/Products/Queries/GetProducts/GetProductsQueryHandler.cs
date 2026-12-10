@@ -72,6 +72,36 @@ public sealed class GetProductsQueryHandler : IQueryHandler<GetProductsQuery, Pa
             query = query.Where(p => p.ProductType == productType);
         }
 
+        if (request.SectorId.HasValue && request.SectorId.Value != Guid.Empty)
+        {
+            // sector lives on the category: match the selected sector plus all
+            // of its descendant sectors (any depth), through the product category.
+            var sectors = await _unitOfWork.Repository<Sector>()
+                .Query()
+                .Select(s => new { s.Id, s.ParentSectorId })
+                .ToListAsync(cancellationToken);
+            var sectorChildrenOf = sectors
+                .Where(s => s.ParentSectorId.HasValue)
+                .GroupBy(s => s.ParentSectorId!.Value)
+                .ToDictionary(g => g.Key, g => g.Select(s => s.Id).ToList());
+
+            var sectorIds = new HashSet<Guid> { request.SectorId.Value };
+            var sectorQueue = new Queue<Guid>();
+            sectorQueue.Enqueue(request.SectorId.Value);
+            while (sectorQueue.Count > 0)
+            {
+                var current = sectorQueue.Dequeue();
+                if (!sectorChildrenOf.TryGetValue(current, out var kids)) continue;
+                foreach (var kid in kids)
+                    if (sectorIds.Add(kid))
+                        sectorQueue.Enqueue(kid);
+            }
+
+            query = query.Where(p => p.CategoryId != null
+                                     && p.Category != null
+                                     && p.Category.Sectors.Any(s => sectorIds.Contains(s.Id)));
+        }
+
         var totalCount = await query.CountAsync(cancellationToken);
 
         var sortBy = (request.SortBy ?? string.Empty).Trim().ToLowerInvariant();

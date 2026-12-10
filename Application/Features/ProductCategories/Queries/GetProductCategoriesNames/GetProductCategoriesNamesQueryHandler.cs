@@ -24,6 +24,11 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Queries.GetProd
                 query = query.Where(c => c.BrandId == request.BrandId.Value);
             }
 
+            if (request.SectorId.HasValue && request.SectorId.Value != Guid.Empty)
+            {
+                query = query.Where(c => c.Sectors.Any(s => s.Id == request.SectorId.Value));
+            }
+
             var categoryNames = await query
                 .Select(c => new ItemNameDto
                 {

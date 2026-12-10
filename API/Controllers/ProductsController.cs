@@ -216,6 +216,7 @@ public class ProductsController : BaseAPIController
         [FromQuery] string? search = null,
         [FromQuery] Guid? brandId = null,
         [FromQuery] Guid? categoryId = null,
+        [FromQuery] Guid? sectorId = null,
         [FromQuery] bool includeSubCategories = false,
         [FromQuery] string? type = null,
         [FromQuery] string? sortBy = null,
@@ -230,6 +231,7 @@ public class ProductsController : BaseAPIController
                 Search = search,
                 BrandId = brandId,
                 CategoryId = categoryId,
+                SectorId = sectorId,
                 IncludeSubCategories = includeSubCategories,
                 ProductType = type,
                 SortBy = sortBy,
@@ -249,6 +251,7 @@ public class ProductsController : BaseAPIController
     public async Task<IActionResult> ExportAll(
         [FromQuery] string? search,
         [FromQuery] Guid? brandId,
+        [FromQuery] Guid? sectorId,
         [FromQuery] string? type,
         [FromQuery] string? sortBy,
         [FromQuery] bool sortDesc,
@@ -259,6 +262,7 @@ public class ProductsController : BaseAPIController
             {
                 Search = search,
                 BrandId = brandId,
+                SectorId = sectorId,
                 ProductType = type,
                 SortBy = sortBy,
                 SortDescending = sortDesc,

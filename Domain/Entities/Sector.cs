@@ -6,7 +6,6 @@
         public Guid? ParentSectorId { get; set; }
         public Sector? Parent { get; set; }
         public List<Sector> Children { get; set; } = new List<Sector>();
-        public List<Brand> Brands { get; set; } = new List<Brand>();
-
+        public List<ProductCategory> Categories { get; set; } = new List<ProductCategory>();
     }
 }

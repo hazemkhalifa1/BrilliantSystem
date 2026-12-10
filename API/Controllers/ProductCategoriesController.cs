@@ -9,7 +9,6 @@ using BrilliantSystem.Application.Features.ProductCategories.Queries.GetAllProdu
 using BrilliantSystem.Application.Features.ProductCategories.Queries.GetProductCategoriesNames;
 using BrilliantSystem.Application.Features.ProductCategories.Queries.GetProductCategoryById;
 using BrilliantSystem.Domain.Common;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,6 +26,7 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(
             [FromQuery] Guid? brandId = null,
+            [FromQuery] Guid? sectorId = null,
             CancellationToken cancellationToken = default)
         {
             if (brandId.HasValue && brandId.Value == Guid.Empty)
@@ -34,7 +34,7 @@ namespace BrilliantSystem.Api.Controllers
                 return BadRequest(ApiResponse<List<ItemNameDto>>.FailureResult("Invalid brand id."));
             }
 
-            var result = await Mediator.Send(new GetProductCategoriesNamesQuery(brandId), cancellationToken);
+            var result = await Mediator.Send(new GetProductCategoriesNamesQuery(brandId, sectorId), cancellationToken);
             return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
         }
 
@@ -43,13 +43,14 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<PagedResult<ProductCategoryDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<ProductCategoryDto>>>> GetCategories(
             [FromQuery] Guid? brandId = null,
+            [FromQuery] Guid? sectorId = null,
             [FromQuery] string? search = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
             var result = await Mediator.Send(
-                new GetAllProductCategoriesQuery { BrandId = brandId, Search = search, Page = page, PageSize = pageSize },
+                new GetAllProductCategoriesQuery { BrandId = brandId, SectorId = sectorId, Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
 
             return Ok(ApiResponse<PagedResult<ProductCategoryDto>>.SuccessResult(result));

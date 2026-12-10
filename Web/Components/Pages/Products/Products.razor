@@ -3,6 +3,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject ProductService Api
+@inject SectorService SectorApi
 @inject StockService StockApi
 @inject BrandService Brands
 @inject ProductCategoryService Categories
@@ -190,6 +191,23 @@
                         </div>
                     </div>
                     <div class="filter-group">
+                        <span class="filter-field__label mono">@Loc.T("products.fSector")</span>
+                        <div class="chips cat-tree">
+                            @* drill-down: root sectors first, a selected sector reveals its sub-sectors below *@
+                            @foreach (var level in VisibleFilterSectors().GroupBy(x => x.Depth).OrderBy(g => g.Key))
+                            {
+                                <div class="chips cat-tree__row" style="margin-inline-start: @(level.Key * 18)px;">
+                                    @foreach (var (s, _) in level)
+                                    {
+                                        var sid = s.Id.ToString();
+                                        var hasKids = sectorChildren.ContainsKey(s.Id);
+                                        <button type="button" @key="s.Id" class='filter-chip mono @ChipClass(sectorFilter, sid)' aria-pressed='@IsChipActive(sectorFilter, sid)' @onclick='() => ToggleSector(sid)'>@(hasKids ? (expandedSectors.Contains(sid) ? "▾ " : "▸ ") : "")@s.Name</button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="filter-group">
                         <span class="filter-field__label mono">@Loc.T("products.fBrand")</span>
                         <div class="chips">
                             @foreach (var b in brandOptions)
@@ -361,6 +379,9 @@
 
     private List<ProductListItem> items = new();
     private List<BrandDto> brandOptions = new();
+    private List<SectorDto> allSectors = new();
+    private Dictionary<Guid, List<SectorDto>> sectorChildren = new();
+    private HashSet<string> expandedSectors = new();
     private List<WarehouseNameDto> warehouseOptions = new();
     private bool loading = true;
     private bool exporting;
@@ -374,20 +395,62 @@
 
     private string typeFilter = string.Empty;
     private string brandFilter = string.Empty;
+    private string sectorFilter = string.Empty;
     private string categoryFilter = string.Empty;
     private string sortBy = "name";
     private bool sortDescending;
 
     private bool hasFilters => !string.IsNullOrWhiteSpace(search)
                                || !string.IsNullOrWhiteSpace(typeFilter)
+                               || !string.IsNullOrWhiteSpace(sectorFilter)
                                || !string.IsNullOrWhiteSpace(brandFilter)
                                || !string.IsNullOrWhiteSpace(categoryFilter);
 
     private Guid? BrandFilterId
         => Guid.TryParse(brandFilter, out var id) && id != Guid.Empty ? id : null;
 
+    private Guid? SectorFilterId
+        => Guid.TryParse(sectorFilter, out var id) && id != Guid.Empty ? id : null;
+
     private Guid? CategoryFilterId
         => Guid.TryParse(categoryFilter, out var id) && id != Guid.Empty ? id : null;
+
+    // Sector drill-down: roots are always visible; picking a sector selects it
+    // for filtering and reveals its sub-sectors on the next row.
+    private void RebuildSectorChildrenMap()
+    {
+        sectorChildren = allSectors
+            .GroupBy(s => s.ParentSectorId ?? Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    /// <summary>Depth-first sector chips list that only descends into expanded sectors.</summary>
+    private List<(SectorDto Sector, int Depth)> VisibleFilterSectors()
+    {
+        var result = new List<(SectorDto Sector, int Depth)>();
+        void Dfs(Guid parent, int depth)
+        {
+            if (!sectorChildren.TryGetValue(parent, out var children)) return;
+            foreach (var s in children)
+            {
+                result.Add((s, depth));
+                if (expandedSectors.Contains(s.Id.ToString())) Dfs(s.Id, depth + 1);
+            }
+        }
+        Dfs(Guid.Empty, 0);
+        // safety net: orphans (broken parent chain) still appear, unindented
+        if (result.Count < allSectors.Count)
+        {
+            var seen = result.Select(r => r.Sector.Id).ToHashSet();
+            result.AddRange(allSectors
+                .Where(s => !seen.Contains(s.Id)
+                            && (!s.ParentSectorId.HasValue
+                                || !allSectors.Any(p => p.Id == s.ParentSectorId.Value)))
+                .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(s => (s, 0)));
+        }
+        return result;
+    }
 
     // Filter-side categories: shown only after a brand is picked, and then they
     // are that brand's categories. Sub-levels reveal line by line as you pick.
@@ -437,10 +500,10 @@
     private List<ProductCategoryName> formCategoryOptions = new();
     private List<ProductNameDto> productOptions = new();
 
-    private async Task<List<ProductCategoryName>> LoadCategoryOptions(Guid brandId)
+    private async Task<List<ProductCategoryName>> LoadCategoryOptions(Guid brandId, Guid? sectorId = null)
     {
         if (brandId == Guid.Empty) return new();
-        return await Categories.GetNamesAsync(brandId) ?? new();
+        return await Categories.GetNamesAsync(brandId, sectorId) ?? new();
     }
 
     /// <summary>Orders a flat category list depth-first (roots first), each item with its tree depth.</summary>
@@ -479,7 +542,7 @@
         if (editing is null) return;
         editing.BrandId = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty;
         editing.CategoryIdString = string.Empty;
-        formCategoryOptions = await LoadCategoryOptions(editing.BrandId);
+        formCategoryOptions = await LoadCategoryOptions(editing.BrandId );
     }
 
     private void OnFormCategoryChanged(ChangeEventArgs e)
@@ -494,6 +557,8 @@
         try
         {
             brandOptions = (await Brands.GetAllAsync(pageSize: 200))?.Items ?? new();
+            allSectors = (await SectorApi.GetAllAsync(pageSize: 200))?.Items ?? new();
+            RebuildSectorChildrenMap();
             warehouseOptions = await Warehouses.GetNamesAsync() ?? new();
             await ReloadFilterCategoryOptions();
             productOptions = await Api.GetNamesAsync() ?? new();
@@ -514,6 +579,7 @@
                 brandId: BrandFilterId,
                 categoryId: CategoryFilterId,
                 productType: string.IsNullOrWhiteSpace(typeFilter) ? null : typeFilter,
+                sectorId: SectorFilterId,
                 sortBy: sortBy,
                 sortDescending: sortDescending);
 
@@ -547,7 +613,8 @@
                 BrandFilterId,
                 string.IsNullOrWhiteSpace(typeFilter) ? null : typeFilter,
                 sortBy,
-                sortDescending);
+                sortDescending,
+                SectorFilterId);
             var base64 = Convert.ToBase64String(bytes);
             var fileName = $"Products_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -735,6 +802,34 @@
         await Load();
     }
 
+    private async Task ToggleSector(string id)
+    {
+        if (sectorFilter == id)
+        {
+            // deselect: hide its sub-sectors
+            sectorFilter = string.Empty;
+            expandedSectors.Remove(id);
+        }
+        else
+        {
+            sectorFilter = id;
+            // show only the chain leading to the picked sector; its sub-sectors
+            // appear on the row below and stay visible while it is selected
+            var byId = allSectors.ToDictionary(s => s.Id.ToString(), s => s);
+            var chain = new HashSet<string>();
+            var cur = id;
+            while (cur is not null && byId.TryGetValue(cur, out var s))
+            {
+                chain.Add(cur);
+                cur = s.ParentSectorId?.ToString();
+            }
+            expandedSectors = chain;
+        }
+
+        page = 1;
+        await Load();
+    }
+
     private async Task ToggleCategory(string id)
     {
         if (categoryFilter == id)
@@ -778,8 +873,8 @@
     {
         // no brand picked -> the whole category filter stays hidden
         filterCategoryOptions = BrandFilterId.HasValue
-            ? await Categories.GetNamesAsync(BrandFilterId.Value) ?? new()
-            : new();
+            ?SectorFilterId.HasValue? await Categories.GetNamesAsync(BrandFilterId.Value , SectorFilterId.Value) ?? new()
+            : await Categories.GetNamesAsync(BrandFilterId.Value)??new() : new();
         RebuildCategoryChildrenMap();
     }
 
@@ -787,9 +882,11 @@
     {
         search = string.Empty;
         typeFilter = string.Empty;
+        sectorFilter = string.Empty;
         brandFilter = string.Empty;
         categoryFilter = string.Empty;
         expandedCats.Clear();
+        expandedSectors.Clear();
         await ReloadFilterCategoryOptions();
         page = 1;
         await Load();

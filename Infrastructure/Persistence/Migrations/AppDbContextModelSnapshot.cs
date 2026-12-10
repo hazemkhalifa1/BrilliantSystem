@@ -326,15 +326,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid?>("SectorId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("SectorId");
 
                     b.ToTable("Brand");
                 });
@@ -2209,6 +2204,21 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductAdditionalItem");
                 });
 
+            modelBuilder.Entity("ProductCategorySectors", b =>
+                {
+                    b.Property<Guid>("ProductCategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SectorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ProductCategoryId", "SectorId");
+
+                    b.HasIndex("SectorId");
+
+                    b.ToTable("ProductCategorySectors", (string)null);
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.AddOrderItem", b =>
                 {
                     b.HasBaseType("BrilliantSystem.Domain.Entities.OrderItem");
@@ -2354,15 +2364,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Navigation("Account");
 
                     b.Navigation("Bank");
-                });
-
-            modelBuilder.Entity("BrilliantSystem.Domain.Entities.Brand", b =>
-                {
-                    b.HasOne("BrilliantSystem.Domain.Entities.Sector", "Sector")
-                        .WithMany("Brands")
-                        .HasForeignKey("SectorId");
-
-                    b.Navigation("Sector");
                 });
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Cash", b =>
@@ -3215,6 +3216,21 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProductCategorySectors", b =>
+                {
+                    b.HasOne("BrilliantSystem.Domain.Entities.ProductCategory", null)
+                        .WithMany()
+                        .HasForeignKey("ProductCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BrilliantSystem.Domain.Entities.Sector", null)
+                        .WithMany()
+                        .HasForeignKey("SectorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.AddOrderItem", b =>
                 {
                     b.HasOne("BrilliantSystem.Domain.Entities.AddOrder", "AddOrder")
@@ -3359,8 +3375,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("BrilliantSystem.Domain.Entities.Sector", b =>
                 {
-                    b.Navigation("Brands");
-
                     b.Navigation("Children");
                 });
 

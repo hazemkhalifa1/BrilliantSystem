@@ -55,17 +55,6 @@
                                 <InputText @bind-Value="editing.Name" class="input" />
                                 <ValidationMessage For="() => editing.Name" class="field__error" />
                             </div>
-                            <div class="field field--wide">
-                                <label class="label">@Loc.T("brands.sector") *</label>
-                                <SearchableSelect TItem="SectorNameDto"
-                                                  Items="sectorOptions"
-                                                  IdOf="SectorId"
-                                                  LabelOf="SectorLabel"
-                                                  @bind-Value="editing.SectorId"
-                                                  Placeholder="@Loc.T("brands.selectSector")"
-                                                  EmptyText="@Loc.T("brands.noSectors")" />
-                                <ValidationMessage For="() => editing.SectorId" class="field__error" />
-                            </div>
                             <div class="form__actions field--wide">
                                 <button type="submit" class="btn btn--primary">@Loc.T("brands.save")</button>
                                 <button type="button" class="btn btn--ghost" @onclick="CloseEditor">@Loc.T("brands.cancel")</button>
@@ -92,31 +81,65 @@
                                         <div class="br-tree">
                                             @foreach (var (c, depth) in CategoryTree(editCategories))
                                             {
-                                                <div class="br-tree__row">
-                                                    @if (depth > 0)
+                                                var isRenamingRow = renamingCat is not null && renamingCat == c.Id;
+                                                var rowSectors = SectorsOf(c);
+                                                <div class="br-tree__row @(isRenamingRow ? "br-tree__row--editing" : null)">
+                                                    @if (isRenamingRow)
                                                     {
-                                                        <span class="br-tree__guides" aria-hidden="true">
-                                                            @for (var i = 0; i < depth; i++)
+                                                        <div class="br-tree__edit-main">
+                                                            @if (depth > 0)
                                                             {
-                                                                <span class="br-tree__guide"></span>
+                                                                <span class="br-tree__guides" aria-hidden="true">
+                                                                    @for (var i = 0; i < depth; i++)
+                                                                    {
+                                                                        <span class="br-tree__guide"></span>
+                                                                    }
+                                                                </span>
                                                             }
-                                                        </span>
-                                                    }
-                                                    <span class="coa-dot" aria-hidden="true"></span>
-
-                                                    @if (renamingCat is not null && renamingCat == c.Id)
-                                                    {
-                                                        <input class="input mono br-tree__edit-input"
-                                                               @bind="renameValue" @bind:event="oninput"
-                                                               @onkeydown="e => OnRenameKey(c.BrandId, e)" />
-                                                        <div class="br-tree__actions">
-                                                            <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(c.BrandId)">@Loc.T("brands.save")</button>
-                                                            <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
+                                                            <span class="coa-dot" aria-hidden="true"></span>
+                                                            <input class="input mono br-tree__edit-input"
+                                                                   placeholder="@Loc.T("brands.categoryPlaceholder")"
+                                                                   @bind="renameValue" @bind:event="oninput"
+                                                                   @onkeydown="e => OnRenameKey(c.BrandId, e)" />
+                                                            <button type="button"
+                                                                    class="input mono br-select br-multi-trigger br-tree__edit-select @(renameSectors.Count == 0 ? "br-select--empty" : null) @(renameSectorsOpen ? "is-open" : null)"
+                                                                    title="@SectorSummaryTitle(renameSectors)"
+                                                                    @onclick="() => renameSectorsOpen = !renameSectorsOpen">
+                                                                <span class="br-multi-trigger__text">@SectorSummaryLabel(renameSectors)</span>
+                                                                <span class="br-multi-trigger__caret" aria-hidden="true">@(renameSectorsOpen ? "▲" : "▼")</span>
+                                                            </button>
+                                                            <div class="br-tree__actions">
+                                                                <button type="button" class="btn btn--primary btn--sm" @onclick="() => SaveRename(c.BrandId)">@Loc.T("brands.save")</button>
+                                                                <button type="button" class="btn btn--ghost btn--sm" @onclick="CancelRename">×</button>
+                                                            </div>
                                                         </div>
+                                                        @if (renameSectorsOpen)
+                                                        {
+                                                            @RenderSectorPicker(renameSectors, renameSectorSearch, v => renameSectorSearch = v)
+                                                        }
                                                     }
                                                     else
                                                     {
+                                                        @if (depth > 0)
+                                                        {
+                                                            <span class="br-tree__guides" aria-hidden="true">
+                                                                @for (var i = 0; i < depth; i++)
+                                                                {
+                                                                    <span class="br-tree__guide"></span>
+                                                                }
+                                                            </span>
+                                                        }
+                                                        <span class="coa-dot" aria-hidden="true"></span>
                                                         <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@c.Name</span>
+                                                        @if (rowSectors.Count > 0)
+                                                        {
+                                                            <div class="br-tree__sectors">
+                                                                @foreach (var sName in rowSectors)
+                                                                {
+                                                                    <span class="br-sub-count mono">@sName</span>
+                                                                }
+                                                            </div>
+                                                        }
                                                         <div class="br-tree__actions">
                                                             <button type="button" class="btn btn--ghost btn--sm" @onclick="() => SelectParent(c.Id)">@Loc.T("brands.addSub")</button>
                                                             <button type="button" class="btn btn--ghost btn--sm" @onclick="() => StartRename(c)">@Loc.T("brands.edit")</button>
@@ -148,6 +171,19 @@
                                                     }
                                                     <span class="coa-dot" aria-hidden="true"></span>
                                                     <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@p.Name</span>
+                                                    @if (p.SectorIds.Count > 0)
+                                                    {
+                                                        <div class="br-tree__sectors">
+                                                            @foreach (var sid in p.SectorIds)
+                                                            {
+                                                                var sName = SectorNameOf(sid);
+                                                                if (!string.IsNullOrWhiteSpace(sName))
+                                                                {
+                                                                    <span class="br-sub-count mono">@sName</span>
+                                                                }
+                                                            }
+                                                        </div>
+                                                    }
                                                     <div class="br-tree__actions">
                                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => SelectParent(p.TempId)">@Loc.T("brands.addSub")</button>
                                                         <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemovePending(p.TempId)">@Loc.T("brands.del")</button>
@@ -163,9 +199,16 @@
                                            placeholder="@Loc.T("brands.categoryPlaceholder")"
                                            @bind="newCategoryName" @bind:event="oninput"
                                            @onkeydown="OnModalCategoryKey" />
+                                    <button type="button"
+                                            class="input mono br-select br-multi-trigger @(newCategorySectors.Count == 0 ? "br-select--empty" : null) @(newSectorsOpen ? "is-open" : null)"
+                                            title="@SectorSummaryTitle(newCategorySectors)"
+                                            @onclick="() => newSectorsOpen = !newSectorsOpen">
+                                        <span class="br-multi-trigger__text">@SectorSummaryLabel(newCategorySectors)</span>
+                                        <span class="br-multi-trigger__caret" aria-hidden="true">@(newSectorsOpen ? "▲" : "▼")</span>
+                                    </button>
                                     @if (hasModalCategories)
                                     {
-                                        <select class="input mono" @bind="newCategoryParent" title="@Loc.T("brands.parentCategory")">
+                                        <select class="input mono br-select @(string.IsNullOrEmpty(newCategoryParent) ? "br-select--empty" : null)" @bind="newCategoryParent" title="@Loc.T("brands.parentCategory")">
                                             <option value="">@Loc.T("brands.parentNone")</option>
                                             @if (isEdit)
                                             {
@@ -184,6 +227,10 @@
                                         </select>
                                     }
                                     <button type="button" class="btn btn--primary btn--sm" @onclick="AddCategory">@Loc.T("brands.addCategory")</button>
+                                    @if (newSectorsOpen)
+                                    {
+                                        @RenderSectorPicker(newCategorySectors, newSectorSearch, v => newSectorSearch = v)
+                                    }
                                 </div>
                             </div>
                         }
@@ -208,7 +255,6 @@
                             <tr>
                                 <th style="width:48px"></th>
                                 <th>@Loc.T("brands.thName")</th>
-                                <th>@Loc.T("brands.thSector")</th>
                                 @if (CanUpdate || CanDelete)
                                 {
                                     <th class="br-table__actions-col" style="width:160px">@Loc.T("brands.thActions")</th>
@@ -221,7 +267,6 @@
                                 <tr class="skel-row">
                                     <td><span class="skel skel--text" style="width:22px"></span></td>
                                     <td><span class="skel skel--text" style="width:@(40 + (i * 15) % 40)%"></span></td>
-                                    <td><span class="skel skel--text" style="width:@(30 + (i * 10) % 30)%"></span></td>
                                     @if (CanUpdate || CanDelete)
                                     {
                                         <td><span class="skel skel--text" style="width:90px"></span></td>
@@ -248,7 +293,6 @@
                             <tr>
                                 <th style="width:48px"></th>
                                 <th>@Loc.T("brands.thName")</th>
-                                <th>@Loc.T("brands.thSector")</th>
                                 @if (CanUpdate || CanDelete)
                                 {
                                     <th class="br-table__actions-col" style="width:160px">@Loc.T("brands.thActions")</th>
@@ -269,7 +313,6 @@
                                         </button>
                                     </td>
                                     <td class="br-brand-name">@b.Name</td>
-                                    <td class="mono muted">@b.SectorName</td>
                                     @if (CanUpdate || CanDelete)
                                     {
                                         <td class="actions">
@@ -289,7 +332,7 @@
                                 {
                                     <tr class="brand-cats-row">
                                         <td></td>
-                                        <td colspan="@(CanUpdate || CanDelete ? 3 : 2)">
+                                        <td colspan="@(CanUpdate || CanDelete ? 2 : 1)">
                                             <div class="brand-cats-list">
                                                 @if (!brandCats.TryGetValue(b.Id, out var cats))
                                                 {
@@ -305,6 +348,7 @@
                                                         @foreach (var (c, depth, hasChildren, childCount) in VisibleCategoryRows(cats))
                                                         {
                                                             var isCatOpen = expandedCats.Contains(c.Id);
+                                                            var rowSectors = SectorsOf(c);
                                                             <div class="br-tree__row">
                                                                 @if (depth > 0)
                                                                 {
@@ -331,6 +375,15 @@
                                                                 }
 
                                                                 <span class="br-tree__name @(depth == 0 ? "br-tree__name--root" : null)">@c.Name</span>
+                                                                @if (rowSectors.Count > 0)
+                                                                {
+                                                                    <div class="br-tree__sectors">
+                                                                        @foreach (var sName in rowSectors)
+                                                                        {
+                                                                            <span class="br-sub-count mono">@sName</span>
+                                                                        }
+                                                                    </div>
+                                                                }
 
                                                                 @if (hasChildren)
                                                                 {
@@ -376,12 +429,18 @@
     private List<PendingCategory> pendingCategories = new();
     private string newCategoryName = string.Empty;
     private string newCategoryParent = string.Empty;
+    private HashSet<Guid> newCategorySectors = new();
+    private bool newSectorsOpen;
+    private string newSectorSearch = string.Empty;
 
     private HashSet<Guid> expanded = new();
     private HashSet<Guid> expandedCats = new();
     private Dictionary<Guid, List<ProductCategoryDto>> brandCats = new();
     private Guid? renamingCat;
     private string renameValue = string.Empty;
+    private HashSet<Guid> renameSectors = new();
+    private bool renameSectorsOpen;
+    private string renameSectorSearch = string.Empty;
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
@@ -396,12 +455,105 @@
 
     private async Task LoadSectors()
     {
-        try { sectorOptions = await Sectors.GetNamesAsync() ?? new(); }
+        try
+        {
+            sectorOptions = (await Sectors.GetNamesAsync() ?? new())
+                .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
         catch (ApiException ex) { status.Error(ex.Message); }
     }
 
-    private static Guid SectorId(SectorNameDto s) => s.Id;
-    private static string SectorLabel(SectorNameDto s) => s.Name;
+    private string SectorNameOf(Guid? id)
+        => id.HasValue ? sectorOptions.FirstOrDefault(s => s.Id == id.Value)?.Name ?? string.Empty : string.Empty;
+
+    private List<string> SectorsOf(ProductCategoryDto c)
+    {
+        if (c.Sectors is { Count: > 0 })
+            return c.Sectors
+                .Select(s => !string.IsNullOrWhiteSpace(s.Name) ? s.Name : SectorNameOf(s.Id))
+                .Where(n => !string.IsNullOrWhiteSpace(n) && n != "-")
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        return new();
+    }
+
+    private List<SectorNameDto> FilterSectorOptions(string query)
+    {
+        var term = query.Trim();
+        if (term.Length == 0) return sectorOptions;
+        return sectorOptions
+            .Where(s => s.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private static void ToggleSectorSelection(HashSet<Guid> set, Guid sectorId)
+    {
+        if (!set.Remove(sectorId))
+            set.Add(sectorId);
+    }
+
+    private List<string> SelectedSectorNames(HashSet<Guid> ids)
+        => sectorOptions
+            .Where(s => ids.Contains(s.Id))
+            .Select(s => s.Name)
+            .ToList();
+
+    private string SectorSummaryLabel(HashSet<Guid> ids)
+    {
+        var names = SelectedSectorNames(ids);
+        if (names.Count == 0) return Loc.T("brands.selectSector");
+        if (names.Count <= 2) return string.Join(", ", names);
+        return $"{names[0]}, {names[1]} +{names.Count - 2}";
+    }
+
+    private string SectorSummaryTitle(HashSet<Guid> ids)
+    {
+        var names = SelectedSectorNames(ids);
+        return names.Count == 0 ? Loc.T("brands.sectors") : string.Join(", ", names);
+    }
+
+    private RenderFragment RenderSectorPicker(HashSet<Guid> selectedSet, string searchValue, Action<string> onSearchChanged) => __builder =>
+    {
+        <div class="br-sector-picker">
+            <div class="br-sector-picker__head">
+                <span class="br-sector-picker__title">@Loc.T("brands.sectors") (@selectedSet.Count)</span>
+                @if (sectorOptions.Count > 6)
+                {
+                    <input class="input mono br-sector-picker__search"
+                           placeholder="@Loc.T("common.search")"
+                           value="@searchValue"
+                           @oninput="e => onSearchChanged(e.Value?.ToString() ?? string.Empty)" />
+                }
+                @if (selectedSet.Count > 0)
+                {
+                    <button type="button" class="br-sector-picker__clear" @onclick="() => selectedSet.Clear()">@Loc.T("brands.clearSectors")</button>
+                }
+            </div>
+            @if (sectorOptions.Count == 0)
+            {
+                <span class="mono muted" style="font-size:12px;">@Loc.T("brands.noSectors")</span>
+            }
+            else
+            {
+                <div class="br-sector-picker__chips">
+                    @foreach (var s in FilterSectorOptions(searchValue))
+                    {
+                        var selected = selectedSet.Contains(s.Id);
+                        <button type="button"
+                                class="br-sector-chip @(selected ? "is-selected" : null)"
+                                @onclick="() => ToggleSectorSelection(selectedSet, s.Id)">
+                            @if (selected)
+                            {
+                                <span class="br-sector-chip__check">✓</span>
+                            }
+                            <span>@s.Name</span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    };
 
     private List<BrandDto> FilteredBrands
     {
@@ -410,8 +562,7 @@
             var term = search.Trim();
             if (term.Length == 0) return items;
             return items.Where(b =>
-                b.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || b.SectorName.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+                b.Name.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
         }
     }
 
@@ -521,7 +672,7 @@
         pendingCategories = new();
         ResetCategoryInput();
         CancelRename();
-        editing = new BrandForm { Id = b.Id, Name = b.Name, SectorId = b.SectorId == Guid.Empty ? null : b.SectorId };
+        editing = new BrandForm { Id = b.Id, Name = b.Name };
         await LoadBrandCategories(b.Id);
     }
 
@@ -543,19 +694,12 @@
         if (editing is null) return;
         modalError = null;
 
-        var sectorId = editing.SectorId ?? Guid.Empty;
-        if (sectorId == Guid.Empty)
-        {
-            modalError = Loc.T("brands.sectorRequired");
-            return;
-        }
-
         try
         {
-            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name, sectorId);
+            if (isEdit) await Api.UpdateAsync(editing.Id, editing.Name);
             else
             {
-                await Api.CreateAsync(editing.Name, sectorId);
+                await Api.CreateAsync(editing.Name);
 
                 if (pendingCategories.Count > 0)
                 {
@@ -586,7 +730,7 @@
                 Guid? realParentId = p.ParentTempId.HasValue && idMap.TryGetValue(p.ParentTempId.Value, out var mapped)
                     ? mapped
                     : null;
-                await Categories.CreateAsync(p.Name, brandId, realParentId);
+                await Categories.CreateAsync(p.Name, brandId, p.SectorIds, realParentId);
             }
 
             if (level.Key < byDepth.Max(g => g.Key))
@@ -625,6 +769,7 @@
         if (name.Length == 0) return;
 
         Guid? parentId = Guid.TryParse(newCategoryParent, out var pid) && pid != Guid.Empty ? pid : null;
+        var sectorIds = newCategorySectors.ToList();
 
         if (isEdit)
         {
@@ -637,10 +782,9 @@
 
             try
             {
-                await Categories.CreateAsync(name, editing.Id, parentId);
+                await Categories.CreateAsync(name, editing.Id, sectorIds, parentId);
                 status.Success(Loc.T("brands.categoryCreated"));
-                newCategoryName = string.Empty;
-                newCategoryParent = string.Empty;
+                ResetCategoryInput();
                 await LoadBrandCategories(editing.Id);
             }
             catch (ApiException ex) { modalError = ex.Message; }
@@ -652,9 +796,8 @@
                 modalError = Loc.T("products.categoryDuplicate");
                 return;
             }
-            pendingCategories.Add(new PendingCategory { Name = name, ParentTempId = parentId });
-            newCategoryName = string.Empty;
-            newCategoryParent = string.Empty;
+            pendingCategories.Add(new PendingCategory { Name = name, ParentTempId = parentId, SectorIds = sectorIds });
+            ResetCategoryInput();
             StateHasChanged();
         }
     }
@@ -719,6 +862,9 @@
     {
         newCategoryName = string.Empty;
         newCategoryParent = string.Empty;
+        newCategorySectors.Clear();
+        newSectorsOpen = false;
+        newSectorSearch = string.Empty;
     }
 
     private async Task ToggleExpand(BrandDto b)
@@ -753,12 +899,18 @@
     {
         renamingCat = c.Id;
         renameValue = c.Name;
+        renameSectors = c.Sectors.Select(s => s.Id).Where(id => id != Guid.Empty).ToHashSet();
+        renameSectorsOpen = false;
+        renameSectorSearch = string.Empty;
     }
 
     private void CancelRename()
     {
         renamingCat = null;
         renameValue = string.Empty;
+        renameSectors.Clear();
+        renameSectorsOpen = false;
+        renameSectorSearch = string.Empty;
     }
 
     private void OnRenameKey(Guid brandId, KeyboardEventArgs e)
@@ -786,10 +938,9 @@
         {
             // preserve the current parent: the API treats a missing/null parent
             // as "make it a root category", which would flatten sub-categories.
-            await Categories.UpdateAsync(renamingCat.Value, name, brandId, current?.ParentCategoryId);
+            await Categories.UpdateAsync(renamingCat.Value, name, brandId, renameSectors.ToList(), current?.ParentCategoryId);
             status.Success(Loc.T("brands.categoryUpdated"));
-            renamingCat = null;
-            renameValue = string.Empty;
+            CancelRename();
             if (editing is not null && editing.Id == brandId)
                 await LoadBrandCategories(brandId);
             else
@@ -805,15 +956,13 @@
 
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Sector is required.")]
-        public Guid? SectorId { get; set; }
     }
 
     private sealed class PendingCategory
     {
         public Guid TempId { get; set; } = Guid.NewGuid();
         public string Name { get; set; } = string.Empty;
+        public List<Guid> SectorIds { get; set; } = new();
         public Guid? ParentTempId { get; set; }
     }
 

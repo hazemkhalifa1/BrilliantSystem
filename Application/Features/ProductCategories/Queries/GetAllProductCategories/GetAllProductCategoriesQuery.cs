@@ -7,6 +7,8 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Queries.GetAllP
     {
         public Guid? BrandId { get; set; }
 
+        public Guid? SectorId { get; set; }
+
         public string? Search { get; set; }
 
         public int Page { get; set; } = 1;

@@ -22,6 +22,7 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Update
         {
             var category = await _unitOfWork.Repository<ProductCategory>()
                 .Query(c => c.Id == request.Id)
+                .Include(c => c.Sectors)
                 .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException($"Product category with Id {request.Id} not found.");
 
@@ -30,17 +31,51 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Update
                 .FirstOrDefaultAsync(cancellationToken)
                 ?? throw new NotFoundException($"Brand with Id {request.BrandId} not found.");
 
+            var requestedSectorIds = (request.SectorIds ?? new List<Guid>())
+                .Where(id => id != Guid.Empty)
+                .Distinct()
+                .ToList();
+
+            var sectors = requestedSectorIds.Count == 0
+                ? new List<Sector>()
+                : await _unitOfWork.Repository<Sector>()
+                    .Query(s => requestedSectorIds.Contains(s.Id))
+                    .ToListAsync(cancellationToken);
+
+            if (sectors.Count != requestedSectorIds.Count)
+            {
+                var foundIds = sectors.Select(s => s.Id).ToHashSet();
+                var missingId = requestedSectorIds.First(id => !foundIds.Contains(id));
+                throw new NotFoundException("Sector", missingId);
+            }
+
             if (await _unitOfWork.Repository<ProductCategory>().ExistsAsync(
                     c => c.Name == request.Name && c.BrandId == request.BrandId && c.Id != request.Id && c.ParentCategoryId == request.ParentCategoryId, cancellationToken))
             {
                 throw new ConflictException($"Category '{request.Name}' already exists for this brand.");
             }
 
+            var hasChanges = false;
+
             if (category.Name != request.Name)
+            {
                 category.Name = request.Name;
+                hasChanges = true;
+            }
 
             if (category.BrandId != request.BrandId)
+            {
                 category.BrandId = request.BrandId;
+                hasChanges = true;
+            }
+
+            var existingSectorIds = category.Sectors.Select(s => s.Id).OrderBy(id => id);
+            if (!existingSectorIds.SequenceEqual(requestedSectorIds.OrderBy(id => id)))
+            {
+                category.Sectors.Clear();
+                category.Sectors.AddRange(sectors);
+                hasChanges = true;
+            }
 
             if (category.ParentCategoryId != request.ParentCategoryId)
             {
@@ -74,7 +109,11 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Update
                 }
 
                 category.ParentCategoryId = request.ParentCategoryId;
+                hasChanges = true;
             }
+
+            if (!hasChanges)
+                return true;
 
             _unitOfWork.Repository<ProductCategory>().Update(category);
 

@@ -21,9 +21,26 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Create
         public async Task<bool> Handle(CreateProductCategoryCommand request, CancellationToken cancellationToken)
         {
             var brand = await _unitOfWork.Repository<Brand>()
-                .Query(b => b.Id == request.BrandId)
-                .FirstOrDefaultAsync(cancellationToken)
+                .GetByIdAsync(request.BrandId, cancellationToken)
                 ?? throw new NotFoundException($"Brand with Id {request.BrandId} not found.");
+
+            var requestedSectorIds = (request.SectorIds ?? new List<Guid>())
+                .Where(id => id != Guid.Empty)
+                .Distinct()
+                .ToList();
+
+            var sectors = requestedSectorIds.Count == 0
+                ? new List<Sector>()
+                : await _unitOfWork.Repository<Sector>()
+                    .Query(s => requestedSectorIds.Contains(s.Id))
+                    .ToListAsync(cancellationToken);
+
+            if (sectors.Count != requestedSectorIds.Count)
+            {
+                var foundIds = sectors.Select(s => s.Id).ToHashSet();
+                var missingId = requestedSectorIds.First(id => !foundIds.Contains(id));
+                throw new NotFoundException("Sector", missingId);
+            }
 
             if (request.ParentCategoryId.HasValue)
             {
@@ -45,6 +62,7 @@ namespace BrilliantSystem.Application.Features.ProductCategories.Commands.Create
             var category = new ProductCategory
             {
                 Name = request.Name,
+                Sectors = sectors,
                 BrandId = request.BrandId,
                 ParentCategoryId = request.ParentCategoryId
             };

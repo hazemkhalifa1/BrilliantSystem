@@ -8,6 +8,7 @@
 
         /// <summary>Null for a root category; otherwise the parent in the brand's category tree.</summary>
         public Guid? ParentCategoryId { get; set; }
+        public List<Sector> Sectors { get; set; } = new List<Sector>();
         public ProductCategory? Parent { get; set; }
         public List<ProductCategory> Children { get; set; } = new List<ProductCategory>();
 
