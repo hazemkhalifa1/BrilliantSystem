@@ -83,7 +83,7 @@
                                             {
                                                 var isRenamingRow = renamingCat is not null && renamingCat == c.Id;
                                                 var rowSectors = SectorsOf(c);
-                                                <div class="br-tree__row @(isRenamingRow ? "br-tree__row--editing" : null)">
+                                                <div @key="c.Id" class="br-tree__row @(isRenamingRow ? "br-tree__row--editing" : null)">
                                                     @if (isRenamingRow)
                                                     {
                                                         <div class="br-tree__edit-main">
@@ -457,7 +457,7 @@
     {
         try
         {
-            sectorOptions = (await Sectors.GetNamesAsync() ?? new())
+            sectorOptions = (await Sectors.GetNamesAsync("c") ?? new())
                 .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
         }

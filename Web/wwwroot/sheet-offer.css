@@ -128,7 +128,18 @@
     padding: 4px 8px;
 }
 
-.so-item td { vertical-align: middle; }
+.so-item td,
+.so-item-supply td { vertical-align: middle; }
+
+.so-supply-cell {
+    background: var(--so-gray);
+    color: #000000;
+    font-weight: 700;
+    text-align: center;
+    padding: 5px 8px;
+    border-bottom: 1.5px solid var(--so-line) !important;
+    unicode-bidi: plaintext;
+}
 
 .so-no {
     text-align: center;
@@ -419,6 +430,29 @@
 
 .so-area-sub__supply { flex: 1 1 260px; min-width: 0; }
 .so-doc .so-area-sub .so-input { font-weight: 600; }
+
+.so-item-cascade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 5px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #cfd6e4;
+}
+.so-item-cascade__select {
+    min-width: 0;
+    background: #f4f6fb !important;
+    border: 1px solid #cfd6e4 !important;
+    font-size: 11.5px !important;
+    padding: 3px 6px !important;
+}
+.so-item-cascade__select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+@media (max-width: 900px) {
+    .so-item-cascade { grid-template-columns: 1fr; }
+}
 
 .so-check {
     display: inline-flex;
@@ -752,6 +786,7 @@
     }
 
     .so-sheet thead th,
+    .so-supply-cell,
     .so-total-row td,
     .so-terms__note {
         background: #d9d9d9 !important;
@@ -774,5 +809,6 @@
     .so-addbar,
     .so-del,
     .so-breakbtn,
-    .so-area-sub { display: none !important; }
+    .so-area-sub,
+    .so-item-cascade { display: none !important; }
 }

@@ -27,9 +27,17 @@ public class ProductService(ApiClient api)
     /// Lightweight Id + Name list (GET api/Products/names) for dropdowns.
     /// Pass 0 for final products only, 1 for spare parts only, or null for everything.
     /// </summary>
-    public Task<List<ProductNameDto>?> GetNamesAsync(int? productType = null, CancellationToken ct = default)
+    public Task<List<ProductNameDto>?> GetNamesAsync(
+        int? productType = null,
+        Guid? categoryId = null,
+        Guid? sectorId = null,
+        CancellationToken ct = default)
     {
-        var url = productType.HasValue ? $"Products/names?productType={productType.Value}" : "Products/names";
+        var qs = new List<string>();
+        if (productType.HasValue) qs.Add($"productType={productType.Value}");
+        if (categoryId.HasValue && categoryId.Value != Guid.Empty) qs.Add($"categoryId={categoryId.Value}");
+        if (sectorId.HasValue && sectorId.Value != Guid.Empty) qs.Add($"sectorId={sectorId.Value}");
+        var url = qs.Count > 0 ? $"Products/names?{string.Join("&", qs)}" : "Products/names";
         return api.GetAsync<List<ProductNameDto>>(url, ct);
     }
 

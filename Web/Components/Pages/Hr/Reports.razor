@@ -873,7 +873,7 @@
             if (term.Length > 0)
                 q = q.Where(r =>
                     r.EmployeeName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                    r.EmployeeCode.Contains(term, StringComparison.OrdinalIgnoreCase));
+                    r.EmployeeCode==int.Parse(term));
             return q.ToList();
         }
     }

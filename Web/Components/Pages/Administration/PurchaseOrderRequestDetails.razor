@@ -77,6 +77,14 @@
             </section>
         }
 
+        @if (!string.IsNullOrWhiteSpace(order.Payment))
+        {
+            <section class="panel">
+                <div class="panel__head"><span class="mono">@Loc.T("poRequest.payment")</span></div>
+                <div class="panel__text">@order.Payment</div>
+            </section>
+        }
+
         <section class="panel">
             <div class="panel__head">
                 <span class="mono">@Loc.T("poRequest.items")</span>

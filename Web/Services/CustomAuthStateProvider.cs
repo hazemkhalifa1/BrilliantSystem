@@ -6,8 +6,13 @@ namespace BrilliantSystem.Web.Services;
 public class CustomAuthStateProvider : AuthenticationStateProvider
 {
     private readonly SessionState _session;
+    private readonly TokenRefreshService _tokenRefresh;
 
-    public CustomAuthStateProvider(SessionState session) => _session = session;
+    public CustomAuthStateProvider(SessionState session, TokenRefreshService tokenRefresh)
+    {
+        _session = session;
+        _tokenRefresh = tokenRefresh;
+    }
 
     /// <summary>Principal of the last resolved state, or null when anonymous.</summary>
     public ClaimsPrincipal? CurrentUser { get; private set; }
@@ -21,12 +26,25 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
             return Unauthenticated();
         }
 
-        if (stored.AccessTokenExpiresAtUtc < DateTime.UtcNow && !string.IsNullOrWhiteSpace(stored.RefreshToken))
+        if (stored.AccessTokenExpiresAtUtc <= DateTime.UtcNow.AddSeconds(30))
         {
-            // Access token expired - report unauthenticated for routing purposes;
-            // the AuthHandler still refreshes transparently for API calls.
-            CurrentUser = null;
-            return Unauthenticated();
+            if (string.IsNullOrWhiteSpace(stored.RefreshToken))
+            {
+                CurrentUser = null;
+                return Unauthenticated();
+            }
+
+            var refresh = await _tokenRefresh.EnsureValidAccessTokenAsync();
+            if (!refresh.IsValid)
+            {
+                if (refresh.Outcome == TokenRefreshOutcome.Rejected)
+                    await _session.ClearPersistedAsync();
+
+                CurrentUser = null;
+                return Unauthenticated();
+            }
+
+            stored = _session.Current!;
         }
 
         var principal = SessionState.BuildPrincipal(stored);

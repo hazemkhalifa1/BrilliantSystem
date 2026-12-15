@@ -84,7 +84,7 @@ namespace BrilliantSystem.Infrastructure.Services
 
             //get Employees
             var Employees = await _unitOfWork.Repository<Employee>()
-                .Query(e => e.EmployeeCode != null)
+                .Query(e => e.EmployeeCode != 0)
                 .Include(e => e.ExitPermits)
                 .ToListAsync(cancellationToken);
             // Group by (EmployeeCode, Date-only).
@@ -250,7 +250,7 @@ namespace BrilliantSystem.Infrastructure.Services
 
             foreach (var remote in remoteEmployees)
             {
-                if (remote.EmployeeCode != 0)
+                if (remote.EmployeeCode == 0)
                     continue;
 
                 shiftById.TryGetValue(remote.ShiftId, out var shift);

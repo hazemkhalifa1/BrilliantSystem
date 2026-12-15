@@ -9,6 +9,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
         public Guid EmployeeId { get; set; }
         public Guid? SupplierId { get; set; }
         public IFormFile? File { get; set; }
+        public string Payment { get; set; } = string.Empty;
         public PurchaseOrderType PurchaseOrderType { get; set; }
         public DateOnly ArrivedDate { get; set; } = DateOnly.FromDateTime(DateTime.Now);
         public string? Description { get; set; }

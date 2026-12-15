@@ -6,6 +6,8 @@ using BrilliantSystem.Application.Features.Brands.Commands.UpdateBrand;
 using BrilliantSystem.Application.Features.Brands.DTOs;
 using BrilliantSystem.Application.Features.Brands.Queries.GetAllBrands;
 using BrilliantSystem.Application.Features.Brands.Queries.GetBrandById;
+using BrilliantSystem.Application.Features.Brands.Queries.GetBrandNames;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using BrilliantSystem.Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -15,6 +17,17 @@ namespace BrilliantSystem.Api.Controllers
 {
     public class BrandController : BaseAPIController
     {
+        [HttpGet("names")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(
+            [FromQuery] Guid? sectorId = null,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await Mediator.Send(new GetBrandNamesQuery(sectorId), cancellationToken);
+            return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
+        }
+
         [HttpGet("{id:guid}")]
         [Authorize(Policy = Permissions.Brands.View)]
         [ProducesResponseType(typeof(ApiResponse<BrandDto>), StatusCodes.Status200OK)]

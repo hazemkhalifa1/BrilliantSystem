@@ -6,7 +6,7 @@ namespace BrilliantSystem.Web.Services;
 public class AttendanceService(ApiClient api)
 {
     public Task<PagedDto<AttendanceLogDto>?> GetAllAsync(
-        string? employeeCode = null,
+        int? employeeCode = null,
         string? fromDate = null,
         string? toDate = null,
         int page = 1,
@@ -15,8 +15,8 @@ public class AttendanceService(ApiClient api)
     {
         var qs = new List<string> { $"page={page}", $"pageSize={pageSize}" };
 
-        if (!string.IsNullOrWhiteSpace(employeeCode))
-            qs.Add($"employeeCode={HttpUtility.UrlEncode(employeeCode)}");
+        if (employeeCode > 0)
+            qs.Add($"employeeCode={employeeCode}");
 
         if (!string.IsNullOrWhiteSpace(fromDate))
             qs.Add($"fromDate={HttpUtility.UrlEncode(fromDate)}");

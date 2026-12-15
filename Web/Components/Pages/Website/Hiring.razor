@@ -153,6 +153,10 @@
                                     <td class="mono">@a.CreatedAt</td>
                                     <td class="actions">
                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenApplication(a)">@Loc.T("hiring.view")</button>
+                                        @if (!string.IsNullOrWhiteSpace(a.CvPath))
+                                        {
+                                            <a class="btn btn--ghost btn--sm" href="@Site.AbsoluteUrl(a.CvPath)" target="_blank" rel="noopener">@Loc.T("hiring.openCv")</a>
+                                        }
                                         @if (CanDelete)
                                         {
                                             <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteApp(a)">@Loc.T("hiring.del")</button>

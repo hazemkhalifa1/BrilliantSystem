@@ -142,6 +142,7 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
+            [FromQuery] bool? documentStatus = null,
             [FromQuery] DateOnly? from = null,
             [FromQuery] DateOnly? to = null,
             [FromQuery] string? sortBy = null,
@@ -156,6 +157,7 @@ namespace BrilliantSystem.Api.Controllers
                     Search = search,
                     DepartmentId = departmentId,
                     Status = status,
+                    DocumentStatus = documentStatus,
                     from = from ?? DateOnly.MinValue,
                     to = to,
                     Page = page,
@@ -175,6 +177,7 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
+            [FromQuery] bool? documentStatus = null,
             CancellationToken cancellationToken = default)
         {
             var employees = new List<EmployeeDto>();
@@ -182,7 +185,7 @@ namespace BrilliantSystem.Api.Controllers
             while (page <= 200)
             {
                 var batch = await Mediator.Send(
-                    new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, Page = page, PageSize = 500 },
+                    new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, DocumentStatus = documentStatus, Page = page, PageSize = 500 },
                     cancellationToken);
                 employees.AddRange(batch.Items);
                 if (batch.Items.Count < 500) break;
@@ -274,6 +277,7 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
+            [FromQuery] bool? documentStatus = null,
             [FromQuery] DateOnly? from = null,
             [FromQuery] DateOnly? to = null,
             CancellationToken cancellationToken = default)
@@ -283,7 +287,7 @@ namespace BrilliantSystem.Api.Controllers
             while (page <= 200)
             {
                 var batch = await Mediator.Send(
-                    new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
+                    new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, DocumentStatus = documentStatus, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
                     cancellationToken);
                 employees.AddRange(batch.Items);
                 if (batch.Items.Count < 500) break;

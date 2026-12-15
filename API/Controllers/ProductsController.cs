@@ -31,9 +31,11 @@ public class ProductsController : BaseAPIController
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<List<ProductNameDto>>>> GetNames(
         [FromQuery] ProductType? productType = null,
+        [FromQuery] Guid? categoryId = null,
+        [FromQuery] Guid? sectorId = null,
         CancellationToken cancellationToken = default)
     {
-        var result = await Mediator.Send(new GetProductNamesQuery(productType), cancellationToken);
+        var result = await Mediator.Send(new GetProductNamesQuery(productType, categoryId, sectorId), cancellationToken);
         return Ok(ApiResponse<List<ProductNameDto>>.SuccessResult(result));
     }
 

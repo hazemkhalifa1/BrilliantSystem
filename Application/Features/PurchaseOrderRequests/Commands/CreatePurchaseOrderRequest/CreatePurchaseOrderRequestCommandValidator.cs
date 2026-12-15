@@ -25,6 +25,11 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
                     items.RuleFor(i => i.Quantity).GreaterThan(0).WithMessage("Quantity must be greater than zero");
                     items.RuleFor(i => i.Price).GreaterThan(0).WithMessage("Price must be greater than zero");
                 });
+
+            RuleFor(x => x.Payment)
+                .NotEmpty().WithMessage("Payment is required")
+                .MaximumLength(100).WithMessage("Payment must not exceed 100 characters");
+
         }
     }
 }

@@ -7,6 +7,7 @@ namespace BrilliantSystem.Domain.Entities
         public int PurchaseOrderNum { get; set; }
         public decimal Amount { get; set; }
         public DateOnly ArrivedDate { get; set; }
+        public string Payment { get; set; } = string.Empty;
         public Guid? SupplierId { get; set; }
         public Supplier? Supplier { get; set; }
         public string? FilePath { get; set; }

@@ -14,14 +14,12 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<AcceptAddOrderRequestCommandHandler> _logger;
         private readonly IRequestService _requestService;
-        private readonly ISequenceService _sequenceService;
 
-        public AcceptAddOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptAddOrderRequestCommandHandler> logger, IRequestService requestService, ISequenceService sequenceService)
+        public AcceptAddOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptAddOrderRequestCommandHandler> logger, IRequestService requestService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _requestService = requestService;
-            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(AcceptAddOrderRequestCommand request, CancellationToken cancellationToken)
@@ -42,6 +40,12 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                 {
                     _logger.LogError("AddOrder not found for RequestId: {RequestId}", request.RequestId);
                     throw new KeyNotFoundException($"AddOrder not found for RequestId: {request.RequestId}");
+                }
+
+                if (addOrder.OrderItems.Any(oi => (oi.WarehouseId == null) || oi.WarehouseId == Guid.Empty))
+                {
+                    _logger.LogError("There is lines without Warehouse add it first");
+                    throw new ConflictException("There is lines without Warehouse add it first");
                 }
 
                 var requestEntity = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId);
@@ -143,8 +147,6 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                 var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
 
                 var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
-
-                addOrder.AddOrderNum = await _sequenceService.NextAsync(ISequenceService.AddOrder, cancellationToken);
 
                 var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, addOrder.AddOrderNum, addOrder.RequestId);
 

@@ -8,8 +8,8 @@ public class SectorService(ApiClient api)
         => api.GetAsync<PagedDto<SectorDto>>($"Sectors?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
     /// <summary>Lightweight hierarchical Id + Name list for dropdowns.</summary>
-    public Task<List<SectorNameDto>?> GetNamesAsync(CancellationToken ct = default)
-        => api.GetAsync<List<SectorNameDto>>("Sectors/names", ct);
+    public Task<List<SectorNameDto>?> GetNamesAsync(string? search = null, CancellationToken ct = default)
+        => api.GetAsync<List<SectorNameDto>>(string.IsNullOrWhiteSpace(search) ? "Sectors/names" : $"Sectors/names?search={Uri.EscapeDataString(search.Trim())}", ct);
 
     public Task<SectorDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<SectorDto>($"Sectors/{id}", ct);

@@ -9,6 +9,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Dtos
         public Guid Id { get; set; }
         public int PurchaseOrderNum { get; set; }
         public PurchaseOrderStatus Status { get; set; }
+        public string Payment { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string? FilePath { get; set; }
         public PurchaseOrderType PurchaseOrderType { get; set; }
@@ -27,6 +28,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Dtos
                 Status = p.Status,
                 Amount = p.Amount,
                 ArrivedDate = p.ArrivedDate,
+                Payment = p.Payment,
                 PurchaseOrderType = p.PurchaseOrderType,
                 SupplierId = p.SupplierId ?? Guid.Empty,
                 SupplierName = p.Supplier != null ? p.Supplier.Name : string.Empty,

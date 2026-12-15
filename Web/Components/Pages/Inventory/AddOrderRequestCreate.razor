@@ -191,8 +191,10 @@
         loading = true;
         try
         {
-            var productOptions = await Products.GetNamesAsync();
-            var warehouseOptions = await Warehouses.GetNamesAsync();
+            var products = await Products.GetNamesAsync();
+            var warehouses = await Warehouses.GetNamesAsync();
+            productOptions.AddRange(products ?? new());
+            warehouseOptions.AddRange(warehouses ?? new());
             AddLine();
         }
         catch (ApiException ex) { status.Error(ex.Message); }

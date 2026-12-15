@@ -893,7 +893,7 @@
         if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
         if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
 
-        if (editing.EmployeeCode != 0) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
+        if (editing.EmployeeCode == 0) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
         if (string.IsNullOrWhiteSpace(editing.Email)) { formError = Loc.T("employees.email") + " is required."; return; }
 
         var req = new EmployeeSaveRequest

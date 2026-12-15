@@ -249,7 +249,7 @@
             todayItems = result?.Items ?? new();
             filteredItems = todayItems
                 .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                            d.EmployeeCode.Contains(search, StringComparison.OrdinalIgnoreCase))
+                            d.EmployeeCode == int.Parse(search))
                 .ToList();
             todayCount = result?.TotalCount ?? 0;
             todayTotalPages = result?.TotalPages ?? 0;
@@ -271,7 +271,7 @@
         todayPage = 1;
         filteredItems = todayItems
             .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase) )||
-                        d.EmployeeCode.Contains(search, StringComparison.OrdinalIgnoreCase))
+                        d.EmployeeCode == int.Parse(search))
             .ToList();
     }
 

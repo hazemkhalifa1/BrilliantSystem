@@ -48,6 +48,7 @@ namespace BrilliantSystem.Application.Features.PurchaseOrderRequests.Commands.Cr
                     ArrivedDate = request.ArrivedDate,
                     Status = PurchaseOrderStatus.Planned,
                     PurchaseOrderType = request.PurchaseOrderType,
+                    Payment = request.Payment,
                     RequestId = requestId,
                     Amount = request.Items.Sum(i => i.Quantity * i.Price),
                     PurchaseOrderNum = await _sequenceService.NextAsync(ISequenceService.PurchaseOrder, cancellationToken),

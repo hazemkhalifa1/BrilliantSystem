@@ -105,6 +105,7 @@
                             <tr>
                                 <th style="width:100px">#</th>
                                 <th style="width:160px">@Loc.T("supplierDetails.thArrived")</th>
+                                <th>@Loc.T("poDetails.payment")</th>
                                 <th>@Loc.T("poDetails.status")</th>
                                 <th style="width:160px">@Loc.T("poDetails.amount")</th>
                             </tr>
@@ -115,6 +116,7 @@
                                 <tr>
                                     <td class="mono">#@po.PurchaseOrderNum.ToString("D4")</td>
                                     <td class="mono">@po.ArrivedDate.ToString("dd/MM/yyyy")</td>
+                                    <td style="max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="@po.Payment">@(string.IsNullOrWhiteSpace(po.Payment) ? "—" : po.Payment)</td>
                                     <td>
                                         <span class="badge badge--@StatusCss(po.Status) mono">@StatusLabel(po.Status)</span>
                                     </td>

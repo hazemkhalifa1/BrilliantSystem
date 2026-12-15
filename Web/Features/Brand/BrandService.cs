@@ -7,6 +7,14 @@ public class BrandService(ApiClient api)
     public Task<PagedDto<BrandDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
         => api.GetAsync<PagedDto<BrandDto>>($"Brand?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
 
+    public Task<List<BrandNameDto>?> GetNamesAsync(Guid? sectorId = null, CancellationToken ct = default)
+    {
+        var url = sectorId.HasValue && sectorId.Value != Guid.Empty
+            ? $"Brand/names?sectorId={sectorId.Value}"
+            : "Brand/names";
+        return api.GetAsync<List<BrandNameDto>>(url, ct);
+    }
+
     public Task<BrandDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<BrandDto>($"Brand/{id}", ct);
 

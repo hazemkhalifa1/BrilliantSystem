@@ -25,6 +25,40 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductNames
                 query = query.Where(p => p.ProductType == productType);
             }
 
+            if (request.CategoryId.HasValue && request.CategoryId.Value != Guid.Empty)
+            {
+                var categories = await _unitOfWork.Repository<ProductCategory>()
+                    .Query()
+                    .Select(c => new { c.Id, c.ParentCategoryId })
+                    .ToListAsync(cancellationToken);
+
+                var childrenOf = categories
+                    .Where(c => c.ParentCategoryId.HasValue)
+                    .GroupBy(c => c.ParentCategoryId!.Value)
+                    .ToDictionary(g => g.Key, g => g.Select(c => c.Id).ToList());
+
+                var ids = CollectDescendants(request.CategoryId.Value, childrenOf);
+                query = query.Where(p => p.CategoryId != null && ids.Contains(p.CategoryId.Value));
+            }
+
+            if (request.SectorId.HasValue && request.SectorId.Value != Guid.Empty)
+            {
+                var sectors = await _unitOfWork.Repository<Sector>()
+                    .Query()
+                    .Select(s => new { s.Id, s.ParentSectorId })
+                    .ToListAsync(cancellationToken);
+
+                var sectorChildrenOf = sectors
+                    .Where(s => s.ParentSectorId.HasValue)
+                    .GroupBy(s => s.ParentSectorId!.Value)
+                    .ToDictionary(g => g.Key, g => g.Select(s => s.Id).ToList());
+
+                var sectorIds = CollectDescendants(request.SectorId.Value, sectorChildrenOf);
+                query = query.Where(p => p.CategoryId != null
+                                         && p.Category != null
+                                         && p.Category.Sectors.Any(s => sectorIds.Contains(s.Id)));
+            }
+
             return await query
                 .OrderBy(p => p.Name)
                 .Select(p => new ProductNameDto
@@ -33,9 +67,30 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductNames
                     Name = p.Name,
                     Type = p.ProductType,
                     Description = p.Description,
-                    SellingPrice = p.SellingPrice
+                    SellingPrice = p.SellingPrice,
+                    BrandId = p.BrandId,
+                    CategoryId = p.CategoryId,
+                    SectorIds = p.Category!.Sectors.Select(s => s.Id).ToList()
                 })
                 .ToListAsync(cancellationToken);
+        }
+
+        private static HashSet<Guid> CollectDescendants(Guid rootId, Dictionary<Guid, List<Guid>> childrenOf)
+        {
+            var ids = new HashSet<Guid> { rootId };
+            var queue = new Queue<Guid>();
+            queue.Enqueue(rootId);
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                if (!childrenOf.TryGetValue(current, out var kids)) continue;
+                foreach (var kid in kids)
+                {
+                    if (ids.Add(kid))
+                        queue.Enqueue(kid);
+                }
+            }
+            return ids;
         }
     }
 }

@@ -2,7 +2,7 @@ namespace BrilliantSystem.Web.Models;
 
 public class AttendanceLogDto
 {
-    public string EmployeeCode { get; set; } = string.Empty;
+    public int EmployeeCode { get; set; }
 
     public DateTime DateTime { get; set; }
 

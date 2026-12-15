@@ -1811,6 +1811,7 @@ select.input option,
     padding: 7px 12px;
     border-bottom: 1px solid var(--surface-dim);
     min-height: 36px;
+    flex: none;
 }
 .br-tree__row:last-child { border-bottom: none; }
 .br-tree__row:hover { background: var(--container-low); }
@@ -1942,8 +1943,10 @@ html[dir="rtl"] .br-select {
 .br-tree__row--editing {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: 10px;
+    padding: 10px 12px 12px;
     background: var(--container-low);
+    flex: none;
 }
 .br-tree__edit-main {
     display: flex;
@@ -2114,7 +2117,7 @@ html[dir="rtl"] .br-select {
     border-top: 2px dashed var(--outline-variant);
 }
 .br-modal-section .br-tree {
-    max-height: 280px;
+    max-height: 320px;
     overflow-y: auto;
 }
 

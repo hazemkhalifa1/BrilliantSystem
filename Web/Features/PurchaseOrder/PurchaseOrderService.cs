@@ -19,6 +19,8 @@ public class PurchaseOrderService(ApiClient api)
         content.Add(new StringContent(req.PurchaseOrderType.ToString()), "PurchaseOrderType");
         if (!string.IsNullOrWhiteSpace(req.Description))
             content.Add(new StringContent(req.Description), "Description");
+        if (!string.IsNullOrWhiteSpace(req.Payment))
+            content.Add(new StringContent(req.Payment), "Payment");
 
         for (var i = 0; i < req.Items.Count; i++)
         {

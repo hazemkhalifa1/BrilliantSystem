@@ -8,6 +8,7 @@ public class PurchaseOrderDto
     public decimal Amount { get; set; }
     public DateOnly ArrivedDate { get; set; }
     public Guid SupplierId { get; set; }
+    public string Payment { get; set; } = string.Empty;
     public int PurchaseOrderType { get; set; }
     public string SupplierName { get; set; } = string.Empty;
     public Guid? RequestId { get; set; }

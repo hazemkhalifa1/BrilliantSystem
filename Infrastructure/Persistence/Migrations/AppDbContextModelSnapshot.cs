@@ -1381,6 +1381,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Payment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("PurchaseOrderNum")
                         .HasColumnType("int");
 

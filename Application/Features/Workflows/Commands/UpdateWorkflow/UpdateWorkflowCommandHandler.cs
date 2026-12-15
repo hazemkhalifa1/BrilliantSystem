@@ -23,7 +23,10 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
             await using var trans = await _unitOfWork.StartTransactionAsync(cancellationToken);
             try
             {
-                var oldWorkflow = await _unitOfWork.Repository<Workflow>().Query(w => w.Id == request.Id).Include(w => w.Steps).FirstOrDefaultAsync(cancellationToken);
+                var oldWorkflow = await _unitOfWork.Repository<Workflow>()
+                    .Query(w => w.Id == request.Id)
+                    .Include(w => w.Steps)
+                    .FirstOrDefaultAsync(cancellationToken);
 
                 if (oldWorkflow is null)
                 {
@@ -34,46 +37,46 @@ namespace BrilliantSystem.Application.Features.Workflows.Commands.UpdateWorkflow
                 oldWorkflow.Name = request.Name;
                 oldWorkflow.RequestType = request.RequestType;
 
-                var stepsToDelete = oldWorkflow.Steps.Where(s => !request.WorkflowStepCommands.Any(c => c.Id == s.Id)).ToList();
+                // Snapshot existing steps before AddAsync, because EF Core relationship
+                // fixup inserts newly added steps into oldWorkflow.Steps immediately.
+                var existingById = oldWorkflow.Steps.ToDictionary(s => s.Id);
+                var requestedIds = request.WorkflowStepCommands
+                    .Where(c => c.Id != Guid.Empty)
+                    .Select(c => c.Id)
+                    .ToHashSet();
 
-                foreach (var item in stepsToDelete)
+                foreach (var step in oldWorkflow.Steps.Where(s => !requestedIds.Contains(s.Id)).ToList())
                 {
-                    _unitOfWork.Repository<WorkflowStep>().Delete(item);
+                    _unitOfWork.Repository<WorkflowStep>().Delete(step);
                 }
 
-                var stepsToAdd = request.WorkflowStepCommands.Where(c => !oldWorkflow.Steps.Any(s => s.Id == c.Id)).ToList();
-
-                foreach (var item in stepsToAdd)
+                foreach (var item in request.WorkflowStepCommands)
                 {
-                    var step = new WorkflowStep
-                    {
-                        Id = item.Id,
-                        WorkflowId = request.Id,
-                        Order = item.Order,
-                        TargetType = item.TargetType,
-                        DepartmentId = item.DepartmentId,
-                        RoleId = item.RoleId,
-                        UserId = item.UserId
-                    };
-
-                    await _unitOfWork.Repository<WorkflowStep>().AddAsync(step, cancellationToken);
-                }
-
-                var stepsToUpdate = request.WorkflowStepCommands.Where(c => oldWorkflow.Steps.Any(s => s.Id == c.Id)).ToList();
-
-                foreach (var item in stepsToUpdate)
-                {
-                    var stepToUpdate = oldWorkflow.Steps.Where(s => s.Id == item.Id).FirstOrDefault();
-                    if (stepToUpdate is not null)
+                    if (item.Id != Guid.Empty && existingById.TryGetValue(item.Id, out var stepToUpdate))
                     {
                         stepToUpdate.Order = item.Order;
                         stepToUpdate.TargetType = item.TargetType;
                         stepToUpdate.RoleId = item.RoleId;
                         stepToUpdate.DepartmentId = item.DepartmentId;
                         stepToUpdate.UserId = item.UserId;
-                        _unitOfWork.Repository<WorkflowStep>().Update(stepToUpdate);
+                    }
+                    else
+                    {
+                        var step = new WorkflowStep
+                        {
+                            Id = item.Id != Guid.Empty ? item.Id : Guid.NewGuid(),
+                            WorkflowId = request.Id,
+                            Order = item.Order,
+                            TargetType = item.TargetType,
+                            DepartmentId = item.DepartmentId,
+                            RoleId = item.RoleId,
+                            UserId = item.UserId
+                        };
+
+                        await _unitOfWork.Repository<WorkflowStep>().AddAsync(step, cancellationToken);
                     }
                 }
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
                 await trans.CommitAsync(cancellationToken);
                 return true;

@@ -33,4 +33,7 @@ public class ProductNameDto
     public string Description { get; set; } = string.Empty;
     public int Type { get; set; }
     public decimal SellingPrice { get; set; }
+    public Guid BrandId { get; set; }
+    public Guid? CategoryId { get; set; }
+    public List<Guid> SectorIds { get; set; } = new();
 }

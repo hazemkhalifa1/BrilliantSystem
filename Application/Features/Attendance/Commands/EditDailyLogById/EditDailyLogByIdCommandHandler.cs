@@ -36,7 +36,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
 
             if (log is null)
             {
-                if (request.EmployeeCode != 0 || !request.Date.HasValue)
+                if (request.EmployeeCode == 0 || !request.Date.HasValue)
                 {
                     _logger.LogWarning("DailyAttendanceLog with Id {Id} not found.", request.Id);
                     throw new KeyNotFoundException($"DailyAttendanceLog with Id {request.Id} not found.");

@@ -19,6 +19,18 @@ namespace BrilliantSystem.Application.Features.Sectors.Queries.GetSectorsNames
         {
             var query = _unitOfWork.Repository<Sector>().Query();
 
+            query = request.search switch
+            {
+                "c" =>
+                    query.Where(s => s.ParentSectorId != null),
+
+                "p" =>
+                    query.Where(s => s.ParentSectorId == null),
+
+                _ =>
+                    query
+            };
+
             var sectorNames = await query
                 .Select(c => new ItemNameDto
                 {

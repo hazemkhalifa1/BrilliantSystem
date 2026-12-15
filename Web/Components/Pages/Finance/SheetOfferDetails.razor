@@ -130,19 +130,31 @@
                                     @for (var i = 0; i < area.SheetOfferAreaItemDtos.Count; i++)
                                     {
                                         var item = area.SheetOfferAreaItemDtos[i];
+                                        var hasSupply = !string.IsNullOrWhiteSpace(item.Supply);
+                                        var rowCode = string.IsNullOrWhiteSpace(item.Code) ? (i + 1).ToString() : item.Code;
                                         @if (item.PageBreakBefore)
                                         {
                                             <tr class="so-break-row">
                                                 <td colspan="6">@Loc.T("sheetOffers.pageBreak")</td>
                                             </tr>
                                         }
-                                        <tr class="so-item @(item.ProductId is null ? "so-item--sub" : "") @(item.PageBreakBefore ? "so-pagebreak" : "")">
-                                            <td class="so-no">@(string.IsNullOrWhiteSpace(item.Code) ? (i + 1).ToString() : item.Code)</td>
+                                        @if (hasSupply)
+                                        {
+                                            <tr class="so-item-supply @(item.PageBreakBefore ? "so-pagebreak" : "")">
+                                                <td class="so-no" rowspan="2">@rowCode</td>
+                                                <td class="so-supply-cell">@item.Supply</td>
+                                                <td class="so-num" rowspan="2">@item.Price.ToString("N2")</td>
+                                                <td class="so-num" rowspan="2">@item.Units</td>
+                                                <td class="so-num" rowspan="2">@item.Quantity.ToString("N2")</td>
+                                                <td class="so-num" rowspan="2">@item.TotalPrice.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                        <tr class="so-item @(item.ProductId is null ? "so-item--sub" : "") @(!hasSupply && item.PageBreakBefore ? "so-pagebreak" : "")">
+                                            @if (!hasSupply)
+                                            {
+                                                <td class="so-no">@rowCode</td>
+                                            }
                                             <td class="so-desc">
-                                                @if (!string.IsNullOrWhiteSpace(item.Supply))
-                                                {
-                                                    <span class="so-desc__supply">@item.Supply</span>
-                                                }
                                                 @if (item.ProductId is null)
                                                 {
                                                     <span class="so-desc__name">@item.Description</span>
@@ -156,10 +168,13 @@
                                                     }
                                                 }
                                             </td>
-                                            <td class="so-num">@item.Price.ToString("N2")</td>
-                                            <td class="so-num">@item.Units</td>
-                                            <td class="so-num">@item.Quantity.ToString("N2")</td>
-                                            <td class="so-num">@item.TotalPrice.ToString("N2")</td>
+                                            @if (!hasSupply)
+                                            {
+                                                <td class="so-num">@item.Price.ToString("N2")</td>
+                                                <td class="so-num">@item.Units</td>
+                                                <td class="so-num">@item.Quantity.ToString("N2")</td>
+                                                <td class="so-num">@item.TotalPrice.ToString("N2")</td>
+                                            }
                                         </tr>
                                     }
                                 }

@@ -238,6 +238,20 @@
                             </button>
                         }
                     </div>
+                    <div class="hxp-status-group" role="group" aria-label="@Loc.T("employees.docStatus")">
+                        <span class="hxp-status-group__label">@Loc.T("employees.docStatus"):</span>
+                        @foreach (var opt in DocStatusOptions)
+                        {
+                            var isActive = docStatusFilter == opt.Value;
+                            var extraCls = opt.Value == false ? "hxp-status-btn--terminated" : null;
+                            <button type="button"
+                                    class="hxp-status-btn @extraCls @(isActive ? "is-active" : null)"
+                                    @onclick="() => OnDocStatusChange(opt.Value)">
+                                <span class="hxp-status-dot @opt.DotClass" aria-hidden="true"></span>
+                                <span>@Loc.T(opt.LabelKey)</span>
+                            </button>
+                        }
+                    </div>
 
                     <div class="emp-bar__controls">
                         <label class="emp-field">
@@ -383,7 +397,7 @@
                             @foreach (var e in items)
                             {
                                 <tr class="row--clickable @(e.Status != "Active" ? "row--inactive" : null)" @onclick="() => NavTo(e)">
-                                    <td class ="mono">
+                                    <td class="mono">
                                         <div class="cust-cell">
                                             <span class="cust-avatar @AvatarColorClass(e.TitleSpec)">@Initials(e.Name)</span>
                                             <div class="emp-cell__meta">
@@ -399,7 +413,8 @@
                                     <td class="mono">@e.EmployeeCode</td>
                                     <td><span class="badge badge--black mono">@LevelLabel(e.Level)</span></td>
                                     <td class="mono">@e.HiringDate.ToString("yyyy-MM-dd")</td>
-                                    <td class="mono">@(e.DocumentStatus ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</td>
+                                    @*<td class="mono">@(e.DocumentStatus ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</td>*@
+                                    <td><span class="badge @DocStatusBadgeClass(e.DocumentStatus) mono">@DocStatusLabel(e.DocumentStatus)</span></td>
                                     <td><span class="badge @StatusBadgeClass(e.Status) mono">@StatusLabel(e.Status)</span></td>
                                     @if (CanViewSalary)
                                     {
@@ -461,8 +476,8 @@
     private string fromDateStr = DefaultFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     private string statusFilter = "Active";
     private string departmentFilter = string.Empty;
+    private bool? docStatusFilter = null;
 
-    private List<string> sortByOptions = new() { "name", "employeeCode", "level", "department", "status", "hiringDate", "birthday", "salary", "contractRenews", "contractType" };
     private string sortBy = "name";
     private bool sortDescending;
 
@@ -475,6 +490,12 @@
         ("Active", "employees.active", "hxp-status-dot--0"),
         ("Inactive", "employees.inactive", "hxp-status-dot--1"),
         ("Terminated", "employees.terminated", "hxp-status-dot--2")
+    ];
+    private static readonly (bool? Value, string LabelKey, string DotClass)[] DocStatusOptions =
+    [
+        (null, "common.all", "hxp-status-dot--all"),
+        (true, "employeeDetails.docsCompleted", "hxp-status-dot--0"),
+        (false, "employeeDetails.docsIncomplete", "hxp-status-dot--2")
     ];
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
@@ -495,6 +516,9 @@
             toDateStr = ListState.ToDate;
             statusFilter = ListState.Status;
             departmentFilter = ListState.DepartmentId;
+            docStatusFilter = ListState.DocStatus;
+            sortBy = ListState.SortBy;
+            sortDescending = ListState.SortDescending;
             ListState.HasState = false;
         }
     }
@@ -507,7 +531,8 @@
         !string.IsNullOrWhiteSpace(departmentFilter) ||
         fromDateStr != DefaultFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ||
         toDateStr != DefaultTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ||
-        !string.IsNullOrWhiteSpace(statusFilter);
+        !string.IsNullOrWhiteSpace(statusFilter) ||
+        docStatusFilter.HasValue;
 
     private Guid? SelectedDepartmentId =>
         Guid.TryParse(departmentFilter, out var id) && id != Guid.Empty ? id : null;
@@ -520,7 +545,7 @@
             DateOnly? to = ParseDate(toDateStr);
             DateOnly? from = ParseDate(fromDateStr);
             var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter, SelectedDepartmentId, sortBy: sortBy,
-                sortDescending: sortDescending);
+                sortDescending: sortDescending, documentStatus: docStatusFilter);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
             totalCount = paged?.TotalCount ?? items.Count;
@@ -534,6 +559,14 @@
     {
         if (statusFilter == value) return;
         statusFilter = value;
+        page = 1;
+        await Load();
+    }
+
+    private async Task OnDocStatusChange(bool? value)
+    {
+        if (docStatusFilter == value) return;
+        docStatusFilter = value;
         page = 1;
         await Load();
     }
@@ -572,6 +605,7 @@
         toDateStr = DefaultTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         fromDateStr = DefaultFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         statusFilter = string.Empty;
+        docStatusFilter = null;
         page = 1;
         _ = InvokeAsync(Load);
     }
@@ -649,12 +683,21 @@
         _ => s.ToUpperInvariant()
     };
 
+    private string DocStatusLabel(bool s)
+    => s ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete");
+
+
     private static string StatusBadgeClass(string s) => s switch
     {
         "Active" => "badge--blue",
         "Inactive" => "badge--amber",
         _ => "badge--red"
     };
+
+    private static string DocStatusBadgeClass(bool s) 
+        => s ? "badge--blue" : "badge--red";
+
+    
 
     private EmployeeForm? editing;
     private bool isEdit;
@@ -687,10 +730,13 @@
         ListState.HasState = true;
         ListState.Page = page;
         ListState.Search = search;
+        ListState.SortBy = sortBy;
+        ListState.SortDescending = sortDescending;
         ListState.FromDate = fromDateStr;
         ListState.ToDate = toDateStr;
         ListState.Status = statusFilter;
         ListState.DepartmentId = departmentFilter;
+        ListState.DocStatus = docStatusFilter;
     }
 
     private void OpenCreate()
@@ -764,7 +810,7 @@
         if (!Guid.TryParse(deptIdString, out var deptId)) { formError = Loc.T("employees.department") + " is required."; return; }
         if (!Guid.TryParse(docTypeIdString, out var dtId)) { formError = Loc.T("employees.hiringDocType") + " is required."; return; }
         if (!Guid.TryParse(shiftIdString, out var sId)) { formError = Loc.T("employees.shift") + " is required."; return; }
-        if (editing.EmployeeCode is null) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
+        if (editing.EmployeeCode == 0) { formError = Loc.T("employees.employeeCode") + " is required."; return; }
 
         var req = new EmployeeSaveRequest
         {
@@ -832,7 +878,8 @@
                 string.IsNullOrWhiteSpace(search) ? null : search,
                 from, to,
                 SelectedDepartmentId,
-                string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter);
+                string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter,
+                docStatusFilter);
             var base64 = Convert.ToBase64String(bytes);
             var fileName = $"EmployeesLogs_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -855,7 +902,8 @@
                 string.IsNullOrWhiteSpace(search) ? null : search,
                 from, to,
                 SelectedDepartmentId,
-                string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter);
+                string.IsNullOrWhiteSpace(statusFilter) ? null : statusFilter,
+                docStatusFilter);
             var base64 = Convert.ToBase64String(bytes);
             var fileName = $"EmployeesInfo_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             await JS.InvokeVoidAsync("brilliant.downloadFile", fileName, base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -899,7 +947,7 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Employee code is required.")]
-        public int? EmployeeCode { get; set; } 
+        public int? EmployeeCode { get; set; }
         [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
         public string Email { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;

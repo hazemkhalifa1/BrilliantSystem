@@ -45,6 +45,7 @@ builder.Services.AddRazorComponents()
 
 // ---- Session / Auth ----
 builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<TokenRefreshService>();
 builder.Services.AddScoped<StatusBarState>();
 builder.Services.AddScoped<EmployeesListState>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
@@ -74,8 +75,6 @@ if (!hiringBaseUrl.EndsWith('/')) hiringBaseUrl += '/';
 
 builder.Services.AddHttpClient("hiring", c => c.BaseAddress = new Uri(hiringBaseUrl));
 
-builder.Services.AddScoped<AuthApiService>();
-
 builder.Services.AddHttpClient("api-raw", c => c.BaseAddress = new Uri(apiBaseUrl));
 
 builder.Services.AddHttpClient("api", c => c.BaseAddress = new Uri(apiBaseUrl));
@@ -91,7 +90,7 @@ builder.Services.AddTransient(sp =>
     return new ApiClient(
         factory.CreateClient("api"),
         sp.GetRequiredService<SessionState>(),
-        sp.GetRequiredService<AuthApiService>(),
+        sp.GetRequiredService<TokenRefreshService>(),
         sp.GetRequiredService<CustomAuthStateProvider>(),
         sp.GetRequiredService<RequestGuard>(),
         sp.GetRequiredService<ILogger<ApiClient>>());

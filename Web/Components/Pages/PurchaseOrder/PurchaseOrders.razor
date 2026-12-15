@@ -45,7 +45,7 @@
         {
             <div class="table-wrap">
                 <table class="table table--expand table--center">
-                    <thead><tr><th>@Loc.T("poOrder.thNum")</th><th>@Loc.T("poOrder.thSupplier")</th><th>@Loc.T("poOrder.thType")</th><th class="col-extra">@Loc.T("poOrder.thItems")</th><th>@Loc.T("poOrder.thAmount")</th><th class="col-extra">@Loc.T("poOrder.thArrived")</th><th>@Loc.T("poOrder.thStatus")</th><th class="align-r">@Loc.T("poOrder.thActions")</th></tr></thead>
+                    <thead><tr><th>@Loc.T("poOrder.thNum")</th><th>@Loc.T("poOrder.thSupplier")</th><th>@Loc.T("poOrder.thType")</th><th class="col-extra">@Loc.T("poOrder.thItems")</th><th>@Loc.T("poOrder.thAmount")</th><th class="col-extra">@Loc.T("poOrder.thArrived")</th><th class="col-extra">@Loc.T("poOrder.thPayment")</th><th>@Loc.T("poOrder.thStatus")</th><th class="align-r">@Loc.T("poOrder.thActions")</th></tr></thead>
                     <tbody>
                         @foreach (var o in items)
                         {
@@ -56,6 +56,7 @@
                                 <td class="mono col-extra">@o.Items.Count</td>
                                 <td class="mono">@o.Amount.ToString("N2")</td>
                                 <td class="mono muted col-extra">@o.ArrivedDate.ToString("dd MMM yyyy")</td>
+                                <td class="col-extra" style="max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="@o.Payment">@(string.IsNullOrWhiteSpace(o.Payment) ? "—" : o.Payment)</td>
                                 <td><span class="badge badge--@StatusCss(o.Status) mono">@StatusLabel(o.Status)</span></td>
                                 <td class="actions align-r">
                                     @if (CanView)

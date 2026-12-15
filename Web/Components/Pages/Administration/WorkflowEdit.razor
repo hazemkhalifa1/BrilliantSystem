@@ -143,7 +143,7 @@
 <div class="form__actions field--wide">
                     @if (CanSave)
                     {
-                        <button type="submit" class="btn btn--primary">@(isEdit ? Loc.T("workflowEdit.updateWorkflow") : Loc.T("workflowEdit.createWorkflow"))</button>
+                        <button type="submit" class="btn btn--primary" disabled="@submitting">@(isEdit ? Loc.T("workflowEdit.updateWorkflow") : Loc.T("workflowEdit.createWorkflow"))</button>
                     }
                     <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("workflowEdit.cancel")</button>
                 </div>
@@ -159,6 +159,7 @@
     public StatusBar status = default!;
 
     private bool loading = true;
+    private bool submitting;
     private bool isEdit;
     private string name = string.Empty;
     private string requestType = string.Empty;
@@ -232,6 +233,8 @@ private async Task Save()
             return;
         }
 
+        if (submitting) return;
+        submitting = true;
         try
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -327,6 +330,7 @@ private async Task Save()
             Nav.NavigateTo("/administration/workflows");
         }
         catch (ApiException ex) { status.Error(ex.Message); }
+        finally { submitting = false; }
     }
 
     private void Back() => Nav.NavigateTo("/administration/workflows");

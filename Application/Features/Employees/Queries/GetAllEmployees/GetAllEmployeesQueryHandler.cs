@@ -35,6 +35,17 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
                                        && (!request.Status.HasValue || e.Status == request.Status.Value))
                                    .AsNoTracking();
 
+            // DocumentStatus is computed: an employee is complete when every hiring doc
+            // required by the doc type is present in EmployeeHiringDocs.
+            if (request.DocumentStatus.HasValue)
+            {
+                query = request.DocumentStatus.Value
+                    ? query.Where(e => !e.HiringDocType.HiringDocs
+                        .Any(hd => !e.EmployeeHiringDocs.Any(ehd => ehd.HiringDocId == hd.Id)))
+                    : query.Where(e => e.HiringDocType.HiringDocs
+                        .Any(hd => !e.EmployeeHiringDocs.Any(ehd => ehd.HiringDocId == hd.Id)));
+            }
+
             var totalCount = await query.CountAsync(cancellationToken);
 
             var desc = request.SortDescending;

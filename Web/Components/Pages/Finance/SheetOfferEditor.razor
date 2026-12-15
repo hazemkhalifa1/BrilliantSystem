@@ -4,6 +4,9 @@
 @inject SheetOfferService Api
 @inject ProjectService ProjectApi
 @inject ProductService Products
+@inject SectorService SectorApi
+@inject BrandService BrandApi
+@inject ProductCategoryService CategoryApi
 @inject EmployeeService Employees
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
@@ -97,6 +100,20 @@
                                                   @bind-Value="form.ProjectId"
                                                   Placeholder="@Loc.T("sheetOffers.selectProject")"
                                                   EmptyText="@Loc.T("sheetOffers.noMatches")" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="so-meta__k">@Loc.T("sheetOffers.sector")</td>
+                            <td class="so-meta__v" colspan="2">
+                                <select class="so-input so-input--select"
+                                        value="@(sheetSectorId?.ToString() ?? string.Empty)"
+                                        @onchange="OnSheetSectorChanged">
+                                    <option value="">@Loc.T("sheetOffers.selectSheetSector")</option>
+                                    @foreach (var s in parentSectorOptions)
+                                    {
+                                        <option value="@s.Id">@s.Name</option>
+                                    }
+                                </select>
                             </td>
                         </tr>
                     </tbody>
@@ -214,13 +231,49 @@
                                         }
                                         else
                                         {
+                                            <div class="so-item-cascade">
+                                                <select class="so-input so-input--select so-item-cascade__select"
+                                                        disabled="@(sheetSectorId is null)"
+                                                        value="@(item.SectorId?.ToString() ?? string.Empty)"
+                                                        @onchange="e => OnItemSectorChanged(item, e)"
+                                                        title="@Loc.T("sheetOffers.itemSector")">
+                                                    <option value="">@(sheetSectorId is null ? Loc.T("sheetOffers.selectSheetSectorFirst") : Loc.T("sheetOffers.selectSector"))</option>
+                                                    @foreach (var s in ChildSectorsForSheet())
+                                                    {
+                                                        <option value="@s.Id">@s.Name</option>
+                                                    }
+                                                </select>
+                                                <select class="so-input so-input--select so-item-cascade__select"
+                                                        disabled="@(item.SectorId is null)"
+                                                        value="@(item.BrandId?.ToString() ?? string.Empty)"
+                                                        @onchange="e => OnItemBrandChanged(item, e)"
+                                                        title="@Loc.T("sheetOffers.itemBrand")">
+                                                    <option value="">@(item.SectorId is null ? Loc.T("sheetOffers.selectSectorFirst") : Loc.T("sheetOffers.selectBrand"))</option>
+                                                    @foreach (var b in BrandsFor(item))
+                                                    {
+                                                        <option value="@b.Id">@b.Name</option>
+                                                    }
+                                                </select>
+                                                <select class="so-input so-input--select so-item-cascade__select"
+                                                        disabled="@(item.BrandId is null)"
+                                                        value="@(item.CategoryId?.ToString() ?? string.Empty)"
+                                                        @onchange="e => OnItemCategoryChanged(item, e)"
+                                                        title="@Loc.T("sheetOffers.itemCategory")">
+                                                    <option value="">@(item.SectorId is null ? Loc.T("sheetOffers.selectSectorFirst") : (item.BrandId is null ? Loc.T("sheetOffers.selectBrandFirst") : Loc.T("sheetOffers.selectCategory")))</option>
+                                                    @foreach (var (c, depth) in CategoriesFor(item))
+                                                    {
+                                                        <option value="@c.Id">@DepthPrefix(depth)@c.Name</option>
+                                                    }
+                                                </select>
+                                            </div>
                                             <SearchableSelect TItem="ProductNameDto"
-                                                              Items="productOptions"
+                                                              Items="@ProductsFor(item)"
                                                               IdOf="IdOfProduct"
                                                               LabelOf="LabelProduct"
                                                               Value="item.ProductId"
                                                               ValueChanged="v => OnProductPicked(item, v)"
-                                                              Placeholder="@Loc.T("sheetOffers.selectProduct")"
+                                                              Disabled="@(item.CategoryId is null && item.ProductId is null)"
+                                                              Placeholder="@ProductPlaceholder(item)"
                                                               EmptyText="@Loc.T("sheetOffers.noMatches")" />
                                             @if (ProductDescriptionOf(item) is { Length: > 0 } productDescription)
                                             {
@@ -437,6 +490,13 @@
     private readonly List<ProjectNameDto> projectOptions = new();
     private readonly List<ProductNameDto> productOptions = new();
     private readonly List<EmployeeNameDto> employeeOptions = new();
+    private readonly List<SectorNameDto> parentSectorOptions = new();
+    private readonly List<SectorNameDto> childSectorOptions = new();
+    private readonly List<ProductCategoryName> allCategoryOptions = new();
+    private readonly Dictionary<Guid, List<BrandNameDto>> brandsBySector = new();
+    private readonly Dictionary<(Guid BrandId, Guid SectorId), List<ProductCategoryName>> categoriesByBrandAndSector = new();
+
+    private Guid? sheetSectorId;
 
     private OfferForm form = new();
 
@@ -450,7 +510,7 @@
     private readonly List<string> Notes = new()
     {
         "Above prices are based on the US Dollar exchange rate issued by the Central Bank. Delivery shall be from the company's warehouses in 6th of October City",
-        "Above prices are according to the exchange rate of the US dollar at the central bank .Above Prices are not incluiding civil works,cranes,Electrical works…..ETC Above prices are according to the exchange rate of the US dollar at the central bank .Above Prices are not incluiding civil works,cranes,Electrical works…..ETC"
+        "Above prices are according to the exchange rate of the US dollar at the central bank .Above Prices are not incluiding civil works,cranes,Electrical works…..ETC"
     };
 
     private readonly List<string> warrantyOptions = new()
@@ -500,6 +560,199 @@
         var product = productOptions.FirstOrDefault(p => p.Id == id);
         if (product is not null) item.Price = product.SellingPrice;
     }
+
+    private List<SectorNameDto> ChildSectorsForSheet()
+    {
+        if (sheetSectorId is not { } rootId || rootId == Guid.Empty)
+            return new();
+
+        var allowedIds = new HashSet<Guid>();
+        var queue = new Queue<Guid>();
+        queue.Enqueue(rootId);
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            foreach (var s in childSectorOptions)
+            {
+                if (s.ParentCategoryId == current && allowedIds.Add(s.Id))
+                    queue.Enqueue(s.Id);
+            }
+        }
+
+        return childSectorOptions
+            .Where(s => allowedIds.Contains(s.Id))
+            .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private void OnSheetSectorChanged(ChangeEventArgs e)
+    {
+        sheetSectorId = Guid.TryParse(e.Value?.ToString(), out var id) && id != Guid.Empty ? id : null;
+        var validChildIds = ChildSectorsForSheet().Select(s => s.Id).ToHashSet();
+
+        foreach (var area in form.Areas)
+        {
+            foreach (var item in area.Items)
+            {
+                if (item.IsSubItem) continue;
+                if (item.SectorId is null || !validChildIds.Contains(item.SectorId.Value))
+                {
+                    item.SectorId = null;
+                    item.BrandId = null;
+                    item.CategoryId = null;
+                    item.ProductId = null;
+                }
+            }
+        }
+    }
+
+    private async Task OnItemSectorChanged(ItemForm item, ChangeEventArgs e)
+    {
+        var sid = Guid.TryParse(e.Value?.ToString(), out var id) && id != Guid.Empty ? id : (Guid?)null;
+        item.SectorId = sid;
+        item.BrandId = null;
+        item.CategoryId = null;
+        item.ProductId = null;
+
+        if (sid.HasValue)
+            await EnsureSectorBrandsLoadedAsync(sid.Value);
+    }
+
+    private async Task EnsureSectorBrandsLoadedAsync(Guid sectorId)
+    {
+        if (brandsBySector.ContainsKey(sectorId)) return;
+        brandsBySector[sectorId] = (await BrandApi.GetNamesAsync(sectorId) ?? new())
+            .OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private List<BrandNameDto> BrandsFor(ItemForm item)
+    {
+        if (item.SectorId is not { } sid || sid == Guid.Empty) return new();
+        return brandsBySector.TryGetValue(sid, out var list) ? list : new();
+    }
+
+    private async Task OnItemBrandChanged(ItemForm item, ChangeEventArgs e)
+    {
+        var bid = Guid.TryParse(e.Value?.ToString(), out var id) && id != Guid.Empty ? id : (Guid?)null;
+        item.BrandId = bid;
+        item.CategoryId = null;
+        item.ProductId = null;
+
+        if (bid.HasValue && item.SectorId is { } sid && sid != Guid.Empty)
+            await EnsureBrandSectorCategoriesLoadedAsync(bid.Value, sid);
+    }
+
+    private async Task EnsureBrandSectorCategoriesLoadedAsync(Guid brandId, Guid sectorId)
+    {
+        var key = (brandId, sectorId);
+        if (categoriesByBrandAndSector.ContainsKey(key)) return;
+        categoriesByBrandAndSector[key] = await CategoryApi.GetNamesAsync(brandId: brandId, sectorId: sectorId) ?? new();
+    }
+
+    private List<(ProductCategoryName Cat, int Depth)> CategoriesFor(ItemForm item)
+    {
+        if (item.SectorId is not { } sid || sid == Guid.Empty) return new();
+        if (item.BrandId is not { } bid || bid == Guid.Empty) return new();
+        if (!categoriesByBrandAndSector.TryGetValue((bid, sid), out var flat) || flat.Count == 0) return new();
+
+        var ids = flat.Select(c => c.Id).ToHashSet();
+        var byParent = flat
+            .GroupBy(c => c.ParentCategoryId.HasValue && ids.Contains(c.ParentCategoryId.Value) ? c.ParentCategoryId.Value : Guid.Empty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList());
+
+        var result = new List<(ProductCategoryName Cat, int Depth)>(flat.Count);
+        void Dfs(Guid parentKey, int depth)
+        {
+            if (!byParent.TryGetValue(parentKey, out var children)) return;
+            foreach (var c in children)
+            {
+                result.Add((c, depth));
+                Dfs(c.Id, depth + 1);
+            }
+        }
+        Dfs(Guid.Empty, 0);
+        return result;
+    }
+
+    private static string DepthPrefix(int depth)
+        => depth <= 0 ? string.Empty : string.Concat(Enumerable.Repeat("— ", depth));
+
+    private void OnItemCategoryChanged(ItemForm item, ChangeEventArgs e)
+    {
+        item.CategoryId = Guid.TryParse(e.Value?.ToString(), out var id) && id != Guid.Empty ? id : null;
+        if (item.ProductId is { } pid && ProductsFor(item).All(p => p.Id != pid))
+            item.ProductId = null;
+    }
+
+    private List<ProductNameDto> ProductsFor(ItemForm item)
+    {
+        if (item.CategoryId is { } cid && cid != Guid.Empty)
+        {
+            var allowedCats = CollectCategoryDescendants(cid);
+            return productOptions
+                .Where(p => p.CategoryId.HasValue
+                            && allowedCats.Contains(p.CategoryId.Value)
+                            && (item.BrandId is null || p.BrandId == item.BrandId.Value))
+                .ToList();
+        }
+
+        if (item.ProductId is { } legacyPid && legacyPid != Guid.Empty)
+            return productOptions.Where(p => p.Id == legacyPid).ToList();
+
+        return new();
+    }
+
+    private HashSet<Guid> CollectCategoryDescendants(Guid rootCategoryId)
+    {
+        var ids = new HashSet<Guid> { rootCategoryId };
+        var childrenOf = allCategoryOptions
+            .Where(c => c.ParentCategoryId.HasValue)
+            .GroupBy(c => c.ParentCategoryId!.Value)
+            .ToDictionary(g => g.Key, g => g.Select(c => c.Id).ToList());
+
+        var queue = new Queue<Guid>();
+        queue.Enqueue(rootCategoryId);
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (!childrenOf.TryGetValue(current, out var kids)) continue;
+            foreach (var kid in kids)
+            {
+                if (ids.Add(kid))
+                    queue.Enqueue(kid);
+            }
+        }
+        return ids;
+    }
+
+    private string ProductPlaceholder(ItemForm item)
+    {
+        if (sheetSectorId is null && item.ProductId is null) return Loc.T("sheetOffers.selectSheetSectorFirst");
+        if (item.SectorId is null && item.ProductId is null) return Loc.T("sheetOffers.selectSectorFirst");
+        if (item.BrandId is null && item.ProductId is null) return Loc.T("sheetOffers.selectBrandFirst");
+        if (item.CategoryId is null && item.ProductId is null) return Loc.T("sheetOffers.selectCategoryFirst");
+        return Loc.T("sheetOffers.selectProduct");
+    }
+
+    private Guid? FindRootParentSectorId(Guid childSectorId)
+    {
+        var parentSet = parentSectorOptions.Select(s => s.Id).ToHashSet();
+        var childById = childSectorOptions.ToDictionary(s => s.Id, s => s.ParentCategoryId);
+
+        Guid? current = childSectorId;
+        var visited = new HashSet<Guid>();
+        while (current.HasValue && visited.Add(current.Value))
+        {
+            if (parentSet.Contains(current.Value))
+                return current.Value;
+            if (!childById.TryGetValue(current.Value, out var next))
+                break;
+            current = next;
+        }
+        return null;
+    }
     private static Guid IdOfEmployee(EmployeeNameDto e) => e.Id;
     private static string LabelEmployee(EmployeeNameDto e) => e.Name;
 
@@ -536,13 +789,21 @@
         loading = true;
         try
         {
-            var projects = await ProjectApi.GetNamesAsync();
-            var products = await Products.GetNamesAsync(0);
-            var employees = await Employees.GetNamesAsync();
+            var projectsTask = ProjectApi.GetNamesAsync();
+            var productsTask = Products.GetNamesAsync(0);
+            var employeesTask = Employees.GetNamesAsync();
+            var parentSectorsTask = SectorApi.GetNamesAsync("p");
+            var childSectorsTask = SectorApi.GetNamesAsync("c");
+            var categoriesTask = CategoryApi.GetNamesAsync();
 
-            projectOptions.AddRange(projects ?? new List<ProjectNameDto>());
-            productOptions.AddRange(products ?? new List<ProductNameDto>());
-            employeeOptions.AddRange(employees ?? new List<EmployeeNameDto>());
+            await Task.WhenAll(projectsTask, productsTask, employeesTask, parentSectorsTask, childSectorsTask, categoriesTask);
+
+            projectOptions.AddRange(await projectsTask ?? new List<ProjectNameDto>());
+            productOptions.AddRange(await productsTask ?? new List<ProductNameDto>());
+            employeeOptions.AddRange(await employeesTask ?? new List<EmployeeNameDto>());
+            parentSectorOptions.AddRange((await parentSectorsTask ?? new List<SectorNameDto>()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase));
+            childSectorOptions.AddRange((await childSectorsTask ?? new List<SectorNameDto>()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase));
+            allCategoryOptions.AddRange(await categoriesTask ?? new List<ProductCategoryName>());
 
             if (isEdit)
             {
@@ -607,7 +868,71 @@
 
         foreach (var area in form.Areas) RecomputeCodes(area);
 
+        await HydrateItemFiltersFromExistingProductsAsync();
+
         if (form.Areas.Count == 0) AddArea();
+    }
+
+    private async Task HydrateItemFiltersFromExistingProductsAsync()
+    {
+        var productsById = productOptions.ToDictionary(p => p.Id);
+
+        if (sheetSectorId is null)
+        {
+            foreach (var area in form.Areas)
+            {
+                foreach (var item in area.Items)
+                {
+                    if (item.IsSubItem || item.ProductId is not { } pid || !productsById.TryGetValue(pid, out var prod))
+                        continue;
+
+                    foreach (var sid in prod.SectorIds)
+                    {
+                        var rootId = FindRootParentSectorId(sid);
+                        if (rootId.HasValue)
+                        {
+                            sheetSectorId = rootId;
+                            break;
+                        }
+                    }
+                    if (sheetSectorId.HasValue) break;
+                }
+                if (sheetSectorId.HasValue) break;
+            }
+        }
+
+        var validChildIds = ChildSectorsForSheet().Select(s => s.Id).ToHashSet();
+        var sectorsToLoad = new HashSet<Guid>();
+        var brandSectorsToLoad = new HashSet<(Guid BrandId, Guid SectorId)>();
+
+        foreach (var area in form.Areas)
+        {
+            foreach (var item in area.Items)
+            {
+                if (item.IsSubItem || item.ProductId is not { } pid || !productsById.TryGetValue(pid, out var prod))
+                    continue;
+
+                item.BrandId = prod.BrandId != Guid.Empty ? prod.BrandId : null;
+                item.CategoryId = prod.CategoryId;
+                var matchedSector = prod.SectorIds.FirstOrDefault(id => validChildIds.Contains(id));
+                item.SectorId = matchedSector != Guid.Empty
+                    ? matchedSector
+                    : (sheetSectorId is null && prod.SectorIds.Count > 0 ? prod.SectorIds[0] : null);
+
+                if (item.SectorId.HasValue)
+                {
+                    sectorsToLoad.Add(item.SectorId.Value);
+                    if (item.BrandId.HasValue)
+                        brandSectorsToLoad.Add((item.BrandId.Value, item.SectorId.Value));
+                }
+            }
+        }
+
+        foreach (var sid in sectorsToLoad)
+            await EnsureSectorBrandsLoadedAsync(sid);
+
+        foreach (var (bid, sid) in brandSectorsToLoad)
+            await EnsureBrandSectorCategoriesLoadedAsync(bid, sid);
     }
 
     private void AddArea() => form.Areas.Add(new AreaForm { Items = new List<ItemForm>() });
@@ -844,6 +1169,9 @@
         public bool IsSubItem { get; set; }
         public string? Supply { get; set; }
         public bool PageBreakBefore { get; set; }
+        public Guid? SectorId { get; set; }
+        public Guid? BrandId { get; set; }
+        public Guid? CategoryId { get; set; }
         public Guid? ProductId { get; set; }
         public decimal Quantity { get; set; } = 1;
         public decimal? Price { get; set; }

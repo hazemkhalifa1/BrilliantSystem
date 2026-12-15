@@ -11,6 +11,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
         public DateOnly? to { get; set; }
         public Guid? DepartmentId { get; set; }
         public EmployeeStatus? Status { get; set; }
+        /// <summary>true = hiring documents completed, false = missing documents, null = all.</summary>
+        public bool? DocumentStatus { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 20;
         public string? SortBy { get; set; }

@@ -3,6 +3,7 @@
 <div class="account-picker">
     <input class="input mono"
            placeholder="@Placeholder"
+           disabled="@Disabled"
            @bind="display"
            @bind:event="oninput"
            @bind:after="OnSearch"
@@ -41,6 +42,7 @@
     [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
     [Parameter] public string? Placeholder { get; set; }
     [Parameter] public string? EmptyText { get; set; }
+    [Parameter] public bool Disabled { get; set; }
 
     private string display = string.Empty;
     private string q = string.Empty;
@@ -83,6 +85,7 @@
 
     private void OnFocus()
     {
+        if (Disabled) return;
         open = true;
         q = string.Empty;
         active = -1;
@@ -91,6 +94,7 @@
 
     private void OnSearch()
     {
+        if (Disabled) return;
         open = true;
         q = display;
         active = -1;

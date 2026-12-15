@@ -21,10 +21,10 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<List<ItemNameDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ApiResponse<List<ItemNameDto>>>> GetNames(
-            [FromQuery]
+            [FromQuery] string? search = null,
             CancellationToken cancellationToken = default)
         {
-            var result = await Mediator.Send(new GetSectorsNamesQuery(), cancellationToken);
+            var result = await Mediator.Send(new GetSectorsNamesQuery(search), cancellationToken);
             return Ok(ApiResponse<List<ItemNameDto>>.SuccessResult(result));
         }
 

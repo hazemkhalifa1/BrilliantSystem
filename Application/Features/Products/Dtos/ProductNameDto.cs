@@ -15,5 +15,8 @@ namespace BrilliantSystem.Application.Features.Products.Dtos
         public string Description { get; set; } = string.Empty;
         public ProductType Type { get; set; }
         public decimal SellingPrice { get; set; }
+        public Guid BrandId { get; set; }
+        public Guid? CategoryId { get; set; }
+        public List<Guid> SectorIds { get; set; } = new();
     }
 }

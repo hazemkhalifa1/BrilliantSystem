@@ -53,13 +53,38 @@ public class SessionState
         try
         {
             var result = await _storage.GetAsync<UserSession>(StorageKey);
-            Current = result.Success ? result.Value : null;
+            if (result.Success && result.Value is not null)
+                Set(result.Value);
+            else
+                Current = null;
         }
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "No persisted session (prerender or storage unavailable).");
         }
         return Current;
+    }
+
+    /// <summary>
+    /// Re-reads the persisted session from browser storage even when an in-memory
+    /// session already exists (e.g. to pick up a token rotated by another tab).
+    /// </summary>
+    public async Task<bool> ReloadFromStorageAsync()
+    {
+        try
+        {
+            var result = await _storage.GetAsync<UserSession>(StorageKey);
+            if (result.Success && result.Value is not null)
+            {
+                Set(result.Value);
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Could not reload session from storage.");
+        }
+        return false;
     }
 
     public async Task ClearPersistedAsync()

@@ -23,7 +23,7 @@ public class ApiClient
 
     private readonly HttpClient _http;
     private readonly SessionState _session;
-    private readonly AuthApiService _authApi;
+    private readonly TokenRefreshService _tokenRefresh;
     private readonly CustomAuthStateProvider _authState;
     private readonly RequestGuard _guard;
     private readonly ILogger<ApiClient> _logger;
@@ -32,14 +32,14 @@ public class ApiClient
     public ApiClient(
         HttpClient http,
         SessionState session,
-        AuthApiService authApi,
+        TokenRefreshService tokenRefresh,
         CustomAuthStateProvider authState,
         RequestGuard guard,
         ILogger<ApiClient> logger)
     {
         _http = http;
         _session = session;
-        _authApi = authApi;
+        _tokenRefresh = tokenRefresh;
         _authState = authState;
         _guard = guard;
         _logger = logger;
@@ -191,6 +191,7 @@ public class ApiClient
 
         await EnsureFreshTokenAsync(ct);
 
+        var sentToken = _session.Current?.AccessToken;
         var request = requestFactory();
         AttachToken(request);
         var response = await _http.SendAsync(request, ct);
@@ -205,7 +206,7 @@ public class ApiClient
             && _session.Current is not null)
         {
             response.Dispose();
-            if (await TryRefreshAsync(ct))
+            if (await TryRefreshAsync(forceRefresh: true, failedAccessToken: sentToken, ct))
             {
                 request = requestFactory();
                 AttachToken(request);
@@ -231,39 +232,28 @@ public class ApiClient
     {
         if (_session.Current is null) return;
         if (_session.HasValidToken) return;
-        await TryRefreshAsync(ct);
+        await TryRefreshAsync(forceRefresh: false, failedAccessToken: null, ct);
     }
 
-    private async Task<bool> TryRefreshAsync(CancellationToken ct)
+    private async Task<bool> TryRefreshAsync(bool forceRefresh, string? failedAccessToken, CancellationToken ct)
     {
-        var refresh = _session.Current?.RefreshToken;
-        if (string.IsNullOrWhiteSpace(refresh)) return false;
-
-        try
+        var result = await _tokenRefresh.EnsureValidAccessTokenAsync(forceRefresh, failedAccessToken, ct);
+        if (result.IsValid)
         {
-            var auth = await _authApi.RefreshAsync(refresh!, ct);
-            if (auth is null || string.IsNullOrWhiteSpace(auth.AccessToken)) return false;
-            // Also rebuild the auth-state principal: permissions live inside the
-            // JWT, so HasClaim("permission", ...) must be re-read from the new
-            // token or the UI keeps acting on the pre-refresh claims.
-            _session.Set(auth);
-            _authState.NotifyTokenRefreshed();
-            await _session.PersistAsync();
+            if (result.SessionUpdated)
+                _authState.NotifyTokenRefreshed();
             return true;
         }
-        catch (ApiException ex) when (ex.StatusCode is 400 or 401)
+
+        if (result.Outcome == TokenRefreshOutcome.Rejected)
         {
             // Refresh token rejected - the session is dead. Sign out so the
             // Router sends the user to /login instead of showing a zombie page.
-            _logger.LogWarning("Refresh token rejected ({Status}). Signing out.", ex.StatusCode);
+            _logger.LogWarning("Refresh token rejected. Signing out.");
             await _authState.NotifySignOutAsync();
-            return false;
         }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Token refresh failed.");
-            return false;
-        }
+
+        return false;
     }
 
     private static ApiException UnwrapError(string raw, int status)

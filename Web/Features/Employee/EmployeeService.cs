@@ -9,13 +9,14 @@ public class EmployeeService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
 
-    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, CancellationToken ct = default)
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new PagedQuery(search, page, pageSize).ToQueryString();
         if (from.HasValue) query += $"&from={from.Value:yyyy-MM-dd}";
         if (to.HasValue) query += $"&to={to.Value:yyyy-MM-dd}";
         if (!string.IsNullOrWhiteSpace(status)) query += $"&status={Uri.EscapeDataString(status)}";
         if (departmentId.HasValue && departmentId.Value != Guid.Empty) query += $"&departmentId={departmentId.Value}";
+        if (documentStatus.HasValue) query += $"&documentStatus={(documentStatus.Value ? "true" : "false")}";
         if (!string.IsNullOrWhiteSpace(sortBy)) query += $"&sortBy={Uri.EscapeDataString(sortBy)}";
         if (sortDescending) query += "&sortDescending=true";
         return api.GetAsync<PagedDto<EmployeeDto>>($"Employee?{query}", ct);
@@ -24,23 +25,25 @@ public class EmployeeService(ApiClient api)
     /// <summary>
     /// Excel export honouring the same search and date filters as the table.
     /// </summary>
-    public Task<byte[]> ExportAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, CancellationToken ct = default)
+    public Task<byte[]> ExportAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
         if (departmentId.HasValue && departmentId.Value != Guid.Empty) query.Add($"departmentId={departmentId.Value}");
         if (!string.IsNullOrWhiteSpace(status)) query.Add($"status={Uri.EscapeDataString(status)}");
+        if (documentStatus.HasValue) query.Add($"documentStatus={(documentStatus.Value ? "true" : "false")}");
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return api.GetFileAsync($"Employee/export{suffix}", ct);
     }
-    public Task<byte[]> ExportInfoAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, CancellationToken ct = default)
+    public Task<byte[]> ExportInfoAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
         if (departmentId.HasValue && departmentId.Value != Guid.Empty) query.Add($"departmentId={departmentId.Value}");
         if (!string.IsNullOrWhiteSpace(status)) query.Add($"status={Uri.EscapeDataString(status)}");
+        if (documentStatus.HasValue) query.Add($"documentStatus={(documentStatus.Value ? "true" : "false")}");
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";

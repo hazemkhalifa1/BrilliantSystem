@@ -26,7 +26,11 @@ namespace BrilliantSystem.Application.Features.Suppliers.Dtos
                 PurchaseOrders = s.PurchaseOrders.Select(p => new PurchaseOrderForSupplierDto
                 {
                     Id = p.Id,
+                    PurchaseOrderNum = p.PurchaseOrderNum,
+                    Amount = p.Amount,
                     ArrivedDate = p.ArrivedDate,
+                    Payment = p.Payment,
+                    Status = p.Status,
                 }).ToList()
             };
 

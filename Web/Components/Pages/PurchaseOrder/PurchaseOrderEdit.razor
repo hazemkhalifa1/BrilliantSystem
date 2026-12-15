@@ -66,6 +66,13 @@
                     <textarea class="input" rows="2" @bind="description"></textarea>
                 </div>
                 <div class="field field--wide" style="margin-top: 12px;">
+                    <label class="label">@Loc.T("sheetOffers.payments")</label>
+                    <SuggestInput @bind-Value="payment"
+                                  Multiline="true" Rows="2"
+                                  Options="paymentOptions"
+                                  Placeholder="@Loc.T("sheetOffers.selectPayments")" />
+                </div>
+                <div class="field field--wide" style="margin-top: 12px;">
                     <RequestAttachmentPicker FileSelected="OnFileSelected" />
                 </div>
             </div>
@@ -187,11 +194,18 @@
     private int PurchaseOrderType=0;
     private DateOnly? arrivedDate = DateOnly.FromDateTime(DateTime.Now);
     private string? description;
+    private string? payment;
     private IBrowserFile? attachmentFile;
-
     private readonly List<SupplierNameDto> supplierOptions = new();
     private readonly List<ProductNameDto> productOptions = new();
     private readonly List<Line> lines = new();
+    private readonly List<string> paymentOptions = new()
+    {
+        "50% down payment, 30% Upon delivery, 20% after installation",
+        "50% down payment, 40% Upon delivery, 10% after installation",
+        "70% Down Payment, 30% Upon Delivery",
+        "100% on delivery"
+    };
 
     private bool CanCreate => AuthState.CurrentUser?.HasClaim("permission", "Purchasing.Orders.Create") ?? false;
 
@@ -304,6 +318,7 @@
                 SupplierId = supplierId,
                 ArrivedDate = arrivedDate ?? DateOnly.FromDateTime(DateTime.Now),
                 Description = description,
+                Payment = payment ?? string.Empty,
                 PurchaseOrderType = PurchaseOrderType,
                 Items = lines.Select(l => new CreatePurchaseOrderItemRequest
                 {
