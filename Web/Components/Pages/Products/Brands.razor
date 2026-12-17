@@ -954,7 +954,7 @@
     {
         public Guid Id { get; set; }
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        [Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
     }
 

@@ -23,7 +23,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             var search = request.Search?.Trim();
 
             var query = _unitOfWork.Repository<Employee>()
-                                   .Query(e => (string.IsNullOrEmpty(search) ||
+                                   .Query(e => e.EmployeeType == request.EmployeeType && (string.IsNullOrEmpty(search) ||
                                           e.Name.Contains(search) ||
                                           e.EmployeeCode.ToString().Contains(search) ||
                                           e.Email.Contains(search) ||
@@ -67,7 +67,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             var employees = await ordered
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
-                .Include(e => e.LeaveRecords)
                 .Select(EmployeeDto.ToDto)
                 .ToListAsync(cancellationToken);
 

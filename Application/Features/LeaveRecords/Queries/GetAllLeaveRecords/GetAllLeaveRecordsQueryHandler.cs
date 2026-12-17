@@ -29,6 +29,9 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Queries.GetAllLeaveR
             if (request.DateSearch is not null)
                 query = query.Where(lr => lr.LeaveDate <= request.DateSearch && lr.ToDate >= request.DateSearch);
 
+            if (request.EmployeeType.HasValue)
+                query = query.Where(lr => lr.Employee.EmployeeType == request.EmployeeType.Value);
+
             var totalCount = await query.CountAsync(cancellationToken);
 
             var leaveRecords = await query.AsNoTracking()

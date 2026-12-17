@@ -1622,6 +1622,7 @@ html[dir="rtl"] .table tbody tr:hover {
 .table--kv td:first-child { width: 40%; font-size: 11px; text-transform: uppercase; }
 
 .link { color: var(--secondary); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--secondary); }
+button.link { background: transparent; border-top: 0; border-inline: 0; padding: 0; font: inherit; cursor: pointer; text-align: inherit; }
 .link:hover { color: var(--primary); border-color: var(--primary); }
 
 .actions { white-space: nowrap; display: flex; gap: 8px; justify-content: center; align-items: center; }
@@ -4642,4 +4643,244 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 @media (max-width: 700px) {
     .filter-group { flex-direction: column; align-items: flex-start; gap: 6px; }
     .filter-group--search { max-width: none; }
+}
+
+/* ============================================================
+   WEBSITE HIRING — APPLICATION DETAILS MODAL
+   ============================================================ */
+
+.app-modal {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.app-modal .modal__head {
+    flex-shrink: 0;
+}
+
+.app-modal__head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.app-modal__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    background: var(--surface);
+}
+
+.app-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+    background: var(--container-lowest);
+    border: 2px solid var(--primary);
+    border-inline-start: 6px solid var(--secondary);
+    box-shadow: var(--shadow-hard-sm);
+}
+
+.app-hero__main {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 280px;
+}
+
+.app-hero__kicker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    text-transform: uppercase;
+}
+
+.app-hero__sep { color: var(--tertiary-accent); }
+.app-hero__job { color: var(--secondary); }
+
+.app-hero__name {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-transform: none;
+    color: var(--primary);
+    overflow-wrap: anywhere;
+}
+
+.app-hero__date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--on-surface-variant);
+}
+
+.app-hero__cta {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.app-no-cv {
+    display: inline-block;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    background: var(--container-low);
+    border: 2px dashed var(--outline-variant);
+}
+
+.app-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+.app-kv {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--container-lowest);
+    border: 2px solid var(--primary);
+}
+
+.app-kv--highlight {
+    background: var(--secondary-fixed);
+    border-color: var(--secondary);
+}
+
+.app-kv__label {
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+}
+
+.app-kv--highlight .app-kv__label {
+    color: var(--on-secondary-fixed);
+}
+
+.app-kv__val {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--on-surface);
+    line-height: 1.45;
+    min-width: 0;
+}
+
+.app-kv__wrap {
+    overflow-wrap: anywhere;
+}
+
+.app-kv__salary {
+    font-weight: 700;
+    color: var(--secondary);
+    font-size: 14px;
+}
+
+.app-phone-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.app-phone-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--container-low);
+    border: 1.5px solid var(--primary);
+    text-decoration: none;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.app-phone-chip:hover {
+    background: var(--secondary);
+    border-color: var(--secondary);
+    color: var(--on-secondary);
+}
+
+.app-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.app-section {
+    background: var(--container-lowest);
+    border: 2px solid var(--primary);
+}
+
+.app-section__head {
+    padding: 8px 14px;
+    background: var(--container-high);
+    border-bottom: 2px solid var(--primary);
+    border-inline-start: 5px solid var(--tertiary-accent);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+
+.app-section__body {
+    padding: 14px 16px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--on-surface);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.app-section__body--scroll {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.app-modal__foot {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--container-lowest);
+    border-top: var(--border-w) solid var(--primary);
+}
+
+@media (max-width: 760px) {
+    .app-kv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .app-kv-grid {
+        grid-template-columns: 1fr;
+    }
 }

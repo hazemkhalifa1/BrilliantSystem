@@ -10,6 +10,7 @@ public class EmployeeSaveRequest
     public string TitleSpec { get; set; } = string.Empty;
     public int Level { get; set; }
     public int Age { get; set; }
+    public int EmployeeType { get; set; }
     public bool IsDisability { get; set; }
     public DateTime Birthday { get; set; }
     public DateTime HiringDate { get; set; } = DateTime.Today;

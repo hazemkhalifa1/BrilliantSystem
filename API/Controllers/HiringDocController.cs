@@ -16,18 +16,22 @@ namespace BrilliantSystem.Api.Controllers
     public class HiringDocController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
-        [Authorize(Policy = Permissions.DocTypes.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<HiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<HiringDocDto>>> GetById(Guid id, CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.DocTypes.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectDocTypes.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new GetHiringDocByIdQuery(id), cancellationToken);
             return Ok(ApiResponse<HiringDocDto>.SuccessResult(result));
         }
 
 
         [HttpGet]
-        [Authorize(Policy = Permissions.DocTypes.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<HiringDocDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<HiringDocDto>>>> GetHiringDocs(
             [FromQuery] string? search = null,
@@ -35,6 +39,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.DocTypes.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectDocTypes.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(
                 new GetAllHiringDocsQuery { Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);

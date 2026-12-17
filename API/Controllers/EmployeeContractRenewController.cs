@@ -21,7 +21,7 @@ namespace BrilliantSystem.Api.Controllers
     public class EmployeeContractRenewController : BaseAPIController
     {
         [HttpGet]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<ContractRenewDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<ContractRenewDto>>>> GetAll(
             [FromQuery] Guid? employeeId = null,
@@ -30,6 +30,9 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] int pageSize = 50,
             CancellationToken cancellationToken = default)
         {
+            if (!HasAnyPermission(Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
+
             var result = await Mediator.Send(
                 new GetAllContractRenewsQuery
                 {
@@ -44,21 +47,27 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("{id:guid}")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<ContractRenewDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<ContractRenewDto>>> GetById(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
+
             var result = await Mediator.Send(new GetContractRenewByIdQuery(id), cancellationToken);
             return Ok(ApiResponse<ContractRenewDto>.SuccessResult(result));
         }
 
         [HttpGet("{id:guid}/file")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetFile(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
+
             var renew = await Mediator.Send(new GetContractRenewByIdQuery(id), cancellationToken);
 
             if (string.IsNullOrWhiteSpace(renew.RenewContractFilePath)
@@ -77,7 +86,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Policy = Permissions.Employees.Create)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -85,12 +94,15 @@ namespace BrilliantSystem.Api.Controllers
             [FromForm] CreateContractRenewCommand command,
             CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.Employees.Create, Permissions.ProjectEmployees.Create))
+                return Forbid();
+
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Contract renewal created."));
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Policy = Permissions.Employees.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -99,17 +111,23 @@ namespace BrilliantSystem.Api.Controllers
             [FromForm] UpdateContractRenewCommand command,
             CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.Employees.Update, Permissions.ProjectEmployees.Update))
+                return Forbid();
+
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Contract renewal updated."));
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Policy = Permissions.Employees.Delete)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.Employees.Delete, Permissions.ProjectEmployees.Delete))
+                return Forbid();
+
             await Mediator.Send(new DeleteContractRenewCommand(id), cancellationToken);
             return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Contract renewal deleted."));
         }

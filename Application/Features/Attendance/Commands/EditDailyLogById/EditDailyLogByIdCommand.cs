@@ -6,9 +6,11 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
     public record EditDailyLogByIdCommand : ICommand<bool>
     {
         public Guid Id { get; set; }
-        public Guid? EmployeeId { get; set; }
+        public Guid EmployeeId { get; set; }
         public int EmployeeCode { get; set; }
         public DateOnly? Date { get; set; }
+        public DateTime? TimeIn { get; set; } = null;
+        public DateTime? TimeOut { get; set; } = null;
         public AttendanceDailyStatus Status { get; set; }
         public string Notes { get; set; } = string.Empty;
     }

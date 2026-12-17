@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using BrilliantSystem.Domain.Common;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -22,5 +23,11 @@ namespace BrilliantSystem.Api.Controllers
         out var id)
         ? id
         : Guid.Empty;
+
+        protected bool HasAnyPermission(params string[] permissions)
+            => User.IsInRole(Roles.Admin)
+               || permissions.Any(p => User.HasClaim(c =>
+                   c.Type == Permissions.ClaimType
+                   && string.Equals(c.Value, p, StringComparison.OrdinalIgnoreCase)));
     }
 }

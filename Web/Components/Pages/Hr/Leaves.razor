@@ -1,4 +1,5 @@
 @page "/hr/leaves"
+@page "/hr/leaves/{Type}"
 @using System.ComponentModel.DataAnnotations
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
@@ -151,6 +152,14 @@
 <ConfirmDialog @ref="confirm" />
 
 @code {
+    [Parameter] public string? Type { get; set; }
+    private int intType;
+    private bool _initialized;
+    private string? _loadedType;
+    private string EffectiveType => string.IsNullOrWhiteSpace(Type) ? "Employee" : Type;
+    private bool IsProjects => string.Equals(EffectiveType, "Projects", StringComparison.OrdinalIgnoreCase) || string.Equals(EffectiveType, "Project", StringComparison.OrdinalIgnoreCase);
+    private int CurrentType => IsProjects ? 2 : 1;
+
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
 
@@ -177,9 +186,26 @@
     private string departmentName = string.Empty;
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_initialized && !string.Equals(_loadedType, EffectiveType, StringComparison.OrdinalIgnoreCase))
+        {
+            _loadedType = EffectiveType;
+            page = 1;
+            editing = null;
+            items.Clear();
+            hasNext = false;
+            await LoadEmployeeOptions();
+            await Load();
+        }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        _initialized = true;
+        _loadedType = EffectiveType;
         try { departmentOptions = (await Departments.GetNamesAsync()) ?? new(); }
         catch { }
         await LoadEmployeeOptions();
@@ -205,7 +231,7 @@
     {
         try
         {
-            employeeOptions = (await Employees.GetNamesAsync(string.IsNullOrWhiteSpace(departmentName) ? null : departmentName)) ?? new();
+            employeeOptions = (await Employees.GetNamesAsync(string.IsNullOrWhiteSpace(departmentName) ? null : departmentName, CurrentType)) ?? new();
         }
         catch (ApiException ex)
         {
@@ -231,7 +257,8 @@
         loading = true;
         try
         {
-            var paged = await Api.GetAllAsync(search, page, pageSize);
+            intType = CurrentType;
+            var paged = await Api.GetAllAsync(search, page, pageSize, intType);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
         }
@@ -348,11 +375,11 @@
         public string Notes { get; set; } = string.Empty;
     }
 
-    private bool CanView => Easy("Hr.Leaves.View");
-    private bool CanCreate => Easy("Hr.Leaves.Create");
-    private bool CanUpdate => Easy("Hr.Leaves.Update");
-    private bool CanDelete => Easy("Hr.Leaves.Delete");
-    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+    private bool CanView => IsProjects ? (Easy("Projects.Leaves.View") || Easy("Hr.Leaves.View")) : Easy("Hr.Leaves.View");
+    private bool CanCreate => IsProjects ? (Easy("Projects.Leaves.Create") || Easy("Hr.Leaves.Create")) : Easy("Hr.Leaves.Create");
+    private bool CanUpdate => IsProjects ? (Easy("Projects.Leaves.Update") || Easy("Hr.Leaves.Update")) : Easy("Hr.Leaves.Update");
+    private bool CanDelete => IsProjects ? (Easy("Projects.Leaves.Delete") || Easy("Hr.Leaves.Delete")) : Easy("Hr.Leaves.Delete");
+    private bool Easy(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || (AuthState.CurrentUser?.HasClaim("permission", p) ?? false);
 }
 
 

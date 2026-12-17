@@ -146,11 +146,11 @@
                                 <tr>
                                     <td><span class="badge @(!a.IsRead ? "badge--blue" : "badge--black") mono">@(!a.IsRead ? Loc.T("hiring.unread") : Loc.T("hiring.read"))</span></td>
                                     <td><button type="button" class="link" @onclick="() => OpenApplication(a)">@a.Name</button></td>
-                                    <td class="mono">@a.Phone</td>
-                                    <td class="mono">@(string.IsNullOrWhiteSpace(a.Email) ? "—" : a.Email)</td>
+                                    <td class="mono" dir="ltr">@a.Phone</td>
+                                    <td class="mono" dir="ltr">@(string.IsNullOrWhiteSpace(a.Email) ? "—" : a.Email)</td>
                                     <td>@JobTitle(a.JobPostingId)</td>
                                     <td><span class="badge @(a.WillingOctober ? "badge--blue" : "badge--black") mono">@(a.WillingOctober ? Loc.T("common.yes") : Loc.T("common.no"))</span></td>
-                                    <td class="mono">@a.CreatedAt</td>
+                                    <td class="mono" dir="ltr">@a.CreatedAt</td>
                                     <td class="actions">
                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenApplication(a)">@Loc.T("hiring.view")</button>
                                         @if (!string.IsNullOrWhiteSpace(a.CvPath))
@@ -230,37 +230,149 @@
 
 @if (viewing is not null)
 {
-    <div class="modal-backdrop">
-        <div class="modal modal--wide" @onclick:stopPropagation="true">
+    var phones = SplitPhones(viewing.Phone);
+    <div class="modal-backdrop" @onclick="() => viewing = null">
+        <div class="modal modal--wide app-modal" @onclick:stopPropagation="true">
             <div class="modal__head">
-                <span class="modal__title">@Loc.T("hiring.appDetails")</span>
+                <div class="app-modal__head-left">
+                    <span class="modal__title">@Loc.T("hiring.appDetails")</span>
+                    <span class="badge @(!viewing.IsRead ? "badge--blue" : "badge--black") mono">@(!viewing.IsRead ? Loc.T("hiring.unread") : Loc.T("hiring.read"))</span>
+                </div>
                 <button type="button" class="modal__close" @onclick="() => viewing = null">×</button>
             </div>
-            <div class="modal__body">
-                <div class="form form--grid">
-                    <div class="field"><label class="label">@Loc.T("hiring.fName")</label><span class="input mono">@viewing.Name</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fPhone")</label><span class="input mono">@viewing.Phone</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fEmail")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Email) ? "—" : viewing.Email)</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fAddress")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Address) ? "—" : viewing.Address)</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fWilling")</label><span class="badge @(viewing.WillingOctober ? "badge--blue" : "badge--black") mono">@(viewing.WillingOctober ? Loc.T("common.yes") : Loc.T("common.no"))</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fCreated")</label><span class="input mono">@viewing.CreatedAt</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fEducation")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Education) ? "—" : viewing.Education)</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fExperience")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.Experience) ? "—" : viewing.Experience)</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fExpectedSalary")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.ExpectedSalary) ? "—" : viewing.ExpectedSalary)</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fAvailableFrom")</label><span class="input mono">@(string.IsNullOrWhiteSpace(viewing.AvailableFrom) ? "—" : viewing.AvailableFrom)</span></div>
-                    <div class="field"><label class="label">@Loc.T("hiring.fJob")</label><span class="input mono">@JobTitle(viewing.JobPostingId)</span></div>
-                    <div class="field">
-                        <label class="label">@Loc.T("hiring.fCv")</label>
+
+            <div class="modal__body app-modal__body">
+                <div class="app-hero">
+                    <div class="app-hero__main">
+                        <div class="app-hero__kicker mono">
+                            <span>@Loc.T("hiring.fJob")</span>
+                            <span class="app-hero__sep">//</span>
+                            <span class="app-hero__job">@JobTitle(viewing.JobPostingId)</span>
+                        </div>
+                        <h2 class="app-hero__name" dir="auto">@viewing.Name</h2>
+                        <div class="app-hero__date mono">
+                            <span>@Loc.T("hiring.fCreated"):</span>
+                            <span dir="ltr">@(string.IsNullOrWhiteSpace(viewing.CreatedAt) ? "—" : viewing.CreatedAt)</span>
+                        </div>
+                    </div>
+                    <div class="app-hero__cta">
                         @if (!string.IsNullOrWhiteSpace(viewing.CvPath))
                         {
-                            <a class="btn btn--ghost btn--sm" href="@Site.AbsoluteUrl(viewing.CvPath)" target="_blank" rel="noopener">@Loc.T("hiring.openCv")</a>
+                            <a class="btn btn--blue" href="@Site.AbsoluteUrl(viewing.CvPath)" target="_blank" rel="noopener">
+                                @Loc.T("hiring.openCv") ↗
+                            </a>
                         }
                         else
                         {
-                            <span class="mono muted">—</span>
+                            <span class="app-no-cv mono">@Loc.T("hiring.noCv")</span>
                         }
                     </div>
                 </div>
+
+                <div class="app-kv-grid">
+                    <div class="app-kv">
+                        <span class="app-kv__label">@Loc.T("hiring.fPhone")</span>
+                        <div class="app-kv__val">
+                            @if (phones.Count == 0)
+                            {
+                                <span class="muted mono">—</span>
+                            }
+                            else
+                            {
+                                <div class="app-phone-list" dir="ltr">
+                                    @foreach (var p in phones)
+                                    {
+                                        <a class="app-phone-chip mono" href="tel:@p">@p</a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="app-kv">
+                        <span class="app-kv__label">@Loc.T("hiring.fEmail")</span>
+                        <div class="app-kv__val">
+                            @if (string.IsNullOrWhiteSpace(viewing.Email))
+                            {
+                                <span class="muted mono">—</span>
+                            }
+                            else
+                            {
+                                <a class="link mono app-kv__wrap" dir="ltr" href="mailto:@viewing.Email">@viewing.Email</a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="app-kv">
+                        <span class="app-kv__label">@Loc.T("hiring.fAddress")</span>
+                        <div class="app-kv__val app-kv__wrap" dir="auto">
+                            @(string.IsNullOrWhiteSpace(viewing.Address) ? "—" : viewing.Address)
+                        </div>
+                    </div>
+
+                    <div class="app-kv app-kv--highlight">
+                        <span class="app-kv__label">@Loc.T("hiring.fExpectedSalary")</span>
+                        <div class="app-kv__val app-kv__salary mono" dir="auto">
+                            @(string.IsNullOrWhiteSpace(viewing.ExpectedSalary) ? "—" : viewing.ExpectedSalary)
+                        </div>
+                    </div>
+
+                    <div class="app-kv">
+                        <span class="app-kv__label">@Loc.T("hiring.fAvailableFrom")</span>
+                        <div class="app-kv__val mono" dir="auto">
+                            @(string.IsNullOrWhiteSpace(viewing.AvailableFrom) ? "—" : viewing.AvailableFrom)
+                        </div>
+                    </div>
+
+                    <div class="app-kv">
+                        <span class="app-kv__label">@Loc.T("hiring.fWilling")</span>
+                        <div class="app-kv__val">
+                            <span class="badge @(viewing.WillingOctober ? "badge--blue" : "badge--black") mono">
+                                @(viewing.WillingOctober ? Loc.T("common.yes") : Loc.T("common.no"))
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="app-sections">
+                    <section class="app-section">
+                        <div class="app-section__head">@Loc.T("hiring.fEducation")</div>
+                        <div class="app-section__body" dir="auto">
+                            @if (string.IsNullOrWhiteSpace(viewing.Education))
+                            {
+                                <span class="muted">—</span>
+                            }
+                            else
+                            {
+                                @viewing.Education
+                            }
+                        </div>
+                    </section>
+
+                    <section class="app-section">
+                        <div class="app-section__head">@Loc.T("hiring.fExperience")</div>
+                        <div class="app-section__body app-section__body--scroll" dir="auto">
+                            @if (string.IsNullOrWhiteSpace(viewing.Experience))
+                            {
+                                <span class="muted">—</span>
+                            }
+                            else
+                            {
+                                @viewing.Experience
+                            }
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="app-modal__foot">
+                <div>
+                    @if (CanDelete)
+                    {
+                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteApp(viewing)">@Loc.T("hiring.del")</button>
+                    }
+                </div>
+                <button type="button" class="btn btn--ghost" @onclick="() => viewing = null">@Loc.T("common.close")</button>
             </div>
         </div>
     </div>
@@ -454,6 +566,13 @@
     }
 
     private void OpenApplication(HiringApplication a) => viewing = a;
+
+    private static List<string> SplitPhones(string? raw)
+        => string.IsNullOrWhiteSpace(raw)
+            ? new()
+            : raw.Split('*', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                 .Where(s => !string.IsNullOrWhiteSpace(s))
+                 .ToList();
 
     private Task AskDeleteApp(HiringApplication a)
     {

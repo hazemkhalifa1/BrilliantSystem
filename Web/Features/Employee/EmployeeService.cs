@@ -9,9 +9,10 @@ public class EmployeeService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
 
-    public Task<PagedDto<EmployeeDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, bool? documentStatus = null, CancellationToken ct = default)
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(int employeeType, string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new PagedQuery(search, page, pageSize).ToQueryString();
+        query += $"&type={employeeType}";
         if (from.HasValue) query += $"&from={from.Value:yyyy-MM-dd}";
         if (to.HasValue) query += $"&to={to.Value:yyyy-MM-dd}";
         if (!string.IsNullOrWhiteSpace(status)) query += $"&status={Uri.EscapeDataString(status)}";
@@ -82,11 +83,12 @@ public class EmployeeService(ApiClient api)
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
         return api.GetFileAsync($"Employee/workforce-report/export{suffix}", ct);
     }
-    public Task<List<EmployeeNameDto>?> GetNamesAsync(string? departmentName = null, CancellationToken ct = default)
+    public Task<List<EmployeeNameDto>?> GetNamesAsync(string? departmentName = null, int? employeeType = null, CancellationToken ct = default)
     {
-        var query = string.IsNullOrWhiteSpace(departmentName)
-            ? "Employee/names"
-            : $"Employee/names?departmentName={Uri.EscapeDataString(departmentName)}";
+        var qs = new List<string>();
+        if (!string.IsNullOrWhiteSpace(departmentName)) qs.Add($"departmentName={Uri.EscapeDataString(departmentName)}");
+        if (employeeType.HasValue) qs.Add($"type={employeeType.Value}");
+        var query = qs.Count > 0 ? $"Employee/names?{string.Join("&", qs)}" : "Employee/names";
         return api.GetAsync<List<EmployeeNameDto>>(query, ct);
     }
 

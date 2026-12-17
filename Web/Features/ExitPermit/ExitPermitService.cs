@@ -12,6 +12,7 @@ public class ExitPermitService(ApiClient api)
         Guid? employeeId = null,
         int page = 1,
         int pageSize = 20,
+        int? employeeType = null,
         CancellationToken ct = default)
     {
         var qs = new List<string> { $"page={page}", $"pageSize={pageSize}" };
@@ -23,6 +24,8 @@ public class ExitPermitService(ApiClient api)
             qs.Add($"to={to.Value:yyyy-MM-dd}");
         if (employeeId.HasValue)
             qs.Add($"employeeId={employeeId.Value}");
+        if (employeeType.HasValue)
+            qs.Add($"type={employeeType.Value}");
         var url = $"ExitPermit?{string.Join("&", qs)}";
         return api.GetAsync<PagedDto<ExitPermitDto>>(url, ct);
     }

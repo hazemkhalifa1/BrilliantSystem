@@ -57,7 +57,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("names")]
-        [Authorize(Policy = Permissions.Shifts.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<IEnumerable<ItemNameDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<IEnumerable<ItemNameDto>>>> GetShiftNames(
             CancellationToken cancellationToken)

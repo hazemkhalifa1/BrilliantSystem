@@ -17,21 +17,27 @@ namespace BrilliantSystem.Api.Controllers
     public class EmployeeHiringDocsController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
-        [Authorize(Policy = Permissions.DocTypes.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> GetById(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.View, Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
+
             var result = await Mediator.Send(new GetEmployeeHiringDocByIdQuery(id), cancellationToken);
             return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result));
         }
 
         [HttpGet("{id:guid}/file")]
-        [Authorize(Policy = Permissions.DocTypes.View)]
+        [Authorize]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetFile(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.View, Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
+
             var doc = await Mediator.Send(new GetEmployeeHiringDocByIdQuery(id), cancellationToken);
 
             if (string.IsNullOrWhiteSpace(doc.FilePath) || !System.IO.File.Exists(doc.FilePath))
@@ -50,7 +56,7 @@ namespace BrilliantSystem.Api.Controllers
 
 
         [HttpGet]
-        [Authorize(Policy = Permissions.DocTypes.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<EmployeeHiringDocDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<EmployeeHiringDocDto>>>> GetEmployeeHiringDocss(
             [FromQuery] Guid? employeeId = null,
@@ -59,6 +65,9 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.View, Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
+
             var result = await Mediator.Send(
                 new GetAllEmployeeHiringDocsQuery { EmployeeId = employeeId, Search = search, Page = page, PageSize = pageSize },
                 cancellationToken);
@@ -67,19 +76,22 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Policy = Permissions.DocTypes.Create)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> Create(
             [FromForm] CreateEmployeeHiringDocCommand command,
             CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.Create, Permissions.DocTypes.Update, Permissions.Employees.Update, Permissions.ProjectEmployees.Update))
+                return Forbid();
+
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result, "EmployeeHiringDocs created."));
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Policy = Permissions.DocTypes.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -88,6 +100,9 @@ namespace BrilliantSystem.Api.Controllers
             [FromForm] UpdateEmployeeHiringDocCommand command,
             CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.Update, Permissions.Employees.Update, Permissions.ProjectEmployees.Update))
+                return Forbid();
+
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result, "EmployeeHiringDocs updated."));
@@ -99,12 +114,15 @@ namespace BrilliantSystem.Api.Controllers
         /// affected here — deleting those goes through the ordinary DELETE.
         /// </summary>
         [HttpPut("{id:guid}/require")]
-        [Authorize(Policy = Permissions.DocTypes.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<Unit>>> Require(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.Update, Permissions.Employees.Update, Permissions.ProjectEmployees.Update))
+                return Forbid();
+
             var doc = await Mediator.Send(new GetEmployeeHiringDocByIdQuery(id), cancellationToken);
 
             if (!doc.NoNeed)
@@ -119,7 +137,7 @@ namespace BrilliantSystem.Api.Controllers
         /// or a "no need" placeholder) without touching its stored file.
         /// </summary>
         [HttpPut("{id:guid}/notes")]
-        [Authorize(Policy = Permissions.DocTypes.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeHiringDocDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<EmployeeHiringDocDto>>> UpdateNotes(
@@ -127,17 +145,23 @@ namespace BrilliantSystem.Api.Controllers
             [FromBody] UpdateEmployeeHiringDocNotesCommand command,
             CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.Update, Permissions.Employees.Update, Permissions.ProjectEmployees.Update))
+                return Forbid();
+
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<EmployeeHiringDocDto>.SuccessResult(result, "EmployeeHiringDocs updated."));
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Policy = Permissions.DocTypes.Delete)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)
         {
+            if (!HasAnyPermission(Permissions.DocTypes.Delete, Permissions.Employees.Delete, Permissions.ProjectEmployees.Delete))
+                return Forbid();
+
             await Mediator.Send(new DeleteEmployeeHiringDocCommand(id), cancellationToken);
             return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "EmployeeHiringDocs deleted."));
         }

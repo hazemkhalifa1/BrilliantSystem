@@ -11,6 +11,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Dtos
         public DateOnly Date { get; set; }
         public DateTime? TimeIn { get; set; }
         public TimeSpan TotalLate { get; set; }
+        public TimeSpan TotalOverTime { get; set; }
         public DateTime? TimeOut { get; set; }
         public AttendanceDailyStatus Status { get; set; }
         public string? Notes { get; set; }

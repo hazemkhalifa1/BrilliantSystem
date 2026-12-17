@@ -53,7 +53,7 @@ public static class Permissions
         public const string Delete = "Inventory.Warehouses.Delete";
     }
 
-public static class Stock
+    public static class Stock
     {
         public const string View = "Inventory.Stock.View";
         public const string Create = "Inventory.Stock.Create";
@@ -163,9 +163,53 @@ public static class Stock
     }
 
     // ------------------------------------------------------------------ //
-    //  Manufacturing                                                       //
+    //  Projects                                                          //
     // ------------------------------------------------------------------ //
-public static class Bom
+
+    public static class ProjectEmployees
+    {
+        public const string View = "Projects.Employees.View";
+        public const string Create = "Projects.Employees.Create";
+        public const string Update = "Projects.Employees.Update";
+        public const string Delete = "Projects.Employees.Delete";
+    }
+
+    public static class ProjectLeaves
+    {
+        public const string View = "Projects.Leaves.View";
+        public const string Create = "Projects.Leaves.Create";
+        public const string Update = "Projects.Leaves.Update";
+        public const string Delete = "Projects.Leaves.Delete";
+    }
+
+    public static class ProjectAttendance
+    {
+        public const string View = "Projects.Attendance.View";
+        public const string Create = "Projects.Attendance.Create";
+        public const string Update = "Projects.Attendance.Update";
+        public const string Delete = "Projects.Attendance.Delete";
+    }
+
+    public static class ProjectExitPermits
+    {
+        public const string View = "Projects.ExitPermits.View";
+        public const string Create = "Projects.ExitPermits.Create";
+        public const string Update = "Projects.ExitPermits.Update";
+        public const string Delete = "Projects.ExitPermits.Delete";
+    }
+
+    public static class ProjectDocTypes
+    {
+        public const string View = "Projects.DocTypes.View";
+        public const string Create = "Projects.DocTypes.Create";
+        public const string Update = "Projects.DocTypes.Update";
+        public const string Delete = "Projects.DocTypes.Delete";
+    }
+
+    // ------------------------------------------------------------------ //
+    //  Manufacturing                                                     //
+    // ------------------------------------------------------------------ //
+    public static class Bom
     {
         public const string View = "Manufacturing.Bom.View";
         public const string Create = "Manufacturing.Bom.Create";
@@ -219,7 +263,7 @@ public static class Bom
         public const string Delete = "Finance.BankAccounts.Delete";
     }
 
-public static class Customers
+    public static class Customers
     {
         public const string View = "Finance.Customers.View";
         public const string Create = "Finance.Customers.Create";
@@ -351,6 +395,13 @@ public static class Customers
             P(AddOrders.View), P(AddOrders.Create), P(AddOrders.Edit), P(AddOrders.Cancel),
             P(ReleaseOrders.View), P(ReleaseOrders.Create), P(ReleaseOrders.Edit), P(ReleaseOrders.Cancel)),
 
+        Group("Projects","PROJECTS",
+            P(ProjectEmployees.View),P(ProjectEmployees.Update),P(ProjectEmployees.Create),P(ProjectEmployees.Delete),
+            P(ProjectLeaves.View),P(ProjectLeaves.Update),P(ProjectLeaves.Create),P(ProjectLeaves.Delete),
+            P(ProjectAttendance.View),P(ProjectAttendance.Update),P(ProjectAttendance.Create),P(ProjectAttendance.Delete),
+            P(ProjectExitPermits.View),P(ProjectExitPermits.Update),P(ProjectExitPermits.Create),P(ProjectExitPermits.Delete),
+            P(ProjectDocTypes.View),P(ProjectDocTypes.Update),P(ProjectDocTypes.Create),P(ProjectDocTypes.Delete)),
+
         Group("Hr", "HR DEPARTMENT",
             P(Departments.View), P(Departments.Create), P(Departments.Update), P(Departments.Delete),
             P(Employees.View), P(Employees.Create), P(Employees.Update), P(Employees.Delete),
@@ -362,18 +413,12 @@ public static class Customers
             P(Salaries.View), P(Salaries.Create), P(Salaries.Update), P(Salaries.Delete),
             P(LeaveRequests.Create), P(LeaveRequests.Cancel)),
 
-Group("Manufacturing", "MANUFACTURING",
-            P(Bom.View), P(Bom.Create), P(Bom.Update), P(Bom.Delete),
-            P(ManufacturingOrders.View), P(ManufacturingOrders.Create), P(ManufacturingOrders.Update), P(ManufacturingOrders.Delete)),
-
-        Group("Purchasing", "PURCHASING",
-            P(PurchaseOrders.View), P(PurchaseOrders.Create), P(PurchaseOrders.Update), P(PurchaseOrders.Delete)),
 
         Group("Finance", "FINANCE",
             P(ChartOfAccounts.View), P(ChartOfAccounts.Create), P(ChartOfAccounts.Update), P(ChartOfAccounts.Delete),
             P(Banks.View), P(Banks.Create), P(Banks.Update), P(Banks.Delete),
             P(BankAccounts.View), P(BankAccounts.Create), P(BankAccounts.Update), P(BankAccounts.Delete),
-P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete),
+            P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete),
             P(Projects.View), P(Projects.Create), P(Projects.Update), P(Projects.Delete),
             P(Suppliers.View), P(Suppliers.Create), P(Suppliers.Update), P(Suppliers.Delete),
             P(Cash.View), P(Cash.Create), P(Cash.Update), P(Cash.Delete),
@@ -386,12 +431,19 @@ P(Customers.View), P(Customers.Create), P(Customers.Update), P(Customers.Delete)
             P(Users.View), P(Users.Create), P(Users.Update), P(Users.Delete),
             P(Notifications.View), P(Notifications.Create), P(Notifications.Update), P(Notifications.Delete)),
 
+        Group("Manufacturing", "MANUFACTURING",
+            P(Bom.View), P(Bom.Create), P(Bom.Update), P(Bom.Delete),
+            P(ManufacturingOrders.View), P(ManufacturingOrders.Create), P(ManufacturingOrders.Update), P(ManufacturingOrders.Delete)),
+
         Group("Sales", "SALES",
             P(SalesData.View), P(SalesData.Create), P(SalesData.Update), P(SalesData.Delete),
             P(BOQRequests.Create)),
 
         Group("Website", "WEBSITE",
             P(Website.Hiring.View), P(Website.Hiring.Create), P(Website.Hiring.Update), P(Website.Hiring.Delete)),
+
+        Group("Purchasing", "PURCHASING",
+            P(PurchaseOrders.View), P(PurchaseOrders.Create), P(PurchaseOrders.Update), P(PurchaseOrders.Delete)),
 
         Group("Requests", "REQUESTS",
             P(Requests.View)),

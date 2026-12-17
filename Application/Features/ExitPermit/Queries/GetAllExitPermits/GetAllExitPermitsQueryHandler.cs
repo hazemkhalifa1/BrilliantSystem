@@ -32,6 +32,9 @@ namespace BrilliantSystem.Application.Features.ExitPermits.Queries.GetAllExitPer
             if (request.To is not null)
                 query = query.Where(lr => lr.ExitPermitDate <= request.To);
 
+            if (request.EmployeeType.HasValue)
+                query = query.Where(lr => lr.Employee.EmployeeType == request.EmployeeType.Value);
+
             var totalCount = await query.CountAsync(cancellationToken);
 
             var ExitPermits = await query.AsNoTracking()

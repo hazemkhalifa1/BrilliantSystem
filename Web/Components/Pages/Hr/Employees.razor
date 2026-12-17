@@ -1,5 +1,4 @@
-﻿@page "/hr/employees"
-@using System.Globalization
+﻿@page "/hr/employees/{Type}"
 @attribute [Authorize]
 @implements IDisposable
 @inject CustomAuthStateProvider AuthState
@@ -413,7 +412,6 @@
                                     <td class="mono">@e.EmployeeCode</td>
                                     <td><span class="badge badge--black mono">@LevelLabel(e.Level)</span></td>
                                     <td class="mono">@e.HiringDate.ToString("yyyy-MM-dd")</td>
-                                    @*<td class="mono">@(e.DocumentStatus ? Loc.T("employeeDetails.docsCompleted") : Loc.T("employeeDetails.docsIncomplete"))</td>*@
                                     <td><span class="badge @DocStatusBadgeClass(e.DocumentStatus) mono">@DocStatusLabel(e.DocumentStatus)</span></td>
                                     <td><span class="badge @StatusBadgeClass(e.Status) mono">@StatusLabel(e.Status)</span></td>
                                     @if (CanViewSalary)
@@ -454,6 +452,7 @@
 <ConfirmDialog @ref="confirm" OnClosed="@((_) => InvokeAsync(StateHasChanged))" />
 
 @code {
+    [Parameter] public string Type { get; set; }
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private EmployeesListState ListState { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
@@ -468,6 +467,9 @@
     private bool loading = true;
     private string search = string.Empty;
     private int page = 1;
+    private int intType ;
+    private bool _initialized;
+    private string? _loadedType;
     private bool hasNext;
     private int totalCount;
     private int totalPages;
@@ -506,7 +508,7 @@
         debounce?.Dispose();
     }
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
         if (ListState.HasState)
         {
@@ -520,6 +522,17 @@
             sortBy = ListState.SortBy;
             sortDescending = ListState.SortDescending;
             ListState.HasState = false;
+        }
+
+        if (_initialized && !string.Equals(_loadedType, Type, StringComparison.OrdinalIgnoreCase))
+        {
+            _loadedType = Type;
+            page = 1;
+            editing = null;
+            formError = null;
+            items.Clear();
+            totalCount = 0;
+            await Load();
         }
     }
 
@@ -542,9 +555,10 @@
         loading = true;
         try
         {
+            intType = string.Equals(Type, "Employee", StringComparison.OrdinalIgnoreCase) ? 1 : string.Equals(Type, "Projects", StringComparison.OrdinalIgnoreCase) ? 2 : 0;
             DateOnly? to = ParseDate(toDateStr);
             DateOnly? from = ParseDate(fromDateStr);
-            var paged = await Api.GetAllAsync(search, page, pageSize, from, to, statusFilter, SelectedDepartmentId, sortBy: sortBy,
+            var paged = await Api.GetAllAsync(intType, search, page, pageSize, from, to, statusFilter, SelectedDepartmentId, sortBy: sortBy,
                 sortDescending: sortDescending, documentStatus: docStatusFilter);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;
@@ -694,10 +708,10 @@
         _ => "badge--red"
     };
 
-    private static string DocStatusBadgeClass(bool s) 
+    private static string DocStatusBadgeClass(bool s)
         => s ? "badge--blue" : "badge--red";
 
-    
+
 
     private EmployeeForm? editing;
     private bool isEdit;
@@ -709,6 +723,8 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        _initialized = true;
+        _loadedType = Type;
         try
         {
             deptOptions = (await Departments.GetNamesAsync()) ?? new();
@@ -759,6 +775,7 @@
         {
             Id = e.Id,
             Name = e.Name,
+            EmployeeType = e.EmployeeType,
             TitleSpec = e.TitleSpec,
             Birthday = e.Birthday,
             CompanyPhoneNumber = e.CompanyPhoneNumber,
@@ -815,6 +832,7 @@
         var req = new EmployeeSaveRequest
         {
             Name = editing.Name,
+            EmployeeType = intType,
             Email = editing.Email,
             CompanyPhoneNumber = editing.CompanyPhoneNumber,
             PersonalPhoneNumber = editing.PersonalPhoneNumber,
@@ -944,16 +962,17 @@
     private sealed class EmployeeForm
     {
         public Guid Id { get; set; }
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Name is required.")]
+        [Required(ErrorMessage = "Name is required.")]
         public string Name { get; set; } = string.Empty;
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Employee code is required.")]
+        [Required(ErrorMessage = "Employee code is required.")]
         public int? EmployeeCode { get; set; }
-        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Enter a valid email.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email.")]
         public string Email { get; set; } = string.Empty;
         public string CompanyPhoneNumber { get; set; } = string.Empty;
         public string PersonalPhoneNumber { get; set; } = string.Empty;
         public string TitleSpec { get; set; } = string.Empty;
         public int Level { get; set; }
+        public int EmployeeType { get; set; } = 1;
         public int Age { get; set; }
         public bool IsDisability { get; set; }
         public DateTime HiringDate { get; set; } = DateTime.Today;
@@ -967,13 +986,14 @@
         public decimal Imprest { get; set; }
     }
 
-    private bool CanView => Easy("Hr.Employees.View");
-    private bool CanCreate => Easy("Hr.Employees.Create");
-    private bool CanUpdate => Easy("Hr.Employees.Update");
-    private bool CanDelete => Easy("Hr.Employees.Delete");
+    private bool IsProjects => string.Equals(Type, "Projects", StringComparison.OrdinalIgnoreCase) || string.Equals(Type, "Project", StringComparison.OrdinalIgnoreCase);
+    private bool CanView => IsProjects ? (AdminOr("Projects.Employees.View") || Easy("Hr.Employees.View")) : Easy("Hr.Employees.View");
+    private bool CanCreate => IsProjects ? (AdminOr("Projects.Employees.Create") || Easy("Hr.Employees.Create")) : Easy("Hr.Employees.Create");
+    private bool CanUpdate => IsProjects ? (AdminOr("Projects.Employees.Update") || Easy("Hr.Employees.Update")) : Easy("Hr.Employees.Update");
+    private bool CanDelete => IsProjects ? (AdminOr("Projects.Employees.Delete") || Easy("Hr.Employees.Delete")) : Easy("Hr.Employees.Delete");
     private bool CanViewSalary => AdminOr("Hr.Salaries.View");
     private bool CanAddSalary => AdminOr("Hr.Salaries.Create");
     private bool CanEditSalary => AdminOr("Hr.Salaries.Update");
-    private bool Easy(string p) => AuthState.CurrentUser?.HasClaim("permission", p) ?? false;
+    private bool Easy(string p) => AdminOr(p);
     private bool AdminOr(string p) => AuthState.CurrentUser?.IsInRole("Admin") == true || AuthState.CurrentUser?.HasClaim("permission", p) == true;
 }

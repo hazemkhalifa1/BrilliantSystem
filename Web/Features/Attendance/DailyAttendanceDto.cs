@@ -11,6 +11,7 @@ public class DailyAttendanceDto
 
     public DateTime? TimeIn { get; set; }
     public TimeSpan TotalLate { get; set; }
+    public TimeSpan TotalOverTime { get; set; }
     public DateTime? TimeOut { get; set; }
 
     public int Status { get; set; }

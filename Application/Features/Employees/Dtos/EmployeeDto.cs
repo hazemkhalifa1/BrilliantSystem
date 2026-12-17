@@ -1,5 +1,6 @@
 using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.Employees.Dtos
@@ -20,6 +21,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public bool DocumentStatus { get; set; }
         public DateTime HiringDate { get; set; }
         public DateOnly? LastContractRenewDate { get; set; }
+        public EmployeeType EmployeeType { get; set; }
         public string ContractType { get; set; } = string.Empty;
         public bool SocialInsurance { get; set; }
         public bool MedicalGovInsurance { get; set; }
@@ -63,6 +65,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 IsDisability = e.IsDisability,
                 EmployeeCode = e.EmployeeCode,
                 Email = e.Email,
+                EmployeeType = e.EmployeeType,
                 HiringDate = e.HiringDate,
                 LastContractRenewDate = e.ContractRenews
                     .OrderByDescending(c => c.RenewDate)

@@ -7,6 +7,7 @@ using BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceRepor
 using BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttendance;
 using BrilliantSystem.Domain.Common;
+using BrilliantSystem.Domain.Enums;
 using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,7 @@ namespace BrilliantSystem.Api.Controllers
     public class AttendanceController : BaseAPIController
     {
         [HttpGet("GetDailyLogs")]
-        [Authorize(Policy = Permissions.Attendance.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<DalyAttendanceLogDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetDailyLogs(
             int page = 1,
@@ -26,6 +27,8 @@ namespace BrilliantSystem.Api.Controllers
             DateOnly? fromDate = null,
             DateOnly? toDate = null)
         {
+            if (!HasAnyPermission(Permissions.Attendance.View, Permissions.ProjectAttendance.View, Permissions.Employees.View, Permissions.ProjectEmployees.View))
+                return Forbid();
             var query = new GetDailyLogsQuery
             {
                 Page = page,
@@ -39,15 +42,22 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("GetToday")]
-        [Authorize(Policy = Permissions.Attendance.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<DalyAttendanceLogDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetToday(
+            EmployeeType type,
             int page = 1,
             int pageSize = 20,
             DateOnly? date = null)
         {
+            var canView = User.IsInRole(Roles.Admin)
+                || User.HasClaim(Permissions.ClaimType, Permissions.Attendance.View)
+                || (type == EmployeeType.Projects && User.HasClaim(Permissions.ClaimType, Permissions.ProjectAttendance.View));
+            if (!canView) return Forbid();
+
             var query = new GetTodayAttendanceQuery
             {
+                EmployeeType = type,
                 Page = page,
                 PageSize = pageSize,
                 Date = date ?? DateOnly.FromDateTime(DateTime.Today)
@@ -57,10 +67,12 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPut("EditDailyLog")]
-        [Authorize(Policy = Permissions.Attendance.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
         public async Task<IActionResult> EditDailyLog(EditDailyLogByIdCommand command)
         {
+            if (!HasAnyPermission(Permissions.Attendance.Update, Permissions.ProjectAttendance.Update))
+                return Forbid();
             var result = await Mediator.Send(command);
             return Ok(ApiResponse<bool>.SuccessResult(result));
         }

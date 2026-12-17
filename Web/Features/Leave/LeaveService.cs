@@ -4,8 +4,13 @@ namespace BrilliantSystem.Web.Services;
 
 public class LeaveService(ApiClient api)
 {
-    public Task<PagedDto<LeaveRecordDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, CancellationToken ct = default)
-        => api.GetAsync<PagedDto<LeaveRecordDto>>($"LeaveRecord?{new PagedQuery(search, page, pageSize).ToQueryString()}", ct);
+    public Task<PagedDto<LeaveRecordDto>?> GetAllAsync(string? search = null, int page = 1, int pageSize = 100, int? employeeType = null, CancellationToken ct = default)
+    {
+        var query = new PagedQuery(search, page, pageSize).ToQueryString();
+        if (employeeType.HasValue) query += $"&type={employeeType.Value}";
+        return api.GetAsync<PagedDto<LeaveRecordDto>>($"LeaveRecord?{query}", ct);
+    }
+
 
     public Task<bool?> CreateAsync(LeaveSaveRequest req, CancellationToken ct = default)
         => api.PostAsync<LeaveSaveRequest, bool?>("LeaveRecord", req, ct);

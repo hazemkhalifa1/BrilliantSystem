@@ -10,6 +10,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
         public DateOnly from { get; set; }
         public DateOnly? to { get; set; }
         public Guid? DepartmentId { get; set; }
+        public EmployeeType EmployeeType { get; set; }
         public EmployeeStatus? Status { get; set; }
         /// <summary>true = hiring documents completed, false = missing documents, null = all.</summary>
         public bool? DocumentStatus { get; set; }

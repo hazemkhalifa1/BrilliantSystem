@@ -15,6 +15,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
         public EmployeeLevels Level { get; set; }
         public int EmployeeCode { get; set; }
         public bool IsDisability { get; set; }
+        public EmployeeType EmployeeType { get; set; }
         public Guid ShiftId { get; set; }
         public bool Have30 { get; set; }
         public DateTime HiringDate { get; set; }
@@ -41,6 +42,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 BirthDay = command.Birthday,
                 ShiftId = command.ShiftId,
                 IsDisability = command.IsDisability,
+                EmployeeType = command.EmployeeType,
                 HiringDate = command.HiringDate,
                 ContractType = command.ContractType,
                 SocialInsurance = command.SocialInsurance,

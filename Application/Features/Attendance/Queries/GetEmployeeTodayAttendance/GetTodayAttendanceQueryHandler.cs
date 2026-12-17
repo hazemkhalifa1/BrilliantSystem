@@ -21,14 +21,18 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
 
         public async Task<PagedResult<DalyAttendanceLogDto>> Handle(GetTodayAttendanceQuery request, CancellationToken cancellationToken)
         {
+
+            var employees = await _unitOfWork.Repository<Employee>().GetAsync(e => e.Status != EmployeeStatus.Terminated && e.EmployeeType == request.EmployeeType, cancellationToken);
+            var employeeIds = employees.Select(e => e.Id).ToList();
             var attendanceLogs = await _unitOfWork.Repository<DailyAttendanceLog>()
-                .Query(l => l.Date == request.Date)
+                .Query(l => l.Date == request.Date && employeeIds.Contains(l.EmployeeId.HasValue ? l.EmployeeId.Value : Guid.Empty))
                 .Select(l => new DalyAttendanceLogDto
                 {
                     Id = l.Id,
                     EmployeeId = l.EmployeeId,
                     EmployeeCode = l.EmployeeCode,
                     EmployeeName = l.Employee.Name,
+                    TotalOverTime = l.TotalOvertime,
                     Date = l.Date,
                     TimeIn = l.TimeIn,
                     TotalLate = l.TotalLate,
@@ -39,8 +43,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
                 .ToListAsync(cancellationToken);
 
             var loggedCodes = attendanceLogs.Select(d => d.EmployeeCode).ToList();
-            var missingEmployees = await _unitOfWork.Repository<Employee>()
-                .Query(e => e.Status != EmployeeStatus.Terminated && !loggedCodes.Contains(e.EmployeeCode))
+            var missingEmployees = employees.Where(e => !loggedCodes.Contains(e.EmployeeCode))
                 .Select(e => new DalyAttendanceLogDto
                 {
                     EmployeeId = e.Id,
@@ -52,7 +55,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
                     //TotalLate = TimeSpan.Zero,
                     Status = AttendanceDailyStatus.Absent
                 })
-                .ToListAsync(cancellationToken);
+                .ToList();
 
             var all = attendanceLogs
                 .Concat(missingEmployees)

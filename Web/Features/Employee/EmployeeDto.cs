@@ -3,6 +3,7 @@ namespace BrilliantSystem.Web.Models;
 public class EmployeeDto
 {
     public Guid Id { get; set; }
+    public int EmployeeType { get; set; }
     public string Name { get; set; } = string.Empty;
     public DateTime Birthday { get; set; }
     public string CompanyPhoneNumber { get; set; } = string.Empty;

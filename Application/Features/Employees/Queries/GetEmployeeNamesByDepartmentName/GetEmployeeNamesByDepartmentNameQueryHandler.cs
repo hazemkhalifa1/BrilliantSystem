@@ -18,7 +18,9 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeName
 
         public Task<List<EmployeeNameDto>> Handle(GetEmployeeNamesByDepartmentNameQuery request, CancellationToken cancellationToken)
         {
-            var EmployeesNames = _unitOfWork.Repository<Employee>().Query(e => e.Status != EmployeeStatus.Terminated && (string.IsNullOrEmpty(request.DepartmentName) || e.Department.Name == request.DepartmentName))
+            var EmployeesNames = _unitOfWork.Repository<Employee>().Query(e => e.Status != EmployeeStatus.Terminated
+                    && (string.IsNullOrEmpty(request.DepartmentName) || e.Department.Name == request.DepartmentName)
+                    && (!request.EmployeeType.HasValue || e.EmployeeType == request.EmployeeType.Value))
                 .Select(e => new EmployeeNameDto { Id = e.Id, Name = e.Name, DepartmentName = e.Department.Name })
                 .OrderBy(e => e.Name)
                 .ToListAsync(cancellationToken);

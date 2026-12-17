@@ -1,5 +1,6 @@
 ﻿using BrilliantSystem.Application.Utitly;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using System.Linq.Expressions;
 
 namespace BrilliantSystem.Application.Features.Employees.Dtos
@@ -19,6 +20,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public TimeSpan TotalOvertime { get; set; }
         public DateTime HiringDate { get; set; }
         public DateOnly? LastContractRenewDate { get; set; }
+        public EmployeeType EmployeeType { get; set; }
         public DateTime Birthday { get; set; }
         public string ContractType { get; set; } = string.Empty;
         public int EmployeeCode { get; set; }
@@ -70,6 +72,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 Age = e.GetAge(),
                 ShiftId = e.ShiftId,
                 IsDisability = e.IsDisability,
+                EmployeeType = e.EmployeeType,
                 EmployeeCode = e.EmployeeCode,
                 Email = e.Email,
                 HiringDate = e.HiringDate,

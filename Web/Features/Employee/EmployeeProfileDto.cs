@@ -13,6 +13,7 @@
         public int EmployeeCode { get; set; }
         public int Age { get; set; }
         public bool IsDisability { get; set; }
+        public int EmployeeType { get; set; }
         public decimal RemainingBalance { get; set; }
         public TimeSpan TotalLate { get; set; }
         public int TotalAttendance { get; set; }

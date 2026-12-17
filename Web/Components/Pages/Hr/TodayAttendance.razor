@@ -1,5 +1,4 @@
-@page "/hr/attendance/today"
-@using System.Globalization
+@page "/hr/attendance/today/{Type}"
 @attribute [Authorize]
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
@@ -17,7 +16,7 @@
     </header>
 
     <StatusBar @ref="status" />
-    @if (!Has("Hr.Attendance.View"))
+    @if (!CanView)
     {
         <div class="empty mono">@Loc.T("attendance.empty")</div>
     }
@@ -36,10 +35,10 @@
                         <label class="label mono">@Loc.T("products.fSearch")</label>
                         <input class="input input--sm mono" placeholder="@Loc.T("hrReports.searchEmp")" value="@search" @oninput="OnSearchInput" />
                     </div>
-                        @if (HasActiveFilters)
-                        {
-                            <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("employees.clearFilters")</button>
-                        }
+                    @if (HasActiveFilters)
+                    {
+                        <button type="button" class="btn btn--ghost btn--sm" @onclick="ClearFilters">@Loc.T("employees.clearFilters")</button>
+                    }
                 </div>
             </div>
 
@@ -66,6 +65,10 @@
                                 <th>@Loc.T("attendance.thTimeIn")</th>
                                 <th>@Loc.T("attendance.thTimeOut")</th>
                                 <th>@Loc.T("attendance.thLate")</th>
+                                @if (IsProjects)
+                                {
+                                    <th>@Loc.T("attendance.thOver")</th>
+                                }
                                 <th>@Loc.T("attendance.thStatus")</th>
                                 <th>@Loc.T("attendance.thNotes")</th>
                                 <th>&nbsp;</th>
@@ -80,6 +83,10 @@
                                     <td class="mono">@(log.TimeIn?.ToString("hh:mm:ss tt") ?? "--")</td>
                                     <td class="mono">@(log.TimeOut?.ToString("hh:mm:ss tt") ?? "--")</td>
                                     <td class="mono">@(TimeSpan.Parse(log.TotalLate.ToString()).ToString(@"hh\:mm\:ss"))</td>
+                                    @if (IsProjects)
+                                    {
+                                        <td class="mono">@(TimeSpan.Parse(log.TotalOverTime.ToString()).ToString(@"hh\:mm\:ss"))</td>
+                                    }
                                     <td>
                                         <AttendanceStatusBadge Status="log.Status" />
                                     </td>
@@ -178,6 +185,17 @@
                             <label class="label">DATE</label>
                             <input type="text" value="@editFor.Date.ToString("dd-MM-yyyy")" class="input mono" disabled />
                         </div>
+                        @if (IsProjects)
+                        {
+                            <div class="field">
+                                <label class="label">TIME IN</label>
+                                <InputDate Type="InputDateType.Time" @bind-Value="editFor.TimeIn" class="input" />
+                            </div>
+                            <div class="field">
+                                <label class="label">TIME OUT</label>
+                                <InputDate Type="InputDateType.Time" @bind-Value="editFor.TimeOut" class="input" />
+                            </div>
+                        }
                         <div class="field">
                             <label class="label">STATUS *</label>
                             <InputSelect TValue="int" @bind-Value="editForm.Status" class="input mono">
@@ -204,9 +222,15 @@
 </div>
 
 @code {
+    [Parameter] public string Type { get; set; }
+    private int intType;
+    private bool _initialized;
+    private string? _loadedType;
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
     public StatusBar status = default!;
-    private bool Has(string permission) => AuthState.CurrentUser?.HasClaim("permission", permission) ?? false;
+    private bool IsProjects => string.Equals(Type, "Projects", StringComparison.OrdinalIgnoreCase) || string.Equals(Type, "Project", StringComparison.OrdinalIgnoreCase);
+    private bool CanView => IsProjects ? (Has("Projects.Attendance.View") || Has("Hr.Attendance.View")) : Has("Hr.Attendance.View");
+    private bool Has(string permission) => AuthState.CurrentUser?.IsInRole("Admin") == true || (AuthState.CurrentUser?.HasClaim("permission", permission) ?? false);
 
     private static readonly (int Value, string Label)[] Reasons =
     {
@@ -234,9 +258,27 @@
     private DailyAttendanceDto? editFor;
     private EditDailyForm editForm = new();
 
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_initialized && !string.Equals(_loadedType, Type, StringComparison.OrdinalIgnoreCase))
+        {
+            _loadedType = Type;
+            todayPage = 1;
+            leaveFor = null;
+            editFor = null;
+            todayItems.Clear();
+            filteredItems.Clear();
+            todayCount = 0;
+            todayTotalPages = 0;
+            await LoadTodayAsync();
+        }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        _initialized = true;
+        _loadedType = Type;
         await LoadTodayAsync();
     }
 
@@ -245,7 +287,8 @@
         loading = true;
         try
         {
-            var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize, date: todayDate);
+            intType = string.Equals(Type, "Employee", StringComparison.OrdinalIgnoreCase) ? 1 : IsProjects ? 2 : 0;
+            var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize, date: todayDate, employeeType: intType);
             todayItems = result?.Items ?? new();
             filteredItems = todayItems
                 .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
@@ -270,7 +313,7 @@
         search = ev.Value?.ToString() ?? string.Empty;
         todayPage = 1;
         filteredItems = todayItems
-            .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase) )||
+            .Where(d => (String.IsNullOrWhiteSpace(d.EmployeeName) || d.EmployeeName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
                         d.EmployeeCode == int.Parse(search))
             .ToList();
     }
@@ -305,7 +348,7 @@
     }
 
     private static DateOnly ComputeToDate(DateOnly leaveDate, decimal days)
-        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)(days - 1 > 0 ? days - 1 : 0 )));
+        => DateOnly.FromDateTime(leaveDate.ToDateTime(TimeOnly.MinValue).AddDays((double)(days - 1 > 0 ? days - 1 : 0)));
 
     private async Task OnPageSizeChanged(int size)
     {
@@ -357,9 +400,9 @@
         }
     }
 
-    private bool CanCreateLeave => Has("Hr.Leaves.Create") || Has("Hr.Leaves.View");
+    private bool CanCreateLeave => Has("Hr.Leaves.Create") || Has("Hr.Leaves.View") || (IsProjects && (Has("Projects.Leaves.Create") || Has("Projects.Leaves.View")));
 
-    private bool CanUpdateAttendance => Has("Hr.Attendance.Update");
+    private bool CanUpdateAttendance => Has("Hr.Attendance.Update") || (IsProjects && Has("Projects.Attendance.Update"));
 
     private void OpenEditFor(DailyAttendanceDto log)
     {
@@ -389,6 +432,8 @@
                 Id = editFor.Id,
                 EmployeeId = editFor.EmployeeId,
                 EmployeeCode = editFor.EmployeeCode,
+                TimeIn = editFor.TimeIn,
+                TimeOut = editFor.TimeOut,
                 Date = editFor.Date,
                 Status = editForm.Status,
                 Notes = editForm.Notes ?? string.Empty

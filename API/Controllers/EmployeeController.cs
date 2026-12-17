@@ -1,4 +1,4 @@
-﻿using BrilliantSystem.Api.Common;
+using BrilliantSystem.Api.Common;
 using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee;
 using BrilliantSystem.Application.Features.Employees.Commands.DeleteEmployee;
@@ -26,17 +26,21 @@ namespace BrilliantSystem.Api.Controllers
     public class EmployeeController : BaseAPIController
     {
         [HttpGet("{id:guid}")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<EmployeeDto>>> GetById(Guid id, [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null, CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new GetEmployeeByIdQuery(id, from ?? DateOnly.MinValue, to), cancellationToken);
             return Ok(ApiResponse<EmployeeProfileDto>.SuccessResult(result));
         }
 
         [HttpPost("{id:guid}/files")]
-        [Authorize(Policy = Permissions.Employees.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ApiResponse<EmployeeDto>>> UploadFile(
@@ -45,6 +49,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromForm] string field,
             CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.Update)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Update);
+            if (!canView) return Unauthorized();
             if (file is null || file.Length == 0)
                 return BadRequest(ApiResponse<object>.FailureResult("No file provided."));
 
@@ -59,7 +67,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpDelete("{id:guid}/files/{index:int}")]
-        [Authorize(Policy = Permissions.Employees.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<EmployeeDto>>> DeleteFile(
             Guid id,
@@ -67,6 +75,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] string field,
             CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.Update)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Update);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new DeleteEmployeeFileCommand
             {
                 EmployeeId = id,
@@ -77,7 +89,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("{id:guid}/files/{index:int}")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetFile(
@@ -86,6 +98,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] string field,
             CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var filePath = await Mediator.Send(new GetEmployeeFileQuery
             {
                 EmployeeId = id,
@@ -116,10 +132,14 @@ namespace BrilliantSystem.Api.Controllers
         };
 
         [HttpGet("count")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<int>>> GetCount(CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+    || User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+    || User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new GetEmployeesCountQuery(), cancellationToken);
             return Ok(ApiResponse<int>.SuccessResult(result));
         }
@@ -129,16 +149,18 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(ApiResponse<List<EmployeeNameDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<List<EmployeeNameDto>>>> GetNames(
             [FromQuery] string? departmentName = null,
+            [FromQuery] EmployeeType? type = null,
             CancellationToken cancellationToken = default)
         {
-            var result = await Mediator.Send(new GetEmployeeNamesByDepartmentNameQuery(departmentName), cancellationToken);
+            var result = await Mediator.Send(new GetEmployeeNamesByDepartmentNameQuery(departmentName, type), cancellationToken);
             return Ok(ApiResponse<List<EmployeeNameDto>>.SuccessResult(result));
         }
 
         [HttpGet]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<EmployeeDto>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<PagedResult<EmployeeDto>>>> GetEmployees(
+            [FromQuery] EmployeeType type,
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
@@ -151,9 +173,15 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] int pageSize = 20,
             CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+                || User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+                || (type == EmployeeType.Projects && User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View));
+            if (!canView) return Unauthorized();
+
             var result = await Mediator.Send(
                 new GetAllEmployeesQuery
                 {
+                    EmployeeType = type,
                     Search = search,
                     DepartmentId = departmentId,
                     Status = status,
@@ -171,7 +199,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("exportInfo")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> Export(
             [FromQuery] string? search = null,
@@ -180,6 +208,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] bool? documentStatus = null,
             CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var employees = new List<EmployeeDto>();
             var page = 1;
             while (page <= 200)
@@ -271,7 +303,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("export")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> Export(
             [FromQuery] string? search = null,
@@ -282,6 +314,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] DateOnly? to = null,
             CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var employees = new List<EmployeeDto>();
             var page = 1;
             while (page <= 200)
@@ -344,7 +380,7 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("{id:guid}/export-details")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> ExportDetails(
             Guid id,
@@ -352,6 +388,10 @@ namespace BrilliantSystem.Api.Controllers
             [FromQuery] DateOnly? to = null,
             CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var data = await Mediator.Send(new ExportEmployeeDetailsQuery(id, from, to), cancellationToken);
             var canViewSalary = User.IsInRole("Admin") || User.HasClaim("permission", Permissions.Salaries.View);
 
@@ -518,19 +558,27 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpGet("missing-docs")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<List<EmployeeWithMissingDocs>>), StatusCodes.Status200OK)]
         public async Task<ActionResult<ApiResponse<List<EmployeeWithMissingDocs>>>> GetMissingDocs(CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new GetMissingDocForAllEmployeesQuery(), cancellationToken);
             return Ok(ApiResponse<List<EmployeeWithMissingDocs>>.SuccessResult(result));
         }
 
         [HttpGet("missing-docs/export")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> ExportMissingDocs(CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new GetMissingDocForAllEmployeesQuery(), cancellationToken);
             var rows = result.Where(x => x.MissingDocs.Count > 0).ToList();
 
@@ -593,19 +641,23 @@ namespace BrilliantSystem.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Policy = Permissions.Employees.Create)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<ApiResponse<EmployeeDto>>> Create(
             [FromBody] CreateEmployeeCommand command,
             CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.Create)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Create);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Employee created."));
         }
 
         [HttpPut("{id:guid}")]
-        [Authorize(Policy = Permissions.Employees.Update)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<EmployeeDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
@@ -614,35 +666,51 @@ namespace BrilliantSystem.Api.Controllers
             [FromBody] UpdateEmployeeCommand command,
             CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.Update)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Update);
+            if (!canView) return Unauthorized();
             command.Id = id;
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Employee updated."));
         }
 
         [HttpDelete("{id:guid}")]
-        [Authorize(Policy = Permissions.Employees.Delete)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<Unit>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<ActionResult<ApiResponse<Unit>>> Delete(Guid id, CancellationToken cancellationToken)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.Delete)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Delete);
+            if (!canView) return Unauthorized();
             await Mediator.Send(new DeleteEmployeeCommand(id), cancellationToken);
             return Ok(ApiResponse<Unit>.SuccessResult(Unit.Value, "Employee deleted."));
         }
 
         [HttpGet("workforce-report")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(ApiResponse<WorkforceReportDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetWorkforceReport(DateOnly? from = null, DateOnly? to = null, int? Status = null, CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var result = await Mediator.Send(new GetWorkforceReportQuery(from, to, Status), cancellationToken);
             return Ok(ApiResponse<WorkforceReportDto>.SuccessResult(result));
         }
 
         [HttpGet("workforce-report/export")]
-        [Authorize(Policy = Permissions.Employees.View)]
+        [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> ExportWorkforceReport(DateOnly? from = null, DateOnly? to = null, int? Status = null, CancellationToken cancellationToken = default)
         {
+            var canView = User.IsInRole(Roles.Admin)
+|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+            if (!canView) return Unauthorized();
             var report = await Mediator.Send(new GetWorkforceReportQuery(from, to, Status), cancellationToken);
 
             using var wb = new XLWorkbook();

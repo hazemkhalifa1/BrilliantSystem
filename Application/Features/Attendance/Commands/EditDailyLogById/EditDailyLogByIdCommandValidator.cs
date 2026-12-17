@@ -14,6 +14,8 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
                 .Must(x => x.Id != Guid.Empty
                            || (x.EmployeeCode != 0 && x.Date.HasValue))
                 .WithMessage("Either Id or EmployeeCode with Date must be provided.");
+            RuleFor(x => x.EmployeeId)
+                .NotEmpty().WithMessage("EmployeeId must not be empty.");
         }
     }
 }

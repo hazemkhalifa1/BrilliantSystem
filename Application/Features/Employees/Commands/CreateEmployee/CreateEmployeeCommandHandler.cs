@@ -3,7 +3,6 @@ using BrilliantSystem.Application.Interfaces.Accounts;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 
 namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
@@ -12,15 +11,13 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAccountService _accountService;
-        private readonly UserManager<ApplicationUser> _userManager;
         private readonly ILogger<CreateEmployeeCommandHandler> _logger;
 
-        public CreateEmployeeCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateEmployeeCommandHandler> logger, IAccountService accountService, UserManager<ApplicationUser> userManager)
+        public CreateEmployeeCommandHandler(IUnitOfWork unitOfWork, ILogger<CreateEmployeeCommandHandler> logger, IAccountService accountService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _accountService = accountService;
-            _userManager = userManager;
         }
 
         public async Task<bool> Handle(CreateEmployeeCommand request, CancellationToken cancellationToken)

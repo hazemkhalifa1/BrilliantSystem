@@ -621,6 +621,9 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("EmployeeType")
+                        .HasColumnType("int");
+
                     b.Property<string>("EmployeeWarning")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

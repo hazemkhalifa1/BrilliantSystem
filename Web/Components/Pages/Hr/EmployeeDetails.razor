@@ -1,7 +1,5 @@
 ﻿@page "/hr/employees/{Id:guid}"
 @attribute [Authorize]
-@using System.ComponentModel.DataAnnotations
-@using System.Globalization
 @using BrilliantSystem.Web.Features.Employee
 @inject LocalizationService Loc
 @inject CustomAuthStateProvider AuthState
@@ -380,10 +378,7 @@
                                 <th>@Loc.T("common.status")</th>
                                 <th>@Loc.T("employeeDetails.fileName")</th>
                                 <th>@Loc.T("employeeDetails.upload")</th>
-                                @if (CanDeleteDoc)
-                                {
-                                    <th>@Loc.T("employeeDetails.docActions")</th>
-                                }
+                                <th>@Loc.T("employeeDetails.docActions")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -457,22 +452,22 @@
                                             }
                                         </div>
                                     </td>
-                                    @if (CanDeleteDoc)
-                                    {
-                                        <td>
-                                            <div class="actions">
-                                                @if (up is not null && !up.NoNeed)
+                                    <td>
+                                        <div class="actions">
+                                            @if (up is not null && !up.NoNeed)
+                                            {
+                                                <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
+                                                    @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                                </button>
+                                                @if (CanDeleteDoc)
                                                 {
-                                                    <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewDoc(up)" disabled="@(previewing == up.Id)">
-                                                        @(previewing == up.Id ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
-                                                    </button>
                                                     <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteDoc(up)" disabled="@(deleting == up.Id)">
                                                         @(deleting == up.Id ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
                                                     </button>
                                                 }
-                                            </div>
-                                        </td>
-                                    }
+                                            }
+                                        </div>
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -492,10 +487,7 @@
                             <th>@Loc.T("employeeDetails.filesType")</th>
                             <th>@Loc.T("employeeDetails.fileName")</th>
                             <th>@Loc.T("employeeDetails.upload")</th>
-                            @if (CanDeleteDoc)
-                            {
-                                <th>@Loc.T("employeeDetails.docActions")</th>
-                            }
+                            <th>@Loc.T("employeeDetails.docActions")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -509,7 +501,7 @@
                                     <td class="mono"><span class="muted">—</span></td>
                                     <td>
                                         <div class="actions">
-                                            @if (CanUploadDoc)
+                                            @if (CanUploadEmpFile)
                                             {
                                                 <InputFile multiple OnChange="e => OnEmpFileSelected(e, group.Field)" accept=".pdf,.png,.jpg,.jpeg" class="input input--file input--sm" style="width:195px" />
                                                 @if (uploadingFileField == group.Field)
@@ -519,10 +511,7 @@
                                             }
                                         </div>
                                     </td>
-                                    @if (CanDeleteDoc)
-                                    {
-                                        <td></td>
-                                    }
+                                    <td></td>
                                 </tr>
                             }
                             else
@@ -536,7 +525,7 @@
                                             <td rowspan="@count"><span class="badge badge--black mono">@Loc.T(group.LabelKey)</span></td>
                                         }
                                         <td class="mono">@FileNameOf(group.Paths[idx])</td>
-                                        @if (idx == 0 && CanUploadDoc)
+                                        @if (idx == 0 && CanUploadEmpFile)
                                         {
                                             <td rowspan="@count">
                                                 <div class="actions">
@@ -548,19 +537,23 @@
                                                 </div>
                                             </td>
                                         }
-                                        @if (CanDeleteDoc)
+                                        else if (idx == 0)
                                         {
-                                            <td>
-                                                <div class="actions">
-                                                    <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewEmpFile(group.Field, idx, group.LabelKey)" disabled="@(previewingFile == $"{group.Field}:{idx}")">
-                                                        @(previewingFile == $"{group.Field}:{idx}" ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
-                                                    </button>
+                                            <td rowspan="@count"></td>
+                                        }
+                                        <td>
+                                            <div class="actions">
+                                                <button type="button" class="btn btn--blue btn--sm" @onclick="() => PreviewEmpFile(group.Field, idx, group.LabelKey)" disabled="@(previewingFile == $"{group.Field}:{idx}")">
+                                                    @(previewingFile == $"{group.Field}:{idx}" ? Loc.T("employeeDetails.opening") : Loc.T("employeeDetails.previewBtn"))
+                                                </button>
+                                                @if (CanDeleteEmpFile)
+                                                {
                                                     <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteEmpFile(group.Field, idx)" disabled="@(deletingFile == $"{group.Field}:{idx}")">
                                                         @(deletingFile == $"{group.Field}:{idx}" ? Loc.T("employeeDetails.deleting") : Loc.T("employeeDetails.deleteFileBtn"))
                                                     </button>
-                                                </div>
-                                            </td>
-                                        }
+                                                }
+                                            </div>
+                                        </td>
                                     </tr>
                                 }
                             }
@@ -1047,7 +1040,7 @@
 
     private async Task OnEmpFileSelected(InputFileChangeEventArgs e, string field)
     {
-        if (!CanUploadDoc || employee is null) return;
+        if (!CanUploadEmpFile || employee is null) return;
         var files = e.GetMultipleFiles(10);
         if (files.Count == 0) return;
         uploadingFileField = field;
@@ -1067,7 +1060,7 @@
 
     private Task AskDeleteEmpFile(string field, int index)
     {
-        if (!CanDeleteDoc || employee is null) return Task.CompletedTask;
+        if (!CanDeleteEmpFile || employee is null) return Task.CompletedTask;
         var name = FileNameOf(EmpFilePath(field, index) ?? string.Empty);
         return InvokeAsync(() => confirm.Show(
             Loc.T("employeeDetails.deleteFileTitle"),
@@ -1128,7 +1121,7 @@
 
         try
         {
-            var all = await Leaves.GetAllAsync(search: employee?.Id.ToString(), pageSize: 500);
+            var all = await Leaves.GetAllAsync(search: employee?.Id.ToString(), pageSize: 500, employeeType: employee?.EmployeeType);
             leaves = all?.Items.ToList() ?? new();
             await LoadDailyAsync();
         }
@@ -1195,7 +1188,7 @@
         permitLoading = true;
         try
         {
-            permits = (await Permits.GetAllAsync(employeeId: employee.Id, pageSize: 500))?.Items.ToList() ?? new();
+            permits = (await Permits.GetAllAsync(employeeId: employee.Id, pageSize: 500, employeeType: employee.EmployeeType))?.Items.ToList() ?? new();
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { permitLoading = false; StateHasChanged(); }
@@ -1203,7 +1196,7 @@
 
     private void OpenRenewEditor()
     {
-        if (!CanUpdate || employee is null) return;
+        if (!CanCreate || employee is null) return;
         renewError = null;
         renewFile = null;
         renewEditing = new RenewForm
@@ -1521,7 +1514,7 @@
             _ => "application/octet-stream"
         };
 
-    private void Back() => Nav.NavigateTo("/hr/employees");
+    private void Back() => Nav.NavigateTo("/hr/employees/" + (employee?.EmployeeType == 2 ? "Projects" : "Employee"));
 
     // ==================== Export details (info + leaves + permits + daily logs) ====================
     // Clicking EXPORT DETAILS opens a small filter with a single From Date;
@@ -1584,18 +1577,21 @@
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
-    private bool CanView => Easy("Hr.Employees.View");
-    private bool CanViewPermits => AdminOr("Hr.ExitPermits.View");
-    private bool CanUpdate => Easy("Hr.Employees.Update");
-    private bool CanCreate => AdminOr("Hr.Employees.Create");
-    private bool CanDelete => AdminOr("Hr.Employees.Delete");
+    private bool IsProjects => employee?.EmployeeType == 2;
+    private bool CanView => employee is null
+        ? (AdminOr("Hr.Employees.View") || AdminOr("Projects.Employees.View"))
+        : (IsProjects ? (AdminOr("Projects.Employees.View") || AdminOr("Hr.Employees.View")) : AdminOr("Hr.Employees.View"));
+    private bool CanViewPermits => IsProjects ? (AdminOr("Projects.ExitPermits.View") || AdminOr("Hr.ExitPermits.View")) : AdminOr("Hr.ExitPermits.View");
+    private bool CanUpdate => IsProjects ? (AdminOr("Projects.Employees.Update") || AdminOr("Hr.Employees.Update")) : AdminOr("Hr.Employees.Update");
+    private bool CanCreate => IsProjects ? (AdminOr("Projects.Employees.Create") || AdminOr("Hr.Employees.Create")) : AdminOr("Hr.Employees.Create");
+    private bool CanDelete => IsProjects ? (AdminOr("Projects.Employees.Delete") || AdminOr("Hr.Employees.Delete")) : AdminOr("Hr.Employees.Delete");
     private bool CanViewSalary => AdminOr("Hr.Salaries.View");
     private bool CanEditSalary => AdminOr("Hr.Salaries.Update");
     private bool CanAddSalary => AdminOr("Hr.Salaries.Create");
-    // The upload endpoint lives under the hiring-docs controller, so it is
-    // guarded by the DocTypes permissions rather than the Employees ones.
-    private bool CanUploadDoc => AdminOr("Hr.DocTypes.Create") || AdminOr("Hr.DocTypes.Update");
-    private bool CanDeleteDoc => AdminOr("Hr.DocTypes.Delete");
+    private bool CanUploadDoc => AdminOr("Hr.DocTypes.Create") || AdminOr("Hr.DocTypes.Update") || CanUpdate;
+    private bool CanDeleteDoc => AdminOr("Hr.DocTypes.Delete") || CanDelete;
+    private bool CanUploadEmpFile => CanUpdate;
+    private bool CanDeleteEmpFile => CanUpdate;
     private bool Easy(string p) => AdminOr(p);
     private bool AdminOr(string p) => AuthState.CurrentUser.Has(p);
 }
