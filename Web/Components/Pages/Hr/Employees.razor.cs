@@ -442,7 +442,7 @@ namespace BrilliantSystem.Web.Components.Pages.Hr
             {
                 DateOnly? from = ParseDate(fromDateStr);
                 DateOnly? to = ParseDate(toDateStr);
-                var bytes = await Api.ExportAsync(
+                var bytes = await Api.ExportAttendanceAsync(
                     string.IsNullOrWhiteSpace(search) ? null : search,
                     from, to,
                     SelectedDepartmentId,

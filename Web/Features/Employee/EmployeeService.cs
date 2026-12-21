@@ -26,7 +26,7 @@ public class EmployeeService(ApiClient api)
     /// <summary>
     /// Excel export honouring the same search and date filters as the table.
     /// </summary>
-    public Task<byte[]> ExportAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
+    public Task<byte[]> ExportAttendanceAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
@@ -36,7 +36,7 @@ public class EmployeeService(ApiClient api)
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
-        return api.GetFileAsync($"Employee/export{suffix}", ct);
+        return api.GetFileAsync($"Employee/attendance/export{suffix}", ct);
     }
     public Task<byte[]> ExportInfoAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
     {
@@ -48,7 +48,7 @@ public class EmployeeService(ApiClient api)
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
-        return api.GetFileAsync($"Employee/exportInfo{suffix}", ct);
+        return api.GetFileAsync($"Employee/info/export{suffix}", ct);
     }
 
     /// <summary>
@@ -111,7 +111,7 @@ public class EmployeeService(ApiClient api)
         if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
         if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
         var suffix = query.Count > 0 ? "?" + string.Join("&", query) : "";
-        return api.GetFileAsync($"Employee/{id}/export-details{suffix}", ct);
+        return api.GetFileAsync($"Employee/{id}/export{suffix}", ct);
     }
 
     public Task<bool> CreateAsync(EmployeeSaveRequest req, CancellationToken ct = default)

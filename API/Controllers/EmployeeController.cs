@@ -198,10 +198,10 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<PagedResult<EmployeeDto>>.SuccessResult(result));
         }
 
-        [HttpGet("exportInfo")]
+        [HttpGet("info/export")]
         [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-        public async Task<IActionResult> Export(
+        public async Task<IActionResult> ExportInfo(
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
@@ -302,10 +302,10 @@ namespace BrilliantSystem.Api.Controllers
             return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Employees_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
-        [HttpGet("export")]
+        [HttpGet("attendance/export")]
         [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
-        public async Task<IActionResult> Export(
+        public async Task<IActionResult> ExportAttendance(
             [FromQuery] string? search = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
@@ -379,7 +379,7 @@ namespace BrilliantSystem.Api.Controllers
             return candidate;
         }
 
-        [HttpGet("{id:guid}/export-details")]
+        [HttpGet("{id:guid}/export")]
         [Authorize]
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> ExportDetails(
@@ -409,9 +409,9 @@ namespace BrilliantSystem.Api.Controllers
         {
             var ws = wb.Worksheets.Add(sheetName);
             // Layout: left = employee info (A:B), gap (C), right = tables (D:I) => 9 cols total
-            const int lastCol = 10;
+            const int lastCol = 11;
             const int rightStart = 4; // column D
-            const int rightCols = 7;  // D..I
+            const int rightCols = 8;  // D..I
 
             static void StyleBox(IXLRange range, XLColor? fill = null, bool bold = false, XLColor? font = null, XLAlignmentHorizontalValues h = XLAlignmentHorizontalValues.Left)
             {
@@ -450,9 +450,10 @@ namespace BrilliantSystem.Api.Controllers
                 return row;
             }
 
-            int WriteTable(int row, int col, int colSpan, string[] headers, IEnumerable<object[]> dataRows)
+            int WriteTable(int row, int col, int colSpan, string[] headers, IEnumerable<object[]> dataRows, int[]? sumColumns = null, int[]? durationColumns = null)
             {
                 var last = col + colSpan - 1;
+                var durationSet = durationColumns is null ? null : new HashSet<int>(durationColumns);
                 for (var c = 0; c < colSpan; c++)
                 {
                     ws.Cell(row, col + c).Value = c < headers.Length ? headers[c] : string.Empty;
@@ -460,13 +461,18 @@ namespace BrilliantSystem.Api.Controllers
                 }
                 row++;
 
+                var dataStartRow = row;
                 var any = false;
                 foreach (var dataRow in dataRows)
                 {
                     any = true;
                     for (var c = 0; c < colSpan; c++)
                     {
-                        ws.Cell(row, col + c).Value = c < dataRow.Length ? XLCellValue.FromObject(dataRow[c]) : string.Empty;
+                        var cell = ws.Cell(row, col + c);
+                        var val = c < dataRow.Length ? dataRow[c] : string.Empty;
+                        cell.Value = XLCellValue.FromObject(val);
+                        if (val is TimeSpan)
+                            cell.Style.NumberFormat.Format = "[h]:mm:ss";
                         StyleBox(ws.Range(row, col + c, row, col + c), h: XLAlignmentHorizontalValues.Center);
                     }
                     row++;
@@ -478,6 +484,21 @@ namespace BrilliantSystem.Api.Controllers
                     range.Merge();
                     ws.Cell(row, col).Value = "No records.";
                     StyleBox(range, h: XLAlignmentHorizontalValues.Center);
+                    row++;
+                }
+                else if (sumColumns is { Length: > 0 })
+                {
+                    var dataEndRow = row - 1;
+                    StyleBox(ws.Range(row, col, row, last), XLColor.FromArgb(235, 235, 235), bold: true, h: XLAlignmentHorizontalValues.Center);
+                    ws.Cell(row, col).Value = "TOTAL";
+                    foreach (var c in sumColumns)
+                    {
+                        var colLetter = XLHelper.GetColumnLetterFromNumber(col + c);
+                        var sumCell = ws.Cell(row, col + c);
+                        sumCell.FormulaA1 = $"=SUM({colLetter}{dataStartRow}:{colLetter}{dataEndRow})";
+                        if (durationSet is not null && durationSet.Contains(c))
+                            sumCell.Style.NumberFormat.Format = "[h]:mm:ss";
+                    }
                     row++;
                 }
 
@@ -503,7 +524,7 @@ namespace BrilliantSystem.Api.Controllers
             var rightRow = 2;
             rightRow = Section(rightRow, rightStart, rightCols, "DAILY LOGS (ATTENDANCE)");
             rightRow = WriteTable(rightRow, rightStart, rightCols,
-                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "STATUS", "LATE", "NOTES" },
+                new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "STATUS", "LATE", "OVERTIME", "NOTES" },
                 data.Logs.Select((d, i) => new object[]
                 {
                     i + 1,
@@ -511,28 +532,33 @@ namespace BrilliantSystem.Api.Controllers
                     d.TimeIn?.ToString("hh:mm:ss tt") ?? "--",
                     d.TimeOut?.ToString("hh:mm:ss tt") ?? "--",
                     d.Status,
-                    d.Late == TimeSpan.Zero ? "-" : d.Late.ToString(@"hh\:mm\:ss"),
+                    d.Late == TimeSpan.Zero ? "-" : d.Late,
+                    d.Overtime == TimeSpan.Zero ? "-" : d.Overtime,
                     d.Notes
-                }));
+                }),
+                sumColumns: new[] { 5, 6 },
+                durationColumns: new[] { 5, 6 });
             rightRow++;
 
             rightRow = Section(rightRow, rightStart, rightCols, "LEAVES");
             rightRow = WriteTable(rightRow, rightStart, rightCols,
-                new[] { "NO.", "FROM", "TO", "REASON", "DAYS", "STATUS", "NOTES" },
+                new[] { "NO.", "FROM", "TO", "REASON", "DAYS", "STATUS", "", "NOTES" },
                 data.Leaves.Select((l, i) => new object[]
                 {
                     i + 1, l.LeaveDate.ToString("yyyy-MM-dd"), l.ToDate.ToString("yyyy-MM-dd"),
                     l.Reason, l.Days, l.Status , l.Notes
-                }));
+                }),
+                sumColumns: new[] { 4 });
             rightRow++;
 
             rightRow = Section(rightRow, rightStart, rightCols, "EXIT PERMITS");
             rightRow = WriteTable(rightRow, rightStart, rightCols,
-                new[] { "NO.", "DATE", "TYPE", "HOURS", "STATUS", "NOTES" },
+                new[] { "NO.", "DATE", "TYPE", "HOURS", "STATUS", "", "", "NOTES" },
                 data.Permits.Select((p, i) => new object[]
                 {
                     i + 1, p.Date.ToString("yyyy-MM-dd"), p.Type, p.Hours, p.Status, p.Notes
-                }));
+                }),
+                sumColumns: new[] { 3 });
 
             ws.Column(1).Width = 20; // labels
             ws.Column(2).Width = 20; // values
@@ -543,7 +569,8 @@ namespace BrilliantSystem.Api.Controllers
             ws.Column(7).Width = 14;    //Time Out
             ws.Column(8).Width = 20;    //Status
             ws.Column(9).Width = 14;    //Late
-            ws.Column(10).Width = 52;   //Notes
+            ws.Column(10).Width = 14;    //Overtime
+            ws.Column(11).Width = 52;   //Notes
             ws.SheetView.FreezeRows(1);
             // keep the spacer column visually empty without styling the whole column (ClosedXML can explode on that)
             foreach (var row in ws.RowsUsed())
@@ -649,8 +676,8 @@ namespace BrilliantSystem.Api.Controllers
             CancellationToken cancellationToken)
         {
             var canView = User.IsInRole(Roles.Admin)
-|| User.HasClaim(Permissions.ClaimType, Permissions.Employees.Create)
-|| User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Create);
+                || User.HasClaim(Permissions.ClaimType, Permissions.Employees.Create)
+                || User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.Create);
             if (!canView) return Unauthorized();
             var result = await Mediator.Send(command, cancellationToken);
             return Ok(ApiResponse<bool>.SuccessResult(result, "Employee created."));
