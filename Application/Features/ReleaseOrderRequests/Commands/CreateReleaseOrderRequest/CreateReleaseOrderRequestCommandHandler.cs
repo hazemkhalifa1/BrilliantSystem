@@ -1,4 +1,5 @@
 using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Interfaces;
 using BrilliantSystem.Domain.Entities;
 using BrilliantSystem.Domain.Enums;
@@ -58,24 +59,34 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Cre
 
                 var stockDict = stocks.ToDictionary(s => (s.WarehouseId, s.ProductId));
 
-                var errors = new List<string>();
+                var errors = new List<ValidationError>();
 
                 foreach (var item in requestedItems)
                 {
                     if (!stockDict.TryGetValue((item.WarehouseId, item.ProductId), out var stock))
                     {
-                        errors.Add($" Product with id : {item.ProductId} not found in warehouse id : {item.WarehouseId}.");
+                        errors.Add(
+                            new ValidationError
+                            {
+                                ErrorMessage = $" Product with id : {item.ProductId} not found in warehouse id : {item.WarehouseId}.",
+                                PropertyName = "Product"
+                            });
                         continue;
                     }
 
                     if (stock.Stock < item.TotalQuantity)
                     {
-                        errors.Add($"The requested quantity of '{stock.ProductName}' is not available in warehouse '{stock.WarehouseName}' (Available: {stock.Stock}, Requested: {item.TotalQuantity}).");
+                        errors.Add(
+                            new ValidationError
+                            {
+                                ErrorMessage = $"The requested quantity of '{stock.ProductName}' is not available in warehouse '{stock.WarehouseName}' (Available: {stock.Stock}, Requested: {item.TotalQuantity}).",
+                                PropertyName = stock.ProductName
+                            });
                     }
                 }
 
                 if (errors.Any())
-                    throw new Exception(string.Join(" | ", errors));
+                    throw new ApiValidationExceptionResponse(System.Net.HttpStatusCode.BadRequest, errors);
 
 
                 var requestId = await _requestService.AddRequestAsync(request.EmployeeId, RequestType.ReleaseOrderRequest, request.Description, cancellationToken);

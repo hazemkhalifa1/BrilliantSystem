@@ -48,23 +48,25 @@
                         <DataAnnotationsValidator />
                         <div class="field">
                             <label class="label">@Loc.T("stock.product") *</label>
-                            <InputSelect @bind-Value="productIdString" class="input mono">
-                                <option value="">@Loc.T("stock.selectProduct")</option>
-                                @foreach (var p in productOptions)
-                                {
-                                    <option value="@p.Id">@p.Name</option>
-                                }
-                            </InputSelect>
+                                <SearchableSelect TItem="ProductNameDto"
+                                                  Items="productOptions"
+                                                  IdOf="IdOfProduct"
+                                                  LabelOf="LabelProduct"
+                                                  @bind-Value="editing.ProductId"
+                                                  Placeholder="@Loc.T("roEdit.selectProduct")"
+                                                  EmptyText="@Loc.T("roEdit.noMatches")" />
+                            <ValidationMessage For="() => editing.ProductId" class="field__error" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("stock.warehouse") *</label>
-                            <InputSelect @bind-Value="warehouseIdString" class="input mono">
-                                <option value="">@Loc.T("stock.selectWarehouse")</option>
-                                @foreach (var w in warehouseOptions)
-                                {
-                                    <option value="@w.Id.ToString()">@w.Name</option>
-                                }
-                            </InputSelect>
+                                    <SearchableSelect TItem="WarehouseNameDto"
+                                                      Items="warehouseOptions"
+                                                      IdOf="IdOfWarehouse"
+                                                      LabelOf="LabelWarehouse"
+                                                      @bind-Value="editing.WarehouseId"
+                                                      Placeholder="@Loc.T("roEdit.selectWarehouse")"
+                                                      EmptyText="@Loc.T("roEdit.noMatches")" />
+                            <ValidationMessage For="() => editing.WarehouseId" class="field__error" />
                         </div>
                         <div class="field">
                             <label class="label">@Loc.T("stock.quantity") *</label>
@@ -144,8 +146,6 @@
 
     private StockForm? editing;
     private bool isEdit;
-    private string productIdString = string.Empty;
-    private string warehouseIdString = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -177,29 +177,34 @@
         if (!CanCreate) return;
         isEdit = false;
         editing = new StockForm();
-        productIdString = string.Empty;
-        warehouseIdString = string.Empty;
     }
 
     private void CloseEditor() => editing = null;
+
+
+    private static Guid IdOfProduct(ProductNameDto p) => p.Id;
+
+    private static string LabelProduct(ProductNameDto p) => p.Name;
+
+    private static Guid IdOfWarehouse(WarehouseNameDto w) => w.Id;
+
+    private static string LabelWarehouse(WarehouseNameDto w) => w.Name;
+
 
     private void OpenEdit(StockRow s)
     {
         if (!CanUpdate) return;
         isEdit = true;
-        editing = new StockForm { Id = s.Id, Stock = s.Stock };
-        productIdString = s.ProductId.ToString().ToUpper();
-        warehouseIdString = s.WarehouseId.ToString();
+        editing = new StockForm { Id = s.Id, Stock = s.Stock ,ProductId = s.ProductId,WarehouseId=s.WarehouseId};
         status.Info(Loc.T("stock.adjusting", s.ProductName, s.WarehouseName));
     }
 
     private async Task Save()
     {
         if (editing is null) return;
+        if (editing.ProductId is not Guid pid || editing.WarehouseId is not Guid wid) return;
         try
         {
-            if (!Guid.TryParse(productIdString, out var pid)) throw new ApiException(Loc.T("stock.productRequired"));
-            if (!Guid.TryParse(warehouseIdString, out var wid)) throw new ApiException(Loc.T("stock.warehouseRequired"));
 
             var req = new StockSaveRequest { ProductId = pid, WarehouseId = wid, Stock = editing.Stock };
             if (isEdit) await Api.UpdateAsync(editing.Id, req);
@@ -237,8 +242,12 @@
     private sealed class StockForm
     {
         public Guid Id { get; set; }
-        [System.ComponentModel.DataAnnotations.Range(typeof(decimal), "0", "999999999999", ErrorMessage = "Quantity cannot be negative.")]
+        [Range(typeof(decimal), "0", "999999999999", ErrorMessage = "Quantity cannot be negative.")]
         public decimal Stock { get; set; }
+        [Required(ErrorMessage = "Product is Required")]
+        public Guid? ProductId { get; set; }
+        [Required(ErrorMessage = "Warehouse is Required")]
+        public Guid? WarehouseId { get; set; }
     }
 
     private bool CanView => Easy("Inventory.Stock.View");

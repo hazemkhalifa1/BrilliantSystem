@@ -525,7 +525,7 @@ namespace BrilliantSystem.Api.Controllers
             rightRow = Section(rightRow, rightStart, rightCols, "DAILY LOGS (ATTENDANCE)");
             rightRow = WriteTable(rightRow, rightStart, rightCols,
                 new[] { "NO.", "DATE", "TIME IN", "TIME OUT", "STATUS", "LATE", "OVERTIME", "NOTES" },
-                data.Logs.Select((d, i) => new object[]
+                data.Logs.OrderBy(l => l.Date).Select((d, i) => new object[]
                 {
                     i + 1,
                     d.Date.ToString("yyyy-MM-dd"),

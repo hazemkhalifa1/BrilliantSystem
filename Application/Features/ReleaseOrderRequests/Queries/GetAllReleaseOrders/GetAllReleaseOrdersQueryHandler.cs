@@ -25,8 +25,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetA
 
             var query = _unitOfWork.Repository<ReleaseOrder>()
                 .Query(ro => ro.Request != null
-                             && ((ro.Request.Status == BrilliantSystem.Domain.Enums.RequestStatus.Approved)
-                                 || (ro.Request.RequestedById == request.EmployeeId && ro.Request.Status != BrilliantSystem.Domain.Enums.RequestStatus.Approved))
+                             && ro.Request.RequestedById == request.EmployeeId
                              && ro.OrderItems.Any(oi => oi.Product != null)
                              && (!hasSearch
                                  || ro.OrderItems.Any(oi => oi.Product.Name.Contains(search!))
