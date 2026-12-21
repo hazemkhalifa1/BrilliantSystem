@@ -5,6 +5,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
 @inject LocalizationService Loc
+@inject FilePreviewService Preview
 
 <PageTitle>@Loc.T("customers.pageTitle") // Brilliant System</PageTitle>
 
@@ -395,7 +396,7 @@
             {
                 <div class="cust-doc-card__existing">
                     <span class="mono muted">@Loc.T("customers.currentFile"):</span>
-                    <a class="cust-doc-card__link mono" href="@Api.DocumentUrl(existingPath)" target="_blank" rel="noopener">@CustomerService.DocumentName(existingPath)</a>
+                    <a class="cust-doc-card__link mono" href="#" @onclick="() => Preview.OpenStoredFileAsync(label, existingPath)" @onclick:preventDefault="true">@CustomerService.DocumentName(existingPath)</a>
                 </div>
             }
 

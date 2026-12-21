@@ -15,6 +15,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
     public class UpdateAddOrderItemDto
     {
         public Guid OrderItemId { get; set; }
+        public Guid? WarehouseId { get; set; }
         public decimal NewPrice { get; set; }
     }
 }

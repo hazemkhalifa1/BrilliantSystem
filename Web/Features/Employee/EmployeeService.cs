@@ -9,10 +9,10 @@ public class EmployeeService(ApiClient api)
     public async Task<int> GetCountAsync(CancellationToken ct = default)
         => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
 
-    public Task<PagedDto<EmployeeDto>?> GetAllAsync(int employeeType, string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, bool? documentStatus = null, CancellationToken ct = default)
+    public Task<PagedDto<EmployeeDto>?> GetAllAsync(int? employeeType, string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new PagedQuery(search, page, pageSize).ToQueryString();
-        query += $"&type={employeeType}";
+        if (employeeType.HasValue) query += $"&type={employeeType}";
         if (from.HasValue) query += $"&from={from.Value:yyyy-MM-dd}";
         if (to.HasValue) query += $"&to={to.Value:yyyy-MM-dd}";
         if (!string.IsNullOrWhiteSpace(status)) query += $"&status={Uri.EscapeDataString(status)}";

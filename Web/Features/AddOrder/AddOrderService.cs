@@ -17,6 +17,8 @@ public class AddOrderService(ApiClient api)
     /// </summary>
     public Task<AddOrderDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<AddOrderDto>($"AddOrderRequest/{id}", ct);
+    public Task<AddOrderDto?> GetByRequestIdAsync(Guid requestId, CancellationToken ct = default)
+        => api.GetAsync<AddOrderDto>($"AddOrderRequest/request/{requestId}", ct);
 
     /// <summary>
     /// Saves the order lines + arrived date (AddOrder-Id based).

@@ -45,7 +45,7 @@ namespace BrilliantSystem.Api.Controllers
         [Authorize]
         [ProducesResponseType(typeof(ApiResponse<PagedResult<DalyAttendanceLogDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetToday(
-            EmployeeType type,
+            EmployeeType? type = null,
             int page = 1,
             int pageSize = 20,
             DateOnly? date = null)

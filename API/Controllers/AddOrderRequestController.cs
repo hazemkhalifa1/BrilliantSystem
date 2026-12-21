@@ -6,6 +6,7 @@ using BrilliantSystem.Application.Features.AddOrderRequests.Commands.CreateAddOr
 using BrilliantSystem.Application.Features.AddOrderRequests.Commands.RejectAddOrderRequest;
 using BrilliantSystem.Application.Features.AddOrders.Dtos;
 using BrilliantSystem.Application.Features.AddOrders.Queries.GetAddOrderById;
+using BrilliantSystem.Application.Features.AddOrders.Queries.GetAddOrderByRequestId;
 using BrilliantSystem.Application.Features.AddOrders.Queries.GetAllAddOrders;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -58,7 +59,18 @@ namespace BrilliantSystem.Api.Controllers
             return Ok(ApiResponse<PagedResult<AddOrderDto>>.SuccessResult(result));
         }
 
-        [HttpGet("{requestId:guid}")]
+        [HttpGet("{Id:guid}")]
+        [Authorize(Policy = Permissions.Requests.View)]
+        [ProducesResponseType(typeof(ApiResponse<AddOrderDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<AddOrderDto>>> GetById(
+            Guid Id,
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetAddOrderByIdQuery(Id), cancellationToken);
+            return Ok(ApiResponse<AddOrderDto>.SuccessResult(result));
+        }
+        [HttpGet("request/{requestId:guid}")]
         [Authorize(Policy = Permissions.Requests.View)]
         [ProducesResponseType(typeof(ApiResponse<AddOrderDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
@@ -66,7 +78,7 @@ namespace BrilliantSystem.Api.Controllers
             Guid requestId,
             CancellationToken cancellationToken)
         {
-            var result = await Mediator.Send(new GetAddOrderByIdQuery(requestId), cancellationToken);
+            var result = await Mediator.Send(new GetAddOrderByRequestIdQuery(requestId), cancellationToken);
             return Ok(ApiResponse<AddOrderDto>.SuccessResult(result));
         }
 

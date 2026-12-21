@@ -5,6 +5,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Nav
 @inject LocalizationService Loc
+@inject FilePreviewService Preview
 
 <PageTitle>@Loc.T("poDetails.title") @orderNum // Brilliant System</PageTitle>
 
@@ -58,12 +59,21 @@
                 <span class="spec-box__label mono">@Loc.T("poDetails.type")</span>
                 <span class="spec-box__value"><span class="badge badge-- mono">@TypeLabel(order.PurchaseOrderType)</span></span>
             </div>
+            @if (order.RequestId.HasValue)
+            {
+                <div class="spec-box spec-box--red">
+                    <span class="spec-box__label mono">@Loc.T("requests.view")</span>
+                    <span class="spec-box__value">
+                        <button type="button" class="btn btn--blue btn--sm" @onclick="() => Open(order.RequestId.Value)">@Loc.T("requests.open")</button>
+                    </span>
+                </div>
+            }
             @if (!string.IsNullOrWhiteSpace(order.FilePath))
             {
                 <div class="spec-box spec-box--blue">
                     <span class="spec-box__label mono">@Loc.T("requestActions.attachment")</span>
                     <span class="spec-box__value">
-                        <a href="@RequestApi.AttachmentUrl(order.FilePath)" target="_blank" rel="noopener">@Loc.T("requestActions.viewAttachment")</a>
+                        <button type="button" class="btn btn--danger btn--sm" @onclick="() => Preview.OpenStoredFileAsync(orderNum, order.FilePath)">@Loc.T("requestActions.viewAttachment")</button>
                     </span>
                 </div>
             }
@@ -179,6 +189,7 @@
         if (!firstRender) return;
         await Load();
     }
+    private void Open(Guid id) => Nav.NavigateTo($"/administration/purchaserequest/{id}");
 
     private async Task Load()
     {

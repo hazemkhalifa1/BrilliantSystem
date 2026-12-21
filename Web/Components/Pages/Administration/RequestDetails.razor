@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject LocalizationService Loc
 @inject IJSRuntime JS
+@inject FilePreviewService Preview
 
 <PageTitle>@(displayTitle) // Brilliant System</PageTitle>
 
@@ -394,11 +395,13 @@
                         __builder.OpenElement(52, "td");
                         if (!string.IsNullOrWhiteSpace(s.AttachmentUrl))
                         {
+                            var attachmentUrl = s.AttachmentUrl;
+                            var attachmentTitle = displayTitle;
                             __builder.OpenElement(53, "a");
                             __builder.AddAttribute(54, "class", "mono acted-file");
-                            __builder.AddAttribute(55, "href", Api.AttachmentUrl(s.AttachmentUrl));
-                            __builder.AddAttribute(56, "target", "_blank");
-                            __builder.AddAttribute(57, "rel", "noopener");
+                            __builder.AddAttribute(55, "href", "#");
+                            __builder.AddAttribute(56, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => Preview.OpenStoredFileAsync(attachmentTitle, attachmentUrl)));
+                            __builder.AddEventPreventDefaultAttribute(57, "onclick", true);
                             __builder.AddContent(58, string.IsNullOrWhiteSpace(s.AttachmentFileName) ? Loc.T("requestActions.viewAttachment") : s.AttachmentFileName);
                             __builder.CloseElement();
                         }

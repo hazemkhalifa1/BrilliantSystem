@@ -23,7 +23,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetAllEmployees
             var search = request.Search?.Trim();
 
             var query = _unitOfWork.Repository<Employee>()
-                                   .Query(e => e.EmployeeType == request.EmployeeType && (string.IsNullOrEmpty(search) ||
+                                   .Query(e => ((request.EmployeeType == 0 || request.EmployeeType == null) || e.EmployeeType == request.EmployeeType)
+                                          && (string.IsNullOrEmpty(search) ||
                                           e.Name.Contains(search) ||
                                           e.EmployeeCode.ToString().Contains(search) ||
                                           e.Email.Contains(search) ||

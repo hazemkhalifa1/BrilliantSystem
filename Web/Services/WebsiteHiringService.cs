@@ -85,6 +85,16 @@ public sealed class WebsiteHiringService
     public Task<bool> DeleteApplicationAsync(int id)
         => SendMutatingAsync(HttpMethod.Delete, $"api/hiring/applications/{id}");
 
+    public async Task<HiringApplication?> UpdateApplicationNoteAsync(int id, string? note)
+    {
+        if (string.IsNullOrWhiteSpace(_token))
+            throw new ApiException("SYSTEM_API_TOKEN is not configured (Hiring:SystemApiToken).", 401);
+        var env = await SendAsync(HttpMethod.Post, "api/hiring/applications/note", new { id, note = note ?? string.Empty });
+        return env.Data.ValueKind is JsonValueKind.Object
+            ? HiringApplication.FromJson(env.Data)
+            : null;
+    }
+
     // ------------------------------------------------------------------ //
     //  Transport                                                          //
     // ------------------------------------------------------------------ //
@@ -293,6 +303,7 @@ public sealed class HiringApplication
     public string CvPath { get; init; } = string.Empty;
     public bool IsRead { get; init; }
     public string CreatedAt { get; init; } = string.Empty;
+    public string Note { get; init; } = string.Empty;
 
     public static HiringApplication FromJson(JsonElement e)
     {
@@ -319,6 +330,7 @@ public sealed class HiringApplication
             IsRead = e.TryGetProperty("isRead", out var r) && (r.ValueKind == JsonValueKind.True
                 || (r.ValueKind == JsonValueKind.String && r.GetString() is "yes" or "1" or "true")),
             CreatedAt = Str(e, "createdAt", "created_at") ?? string.Empty,
+            Note = Str(e, "note") ?? string.Empty,
         };
     }
 

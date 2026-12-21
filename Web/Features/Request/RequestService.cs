@@ -72,11 +72,11 @@ public class RequestService(ApiClient api)
     public Task<ManufacturingOrderRequestDetailsDto?> GetManufacturingOrderRequestAsync(Guid requestId, CancellationToken ct = default)
         => api.GetAsync<ManufacturingOrderRequestDetailsDto>($"ManufacturingOrderRequest/{requestId}", ct);
 
-    public async Task<bool> AcceptAddOrderRequestAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.AddOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
+    public async Task<bool> AcceptAddOrderRequestAsync(Guid requestId, IEnumerable<AddOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
     {
         var body = new
         {
-            Items = items.Select(i => new { OrderItemId = i.Id, NewPrice = i.NewPrice }).ToList(),
+            Items = items.Select(i => new { OrderItemId = i.Id, WarehouseId = i.WarehouseId, NewPrice = i.NewPrice ?? 0m }).ToList(),
             ConfirmPriceChanges = confirmPriceChanges
         };
 
@@ -88,7 +88,7 @@ public class RequestService(ApiClient api)
         return await api.PostAsync<object, bool>($"AddOrderRequest/{requestId}/accept{qs}", body, ct);
     }
 
-    public async Task<bool> AcceptReleaseOrderRequestAsync(Guid requestId, IEnumerable<BrilliantSystem.Web.Models.ReleaseOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
+    public async Task<bool> AcceptReleaseOrderRequestAsync(Guid requestId, IEnumerable<ReleaseOrderItemDto> items, bool confirmPriceChanges = false, string? comment = null, CancellationToken ct = default)
     {
         var body = new
         {

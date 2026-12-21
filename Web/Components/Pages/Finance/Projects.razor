@@ -5,6 +5,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject NavigationManager Navigation
 @inject LocalizationService Loc
+@inject FilePreviewService Preview
 
 <PageTitle>@Loc.T("projects.pageTitle") // Brilliant System</PageTitle>
 
@@ -100,7 +101,7 @@
                                     @foreach (var f in editing.ProjectFiles)
                                     {
                                         <li class="file-list__row">
-                                            <a class="file-list__name" href="@FileUrl(f.Url)" target="_blank" rel="noopener">@f.FileName</a>
+                                            <a class="file-list__name" href="#" @onclick="() => Preview.OpenStoredFileAsync(f.FileName, f.Url)" @onclick:preventDefault="true">@f.FileName</a>
                                             @if (CanUpdate)
                                             {
                                                 <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveFileAsync(f)">@Loc.T("common.delete")</button>
@@ -470,13 +471,6 @@
             status.Success(Loc.T("projects.fileDeleted"));
         }
         catch (ApiException ex) { status.Error(ex.Message); }
-    }
-
-    private string FileUrl(string url)
-    {
-        if (string.IsNullOrWhiteSpace(url)) return "#";
-        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return url;
-        return Api.FileOrigin.TrimEnd('/') + url;
     }
 
     private static string FormatSize(long bytes)

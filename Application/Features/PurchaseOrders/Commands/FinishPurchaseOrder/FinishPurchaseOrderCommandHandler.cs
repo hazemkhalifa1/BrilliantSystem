@@ -13,12 +13,14 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Commands.FinishPur
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<FinishPurchaseOrderCommandHandler> _logger;
         private readonly IRequestService _requestService;
+        private readonly ISequenceService _sequenceService;
 
-        public FinishPurchaseOrderCommandHandler(IUnitOfWork unitOfWork, ILogger<FinishPurchaseOrderCommandHandler> logger, IRequestService requestService)
+        public FinishPurchaseOrderCommandHandler(IUnitOfWork unitOfWork, ILogger<FinishPurchaseOrderCommandHandler> logger, IRequestService requestService, ISequenceService sequenceService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _requestService = requestService;
+            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(FinishPurchaseOrderCommand request, CancellationToken cancellationToken)
@@ -82,7 +84,11 @@ namespace BrilliantSystem.Application.Features.PurchaseOrders.Commands.FinishPur
                             WarehouseId = null
                         }).ToList()
                     };
+
+                    addOrder.AddOrderNum = await _sequenceService.NextAsync(ISequenceService.AddOrder, cancellationToken);
+
                     await _unitOfWork.Repository<AddOrder>().AddAsync(addOrder, cancellationToken);
+
                 }
 
                 var result = await _unitOfWork.CompleteAsync(cancellationToken);

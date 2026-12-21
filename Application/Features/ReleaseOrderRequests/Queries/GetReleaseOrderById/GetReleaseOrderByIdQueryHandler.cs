@@ -21,7 +21,7 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetR
         public async Task<ReleaseOrderDto> Handle(GetReleaseOrderByIdQuery request, CancellationToken cancellationToken)
         {
             var releaseOrder = await _unitOfWork.Repository<ReleaseOrder>()
-                .Query(ro => ro.RequestId == request.ReleaseOrderId)
+                .Query(ro => ro.Id == request.ReleaseOrderId)
                 .Select(ReleaseOrderDto.ToDto)
                 .FirstOrDefaultAsync(cancellationToken);
 

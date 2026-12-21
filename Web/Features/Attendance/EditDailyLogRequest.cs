@@ -8,6 +8,8 @@ public class EditDailyLogRequest
     public DateOnly? Date { get; set; }
     public DateTime? TimeIn { get; set; } = null;
     public DateTime? TimeOut { get; set; } = null;
+    public TimeSpan TotalLate { get; set; }
+    public TimeSpan TotalOverTime { get; set; }
     public int Status { get; set; }
     public string Notes { get; set; } = string.Empty;
 }

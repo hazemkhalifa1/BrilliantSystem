@@ -1666,6 +1666,7 @@ td.actions .btn:first-child { margin-left: 0; }
 .input.mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
 .input--sm { padding: 6px 10px; font-size: 12px; width: 240px; }
 .input--file { padding: 6px; }
+.input.input--error { border-color: var(--error); }
 
 select.input option,
 .kpi__select option {
@@ -2214,6 +2215,14 @@ html[dir="rtl"] .br-select {
     border: var(--border-w) solid var(--primary);
     box-shadow: var(--shadow-hard-sm);
     animation: aoLineIn 180ms ease-out;
+}
+
+.ao-line--4 {
+    grid-template-columns: minmax(0, 2.4fr) 120px 140px 52px;
+}
+
+.ao-line--6 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) 104px 124px 124px 52px;
 }
 
 @keyframes aoLineIn {
@@ -4860,6 +4869,39 @@ html[dir="rtl"] .pager__arrow { transform: scaleX(-1); }
 .app-section__body--scroll {
     max-height: 260px;
     overflow-y: auto;
+}
+
+.app-note-cell {
+    max-width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-note-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    white-space: normal;
+}
+
+.app-note-editor__foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.app-note-editor__msg {
+    font-size: 12px;
+}
+
+.app-note-editor__msg--ok {
+    color: var(--tertiary-accent, #16a34a);
+}
+
+.app-note-editor__msg--err {
+    color: var(--danger, #dc2626);
 }
 
 .app-modal__foot {

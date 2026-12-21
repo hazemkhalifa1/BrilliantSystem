@@ -77,7 +77,7 @@
                     <div class="ao-lines">
                         @foreach (var line in lines)
                         {
-                            <div class="ao-line">
+                            <div class="ao-line ao-line--6">
                                 <div class="field">
                                     <label class="label">@Loc.T("aoRequest.thProduct")</label>
                                     <InputSelect @bind-Value="line.ProductId" class="input mono">
@@ -100,15 +100,15 @@
                                 </div>
                                 <div class="field">
                                     <label class="label">@Loc.T("aoRequest.thQty")</label>
-                                    <InputNumber @bind-Value="line.Quantity" class="input mono" />
+                                    <InputNumber @bind-Value="line.Quantity" step="0.01" class="input mono" />
                                 </div>
                                 <div class="field">
                                     <label class="label">@Loc.T("aoRequest.thCostPrice")</label>
-                                    <InputNumber @bind-Value="line.Price" class="input mono" placeholder="0.00" />
+                                    <InputNumber @bind-Value="line.Price" step="0.01" class="input mono" placeholder="0.00" />
                                 </div>
                                 <div class="field">
                                     <label class="label">@Loc.T("aoRequest.thNewPrice")</label>
-                                    <InputNumber @bind-Value="line.NewPrice" class="input mono" placeholder="—" />
+                                    <InputNumber @bind-Value="line.NewPrice" step="0.01" class="input mono" placeholder="—" />
                                 </div>
                                 <div class="field ao-line__del">
                                     <label class="label">&nbsp;</label>
@@ -181,7 +181,7 @@
     private readonly List<WarehouseNameDto> warehouseOptions = new();
     private readonly List<Line> lines = new();
 
-    private bool CanEdit => AuthState.CurrentUser?.HasClaim("permission", "Inventory.AddOrders.Edit") ?? false;
+    private bool CanEdit => AuthState.CurrentUser.Has("Inventory.AddOrders.Edit");
 
     private decimal TotalQuantity => lines.Sum(l => l.Quantity);
 
@@ -210,9 +210,9 @@
                         OrderItemId = it.Id,
                         ProductId = it.ProductId,
                         WarehouseId = it.WarehouseId,
-                        Quantity = it.Quantity,
-                        Price = it.CostPrice,
-                        NewPrice = it.NewPrice
+                        Quantity = Math.Round(it.Quantity, 2),
+                        Price = it.CostPrice.HasValue ? Math.Round(it.CostPrice.Value, 2) : null,
+                        NewPrice = it.NewPrice.HasValue ? Math.Round(it.NewPrice.Value, 2) : null
                     });
                 }
             }

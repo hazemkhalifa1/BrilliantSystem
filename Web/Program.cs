@@ -47,6 +47,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<SessionState>();
 builder.Services.AddScoped<TokenRefreshService>();
 builder.Services.AddScoped<StatusBarState>();
+builder.Services.AddScoped<FilePreviewService>();
 builder.Services.AddScoped<EmployeesListState>();
 builder.Services.AddScoped<CustomAuthStateProvider>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp =>

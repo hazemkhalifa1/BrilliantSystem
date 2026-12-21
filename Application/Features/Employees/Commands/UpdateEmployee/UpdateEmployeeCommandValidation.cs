@@ -12,8 +12,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
             RuleFor(x => x.ShiftId).NotEmpty().WithMessage("Shift is required");
             RuleFor(x => x.HiringDocTypeId).NotEmpty().WithMessage("Hiring Doc Type is required");
             RuleFor(x => x.BirthDay).LessThan(DateTime.Today).WithMessage("Birthday must be in the past");
-            RuleFor(x => x.HiringDate).LessThan(DateTime.Today).WithMessage("Hiring Date must be in the past");
-            RuleFor(x => x.EmployeeType).NotEmpty().WithMessage("Employee Type is required");
+            RuleFor(x => x.HiringDate).LessThanOrEqualTo(DateTime.Today).WithMessage("Hiring Date must be in the past");
         }
     }
 }

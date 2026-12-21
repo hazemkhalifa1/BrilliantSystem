@@ -5,6 +5,7 @@
 @inject NavigationManager Nav
 @inject LocalizationService Loc
 @inject IJSRuntime JS
+@inject FilePreviewService Preview
 
 <PageTitle>@displayTitle // Brilliant System</PageTitle>
 
@@ -175,7 +176,7 @@
                                         <span class="mono acted-cmt">@(string.IsNullOrWhiteSpace(step.Comment) ? Loc.T("poRequest.noComment") : step.Comment)</span>
                                         @if (!string.IsNullOrWhiteSpace(step.AttachmentUrl))
                                         {
-                                            <a class="mono acted-file" href="@Api.AttachmentUrl(step.AttachmentUrl)" target="_blank" rel="noopener">
+                                            <a class="mono acted-file" href="#" @onclick="() => Preview.OpenStoredFileAsync(displayTitle, step.AttachmentUrl)" @onclick:preventDefault="true">
                                                 @(string.IsNullOrWhiteSpace(step.AttachmentFileName) ? Loc.T("requestActions.viewAttachment") : step.AttachmentFileName)
                                             </a>
                                         }

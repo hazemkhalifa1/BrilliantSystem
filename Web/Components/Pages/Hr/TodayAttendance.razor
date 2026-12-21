@@ -185,8 +185,6 @@
                             <label class="label">DATE</label>
                             <input type="text" value="@editFor.Date.ToString("dd-MM-yyyy")" class="input mono" disabled />
                         </div>
-                        @if (IsProjects)
-                        {
                             <div class="field">
                                 <label class="label">TIME IN</label>
                                 <InputDate Type="InputDateType.Time" @bind-Value="editFor.TimeIn" class="input" />
@@ -195,7 +193,14 @@
                                 <label class="label">TIME OUT</label>
                                 <InputDate Type="InputDateType.Time" @bind-Value="editFor.TimeOut" class="input" />
                             </div>
-                        }
+                            <div class="field">
+                                <label class="label">Over Time</label>
+                                <InputNumber @bind-Value="editForm.OverTime" step="0.01" class="input mono" />
+                            </div>
+                            <div class="field">
+                                <label class="label">Late</label>
+                                <InputNumber @bind-Value="editForm.Late" step="0.01" class="input mono" />
+                            </div>
                         <div class="field">
                             <label class="label">STATUS *</label>
                             <InputSelect TValue="int" @bind-Value="editForm.Status" class="input mono">
@@ -223,7 +228,7 @@
 
 @code {
     [Parameter] public string Type { get; set; }
-    private int intType;
+    private int? intType;
     private bool _initialized;
     private string? _loadedType;
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
@@ -287,7 +292,7 @@
         loading = true;
         try
         {
-            intType = string.Equals(Type, "Employee", StringComparison.OrdinalIgnoreCase) ? 1 : IsProjects ? 2 : 0;
+            intType = string.Equals(Type, "Employee", StringComparison.OrdinalIgnoreCase) ? null : IsProjects ? 2 : null;
             var result = await Api.GetTodayAsync(page: todayPage, pageSize: todayPageSize, date: todayDate, employeeType: intType);
             todayItems = result?.Items ?? new();
             filteredItems = todayItems
@@ -412,7 +417,9 @@
         editForm = new EditDailyForm
         {
             Status = log.Status,
-            Notes = log.Notes ?? string.Empty
+            Notes = log.Notes ?? string.Empty,
+            OverTime = Math.Round((decimal)log.TotalOverTime.TotalHours, 2),
+            Late = Math.Round((decimal)log.TotalLate.TotalHours, 2)
         };
     }
 
@@ -434,6 +441,8 @@
                 EmployeeCode = editFor.EmployeeCode,
                 TimeIn = editFor.TimeIn,
                 TimeOut = editFor.TimeOut,
+                TotalOverTime = TimeSpan.FromHours((double)editForm.OverTime),
+                TotalLate = TimeSpan.FromHours((double)editForm.Late),
                 Date = editFor.Date,
                 Status = editForm.Status,
                 Notes = editForm.Notes ?? string.Empty
@@ -462,6 +471,8 @@
     private sealed class EditDailyForm
     {
         public int Status { get; set; }
+        public decimal OverTime { get; set; }
+        public decimal Late { get; set; }
         [System.ComponentModel.DataAnnotations.MaxLength(250, ErrorMessage = "Notes must not exceed 250 characters.")]
         public string Notes { get; set; } = string.Empty;
     }

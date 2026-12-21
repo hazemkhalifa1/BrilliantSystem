@@ -3,6 +3,7 @@
 @inject CustomerService Api
 @inject NavigationManager Nav
 @inject LocalizationService Loc
+@inject FilePreviewService Preview
 
 <PageTitle>@Loc.T("customerDetails.pageTitle") // Brilliant System</PageTitle>
 
@@ -214,12 +215,13 @@
             return;
         }
 
+        var docName = CustomerService.DocumentName(storedPath);
         builder.OpenElement(1, "a");
         builder.AddAttribute(2, "class", "file-list__name mono");
-        builder.AddAttribute(3, "href", Api.DocumentUrl(storedPath));
-        builder.AddAttribute(4, "target", "_blank");
-        builder.AddAttribute(5, "rel", "noopener");
-        builder.AddContent(6, CustomerService.DocumentName(storedPath));
+        builder.AddAttribute(3, "href", "#");
+        builder.AddAttribute(4, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => Preview.OpenStoredFileAsync(docName, storedPath)));
+        builder.AddEventPreventDefaultAttribute(5, "onclick", true);
+        builder.AddContent(6, docName);
         builder.CloseElement();
     };
 }

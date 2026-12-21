@@ -3,6 +3,7 @@
 @inject CustomAuthStateProvider AuthState
 @inject LocalizationService Loc
 @inject WebsiteHiringService Site
+@inject FilePreviewService Preview
 
 <PageTitle>@Loc.T("hiring.title") // Brilliant System</PageTitle>
 
@@ -133,9 +134,8 @@
                                 <th></th>
                                 <th>@Loc.T("hiring.thName")</th>
                                 <th>@Loc.T("hiring.thPhone")</th>
-                                <th>@Loc.T("hiring.thEmail")</th>
                                 <th>@Loc.T("hiring.thJob")</th>
-                                <th>@Loc.T("hiring.thWilling")</th>
+                                <th>@Loc.T("hiring.thNote")</th>
                                 <th>@Loc.T("hiring.thCreated")</th>
                                 <th>@Loc.T("hiring.thActions")</th>
                             </tr>
@@ -145,22 +145,23 @@
                             {
                                 <tr>
                                     <td><span class="badge @(!a.IsRead ? "badge--blue" : "badge--black") mono">@(!a.IsRead ? Loc.T("hiring.unread") : Loc.T("hiring.read"))</span></td>
-                                    <td><button type="button" class="link" @onclick="() => OpenApplication(a)">@a.Name</button></td>
+                                    <td><button type="button" class="link" @onclick="() => OpenApplication(a)">@string.Join(" ", a.Name.Split().Take(2))</button></td>
                                     <td class="mono" dir="ltr">@a.Phone</td>
-                                    <td class="mono" dir="ltr">@(string.IsNullOrWhiteSpace(a.Email) ? "—" : a.Email)</td>
                                     <td>@JobTitle(a.JobPostingId)</td>
-                                    <td><span class="badge @(a.WillingOctober ? "badge--blue" : "badge--black") mono">@(a.WillingOctober ? Loc.T("common.yes") : Loc.T("common.no"))</span></td>
-                                    <td class="mono" dir="ltr">@a.CreatedAt</td>
+                                    <td class="app-note-cell" dir="auto" title="@a.Note">@(string.IsNullOrWhiteSpace(a.Note) ? "—" : a.Note)</td>
+                                    <td class="mono" dir="ltr">@(DateTime.TryParse(a.CreatedAt, out var dt) ? dt.ToString("yyyy-MM-dd") : "-")</td>
                                     <td class="actions">
                                         <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenApplication(a)">@Loc.T("hiring.view")</button>
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => OpenNote(a)">@Loc.T("hiring.addNotes")</button>
                                         @if (!string.IsNullOrWhiteSpace(a.CvPath))
                                         {
-                                            <a class="btn btn--ghost btn--sm" href="@Site.AbsoluteUrl(a.CvPath)" target="_blank" rel="noopener">@Loc.T("hiring.openCv")</a>
+                                            <button type="button" class="btn btn--blue btn--sm" @onclick="() => Preview.OpenStoredFileAsync(a.Name, Site.AbsoluteUrl(a.CvPath))">@Loc.T("hiring.openCv")</button>
                                         }
                                         @if (CanDelete)
                                         {
                                             <button type="button" class="btn btn--danger btn--sm" @onclick="() => AskDeleteApp(a)">@Loc.T("hiring.del")</button>
                                         }
+
                                     </td>
                                 </tr>
                             }
@@ -258,9 +259,9 @@
                     <div class="app-hero__cta">
                         @if (!string.IsNullOrWhiteSpace(viewing.CvPath))
                         {
-                            <a class="btn btn--blue" href="@Site.AbsoluteUrl(viewing.CvPath)" target="_blank" rel="noopener">
-                                @Loc.T("hiring.openCv") ↗
-                            </a>
+                            <button type="button" class="btn btn--blue" @onclick="() => Preview.OpenStoredFileAsync(viewing.Name, Site.AbsoluteUrl(viewing.CvPath))">
+                                @Loc.T("hiring.openCv")
+                            </button>
                         }
                         else
                         {
@@ -378,6 +379,48 @@
     </div>
 }
 
+@if (editingNoteApp is not null)
+{
+    <div class="modal-backdrop" @onclick="CloseNoteModal">
+        <div class="modal modal--wide app-modal" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <div class="app-modal__head-left">
+                    <span class="modal__title">@Loc.T("hiring.fNote") — @editingNoteApp.Name</span>
+                </div>
+                <button type="button" class="modal__close" @onclick="CloseNoteModal">×</button>
+            </div>
+            <div class="modal__body">
+                <section class="app-section">
+                    <div class="app-section__body" dir="auto">
+                        @if (CanUpdate)
+                        {
+                            <div class="app-note-editor">
+                                <textarea class="input" rows="4" dir="auto" @bind="noteDraft" placeholder="@Loc.T("hiring.notePlaceholder")"></textarea>
+                                @if (!string.IsNullOrWhiteSpace(noteFeedback))
+                                {
+                                    <span class="mono app-note-editor__msg @(noteFeedbackIsError ? "app-note-editor__msg--err" : "app-note-editor__msg--ok")">@noteFeedback</span>
+                                }
+                                <div class="app-note-editor__foot">
+                                    <button type="button" class="btn btn--primary btn--sm" disabled="@savingNote" @onclick="SaveNote">@Loc.T("hiring.saveNote")</button>
+                                    <button type="button" class="btn btn--ghost btn--sm" @onclick="CloseNoteModal">@Loc.T("hiring.cancel")</button>
+                                </div>
+                            </div>
+                        }
+                        else if (string.IsNullOrWhiteSpace(editingNoteApp.Note))
+                        {
+                            <span class="muted">—</span>
+                        }
+                        else
+                        {
+                            @editingNoteApp.Note
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+}
+
 <ConfirmDialog @ref="confirm" />
 
 @code {
@@ -409,6 +452,11 @@
     private bool isEdit;
     private bool saving;
     private HiringApplication? viewing;
+    private HiringApplication? editingNoteApp;
+    private string noteDraft = string.Empty;
+    private bool savingNote;
+    private string? noteFeedback;
+    private bool noteFeedbackIsError;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -566,6 +614,62 @@
     }
 
     private void OpenApplication(HiringApplication a) => viewing = a;
+
+    private void OpenNote(HiringApplication a)
+    {
+        editingNoteApp = a;
+        noteDraft = a.Note;
+        noteFeedback = null;
+        noteFeedbackIsError = false;
+    }
+
+    private void CloseNoteModal()
+    {
+        if (savingNote) return;
+        editingNoteApp = null;
+        noteFeedback = null;
+        noteFeedbackIsError = false;
+    }
+
+    private async Task SaveNote()
+    {
+        if (editingNoteApp is null || savingNote || !CanUpdate) return;
+        savingNote = true;
+        noteFeedback = null;
+        noteFeedbackIsError = false;
+        StateHasChanged();
+        try
+        {
+            var trimmed = noteDraft.Trim();
+            var updated = await Site.UpdateApplicationNoteAsync(editingNoteApp.Id, trimmed);
+            var app = updated ?? new HiringApplication
+            {
+                Id = editingNoteApp.Id,
+                JobPostingId = editingNoteApp.JobPostingId,
+                Name = editingNoteApp.Name,
+                Phone = editingNoteApp.Phone,
+                Email = editingNoteApp.Email,
+                Address = editingNoteApp.Address,
+                WillingOctober = editingNoteApp.WillingOctober,
+                Education = editingNoteApp.Education,
+                Experience = editingNoteApp.Experience,
+                ExpectedSalary = editingNoteApp.ExpectedSalary,
+                AvailableFrom = editingNoteApp.AvailableFrom,
+                CvPath = editingNoteApp.CvPath,
+                IsRead = editingNoteApp.IsRead,
+                CreatedAt = editingNoteApp.CreatedAt,
+                Note = trimmed
+            };
+            var idx = applications.FindIndex(x => x.Id == app.Id);
+            if (idx >= 0) applications[idx] = app;
+            if (viewing?.Id == app.Id) viewing = app;
+            editingNoteApp = null;
+            status.Success(Loc.T("hiring.noteSaved"));
+        }
+        catch (ApiException ex) { noteFeedback = ex.Message; noteFeedbackIsError = true; }
+        catch (Exception ex) { noteFeedback = ex.Message; noteFeedbackIsError = true; }
+        finally { savingNote = false; StateHasChanged(); }
+    }
 
     private static List<string> SplitPhones(string? raw)
         => string.IsNullOrWhiteSpace(raw)

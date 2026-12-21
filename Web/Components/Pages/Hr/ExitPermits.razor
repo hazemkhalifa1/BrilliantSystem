@@ -177,12 +177,11 @@
 
 @code {
     [Parameter] public string? Type { get; set; }
-    private int intType;
+    private int? intType => IsProjects ? 2 : null;
     private bool _initialized;
     private string? _loadedType;
     private string EffectiveType => string.IsNullOrWhiteSpace(Type) ? "Employee" : Type;
     private bool IsProjects => string.Equals(EffectiveType, "Projects", StringComparison.OrdinalIgnoreCase) || string.Equals(EffectiveType, "Project", StringComparison.OrdinalIgnoreCase);
-    private int CurrentType => IsProjects ? 2 : 1;
 
     public StatusBar status = default!;
     public ConfirmDialog confirm = default!;
@@ -242,7 +241,7 @@
     {
         try
         {
-            employeeOptions = (await Employees.GetNamesAsync(string.IsNullOrWhiteSpace(departmentName) ? null : departmentName, CurrentType)) ?? new();
+            employeeOptions = (await Employees.GetNamesAsync(string.IsNullOrWhiteSpace(departmentName) ? null : departmentName, intType)) ?? new();
         }
         catch (ApiException ex)
         {
@@ -274,7 +273,6 @@
         loading = true;
         try
         {
-            intType = CurrentType;
             var paged = await Api.GetAllAsync(search, fromDate, toDate, null, page, pageSize, intType);
             items = paged?.Items ?? new();
             hasNext = paged?.HasNext ?? false;

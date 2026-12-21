@@ -51,7 +51,7 @@ public class AttendanceService(ApiClient api)
         return api.GetAsync<PagedDto<DailyAttendanceDto>>(url, ct);
     }
 
-    public Task<PagedDto<DailyAttendanceDto>?> GetTodayAsync(int employeeType = 1, int page = 1, int pageSize = 20, DateOnly? date = null, CancellationToken ct = default)
+    public Task<PagedDto<DailyAttendanceDto>?> GetTodayAsync(int? employeeType = null, int page = 1, int pageSize = 20, DateOnly? date = null, CancellationToken ct = default)
     {
         var qs = new List<string> { $"page={page}", $"pageSize={pageSize}", $"type={employeeType}" };
 

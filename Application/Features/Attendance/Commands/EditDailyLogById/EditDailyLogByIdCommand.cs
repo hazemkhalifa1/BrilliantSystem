@@ -9,6 +9,8 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
         public Guid EmployeeId { get; set; }
         public int EmployeeCode { get; set; }
         public DateOnly? Date { get; set; }
+        public TimeSpan TotalLate { get; set; }
+        public TimeSpan TotalOverTime { get; set; }
         public DateTime? TimeIn { get; set; } = null;
         public DateTime? TimeOut { get; set; } = null;
         public AttendanceDailyStatus Status { get; set; }

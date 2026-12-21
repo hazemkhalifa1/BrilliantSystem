@@ -1,0 +1,31 @@
+@implements IDisposable
+@inject FilePreviewService Preview
+@inject LocalizationService Loc
+
+@if (Preview.IsOpen)
+{
+    <div class="modal-backdrop" @onclick="Close">
+        <div class="modal modal--wide doc-preview" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">@Preview.PreviewTitle</span>
+                <button type="button" class="modal__close mono" @onclick="Close" title="@Loc.T("common.close")">&times;</button>
+            </div>
+            <iframe src="@Preview.PreviewUrl" class="doc-preview__frame" title="@Preview.PreviewTitle"></iframe>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized() => Preview.OnChanged += OnPreviewChanged;
+
+    private void OnPreviewChanged()
+    {
+        try { _ = InvokeAsync(StateHasChanged); }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private Task Close() => Preview.CloseAsync();
+
+    public void Dispose() => Preview.OnChanged -= OnPreviewChanged;
+}

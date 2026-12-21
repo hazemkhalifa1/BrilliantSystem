@@ -7,7 +7,7 @@ namespace BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttend
     public record GetTodayAttendanceQuery : IQuery<PagedResult<DalyAttendanceLogDto>>
     {
         public DateOnly Date { get; set; }
-        public EmployeeType EmployeeType { get; set; } = EmployeeType.Employee;
+        public EmployeeType? EmployeeType { get; set; } = null;
         public int Page { get; init; } = 1;
         public int PageSize { get; init; } = 20;
     }

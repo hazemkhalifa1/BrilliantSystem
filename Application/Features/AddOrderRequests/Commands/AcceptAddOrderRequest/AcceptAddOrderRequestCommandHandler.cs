@@ -28,6 +28,31 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
             // stock is not received and no journal entry is posted yet.
             if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
             {
+                if (request.Items.Count > 0)
+                {
+                    var pendingOrder = await _unitOfWork.Repository<AddOrder>()
+                        .Query(ad => ad.RequestId == request.RequestId)
+                        .Include(ad => ad.OrderItems)
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    if (pendingOrder is not null)
+                    {
+                        var updated = false;
+                        foreach (var item in pendingOrder.OrderItems)
+                        {
+                            var requestOI = request.Items.FirstOrDefault(i => i.OrderItemId == item.Id);
+                            if (requestOI?.WarehouseId is { } wid && wid != Guid.Empty && item.WarehouseId != wid)
+                            {
+                                item.WarehouseId = wid;
+                                updated = true;
+                            }
+                        }
+
+                        if (updated)
+                            await _unitOfWork.CompleteAsync(cancellationToken);
+                    }
+                }
+
                 return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
             }
 
@@ -40,6 +65,13 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                 {
                     _logger.LogError("AddOrder not found for RequestId: {RequestId}", request.RequestId);
                     throw new KeyNotFoundException($"AddOrder not found for RequestId: {request.RequestId}");
+                }
+
+                foreach (var item in addOrder.OrderItems)
+                {
+                    var requestOI = request.Items.FirstOrDefault(i => i.OrderItemId == item.Id);
+                    if (requestOI?.WarehouseId is { } wid && wid != Guid.Empty)
+                        item.WarehouseId = wid;
                 }
 
                 if (addOrder.OrderItems.Any(oi => (oi.WarehouseId == null) || oi.WarehouseId == Guid.Empty))

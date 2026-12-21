@@ -12,6 +12,7 @@
 @inject AttendanceService Attendance
 @inject DepartmentService Departments
 @inject ShiftService Shifts
+@inject FilePreviewService Preview
 
 <PageTitle>@(employee?.Name ?? Loc.T("employeeDetails.fallback")) // Brilliant System</PageTitle>
 
@@ -785,18 +786,6 @@
     }
 </div>
 
-@if (previewUrl is not null)
-{
-    <div class="modal-backdrop">
-        <div class="modal modal--wide doc-preview">
-            <div class="modal__head">
-                <span class="modal__title">@previewTitle</span>
-                <button type="button" class="modal__close mono" @onclick="ClosePreview" title="@Loc.T("common.close")">&times;</button>
-            </div>
-            <iframe src="@previewUrl" class="doc-preview__frame" title="@previewTitle"></iframe>
-        </div>
-    </div>
-}
 
 <ConfirmDialog @ref="confirm" OnClosed="@((_) => InvokeAsync(StateHasChanged))" />
 
@@ -1008,8 +997,6 @@
 
     private void SetDocNotes(Guid docId, ChangeEventArgs ev)
         => docNotes[docId] = ev.Value?.ToString() ?? string.Empty;
-    private string? previewUrl;
-    private string previewTitle = string.Empty;
 
     // ==================== Employee file lists (Custodies / Permissions / Warning) ====================
 
@@ -1090,8 +1077,7 @@
         try
         {
             var bytes = await Api.GetFileAsync(employee.Id, field, index);
-            previewTitle = $"{Loc.T(labelKey)} // {FileNameOf(path)}";
-            previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(path));
+            await Preview.OpenBytesAsync($"{Loc.T(labelKey)} // {FileNameOf(path)}", bytes, path);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { previewingFile = null; StateHasChanged(); }
@@ -1301,8 +1287,7 @@
         try
         {
             var bytes = await Renews.GetFileAsync(renew.Id);
-            previewTitle = $"{Loc.T("employeeDetails.renewFile")} // {FileNameOf(renew.RenewContractFilePath)}";
-            previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(renew.RenewContractFilePath));
+            await Preview.OpenBytesAsync($"{Loc.T("employeeDetails.renewFile")} // {FileNameOf(renew.RenewContractFilePath)}", bytes, renew.RenewContractFilePath);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { renewPreviewing = null; StateHasChanged(); }
@@ -1490,29 +1475,11 @@
         try
         {
             var bytes = await EmpDocs.GetFileAsync(up.Id);
-            previewTitle = $"{up.HiringDocName} // {FileNameOf(up.FilePath)}";
-            previewUrl = await JS.InvokeAsync<string>("brilliant.createBlobUrl", bytes, ContentTypeOf(up.FilePath));
+            await Preview.OpenBytesAsync($"{up.HiringDocName} // {FileNameOf(up.FilePath)}", bytes, up.FilePath);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
         finally { previewing = null; StateHasChanged(); }
     }
-
-    private async Task ClosePreview()
-    {
-        if (previewUrl is not null)
-            await JS.InvokeVoidAsync("brilliant.revokeBlobUrl", previewUrl);
-        previewUrl = null;
-        StateHasChanged();
-    }
-
-    private static string ContentTypeOf(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() switch
-        {
-            ".pdf" => "application/pdf",
-            ".png" => "image/png",
-            ".jpg" or ".jpeg" => "image/jpeg",
-            _ => "application/octet-stream"
-        };
 
     private void Back() => Nav.NavigateTo("/hr/employees/" + (employee?.EmployeeType == 2 ? "Projects" : "Employee"));
 

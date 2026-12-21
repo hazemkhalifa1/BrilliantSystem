@@ -15,7 +15,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.UpdateEmployee
         public EmployeeLevels Level { get; set; }
         public int EmployeeCode { get; set; }
         public string Email { get; set; } = null!;
-        public EmployeeType EmployeeType { get; set; }
+        public EmployeeType EmployeeType { get; set; } = EmployeeType.Employee;
         public bool IsDisability { get; set; }
         public DateTime HiringDate { get; set; }
         public DateTime BirthDay { get; set; }

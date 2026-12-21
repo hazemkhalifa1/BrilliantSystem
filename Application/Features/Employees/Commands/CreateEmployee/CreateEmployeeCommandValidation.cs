@@ -25,7 +25,7 @@ namespace BrilliantSystem.Application.Features.Employees.Commands.CreateEmployee
                 .LessThan(DateTime.Today).WithMessage("Birthday must be in the past");
 
             RuleFor(x => x.HiringDate)
-                .LessThan(DateTime.Today).WithMessage("Hiring Date must be in the past");
+                .LessThanOrEqualTo(DateTime.Today).WithMessage("Hiring Date must be in the past");
 
             RuleFor(x => x.EmployeeType)
                 .NotEmpty().WithMessage("Employee Type is required");
