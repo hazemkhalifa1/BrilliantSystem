@@ -6,8 +6,9 @@ using BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.CreateR
 using BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.RejectReleaseOrderRequest;
 using BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.UpdateReleaseOrderItems;
 using BrilliantSystem.Application.Features.ReleaseOrderRequests.Dtos;
-using BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetReleaseOrderById;
 using BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetAllReleaseOrders;
+using BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetReleaseOrderById;
+using BrilliantSystem.Application.Features.ReleaseOrderRequests.Queries.GetReleaseOrderByRequestId;
 using BrilliantSystem.Domain.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -68,6 +69,18 @@ namespace BrilliantSystem.Api.Controllers
             CancellationToken cancellationToken)
         {
             var result = await Mediator.Send(new GetReleaseOrderByIdQuery(id), cancellationToken);
+            return Ok(ApiResponse<ReleaseOrderDto>.SuccessResult(result));
+        }
+
+        [HttpGet("request/{id:guid}")]
+        [Authorize(Policy = Permissions.ReleaseOrders.View)]
+        [ProducesResponseType(typeof(ApiResponse<ReleaseOrderDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<ReleaseOrderDto>>> GetByRequestId(
+            Guid id,
+            CancellationToken cancellationToken)
+        {
+            var result = await Mediator.Send(new GetReleaseOrderByRequestIdQuery(id), cancellationToken);
             return Ok(ApiResponse<ReleaseOrderDto>.SuccessResult(result));
         }
 

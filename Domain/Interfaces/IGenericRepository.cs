@@ -40,5 +40,6 @@ public interface IGenericRepository<TEntity> where TEntity : BaseEntity
     /// <summary>Marks an entity as deleted. Persisted on UnitOfWork.Complete().</summary>
     void Delete(TEntity entity);
 
-    Task<int> GetCountAsync();
+    Task<int> GetCountAsync(Expression<Func<TEntity, bool>>? expression = null, CancellationToken cancellationToken = default);
+
 }

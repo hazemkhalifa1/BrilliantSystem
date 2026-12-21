@@ -15,6 +15,6 @@ namespace BrilliantSystem.Application.Features.Workflows.Queries.GetWorkflowsCou
         }
 
         public async Task<int> Handle(GetWorkflowsCountQuery request, CancellationToken cancellationToken)
-         => await _unitOfWork.Repository<Workflow>().GetCountAsync();
+         => await _unitOfWork.Repository<Workflow>().GetCountAsync(cancellationToken: cancellationToken);
     }
 }

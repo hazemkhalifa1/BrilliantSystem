@@ -1,10 +1,11 @@
 ﻿using BrilliantSystem.Application.Common;
 using BrilliantSystem.Domain.Entities;
+using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
 
 namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCount
 {
-    public record GetEmployeesCountQuery : IQuery<int>;
+    public record GetEmployeesCountQuery(EmployeeType? Type = null) : IQuery<int>;
     public class GetEmployeesCountQueryHandler : IQueryHandler<GetEmployeesCountQuery, int>
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -15,6 +16,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCou
         }
 
         public async Task<int> Handle(GetEmployeesCountQuery request, CancellationToken cancellationToken)
-        => await _unitOfWork.Repository<Employee>().GetCountAsync();
+        => request.Type != null ? await _unitOfWork.Repository<Employee>().GetCountAsync(e => e.EmployeeType == request.Type, cancellationToken) :
+            await _unitOfWork.Repository<Employee>().GetCountAsync(cancellationToken: cancellationToken);
     }
 }

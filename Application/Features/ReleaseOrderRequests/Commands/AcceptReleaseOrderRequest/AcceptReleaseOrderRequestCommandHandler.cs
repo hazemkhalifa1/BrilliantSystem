@@ -14,14 +14,13 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger<AcceptReleaseOrderRequestCommandHandler> _logger;
         private readonly IRequestService _requestService;
-        private readonly ISequenceService _sequenceService;
 
-        public AcceptReleaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptReleaseOrderRequestCommandHandler> logger, IRequestService requestService, ISequenceService sequenceService)
+
+        public AcceptReleaseOrderRequestCommandHandler(IUnitOfWork unitOfWork, ILogger<AcceptReleaseOrderRequestCommandHandler> logger, IRequestService requestService)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _requestService = requestService;
-            _sequenceService = sequenceService;
         }
 
         public async Task<bool> Handle(AcceptReleaseOrderRequestCommand request, CancellationToken cancellationToken)
@@ -121,8 +120,6 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                         _unitOfWork.Repository<ProductWarehouse>().Update(productWarehouse);
                     }
                 }
-
-                releaseOrder.ReleaseOrderNum = await _sequenceService.NextAsync(ISequenceService.ReleaseOrder, cancellationToken);
 
                 var acceptResult = await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
                 if (!acceptResult)

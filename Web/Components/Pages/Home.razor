@@ -24,140 +24,189 @@
 
     @* Stats — مترجم بالكامل — كل كارت مخفي لو مفيش View permission *@
     <section class="stats stats--dashboard">
-        @if (Has("Inventory.Products.View")) {
-        <div class="stat-card stat-card--black">
-            <div class="stat-card__label mono">@Loc.T("home.statsProducts")</div>
-            <div class="stat-card__value">@productCount</div>
-            <NavLink href="/products" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
-        </div>
+        @if (Has("Inventory.Products.View"))
+        {
+            <div class="stat-card stat-card--black">
+                <div class="stat-card__label mono">@Loc.T("home.statsProducts")</div>
+                <div class="stat-card__value">@productCount</div>
+                <NavLink href="/products" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
+            </div>
         }
-        @if (Has("Inventory.Warehouses.View")) {
-        <div class="stat-card">
-            <div class="stat-card__label mono">@Loc.T("home.statsWarehouses")</div>
-            <div class="stat-card__value">@warehouseCount</div>
-            <NavLink href="/warehouses" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
-        </div>
+        @if (Has("Inventory.Warehouses.View"))
+        {
+            <div class="stat-card">
+                <div class="stat-card__label mono">@Loc.T("home.statsWarehouses")</div>
+                <div class="stat-card__value">@warehouseCount</div>
+                <NavLink href="/warehouses" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
+            </div>
         }
-        @if (Has("Hr.Employees.View")) {
-        <div class="stat-card">
-            <div class="stat-card__label mono">@Loc.T("home.statsEmployees")</div>
-            <div class="stat-card__value">@employeeCount</div>
-            <NavLink href="/hr/employees" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
-        </div>
+        @if (Has("Hr.Employees.View"))
+        {
+            <div class="stat-card">
+                <div class="stat-card__label mono">@Loc.T("home.statsEmployees")</div>
+                <div class="stat-card__value">@employeeCount</div>
+                <NavLink href="/hr/employees/Employee" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
+            </div>
         }
-        @if (Has("Manufacturing.Bom.View")) {
-        <div class="stat-card">
-            <div class="stat-card__label mono">@Loc.T("home.statsBom")</div>
-            <div class="stat-card__value">@bomCount</div>
-            <NavLink href="/bom" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
-        </div>
+        else if (Has("Projects.Employees.View"))
+        {
+            <div class="stat-card">
+                <div class="stat-card__label mono">@Loc.T("home.statsEmployees")</div>
+                <div class="stat-card__value">@employeeCount</div>
+                <NavLink href="/hr/employees/Projects" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
+            </div>
         }
-        @if (Has("Requests.View")) {
-        <div class="stat-card @(requestsPending > 0 ? "stat-card--alert" : "")">
-            <div class="stat-card__label mono">@Loc.T("home.statsRequests") @if(requestsPending>0){<span class="pulse"></span>}</div>
+        @if (Has("Manufacturing.Bom.View"))
+        {
+            <div class="stat-card">
+                <div class="stat-card__label mono">@Loc.T("home.statsBom")</div>
+                <div class="stat-card__value">@bomCount</div>
+                <NavLink href="/bom" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
+            </div>
+        }
+        @if (Has("Requests.View"))
+        {
+            <div class="stat-card @(requestsPending > 0 ? "stat-card--alert" : "")">
+                <div class="stat-card__label mono">@Loc.T("home.statsRequests") @if(requestsPending>0){
+                    <span class="pulse"></span>
+                }
+            </div>
             <div class="stat-card__value">@requestsTotal</div>
             <div class="mono stat-card__meta" style="font-size:10px;">
-                @if(loading){ <span>@Loc.T("home.scanning")</span> }
-                else if(requestsPending>0){ <span style="color:var(--tertiary-accent);font-weight:800;">@requestsPending @Loc.T("home.requestsPending")</span> }
-                else if(requestsOk){ <span class="muted">@Loc.T("home.total", requestsTotal)</span> }
-                else{ <span>@requestsMsg</span> }
-            </div>
-            <NavLink href="/administration/requests" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
-        </div>
-        }
-    </section>
-
-    @* Banner Requests — يظهر فقط لو فيه waiting وعنده View *@
-    @if (Has("Requests.View") && !loading && requestsPending > 0)
-    {
-        <div class="request-alert request-alert--pending">
-            <div class="request-alert__left">
-                <span class="request-alert__dot"></span>
-                <div>
-                    <div class="mono request-alert__title">@Loc.T("home.bannerPendingTitle", requestsPending)</div>
-                    <div class="mono request-alert__sub">@Loc.T("home.bannerPendingSub", requestsPending)</div>
-                </div>
-            </div>
-            <NavLink href="/administration/requests" class="btn btn--black btn--sm mono">@Loc.T("common.open")</NavLink>
-        </div>
-    }
-
-    @* MODULE STATUS BOARD — مبسط *@
-    <section class="panel panel--board">
-        <div class="panel__head">
-            <span class="mono">// @Loc.T("home.boardTitle")</span>
-            <div style="display:flex;gap:8px;align-items:center;">
                 @if (loading)
                 {
-                    <span class="mono badge badge--black">@Loc.T("home.scanning")</span>
+                    <span>@Loc.T("home.scanning")</span>
+                }
+                else if (requestsPending > 0)
+                {
+
+                    <span style="color:var(--tertiary-accent);font-weight:800;">@requestsPending @Loc.T("home.requestsPending")</span>
+                }
+                else if (requestsOk)
+                {
+
+                    <span class="muted">@Loc.T("home.total", requestsTotal)</span>
                 }
                 else
                 {
-                    <span class="mono badge @(allOk ? "badge--blue" : "badge--amber")">@Loc.T("home.online", okCount)</span>
-                    @if(requestsPending>0){ <span class="mono badge badge--red">@requestsPending @Loc.T("home.requestsPending")</span> }
+
+                    <span>@requestsMsg</span>
                 }
             </div>
+            <NavLink href="/administration/requests" class="stat-card__link mono">@Loc.T("common.open")</NavLink>
         </div>
+    }
+</section>
 
-        <div class="status-grid">
-            @if (Has("Inventory.Products.View")) {
+@* Banner Requests — يظهر فقط لو فيه waiting وعنده View *@
+@if (Has("Requests.View") && !loading && requestsPending > 0)
+{
+    <div class="request-alert request-alert--pending">
+        <div class="request-alert__left">
+            <span class="request-alert__dot"></span>
+            <div>
+                <div class="mono request-alert__title">@Loc.T("home.bannerPendingTitle", requestsPending)</div>
+                <div class="mono request-alert__sub">@Loc.T("home.bannerPendingSub", requestsPending)</div>
+            </div>
+        </div>
+        <NavLink href="/administration/requests" class="btn btn--black btn--sm mono">@Loc.T("common.open")</NavLink>
+    </div>
+}
+
+@* MODULE STATUS BOARD — مبسط *@
+<section class="panel panel--board">
+    <div class="panel__head">
+        <span class="mono">// @Loc.T("home.boardTitle")</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            @if (loading)
+            {
+                <span class="mono badge badge--black">@Loc.T("home.scanning")</span>
+            }
+            else
+            {
+                <span class="mono badge @(allOk ? "badge--blue" : "badge--amber")">@Loc.T("home.online", okCount)</span>
+                @if (requestsPending > 0)
+                {
+                    <span class="mono badge badge--red">@requestsPending @Loc.T("home.requestsPending")</span>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="status-grid">
+        @if (Has("Inventory.Products.View"))
+        {
             <div class="status-item">
                 <span class="status-dot status-dot--@(productsOk ? "ok" : "fail")"></span>
                 @Loc.T("home.boardProducts")
                 <span class="mono status-item__meta">@productsMsg</span>
                 <NavLink href="/products" class="status-item__go">↗</NavLink>
             </div>
-            }
-            @if (Has("Inventory.Warehouses.View")) {
+        }
+        @if (Has("Inventory.Warehouses.View"))
+        {
             <div class="status-item">
                 <span class="status-dot status-dot--@(warehousesOk ? "ok" : "fail")"></span>
                 @Loc.T("home.boardWarehouses")
                 <span class="mono status-item__meta">@warehousesMsg</span>
                 <NavLink href="/warehouses" class="status-item__go">↗</NavLink>
             </div>
-            }
-            @if (Has("Hr.Employees.View")) {
+        }
+        @if (Has("Hr.Employees.View"))
+        {
             <div class="status-item">
                 <span class="status-dot status-dot--@(employeesOk ? "ok" : "fail")"></span>
                 @Loc.T("home.boardEmployees")
                 <span class="mono status-item__meta">@employeesMsg</span>
-                <NavLink href="/hr/employees" class="status-item__go">↗</NavLink>
+                <NavLink href="/hr/employees/Employee" class="status-item__go">↗</NavLink>
             </div>
-            }
-            @if (Has("Manufacturing.Bom.View")) {
+        }
+        else if (Has("Projects.Employees.View"))
+        {
+            <div class="status-item">
+                <span class="status-dot status-dot--@(employeesOk ? "ok" : "fail")"></span>
+                @Loc.T("home.boardEmployees")
+                <span class="mono status-item__meta">@employeesMsg</span>
+                <NavLink href="/hr/employees/Projects" class="status-item__go">↗</NavLink>
+            </div>
+        }
+        @if (Has("Manufacturing.Bom.View"))
+        {
             <div class="status-item">
                 <span class="status-dot status-dot--@(bomsOk ? "ok" : "fail")"></span>
                 @Loc.T("home.boardBom")
                 <span class="mono status-item__meta">@bomsMsg</span>
                 <NavLink href="/bom" class="status-item__go">↗</NavLink>
             </div>
-            }
-            @if (Has("Requests.View")) {
-            <div class="status-item @(requestsPending>0 ? "status-item--pending" : "")">
-                <span class="status-dot @(requestsPending>0 ? "status-dot--pending" : requestsOk ? "status-dot--ok" : "status-dot--fail")"></span>
+        }
+        @if (Has("Requests.View"))
+        {
+            <div class="status-item @(requestsPending > 0 ? "status-item--pending" : "")">
+                <span class="status-dot @(requestsPending > 0 ? "status-dot--pending" : requestsOk ? "status-dot--ok" : "status-dot--fail")"></span>
                 <span>@Loc.T("home.boardRequests")</span>
-                @if(requestsPending>0)
+                @if (requestsPending > 0)
                 {
                     <span class="mono badge badge--red" style="margin-left:8px;">● @requestsPending @Loc.T("home.requestsPending")</span>
                 }
                 <span class="mono status-item__meta">@requestsMsg</span>
                 <NavLink href="/administration/requests" class="status-item__go">↗</NavLink>
             </div>
-            }
-            @if (Has("Workflows.View")) {
+        }
+        @if (Has("Workflows.View"))
+        {
             <div class="status-item">
                 <span class="status-dot status-dot--@(workflowsOk ? "ok" : "fail")"></span>
                 @Loc.T("home.boardWorkflows")
                 <span class="mono status-item__meta">@workflowsMsg</span>
                 <NavLink href="/administration/workflows" class="status-item__go">↗</NavLink>
             </div>
-            }
-        </div>
+        }
+    </div>
 
-        <div class="mono" style="padding:10px 16px; background:var(--container-low); border-top:2px dashed var(--outline-variant); font-size:10px; color:var(--on-surface-variant);">
-            @Loc.T("home.roleNote")
-        </div>
-    </section>
+    <div class="mono" style="padding:10px 16px; background:var(--container-low); border-top:2px dashed var(--outline-variant); font-size:10px; color:var(--on-surface-variant);">
+        @Loc.T("home.roleNote")
+    </div>
+</section>
 
 </div>
 
@@ -169,8 +218,8 @@
     private bool productsOk, warehousesOk, employeesOk, bomsOk, workflowsOk, requestsOk;
     private string productsMsg = "...", warehousesMsg = "...", employeesMsg = "...", bomsMsg = "...", workflowsMsg = "...", requestsMsg = "...";
 
-    private int okCount => new[]{productsOk,warehousesOk,employeesOk,bomsOk,workflowsOk,requestsOk}.Count(x=>x);
-    private bool allOk => okCount==6;
+    private int okCount => new[] { productsOk, warehousesOk, employeesOk, bomsOk, workflowsOk, requestsOk }.Count(x => x);
+    private bool allOk => okCount == 6;
 
     protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
 
@@ -188,21 +237,23 @@
         loading = true;
         try
         {
-            if (Has("Inventory.Products.View")) try { productCount = await Products.GetCountAsync(); productsOk=true; productsMsg = Loc.T("home.records", productCount); } catch (Exception ex) { productsMsg = Trunc(ex.Message); }
-            if (Has("Inventory.Warehouses.View")) try { warehouseCount = await Warehouses.GetCountAsync(); warehousesOk=true; warehousesMsg = Loc.T("home.records", warehouseCount); } catch (Exception ex) { warehousesMsg = Trunc(ex.Message); }
-            if (Has("Hr.Employees.View")) try { employeeCount = await Employees.GetCountAsync(); employeesOk=true; employeesMsg = Loc.T("home.records", employeeCount); } catch (Exception ex) { employeesMsg = Trunc(ex.Message); }
+            if (Has("Inventory.Products.View")) try { productCount = await Products.GetCountAsync(); productsOk = true; productsMsg = Loc.T("home.records", productCount); } catch (Exception ex) { productsMsg = Trunc(ex.Message); }
+            if (Has("Inventory.Warehouses.View")) try { warehouseCount = await Warehouses.GetCountAsync(); warehousesOk = true; warehousesMsg = Loc.T("home.records", warehouseCount); } catch (Exception ex) { warehousesMsg = Trunc(ex.Message); }
+            if (Has("Hr.Employees.View")) try { employeeCount = await Employees.GetCountAsync(); employeesOk = true; employeesMsg = Loc.T("home.records", employeeCount); } catch (Exception ex) { employeesMsg = Trunc(ex.Message); }
+            else if (Has("Projects.Employees.View")) try { employeeCount = await Employees.GetCountAsync(2); employeesOk = true; employeesMsg = Loc.T("home.records", employeeCount); } catch (Exception ex) { employeesMsg = Trunc(ex.Message); }
             if (Has("Manufacturing.Bom.View")) try { bomCount = await Boms.GetCountAsync(); bomsOk = true; bomsMsg = Loc.T("home.records", bomCount); } catch (Exception ex) { bomsMsg = Trunc(ex.Message); }
             if (Has("Requests.View")) try
-            {
-                var count = await Requests.GetCountAsync();
-                requestsTotal = count?.TotalRequest ?? 0;
-                requestsPending = count?.TotalWaitingRequest ?? 0;
-                requestsOk = true;
-                if(requestsTotal==0) requestsMsg = Loc.T("home.noRequests");
-                else if(requestsPending>0) requestsMsg = Loc.T("home.pendingOfTotal", requestsPending, requestsTotal);
-                else requestsMsg = Loc.T("home.total", requestsTotal);
-            } catch (Exception ex) { requestsMsg = Trunc(ex.Message); }
-            if (Has("Workflows.View")) try { workflowCount = await Workflows.GetCountAsync(); workflowsOk=true; workflowsMsg = Loc.T("home.records", workflowCount); } catch (Exception ex) { workflowsMsg = Trunc(ex.Message); }
+                {
+                    var count = await Requests.GetCountAsync();
+                    requestsTotal = count?.TotalRequest ?? 0;
+                    requestsPending = count?.TotalWaitingRequest ?? 0;
+                    requestsOk = true;
+                    if (requestsTotal == 0) requestsMsg = Loc.T("home.noRequests");
+                    else if (requestsPending > 0) requestsMsg = Loc.T("home.pendingOfTotal", requestsPending, requestsTotal);
+                    else requestsMsg = Loc.T("home.total", requestsTotal);
+                }
+                catch (Exception ex) { requestsMsg = Trunc(ex.Message); }
+            if (Has("Workflows.View")) try { workflowCount = await Workflows.GetCountAsync(); workflowsOk = true; workflowsMsg = Loc.T("home.records", workflowCount); } catch (Exception ex) { workflowsMsg = Trunc(ex.Message); }
         }
         finally { loading = false; StateHasChanged(); }
     }

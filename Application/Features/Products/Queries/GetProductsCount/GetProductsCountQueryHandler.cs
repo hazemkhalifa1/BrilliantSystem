@@ -15,6 +15,6 @@ namespace BrilliantSystem.Application.Features.Products.Queries.GetProductsCount
         }
 
         public async Task<int> Handle(GetProductsCountQuery request, CancellationToken cancellationToken)
-        => await _unitOfWork.Repository<Product>().GetCountAsync();
+        => await _unitOfWork.Repository<Product>().GetCountAsync(cancellationToken: cancellationToken);
     }
 }

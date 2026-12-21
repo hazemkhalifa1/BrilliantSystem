@@ -56,6 +56,9 @@ public sealed class GenericRepository<TEntity> : IGenericRepository<TEntity>
     public void Delete(TEntity entity)
         => _dbSet.Remove(entity);
 
-    public async Task<int> GetCountAsync()
-        => await _dbSet.CountAsync();
+    public async Task<int> GetCountAsync(Expression<Func<TEntity, bool>>? expression = null, CancellationToken cancellationToken = default)
+        => expression != null ?
+             await _dbSet.Where(expression).CountAsync(cancellationToken) :
+             await _dbSet.CountAsync(cancellationToken);
+
 }

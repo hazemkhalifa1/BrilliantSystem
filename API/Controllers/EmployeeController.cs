@@ -134,13 +134,13 @@ namespace BrilliantSystem.Api.Controllers
         [HttpGet("count")]
         [Authorize]
         [ProducesResponseType(typeof(ApiResponse<int>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<ApiResponse<int>>> GetCount(CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse<int>>> GetCount(EmployeeType? type = null)
         {
             var canView = User.IsInRole(Roles.Admin)
-    || User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
-    || User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
+                || User.HasClaim(Permissions.ClaimType, Permissions.Employees.View)
+                || User.HasClaim(Permissions.ClaimType, Permissions.ProjectEmployees.View);
             if (!canView) return Unauthorized();
-            var result = await Mediator.Send(new GetEmployeesCountQuery(), cancellationToken);
+            var result = await Mediator.Send(new GetEmployeesCountQuery(type));
             return Ok(ApiResponse<int>.SuccessResult(result));
         }
 

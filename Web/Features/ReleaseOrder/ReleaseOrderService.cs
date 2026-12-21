@@ -17,6 +17,8 @@ public class ReleaseOrderService(ApiClient api)
     /// </summary>
     public Task<ReleaseOrderDto?> GetByIdAsync(Guid id, CancellationToken ct = default)
         => api.GetAsync<ReleaseOrderDto>($"ReleaseOrder/{id}", ct);
+    public Task<ReleaseOrderDto?> GetByRequestIdAsync(Guid id, CancellationToken ct = default)
+        => api.GetAsync<ReleaseOrderDto>($"ReleaseOrder/request/{id}", ct);
 
     /// <summary>
     /// Saves the order lines + release date + project (ReleaseOrder-Id based).

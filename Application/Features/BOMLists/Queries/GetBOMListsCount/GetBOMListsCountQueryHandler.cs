@@ -15,6 +15,6 @@ namespace BrilliantSystem.Application.Features.BOMLists.Queries.GetBOMListsCount
         }
 
         public async Task<int> Handle(GetBOMListsCountQuery request, CancellationToken cancellationToken)
-        => await _unitOfWork.Repository<BOMList>().GetCountAsync();
+        => await _unitOfWork.Repository<BOMList>().GetCountAsync(cancellationToken: cancellationToken);
     }
 }

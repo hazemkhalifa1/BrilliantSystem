@@ -6,8 +6,8 @@ namespace BrilliantSystem.Web.Services;
 
 public class EmployeeService(ApiClient api)
 {
-    public async Task<int> GetCountAsync(CancellationToken ct = default)
-        => await api.GetAsync<int?>("Employee/count", ct) ?? 0;
+    public async Task<int> GetCountAsync(int? type = null, CancellationToken ct = default)
+        => await api.GetAsync<int?>(type != null ? $"Employee/count?type={type}" : "Employee/count", ct) ?? 0;
 
     public Task<PagedDto<EmployeeDto>?> GetAllAsync(int? employeeType, string? search = null, int page = 1, int pageSize = 20, DateOnly? from = null, DateOnly? to = null, string? status = null, Guid? departmentId = null, string? sortBy = null, bool sortDescending = false, bool? documentStatus = null, CancellationToken ct = default)
     {

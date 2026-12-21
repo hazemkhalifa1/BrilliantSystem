@@ -308,7 +308,7 @@
         loading = true;
         try
         {
-            order = await Orders.GetByIdAsync(Id);
+            order = await Orders.GetByRequestIdAsync(Id);
             requestDto = order is null ? null : await Api.GetByIdAsync(order.RequestId);
         }
         catch (ApiException ex) { status.Error(ex.Message); }
