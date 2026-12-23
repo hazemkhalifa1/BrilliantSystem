@@ -47,6 +47,7 @@ namespace BrilliantSystem.Web.Components.Pages.Hr
                 CompanyPhoneNumber = employee.CompanyPhoneNumber,
                 PersonalPhoneNumber = employee.PersonalPhoneNumber,
                 EmployeeCode = employee.EmployeeCode,
+                EmployeeType = employee.EmployeeType,
                 Email = employee.Email,
                 Level = ParseLevel(employee.Level),
                 ContractType = ParseContract(employee.ContractType),
@@ -108,6 +109,7 @@ namespace BrilliantSystem.Web.Components.Pages.Hr
                 PersonalPhoneNumber = editing.PersonalPhoneNumber,
                 TitleSpec = editing.TitleSpec,
                 Level = editing.Level,
+                EmployeeType = editing.EmployeeType,
                 EmployeeCode = editing.EmployeeCode,
                 Age = editing.Age,
                 IsDisability = editing.IsDisability,
@@ -149,6 +151,7 @@ namespace BrilliantSystem.Web.Components.Pages.Hr
             public string PersonalPhoneNumber { get; set; } = string.Empty;
             public string TitleSpec { get; set; } = string.Empty;
             public int Level { get; set; }
+            public int EmployeeType { get; set; }
             public int Age { get; set; }
             public bool IsDisability { get; set; }
             public DateTime HiringDate { get; set; } = DateTime.Today;

@@ -26,9 +26,10 @@ public class EmployeeService(ApiClient api)
     /// <summary>
     /// Excel export honouring the same search and date filters as the table.
     /// </summary>
-    public Task<byte[]> ExportAttendanceAsync(string? search = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
+    public Task<byte[]> ExportAttendanceAsync(string? search = null, int? employeeType = null, DateOnly? from = null, DateOnly? to = null, Guid? departmentId = null, string? status = null, bool? documentStatus = null, CancellationToken ct = default)
     {
         var query = new List<string>();
+        if (employeeType.HasValue) query.Add($"employeeType={employeeType}");
         if (!string.IsNullOrWhiteSpace(search)) query.Add($"search={Uri.EscapeDataString(search)}");
         if (departmentId.HasValue && departmentId.Value != Guid.Empty) query.Add($"departmentId={departmentId.Value}");
         if (!string.IsNullOrWhiteSpace(status)) query.Add($"status={Uri.EscapeDataString(status)}");

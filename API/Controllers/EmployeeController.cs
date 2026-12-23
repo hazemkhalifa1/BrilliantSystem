@@ -307,6 +307,7 @@ namespace BrilliantSystem.Api.Controllers
         [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> ExportAttendance(
             [FromQuery] string? search = null,
+            [FromQuery] EmployeeType? employeeType = null,
             [FromQuery] Guid? departmentId = null,
             [FromQuery] EmployeeStatus? status = null,
             [FromQuery] bool? documentStatus = null,
@@ -323,7 +324,7 @@ namespace BrilliantSystem.Api.Controllers
             while (page <= 200)
             {
                 var batch = await Mediator.Send(
-                    new GetAllEmployeesQuery { Search = search, DepartmentId = departmentId, Status = status, DocumentStatus = documentStatus, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
+                    new GetAllEmployeesQuery { EmployeeType = employeeType, Search = search, DepartmentId = departmentId, Status = status, DocumentStatus = documentStatus, from = from ?? DateOnly.MinValue, to = to, Page = page, PageSize = 500 },
                     cancellationToken);
                 employees.AddRange(batch.Items);
                 if (batch.Items.Count < 500) break;
