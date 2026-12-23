@@ -88,4 +88,22 @@ public class AttendanceService(ApiClient api)
         var url = qs.Count > 0 ? $"Attendance/report/export?{string.Join("&", qs)}" : "Attendance/report/export";
         return api.GetFileAsync(url, ct);
     }
+
+    public Task<ProjectLocationReportDto?> GetProjectLocationReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (from.HasValue) qs.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) qs.Add($"to={to.Value:yyyy-MM-dd}");
+        var url = qs.Count > 0 ? $"Attendance/project-locations-report?{string.Join("&", qs)}" : "Attendance/project-locations-report";
+        return api.GetAsync<ProjectLocationReportDto>(url, ct);
+    }
+
+    public Task<byte[]> ExportProjectLocationReportAsync(DateOnly? from = null, DateOnly? to = null, CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (from.HasValue) qs.Add($"from={from.Value:yyyy-MM-dd}");
+        if (to.HasValue) qs.Add($"to={to.Value:yyyy-MM-dd}");
+        var url = qs.Count > 0 ? $"Attendance/project-locations-report/export?{string.Join("&", qs)}" : "Attendance/project-locations-report/export";
+        return api.GetFileAsync(url, ct);
+    }
 }

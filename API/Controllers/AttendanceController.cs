@@ -5,6 +5,7 @@ using BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogById;
 using BrilliantSystem.Application.Features.Attendance.Dtos;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetAttendanceReport;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetDailyLogs;
+using BrilliantSystem.Application.Features.Attendance.Queries.GetProjectLocationReport;
 using BrilliantSystem.Application.Features.Attendance.Queries.GetTodayAttendance;
 using BrilliantSystem.Domain.Common;
 using BrilliantSystem.Domain.Enums;
@@ -184,6 +185,165 @@ namespace BrilliantSystem.Api.Controllers
             using var ms = new MemoryStream();
             wb.SaveAs(ms);
             return File(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"AttendanceReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+
+        [HttpGet("project-locations-report")]
+        [Authorize]
+        [ProducesResponseType(typeof(ApiResponse<ProjectLocationReportDto>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetProjectLocationsReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        {
+            if (!HasAnyPermission(Permissions.Attendance.View, Permissions.ProjectAttendance.View))
+                return Forbid();
+
+            var result = await Mediator.Send(new GetProjectLocationReportQuery(from, to), cancellationToken);
+            return Ok(ApiResponse<ProjectLocationReportDto>.SuccessResult(result));
+        }
+
+        [HttpGet("project-locations-report/export")]
+        [Authorize]
+        [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
+        public async Task<IActionResult> ExportProjectLocationsReport(DateOnly? from = null, DateOnly? to = null, CancellationToken cancellationToken = default)
+        {
+            if (!HasAnyPermission(Permissions.Attendance.View, Permissions.ProjectAttendance.View))
+                return Forbid();
+
+            var report = await Mediator.Send(new GetProjectLocationReportQuery(from, to), cancellationToken);
+            var locationNames = report.Locations.Select(l => l.Location).ToList();
+
+            using var wb = new XLWorkbook();
+
+            // Sheet 1: By Employee & Location (matrix)
+            var ws = wb.Worksheets.Add("By Employee & Location");
+            var fixedHeaders = new[] { "NO.", "NAME", "CODE", "DEPT", "DAYS", "TOTAL HOURS" };
+            var lastCol = fixedHeaders.Length + locationNames.Count;
+
+            ws.Range(1, 1, 1, lastCol).Merge();
+            ws.Cell(1, 1).Value = $"PROJECT EMPLOYEES LOCATION HOURS {report.From:yyyy-MM-dd} -> {report.To:yyyy-MM-dd} (ACTIVE PROJECTS)";
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(1, 1, 1, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(1, 1, 1, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            var allHeaders = fixedHeaders.Concat(locationNames).ToList();
+            for (var c = 0; c < allHeaders.Count; c++)
+            {
+                var cell = ws.Cell(2, c + 1);
+                cell.Value = allHeaders[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                cell.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            }
+
+            var r = 3;
+            for (var i = 0; i < report.Rows.Count; i++)
+            {
+                var e = report.Rows[i];
+                var byLoc = e.Locations.ToDictionary(x => x.Location, x => x.Hours, StringComparer.OrdinalIgnoreCase);
+
+                ws.Cell(r, 1).Value = i + 1;
+                ws.Cell(r, 2).Value = e.EmployeeName;
+                ws.Cell(r, 3).Value = e.EmployeeCode;
+                ws.Cell(r, 4).Value = e.DepartmentName;
+                ws.Cell(r, 5).Value = e.DaysLogged;
+                ws.Cell(r, 6).Value = e.TotalHours;
+                ws.Cell(r, 6).Style.NumberFormat.Format = "0.##";
+
+                for (var c = 0; c < locationNames.Count; c++)
+                {
+                    var hrs = byLoc.GetValueOrDefault(locationNames[c], 0);
+                    var cell = ws.Cell(r, fixedHeaders.Length + c + 1);
+                    cell.Value = hrs;
+                    cell.Style.NumberFormat.Format = "0.##";
+                }
+
+                ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Cell(r, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+                ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                r++;
+            }
+
+            // Totals row
+            ws.Cell(r, 1).Value = "Σ";
+            ws.Cell(r, 2).Value = "TOTALS";
+            ws.Cell(r, 5).Value = report.CapturedDays;
+            ws.Cell(r, 6).Value = report.TotalHours;
+            ws.Cell(r, 6).Style.NumberFormat.Format = "0.##";
+            for (var c = 0; c < locationNames.Count; c++)
+            {
+                var cell = ws.Cell(r, fixedHeaders.Length + c + 1);
+                cell.Value = report.Locations[c].TotalHours;
+                cell.Style.NumberFormat.Format = "0.##";
+            }
+            ws.Range(r, 1, r, lastCol).Style.Font.Bold = true;
+            ws.Range(r, 1, r, lastCol).Style.Fill.BackgroundColor = XLColor.FromArgb(200, 200, 200);
+            ws.Range(r, 1, r, lastCol).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            ws.Range(r, 1, r, lastCol).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            ws.Range(r, 1, r, lastCol).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            ws.Column(1).Width = 8;
+            ws.Column(2).Width = 36;
+            ws.Column(3).Width = 12;
+            ws.Column(4).Width = 22;
+            ws.Column(5).Width = 10;
+            ws.Column(6).Width = 14;
+            for (var c = 0; c < locationNames.Count; c++)
+                ws.Column(fixedHeaders.Length + c + 1).Width = Math.Max(16, Math.Min(34, locationNames[c].Length + 4));
+            ws.Row(1).Height = 20;
+            ws.SheetView.FreezeRows(2);
+
+            // Sheet 2: By Location summary
+            var wsLoc = wb.Worksheets.Add("By Location");
+            wsLoc.Range(1, 1, 1, 5).Merge();
+            wsLoc.Cell(1, 1).Value = $"HOURS BY LOCATION {report.From:yyyy-MM-dd} -> {report.To:yyyy-MM-dd}";
+            wsLoc.Cell(1, 1).Style.Font.Bold = true;
+            wsLoc.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(45, 45, 45);
+            wsLoc.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            wsLoc.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+            var locHeaders = new[] { "NO.", "LOCATION", "EMPLOYEES", "LOGGED DAYS", "TOTAL HOURS" };
+            for (var c = 0; c < locHeaders.Length; c++)
+            {
+                var cell = wsLoc.Cell(2, c + 1);
+                cell.Value = locHeaders[c];
+                cell.Style.Font.Bold = true;
+                cell.Style.Fill.BackgroundColor = XLColor.FromArgb(220, 220, 220);
+                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            }
+
+            var lr = 3;
+            for (var i = 0; i < report.Locations.Count; i++)
+            {
+                var loc = report.Locations[i];
+                wsLoc.Cell(lr, 1).Value = i + 1;
+                wsLoc.Cell(lr, 2).Value = loc.Location;
+                wsLoc.Cell(lr, 3).Value = loc.EmployeeCount;
+                wsLoc.Cell(lr, 4).Value = loc.DaysCount;
+                wsLoc.Cell(lr, 5).Value = loc.TotalHours;
+                wsLoc.Cell(lr, 5).Style.NumberFormat.Format = "0.##";
+                wsLoc.Range(lr, 1, lr, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                wsLoc.Cell(lr, 2).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+                wsLoc.Range(lr, 1, lr, 5).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                wsLoc.Range(lr, 1, lr, 5).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                lr++;
+            }
+
+            wsLoc.Column(1).Width = 8;
+            wsLoc.Column(2).Width = 36;
+            wsLoc.Column(3).Width = 14;
+            wsLoc.Column(4).Width = 14;
+            wsLoc.Column(5).Width = 16;
+            wsLoc.Row(1).Height = 20;
+            wsLoc.SheetView.FreezeRows(2);
+
+            using var ms = new MemoryStream();
+            wb.SaveAs(ms);
+            return File(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"ProjectLocationsReport_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
     }
 }

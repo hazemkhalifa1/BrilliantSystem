@@ -1,4 +1,5 @@
 using BrilliantSystem.Web.Models;
+using System.Net.Http.Headers;
 
 namespace BrilliantSystem.Web.Services;
 
@@ -23,4 +24,22 @@ public class SalesDataService(ApiClient api)
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => api.DeleteAsync($"SalesData/{id}", ct);
+
+    /// <summary>Uploads one or more attachments to an existing sales data record.</summary>
+    public Task<bool> AddFilesAsync(Guid id, IReadOnlyList<ProjectUploadFile> files, CancellationToken ct = default)
+    {
+        var form = new MultipartFormDataContent();
+        foreach (var f in files)
+        {
+            var part = new StreamContent(f.Content);
+            if (!string.IsNullOrWhiteSpace(f.ContentType))
+                part.Headers.ContentType = new MediaTypeHeaderValue(f.ContentType);
+            form.Add(part, "files", f.FileName);
+        }
+        return api.PostMultipartAsync<bool>(HttpMethod.Post, $"SalesData/{id}/files", form, ct);
+    }
+
+    /// <summary>Deletes a single attachment from a sales data record.</summary>
+    public Task DeleteFileAsync(Guid id, int fileId, CancellationToken ct = default)
+        => api.DeleteAsync($"SalesData/{id}/files/{fileId}", ct);
 }

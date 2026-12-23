@@ -29,11 +29,16 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.UpdateSalesDa
                 PhoneNumber = cp.PhoneNumber,
                 Email = cp.Email
             }).ToList();
-            oldEntity.ProjectFiles = command.ProjectFiles.Select(pf => new ProjectFile
+            // Files are managed through the dedicated upload/delete endpoints.
+            // Keep the existing attachments when the update request doesn't send any.
+            if (command.ProjectFiles.Count > 0)
             {
-                FileName = pf.FileName,
-                FilePath = pf.FilePath
-            }).ToList();
+                oldEntity.ProjectFiles = command.ProjectFiles.Select(pf => new ProjectFile
+                {
+                    FileName = pf.FileName,
+                    FilePath = pf.FilePath
+                }).ToList();
+            }
             oldEntity.Question = command.Question;
         }
     }

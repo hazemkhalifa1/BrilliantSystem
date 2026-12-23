@@ -9,6 +9,8 @@
         public SheetOffer? SheetOffer { get; set; }
         public Guid ProjectId { get; set; }
         public Project Project { get; set; } = null!;
+        public Guid CustomerId { get; set; }
+        public Customer Customer { get; set; } = null!;
         public Guid RequestId { get; set; }
         public Request Request { get; set; } = null!;
     }

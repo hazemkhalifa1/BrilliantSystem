@@ -1,0 +1,181 @@
+@page "/sales/data/{Id:guid}"
+@attribute [Authorize]
+@inject CustomAuthStateProvider AuthState
+@inject SalesDataService Api
+@inject NavigationManager Nav
+@inject LocalizationService Loc
+@inject FilePreviewService Preview
+
+<PageTitle>@Loc.T("salesDataDetails.pageTitle") // Brilliant System</PageTitle>
+
+<div class="page">
+    <header class="page__head">
+        <div>
+            <div class="mono page__kicker">@Loc.T("salesDataDetails.kicker")</div>
+            <h1 class="page__title">@Loc.T("salesDataDetails.title", item?.FactoryName ?? "…")</h1>
+        </div>
+        <div class="page__actions">
+            <button type="button" class="btn btn--ghost" @onclick="Back">@Loc.T("salesDataDetails.back")</button>
+        </div>
+    </header>
+
+    <StatusBar @ref="status" />
+
+    @if (loading)
+    {
+        <div class="empty mono">@Loc.T("salesDataDetails.loading")</div>
+    }
+    else if (!CanView)
+    {
+        <div class="empty mono">@Loc.T("salesDataDetails.noAccess")</div>
+    }
+    else if (item is null)
+    {
+        <div class="empty empty--rich">
+            <div class="empty__title">@Loc.T("salesDataDetails.notFound")</div>
+            <button type="button" class="btn btn--sm" @onclick="Back">@Loc.T("salesDataDetails.back")</button>
+        </div>
+    }
+    else
+    {
+        <section class="spec-grid">
+            <div class="spec-box spec-box--black">
+                <span class="spec-box__label mono">@Loc.T("salesData.factoryName")</span>
+                <span class="spec-box__value">@item.FactoryName</span>
+            </div>
+            <div class="spec-box spec-box--blue">
+                <span class="spec-box__label mono">@Loc.T("salesData.factoryType")</span>
+                <span class="spec-box__value">@item.FactoryType</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-box__label mono">@Loc.T("salesData.factoryStatus")</span>
+                <span class="spec-box__value">@item.FactoryStatus</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><span class="mono">@Loc.T("common.details")</span></div>
+            <table class="table table--kv">
+                <tbody>
+                    <tr>
+                        <td class="mono muted">@Loc.T("salesData.location")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Location) ? "—" : item.Location)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("salesData.question")</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Question) ? "—" : item.Question)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("salesData.thCreatedBy")</td>
+                        <td class="mono">@(string.IsNullOrWhiteSpace(item.CreatedBy) ? "—" : item.CreatedBy)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("salesData.contactPeople")</span>
+                <span class="mono muted">@item.ContactPeople.Count</span>
+            </div>
+            @if (item.ContactPeople.Count == 0)
+            {
+                <div class="empty mono">@Loc.T("salesDataDetails.noContactPeople")</div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table--center">
+                        <thead>
+                            <tr>
+                                <th>@Loc.T("customers.contactName")</th>
+                                <th>@Loc.T("customers.contactTitle")</th>
+                                <th>@Loc.T("customers.phone")</th>
+                                <th>@Loc.T("customers.email")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cp in item.ContactPeople)
+                            {
+                                <tr>
+                                    <td>@(string.IsNullOrWhiteSpace(cp.Name) ? "—" : cp.Name)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(cp.Title) ? "—" : cp.Title)</td>
+                                    <td class="mono">@(string.IsNullOrWhiteSpace(cp.PhoneNumber) ? "—" : cp.PhoneNumber)</td>
+                                    <td class="mono">@(string.IsNullOrWhiteSpace(cp.Email) ? "—" : cp.Email)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel__head">
+                <span class="mono">@Loc.T("salesDataDetails.files")</span>
+                <span class="mono muted">@item.ProjectFiles.Count</span>
+            </div>
+            <div style="padding:16px">
+                @if (item.ProjectFiles.Count == 0)
+                {
+                    <div class="muted mono">@Loc.T("salesDataDetails.noFiles")</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table table--center">
+                            <thead>
+                                <tr>
+                                    <th style="width:52px">#</th>
+                                    <th>@Loc.T("salesDataDetails.fileName")</th>
+                                    <th style="width:210px">@Loc.T("salesData.thActions")</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (f, idx) in item.ProjectFiles.Select((x, i) => (x, i)))
+                                {
+                                    <tr>
+                                        <td class="mono rownum">@(idx + 1)</td>
+                                        <td class="mono">@f.FileName</td>
+                                        <td class="actions">
+                                            <button type="button" class="btn btn--blue btn--sm" @onclick="() => Preview.OpenStoredFileAsync(f.FileName, f.Url)">@Loc.T("common.view")</button>
+                                            @if (CanUpdate)
+                                            {
+                                                <button type="button" class="btn btn--danger btn--sm" @onclick="() => RemoveFileAsync(f)">@Loc.T("common.delete")</button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (CanUpdate)
+                {
+                    <div style="margin-top:12px">
+                        <InputFile class="input" OnChange="OnFilesSelected" multiple />
+                        @if (selectedFiles.Count > 0)
+                        {
+                            <div class="muted mono file-picker__count">@Loc.T("salesDataDetails.filesSelected", selectedFiles.Count)</div>
+                            <ul class="file-list">
+                                @for (var i = 0; i < selectedFiles.Count; i++)
+                                {
+                                    var idx = i;
+                                    <li class="file-list__row">
+                                        <span class="file-list__name">@selectedFiles[idx].Name</span>
+                                        <span class="muted mono">@FormatSize(selectedFiles[idx].Size)</span>
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="() => selectedFiles.RemoveAt(idx)">×</button>
+                                    </li>
+                                }
+                            </ul>
+                            <button type="button" class="btn btn--primary btn--sm" @onclick="UploadAsync" disabled="@uploading">
+                                @(uploading ? Loc.T("salesDataDetails.uploading") : Loc.T("salesDataDetails.upload"))
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>

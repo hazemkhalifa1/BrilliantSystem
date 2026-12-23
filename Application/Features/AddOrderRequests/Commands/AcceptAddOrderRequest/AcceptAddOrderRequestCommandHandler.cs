@@ -176,23 +176,25 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                 }
 
                 #region Create Jurnal
-                //var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
 
-                //var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
+                var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
 
-                //var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, addOrder.AddOrderNum, addOrder.RequestId);
+                var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
 
-                //jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, req.Description);
-                //jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
+                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, addOrder.AddOrderNum, addOrder.RequestId);
 
-                //await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, req.Description);
+                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
 
-                //var result = await _unitOfWork.CompleteAsync(cancellationToken);
-                //if (result <= 0)
-                //{
-                //    _logger.LogError("Failed to update stock for AddOrderRequest with RequestId: {RequestId}", request.RequestId);
-                //    throw new InvalidOperationException("Failed to update stock.");
-                //} 
+                await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
+
+                var result = await _unitOfWork.CompleteAsync(cancellationToken);
+                if (result <= 0)
+                {
+                    _logger.LogError("Failed to update stock for AddOrderRequest with RequestId: {RequestId}", request.RequestId);
+                    throw new InvalidOperationException("Failed to update stock.");
+                }
+
                 #endregion
 
                 await transaction.CommitAsync(cancellationToken);
