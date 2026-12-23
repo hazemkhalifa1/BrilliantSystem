@@ -9,10 +9,10 @@ public class DailyAttendanceDto
 
     public DateOnly Date { get; set; }
 
-    public DateTime? TimeIn { get; set; }
+    public TimeOnly? TimeIn { get; set; }
     public TimeSpan TotalLate { get; set; }
     public TimeSpan TotalOverTime { get; set; }
-    public DateTime? TimeOut { get; set; }
+    public TimeOnly? TimeOut { get; set; }
 
     public int Status { get; set; }
     public string? Notes { get; set; }

@@ -2,7 +2,6 @@ using BrilliantSystem.Application.Common;
 using BrilliantSystem.Application.Common.Exceptions;
 using BrilliantSystem.Application.Features.Employees.Dtos;
 using BrilliantSystem.Domain.Entities;
-using BrilliantSystem.Domain.Enums;
 using BrilliantSystem.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -40,14 +39,6 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeeById
 
             // Guard against names imported with embedded line breaks.
             employee.NormalizeText();
-
-            var year = DateTime.Now.Year;
-            var usedLeaveDays = await _unitOfWork.Repository<LeaveRecord>()
-                .Query(lr => lr.EmployeeId == request.Id
-                    && lr.LeaveDate.Year == year
-                    && (lr.Reason == LeaveReason.A || lr.Reason == LeaveReason.C || lr.Reason == LeaveReason.S))
-                .SumAsync(lr => (decimal?)lr.Days, cancellationToken) ?? 0m;
-            employee.RemainingBalance = employee.AnnualBalance - usedLeaveDays;
 
             if (shift == null)
             {

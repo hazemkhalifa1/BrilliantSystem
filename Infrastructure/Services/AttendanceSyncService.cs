@@ -212,8 +212,8 @@ namespace BrilliantSystem.Infrastructure.Services
                 // ===== 4) Update أو Insert =====
                 if (existingMap.TryGetValue((grp.Key.EmployeeCode, date), out var row))
                 {
-                    row.TimeIn = timeIn;
-                    row.TimeOut = timeOut;
+                    row.TimeIn = TimeOnly.FromDateTime(timeIn);
+                    row.TimeOut = timeOut.HasValue ? TimeOnly.FromDateTime(timeOut.Value) : null;
                     row.Status = status;
                     row.TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero;
                 }
@@ -224,8 +224,8 @@ namespace BrilliantSystem.Infrastructure.Services
                         EmployeeCode = grp.Key.EmployeeCode,
                         EmployeeId = employee?.Id == Guid.Empty ? null : employee?.Id,
                         Date = date,
-                        TimeIn = timeIn,
-                        TimeOut = timeOut,
+                        TimeIn = TimeOnly.FromDateTime(timeIn),
+                        TimeOut = timeOut.HasValue ? TimeOnly.FromDateTime(timeOut.Value) : null,
                         TotalLate = lateTime > TimeSpan.Zero ? lateTime : TimeSpan.Zero,
                         //TotalOvertime = shift.End < TimeOnly.FromDateTime(timeOut.) ? (TimeOnly.FromDateTime(timeOut ?? timeIn) - shift.End) : TimeSpan.Zero,
                         TotalOvertime = timeOut.HasValue && TimeOnly.FromDateTime(timeOut.Value) > shift.End.AddHours(1)

@@ -1,5 +1,5 @@
 using BrilliantSystem.Application.Common;
-using BrilliantSystem.Application.Features.Customers.Responses;
+using BrilliantSystem.Application.Features.Common.Dtos;
 using Microsoft.AspNetCore.Http;
 
 namespace BrilliantSystem.Application.Features.Customers.Commands;

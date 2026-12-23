@@ -20,11 +20,11 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.UpdateSalesDa
 
             if (oldEntity is null)
                 throw new NotFoundException("SalesData", request.Id);
+            var requestEmails = request.ContactPeople.Select(r => r.Email).ToList();
 
-            //if (!oldEntity.RequestId.HasValue)
-            //{
-            //    throw new ConflictException("SalesData is associated with request {RequestId}.");
-            //}
+            if (await _unitOfWork.Repository<Customer>().ExistsAsync(
+                    c => c.ContactPeople.Any(cp => requestEmails.Contains(cp.Email) && c.Id != request.Id), cancellationToken))
+                throw new ConflictException("Attempted to create a customer with a duplicate email.");
 
             UpdateSalesDataCommand.ToEntity(request, ref oldEntity);
 

@@ -17,14 +17,12 @@ namespace BrilliantSystem.Application.Services
         private readonly ILogger<RequestService> _logger;
         private readonly INotificationService _notification;
         private readonly RoleManager<IdentityRole<Guid>> _roleManager;
-        private readonly UserManager<ApplicationUser> _userManager;
-        public RequestService(IUnitOfWork unitOfWork, ILogger<RequestService> logger, INotificationService notification, RoleManager<IdentityRole<Guid>> roleManager, UserManager<ApplicationUser> userManager)
+        public RequestService(IUnitOfWork unitOfWork, ILogger<RequestService> logger, INotificationService notification, RoleManager<IdentityRole<Guid>> roleManager)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _notification = notification;
             _roleManager = roleManager;
-            _userManager = userManager;
         }
         public async Task<RequestDto> GetRequestByIdAsync(Guid requestId, CancellationToken cancellationToken = default)
         {
@@ -50,7 +48,6 @@ namespace BrilliantSystem.Application.Services
             int page,
             int pageSize)
         {
-
             var roleId = await _roleManager.Roles.Where(r => r.Name == roleName).Select(r => r.Id).FirstOrDefaultAsync();
             var query = _unitOfWork.Repository<Request>().Query();
 

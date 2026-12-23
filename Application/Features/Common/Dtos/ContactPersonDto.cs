@@ -1,4 +1,4 @@
-namespace BrilliantSystem.Application.Features.Customers.Responses;
+namespace BrilliantSystem.Application.Features.Common.Dtos;
 
 public class ContactPersonDto
 {

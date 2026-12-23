@@ -16,7 +16,7 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.GetEmployeesCou
         }
 
         public async Task<int> Handle(GetEmployeesCountQuery request, CancellationToken cancellationToken)
-        => request.Type != null ? await _unitOfWork.Repository<Employee>().GetCountAsync(e => e.EmployeeType == request.Type, cancellationToken) :
+        => request.Type != null ? await _unitOfWork.Repository<Employee>().GetCountAsync(e => e.EmployeeType == request.Type && e.Status == EmployeeStatus.Active, cancellationToken) :
             await _unitOfWork.Repository<Employee>().GetCountAsync(cancellationToken: cancellationToken);
     }
 }

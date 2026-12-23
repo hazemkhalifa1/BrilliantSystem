@@ -93,8 +93,14 @@ namespace BrilliantSystem.Domain.Entities
 
         public decimal GetRemainingBalance()
         {
+            var annualStartDate = (IsDisability || Have30)
+                ? DateOnly.FromDateTime(HiringDate)
+                : DateOnly.FromDateTime(HiringDate.AddMonths(6));
+
             var total = LeaveRecords?
-                .Where(l => l.LeaveDate.Year == DateTime.Now.Year && (l.Reason == LeaveReason.A || l.Reason == LeaveReason.C || l.Reason == LeaveReason.S))
+                .Where(l => l.LeaveDate.Year == DateTime.Now.Year
+                    && l.LeaveDate >= annualStartDate
+                    && (l.Reason == LeaveReason.A || l.Reason == LeaveReason.C || l.Reason == LeaveReason.S))
                 .Sum(l => l.Days) ?? 0;
             return GetAnnualLeaveEntitlement() - total;
         }

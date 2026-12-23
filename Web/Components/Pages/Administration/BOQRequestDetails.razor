@@ -90,9 +90,38 @@
                     <tr><td class="mono muted">@Loc.T("salesData.factoryType")</td><td>@sales.FactoryType</td></tr>
                     <tr><td class="mono muted">@Loc.T("salesData.factoryStatus")</td><td>@sales.FactoryStatus</td></tr>
                     <tr><td class="mono muted">@Loc.T("salesData.location")</td><td>@sales.Location</td></tr>
-                    <tr><td class="mono muted">@Loc.T("salesData.adminName")</td><td>@sales.AdminName</td></tr>
-                    <tr><td class="mono muted">@Loc.T("salesData.adminPhone")</td><td class="mono">@sales.AdminPhoneNum</td></tr>
-                    <tr><td class="mono muted">@Loc.T("salesData.adminJob")</td><td>@sales.AdminJob</td></tr>
+                    <tr>
+                        <td class="mono muted">@Loc.T("salesData.contactPeople")</td>
+                        <td>
+                            @if (sales.ContactPeople.Count == 0)
+                            {
+                                <span class="muted">—</span>
+                            }
+                            else
+                            {
+                                <div style="display:flex; flex-direction:column; gap:4px;">
+                                    @foreach (var cp in sales.ContactPeople)
+                                    {
+                                        <div>
+                                            <b>@(string.IsNullOrWhiteSpace(cp.Name) ? "—" : cp.Name)</b>
+                                            @if (!string.IsNullOrWhiteSpace(cp.Title))
+                                            {
+                                                <span class="muted"> (@cp.Title)</span>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(cp.PhoneNumber))
+                                            {
+                                                <span class="mono"> · @cp.PhoneNumber</span>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(cp.Email))
+                                            {
+                                                <span class="mono muted"> · @cp.Email</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </td>
+                    </tr>
                     <tr><td class="mono muted">@Loc.T("salesData.question")</td><td>@(string.IsNullOrWhiteSpace(sales.Question) ? "-" : sales.Question)</td></tr>
                     <tr><td class="mono muted">@Loc.T("salesData.thCreatedBy")</td><td>@sales.CreatedBy</td></tr>
                 </tbody>
@@ -168,6 +197,25 @@
                         <textarea class="input decision__comment" rows="1" placeholder="@Loc.T("boqRequest.commentPlaceholder")" @bind="comment"></textarea>
                     </div>
                     <RequestAttachmentPicker Disabled="@acting" FileSelected="OnAttachmentSelected" />
+                    <div class="field" style="flex-basis:100%;">
+                        <label class="label">@Loc.T("boqRequest.projectFiles")</label>
+                        <InputFile class="input" OnChange="OnProjectFilesSelected" multiple disabled="@acting" />
+                        @if (projectFiles.Count > 0)
+                        {
+                            <div class="muted mono file-picker__count">@Loc.T("boqRequest.filesSelected", projectFiles.Count)</div>
+                            <ul class="file-list">
+                                @for (var i = 0; i < projectFiles.Count; i++)
+                                {
+                                    var idx = i;
+                                    <li class="file-list__row">
+                                        <span class="file-list__name">@projectFiles[idx].Name</span>
+                                        <span class="muted mono">@FormatSize(projectFiles[idx].Size)</span>
+                                        <button type="button" class="btn btn--ghost btn--sm" disabled="@acting" @onclick="() => RemoveProjectFile(idx)">×</button>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
                     <div class="field decision__actions">
                         <span class="label decision__label-spacer" aria-hidden="true">&nbsp;</span>
                         <div class="decision__btns">
@@ -191,166 +239,43 @@
     }
 </div>
 
-@code {
-    protected override void OnInitialized() => Loc.OnLanguageChanged += StateHasChanged;
-
-    public StatusBar status = default!;
-
-    [Parameter] public Guid Id { get; set; }
-
-    private BOQRequestDetailsDto? details;
-    private bool loading = true;
-    private bool acting;
-    private string comment = string.Empty;
-    private IBrowserFile? attachmentFile;
-
-    private bool CanView => AuthState.CurrentUser?.HasClaim("permission", "Requests.View") ?? false;
-
-    private RequestDto? Request => details?.Request;
-
-    private WorkflowInstanceDto? Instance => Request?.WorkflowInstance;
-
-    private int StatusValue => Request?.Status ?? 0;
-
-    private bool IsPending => StatusValue == 0;
-
-    private string WorkflowName => Instance?.WorkflowName ?? "-";
-
-    private List<WorkflowInstanceStepDto> Steps
-        => Instance?.Steps.OrderBy(s => s.Order).ToList() ?? new();
-
-    private string displayTitle
-    {
-        get
-        {
-            var factory = details?.SalesData?.FactoryName;
-            if (!string.IsNullOrWhiteSpace(factory))
-                return factory.ToUpperInvariant();
-            return Loc.T("boqRequest.defaultTitle");
-        }
-    }
-
-    private string StatusLabel(int value) => value switch
-    {
-        0 => Loc.T("requestDetails.inProgress"),
-        1 => Loc.T("requestDetails.approved"),
-        2 => Loc.T("requestDetails.rejected"),
-        3 => Loc.T("requestDetails.cancelled"),
-        _ => value.ToString()
-    };
-
-    private string StepLabel(int value) => value switch
-    {
-        0 => Loc.T("requestDetails.stepWaiting"),
-        1 => Loc.T("requestDetails.inProgress"),
-        2 => Loc.T("requestDetails.approved"),
-        3 => Loc.T("requestDetails.rejected"),
-        4 => Loc.T("requestDetails.cancelled"),
-        _ => value.ToString()
-    };
-
-    private static string StepCss(int value) => value switch
-    {
-        0 => "black",
-        1 => "amber",
-        2 => "blue",
-        3 => "red",
-        4 => "black",
-        _ => "black"
-    };
-
-    private string TargetLabel(int value) => value switch
-    {
-        0 => Loc.T("requestDetails.targetUser"),
-        1 => Loc.T("requestDetails.targetDepartment"),
-        2 => Loc.T("requestDetails.targetRole"),
-        _ => value.ToString()
-    };
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        await Load();
-    }
-
-    private async Task Load()
-    {
-        loading = true;
-        try
-        {
-            details = await BoqApi.GetByIdAsync(Id);
-        }
-        catch (ApiException ex)
-        {
-            details = null;
-            status.Error(Loc.T("boqRequest.loadFailed", ex.Message));
-        }
-        finally
-        {
-            loading = false;
-            StateHasChanged();
-        }
-    }
-
-    private async Task OnAccept()
-    {
-        if (acting) return;
-        acting = true;
-        try
-        {
-            if (!await UploadAttachmentAsync()) return;
-
-            var ok = await Api.AcceptAsync(Id, comment);
-            if (ok)
-            {
-                status.Success(Loc.T("boqRequest.acceptedSuccess"));
-                comment = string.Empty;
-                attachmentFile = null;
-                await Load();
-            }
-            else status.Error(Loc.T("boqRequest.acceptFailed"));
-        }
-        catch (ApiException ex) { status.Error(ex.Message); }
-        finally { acting = false; StateHasChanged(); }
-    }
-
-    private void OnAttachmentSelected(IBrowserFile? file) => attachmentFile = file;
-
-    private async Task<bool> UploadAttachmentAsync()
-    {
-        if (attachmentFile is null) return true;
-
-        var url = await Api.UploadAttachmentAsync(Id, attachmentFile);
-        if (string.IsNullOrWhiteSpace(url))
-        {
-            status.Error(Loc.T("requestActions.uploadFailed"));
-            return false;
-        }
-
-        attachmentFile = null;
-        return true;
-    }
-
-    private async Task Print()
-        => await JS.InvokeVoidAsync("brilliant.printDocument", $"{Loc.T("requestActions.printTitle")} // {displayTitle} // Brilliant System");
-
-    private async Task OnReject()
-    {
-        if (acting) return;
-        acting = true;
-        try
-        {
-            var ok = await Api.RejectAsync(Id);
-            if (ok)
-            {
-                status.Success(Loc.T("boqRequest.rejectedSuccess"));
-                await Load();
-            }
-            else status.Error(Loc.T("boqRequest.rejectFailed"));
-        }
-        catch (ApiException ex) { status.Error(ex.Message); }
-        finally { acting = false; StateHasChanged(); }
-    }
-
-    private void GoBack() => Nav.NavigateTo("/administration/requests");
+@if (showAcceptModal)
+{
+    <div class="modal-backdrop" @onclick="CloseAcceptModal">
+        <div class="modal" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">@Loc.T("boqRequest.acceptModalTitle")</span>
+                <button type="button" class="modal__close" @onclick="CloseAcceptModal" disabled="@acting">×</button>
+            </div>
+            <div class="modal__body">
+                @if (projectFiles.Count == 0)
+                {
+                    <div class="form__alert form__alert--error" style="margin-bottom:12px;">
+                        <span class="form__alert-icon">!</span>
+                        <span class="form__alert-msg">
+                            <b>@Loc.T("boqRequest.noFilesWarningTitle"):</b> @Loc.T("boqRequest.noFilesWarningMessage")
+                        </span>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(acceptModalError))
+                {
+                    <div class="form__alert form__alert--error" style="margin-bottom:12px;">
+                        <span class="form__alert-icon">!</span>
+                        <span class="form__alert-msg">@acceptModalError</span>
+                        <button type="button" class="form__alert-close" @onclick="() => acceptModalError = null">×</button>
+                    </div>
+                }
+                <div class="field">
+                    <label class="label">@Loc.T("boqRequest.customerName") *</label>
+                    <input class="input" placeholder="@Loc.T("boqRequest.customerNamePh")" @bind="customerName" disabled="@acting" />
+                </div>
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--ghost" @onclick="CloseAcceptModal" disabled="@acting">@Loc.T("common.cancel")</button>
+                <button type="button" class="btn btn--primary" @onclick="ConfirmAcceptAsync" disabled="@acting">
+                    @(acting ? Loc.T("requestDetails.processing") : Loc.T("requestDetails.accept"))
+                </button>
+            </div>
+        </div>
+    </div>
 }

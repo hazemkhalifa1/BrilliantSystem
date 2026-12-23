@@ -69,6 +69,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
                     .Property(j => j.EntryNumber)
                     .ValueGeneratedOnAdd();
 
+        builder.Entity<SalesData>()
+    .OwnsMany(s => s.ProjectFiles, file =>
+    {
+        file.ToTable("SalesDataProjectFiles"); // optional if not using JSON/table splitting
+        file.WithOwner().HasForeignKey("SalesDataId");
+        file.Property(f => f.Id).ValueGeneratedOnAdd();
+    });
+
+
         builder.Entity<Sequence>(e =>
         {
             e.HasKey(s => s.Key);

@@ -38,6 +38,14 @@
                     </div>
                     <StatusBar @ref="status" />
                     <div class="modal__body">
+                        @if (!string.IsNullOrWhiteSpace(formError))
+                        {
+                            <div class="form__alert form__alert--error">
+                                <span class="form__alert-icon">!</span>
+                                <span class="form__alert-msg">@formError</span>
+                                <button type="button" class="form__alert-close" @onclick="() => formError = null">×</button>
+                            </div>
+                        }
                         <EditForm Model="editing" OnValidSubmit="Save" class="form form--grid">
                             <DataAnnotationsValidator />
                             <div class="field">
@@ -72,20 +80,51 @@
                                 </InputSelect>
                                 <ValidationMessage For="() => editing.Location" class="field__error" />
                             </div>
-                            <div class="field">
-                                <label class="label">@Loc.T("salesData.adminName") *</label>
-                                <InputText @bind-Value="editing.AdminName" class="input" />
-                                <ValidationMessage For="() => editing.AdminName" class="field__error" />
-                            </div>
-                            <div class="field">
-                                <label class="label">@Loc.T("salesData.adminPhone") *</label>
-                                <InputText @bind-Value="editing.AdminPhoneNum" class="input mono" />
-                                <ValidationMessage For="() => editing.AdminPhoneNum" class="field__error" />
-                            </div>
-                            <div class="field">
-                                <label class="label">@Loc.T("salesData.adminJob") *</label>
-                                <InputText @bind-Value="editing.AdminJob" class="input" />
-                                <ValidationMessage For="() => editing.AdminJob" class="field__error" />
+                            <div class="field field--wide">
+                                <section class="cust-section">
+                                    <div class="cust-section__head">
+                                        <div class="cust-section__title-wrap">
+                                            <span class="cust-section__title">@Loc.T("salesData.contactPeople")</span>
+                                            <span class="cust-count mono">@editing.ContactPeople.Count</span>
+                                        </div>
+                                        <button type="button" class="btn btn--ghost btn--sm" @onclick="AddContact">@Loc.T("customers.addContact")</button>
+                                    </div>
+                                    <div class="cust-contacts">
+                                        @if (editing.ContactPeople.Count == 0)
+                                        {
+                                            <div class="cust-empty mono">@Loc.T("customers.noContacts")</div>
+                                        }
+                                        @for (var i = 0; i < editing.ContactPeople.Count; i++)
+                                        {
+                                            var idx = i;
+                                            var contact = editing.ContactPeople[idx];
+                                            <div class="cust-contact-card">
+                                                <div class="cust-contact-card__head">
+                                                    <span class="cust-contact-card__index mono">@Loc.T("customers.contactIndex", idx + 1)</span>
+                                                    <button type="button" class="btn btn--danger btn--sm cust-contact-card__remove" @onclick="() => RemoveContact(idx)" title="@Loc.T("common.remove")">×</button>
+                                                </div>
+                                                <div class="cust-contact-grid">
+                                                    <div class="field">
+                                                        <label class="label">@Loc.T("customers.contactName") *</label>
+                                                        <InputText @bind-Value="contact.Name" class="input" maxlength="100" placeholder="@Loc.T("customers.contactNamePh")" />
+                                                    </div>
+                                                    <div class="field">
+                                                        <label class="label">@Loc.T("customers.contactTitle") *</label>
+                                                        <InputText @bind-Value="contact.Title" class="input" maxlength="100" placeholder="@Loc.T("customers.contactTitlePh")" />
+                                                    </div>
+                                                    <div class="field">
+                                                        <label class="label">@Loc.T("customers.phone") *</label>
+                                                        <InputText @bind-Value="contact.PhoneNumber" class="input mono" maxlength="30" placeholder="@Loc.T("customers.phonePh")" />
+                                                    </div>
+                                                    <div class="field">
+                                                        <label class="label">@Loc.T("customers.email")</label>
+                                                        <InputText @bind-Value="contact.Email" class="input mono" maxlength="150" placeholder="@Loc.T("customers.emailPh")" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </section>
                             </div>
                             <div class="field field--wide">
                                 <label class="label">@Loc.T("salesData.question") *</label>
@@ -168,9 +207,7 @@
                                 <th class="col-extra">@Loc.T("salesData.thFactoryType")</th>
                                 <th class="col-extra">@Loc.T("salesData.thFactoryStatus")</th>
                                 <th>@Loc.T("salesData.thLocation")</th>
-                                <th>@Loc.T("salesData.thAdminName")</th>
-                                <th>@Loc.T("salesData.thAdminPhone")</th>
-                                <th class="col-extra">@Loc.T("salesData.thAdminJob")</th>
+                                <th>@Loc.T("salesData.thContactPeople")</th>
                                 <th>@Loc.T("salesData.thQuestion")</th>
                                 <th class="col-extra">@Loc.T("salesData.thCreatedBy")</th>
                                 @if (CanUpdate || CanDelete || CanRequestBoq)
@@ -187,9 +224,35 @@
                                     <td class="col-extra">@item.FactoryType</td>
                                     <td class="col-extra">@item.FactoryStatus</td>
                                     <td>@item.Location</td>
-                                    <td>@item.AdminName</td>
-                                    <td class="mono">@item.AdminPhoneNum</td>
-                                    <td class="col-extra">@item.AdminJob</td>
+                                    <td>
+                                        @if (item.ContactPeople.Count == 0)
+                                        {
+                                            <span class="muted">—</span>
+                                        }
+                                        else
+                                        {
+                                            <div style="display:flex; flex-direction:column; gap:4px; text-align:start;">
+                                                @foreach (var cp in item.ContactPeople)
+                                                {
+                                                    <div style="font-size:12px; line-height:1.35;">
+                                                        <b>@(string.IsNullOrWhiteSpace(cp.Name) ? "—" : cp.Name)</b>
+                                                        @if (!string.IsNullOrWhiteSpace(cp.Title))
+                                                        {
+                                                            <span class="muted"> (@cp.Title)</span>
+                                                        }
+                                                        @if (!string.IsNullOrWhiteSpace(cp.PhoneNumber))
+                                                        {
+                                                            <span class="mono"> · @cp.PhoneNumber</span>
+                                                        }
+                                                        @if (!string.IsNullOrWhiteSpace(cp.Email))
+                                                        {
+                                                            <span class="mono muted"> · @cp.Email</span>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
                                     <td style="max-width:280px;">@item.Question</td>
                                     <td class="mono col-extra">@item.CreatedBy</td>
                                     @if (CanUpdate || CanDelete || CanRequestBoq)
@@ -282,6 +345,7 @@
 
     private SalesDataForm? editing;
     private bool isEdit;
+    private string? formError;
 
     private SalesDataDto? boqItem;
     private BoqForm? boqForm;
@@ -314,13 +378,18 @@
     {
         if (!CanCreate) return;
         isEdit = false;
-        editing = new SalesDataForm();
+        formError = null;
+        editing = new SalesDataForm
+        {
+            ContactPeople = new List<ContactPersonDto> { new() }
+        };
     }
 
     private void OpenEdit(SalesDataDto item)
     {
         if (!CanUpdate) return;
         isEdit = true;
+        formError = null;
         editing = new SalesDataForm
         {
             Id = item.Id,
@@ -328,14 +397,38 @@
             FactoryType = item.FactoryType,
             FactoryName = item.FactoryName,
             FactoryStatus = item.FactoryStatus,
-            AdminName = item.AdminName,
-            AdminPhoneNum = item.AdminPhoneNum,
-            AdminJob = item.AdminJob,
+            ContactPeople = item.ContactPeople.Select(cp => new ContactPersonDto
+            {
+                Name = cp.Name,
+                Title = cp.Title,
+                PhoneNumber = cp.PhoneNumber,
+                Email = cp.Email
+            }).ToList(),
             Question = item.Question
         };
     }
 
-    private void CloseEditor() => editing = null;
+    private void CloseEditor()
+    {
+        editing = null;
+        formError = null;
+    }
+
+    private void AddContact() => editing?.ContactPeople.Add(new ContactPersonDto());
+
+    private void RemoveContact(int index)
+    {
+        if (editing is null || index < 0 || index >= editing.ContactPeople.Count) return;
+        editing.ContactPeople.RemoveAt(index);
+    }
+
+    private static bool HasContactData(ContactPersonDto contact)
+        => !string.IsNullOrWhiteSpace(contact.Name)
+           || !string.IsNullOrWhiteSpace(contact.Title)
+           || !string.IsNullOrWhiteSpace(contact.PhoneNumber)
+           || !string.IsNullOrWhiteSpace(contact.Email);
+
+    private static string Clean(string? value) => value?.Trim() ?? string.Empty;
 
     private void OpenBoq(SalesDataDto item)
     {
@@ -376,6 +469,40 @@
     private async Task Save()
     {
         if (editing is null) return;
+        formError = null;
+
+        var contacts = new List<ContactPersonDto>();
+        for (var i = 0; i < editing.ContactPeople.Count; i++)
+        {
+            var contact = editing.ContactPeople[i];
+            if (!HasContactData(contact)) continue;
+
+            var name = Clean(contact.Name);
+            var title = Clean(contact.Title);
+            var phone = Clean(contact.PhoneNumber);
+            var email = Clean(contact.Email);
+
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(phone))
+            {
+                formError = Loc.T("salesData.contactRequired", i + 1);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(email) && !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email))
+            {
+                formError = Loc.T("customers.contactEmailInvalid", i + 1);
+                return;
+            }
+
+            contacts.Add(new ContactPersonDto
+            {
+                Name = name,
+                Title = title,
+                PhoneNumber = phone,
+                Email = string.IsNullOrWhiteSpace(email) ? null : email
+            });
+        }
+
         try
         {
             var req = new SalesDataSaveRequest
@@ -384,9 +511,7 @@
                 FactoryType = editing.FactoryType,
                 FactoryName = editing.FactoryName,
                 FactoryStatus = editing.FactoryStatus,
-                AdminName = editing.AdminName,
-                AdminPhoneNum = editing.AdminPhoneNum,
-                AdminJob = editing.AdminJob,
+                ContactPeople = contacts,
                 Question = editing.Question
             };
 
@@ -397,7 +522,7 @@
             editing = null;
             await Load();
         }
-        catch (ApiException ex) { status.Error(ex.Message); }
+        catch (ApiException ex) { formError = ex.Message; }
     }
 
     private Task AskDelete(SalesDataDto item)
@@ -453,14 +578,7 @@
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Location is required.")]
         public string Location { get; set; } = string.Empty;
 
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Admin name is required.")]
-        public string AdminName { get; set; } = string.Empty;
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Admin phone is required.")]
-        public string AdminPhoneNum { get; set; } = string.Empty;
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Admin job is required.")]
-        public string AdminJob { get; set; } = string.Empty;
+        public List<ContactPersonDto> ContactPeople { get; set; } = new();
 
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Question is required.")]
         public string Question { get; set; } = string.Empty;

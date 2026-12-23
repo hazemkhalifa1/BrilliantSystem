@@ -525,11 +525,11 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("TimeIn")
-                        .HasColumnType("datetime2");
+                    b.Property<TimeOnly?>("TimeIn")
+                        .HasColumnType("time");
 
-                    b.Property<DateTime?>("TimeOut")
-                        .HasColumnType("datetime2");
+                    b.Property<TimeOnly?>("TimeOut")
+                        .HasColumnType("time");
 
                     b.Property<TimeSpan>("TotalLate")
                         .HasColumnType("time");
@@ -1128,6 +1128,10 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1545,18 +1549,6 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("AdminJob")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AdminName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("AdminPhoneNum")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -2811,7 +2803,7 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("ProjectId", "Id");
 
-                            b1.ToTable("ProjectFile");
+                            b1.ToTable("Project_ProjectFiles");
 
                             b1.WithOwner()
                                 .HasForeignKey("ProjectId");
@@ -2899,7 +2891,69 @@ namespace BrilliantSystem.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("RequestId");
 
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.ContactPerson", "ContactPeople", b1 =>
+                        {
+                            b1.Property<Guid>("SalesDataId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Email")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Name")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("PhoneNumber")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("Title")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("SalesDataId", "Id");
+
+                            b1.ToTable("SalesDatas_ContactPeople");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SalesDataId");
+                        });
+
+                    b.OwnsMany("BrilliantSystem.Domain.Entities.ProjectFile", "ProjectFiles", b1 =>
+                        {
+                            b1.Property<Guid>("SalesDataId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("FileName")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<string>("FilePath")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.HasKey("SalesDataId", "Id");
+
+                            b1.ToTable("SalesDataProjectFiles", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("SalesDataId");
+                        });
+
+                    b.Navigation("ContactPeople");
+
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("ProjectFiles");
 
                     b.Navigation("Request");
                 });

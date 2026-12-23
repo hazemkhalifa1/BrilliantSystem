@@ -24,8 +24,7 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
 
         public async Task<bool> Handle(AcceptAddOrderRequestCommand request, CancellationToken cancellationToken)
         {
-            // Until the workflow's final step is approved, only advance the request;
-            // stock is not received and no journal entry is posted yet.
+
             if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
             {
                 if (request.Items.Count > 0)
@@ -176,28 +175,29 @@ namespace BrilliantSystem.Application.Features.AddOrderRequests.Commands.AcceptA
                     throw new InvalidOperationException("Failed to accept AddOrderRequest.");
                 }
 
-                var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
+                #region Create Jurnal
+                //var req = await _unitOfWork.Repository<Request>().GetByIdAsync(request.RequestId, cancellationToken);
 
-                var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
+                //var totalPrice = addOrder.OrderItems.Sum(i => i.Quantity * i.NewPrice);
 
-                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, addOrder.AddOrderNum, addOrder.RequestId);
+                //var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow), $"AddOrder {addOrder.Id} accepted", JournalEntrySource.AddOrder, request.UserId, addOrder.AddOrderNum, addOrder.RequestId);
 
-                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, req.Description);
-                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
+                //jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), 0, totalPrice.Value, req.Description);
+                //jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, "");
 
-                await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
+                //await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
 
-                var result = await _unitOfWork.CompleteAsync(cancellationToken);
-                if (result <= 0)
-                {
-                    _logger.LogError("Failed to update stock for AddOrderRequest with RequestId: {RequestId}", request.RequestId);
-                    throw new InvalidOperationException("Failed to update stock.");
-                }
-
+                //var result = await _unitOfWork.CompleteAsync(cancellationToken);
+                //if (result <= 0)
+                //{
+                //    _logger.LogError("Failed to update stock for AddOrderRequest with RequestId: {RequestId}", request.RequestId);
+                //    throw new InvalidOperationException("Failed to update stock.");
+                //} 
+                #endregion
 
                 await transaction.CommitAsync(cancellationToken);
 
-                return result > 0 && requestResult;
+                return /*result > 0 &&*/ requestResult;
 
             }
             catch (Exception ex)

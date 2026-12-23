@@ -1,4 +1,6 @@
 ﻿using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
+using BrilliantSystem.Application.Features.Projects.Commands;
 using BrilliantSystem.Domain.Entities;
 
 namespace BrilliantSystem.Application.Features.SalesDatas.Commands.UpdateSalesData
@@ -10,9 +12,8 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.UpdateSalesDa
         public string FactoryType { get; set; } = null!;
         public string FactoryName { get; set; } = null!;
         public string FactoryStatus { get; set; } = null!;
-        public string AdminName { get; set; } = null!;
-        public string AdminPhoneNum { get; set; } = null!;
-        public string AdminJob { get; set; } = null!;
+        public List<ContactPersonDto> ContactPeople { get; set; } = new List<ContactPersonDto>();
+        public List<ProjectFileInput> ProjectFiles { get; set; } = new List<ProjectFileInput>();
         public string Question { get; set; } = null!;
 
         public static void ToEntity(UpdateSalesDataCommand command, ref SalesData oldEntity)
@@ -21,9 +22,18 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.UpdateSalesDa
             oldEntity.FactoryName = command.FactoryName;
             oldEntity.FactoryStatus = command.FactoryStatus;
             oldEntity.FactoryType = command.FactoryType;
-            oldEntity.AdminJob = command.AdminJob;
-            oldEntity.AdminName = command.AdminName;
-            oldEntity.AdminPhoneNum = command.AdminPhoneNum;
+            oldEntity.ContactPeople = command.ContactPeople.Select(cp => new ContactPerson
+            {
+                Name = cp.Name,
+                Title = cp.Title,
+                PhoneNumber = cp.PhoneNumber,
+                Email = cp.Email
+            }).ToList();
+            oldEntity.ProjectFiles = command.ProjectFiles.Select(pf => new ProjectFile
+            {
+                FileName = pf.FileName,
+                FilePath = pf.FilePath
+            }).ToList();
             oldEntity.Question = command.Question;
         }
     }

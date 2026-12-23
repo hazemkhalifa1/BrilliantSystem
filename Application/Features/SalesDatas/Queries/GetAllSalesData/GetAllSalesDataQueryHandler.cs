@@ -21,9 +21,9 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Queries.GetAllSalesDat
 
             if (!String.IsNullOrEmpty(request.Search))
                 query = query.Where(s =>
-                s.AdminJob.Contains(request.Search) ||
-                s.AdminName.Contains(request.Search) ||
-                s.AdminPhoneNum.Contains(request.Search) ||
+                s.ContactPeople.Any(cp => cp.Name.Contains(request.Search) ||
+                    cp.PhoneNumber.Contains(request.Search) ||
+                    cp.Email.Contains(request.Search)) ||
                 s.Location.Contains(request.Search) ||
                 s.FactoryName.Contains(request.Search) ||
                 s.FactoryStatus.Contains(request.Search) ||

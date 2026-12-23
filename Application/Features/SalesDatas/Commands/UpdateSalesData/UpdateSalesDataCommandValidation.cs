@@ -6,9 +6,12 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.UpdateSalesDa
     {
         public UpdateSalesDataCommandValidation()
         {
-            RuleFor(x => x.AdminName).NotEmpty().WithMessage("Admin Name Is Required");
-            RuleFor(x => x.AdminJob).NotEmpty().WithMessage("Admin Job Is Required");
-            RuleFor(x => x.AdminPhoneNum).NotEmpty().WithMessage("Admin Phone Number Is Required");
+            RuleForEach(x => x.ContactPeople).ChildRules(cp =>
+            {
+                cp.RuleFor(x => x.Name).NotEmpty().WithMessage("Contact Person Name Is Required");
+                cp.RuleFor(x => x.Title).NotEmpty().WithMessage("Contact Person Job Is Required");
+                cp.RuleFor(x => x.PhoneNumber).NotEmpty().WithMessage("Contact Person Phone Number Is Required");
+            });
             RuleFor(x => x.FactoryName).NotEmpty().WithMessage("Factory Name Is Required");
             RuleFor(x => x.FactoryStatus).NotEmpty().WithMessage("Factory Status Is Required");
             RuleFor(x => x.FactoryType).NotEmpty().WithMessage("Factory Type Is Required");

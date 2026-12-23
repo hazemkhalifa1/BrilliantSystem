@@ -25,8 +25,6 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
 
         public async Task<bool> Handle(AcceptReleaseOrderRequestCommand request, CancellationToken cancellationToken)
         {
-            // Until the workflow's final step is approved, only advance the request;
-            // stock is not released and no journal entry is posted yet.
             if (!await _requestService.IsCurrentStepFinalAsync(request.RequestId, cancellationToken))
             {
                 return await _requestService.AcceptRequestAsync(request.RequestId, request.UserId, request.RoleName, request.Comment, cancellationToken);
@@ -128,63 +126,65 @@ namespace BrilliantSystem.Application.Features.ReleaseOrderRequests.Commands.Acc
                     throw new InvalidOperationException("Failed to accept release order request.");
                 }
 
+                #region Create Jurnal
                 //var customerAccount = releaseOrder.Customer.AccountId;
 
-                var totalPrice = releaseOrder.OrderItems.Sum(i => i.Quantity * i.Price);
+                //var totalPrice = releaseOrder.OrderItems.Sum(i => i.Quantity * i.Price);
 
-                var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow),
-                                                      $"{requestEntity.Description} ,ReleaseOrder {releaseOrder.Id} accepted",
-                                                      JournalEntrySource.ReleaseOrder,
-                                                      request.UserId,
-                                                      releaseOrder.ReleaseOrderNum,
-                                                      releaseOrder.RequestId);
-                var warehouseAccount = await _unitOfWork.Repository<Account>()
-                    .Query(a => a.Id == Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"))
-                    .FirstOrDefaultAsync(cancellationToken);
+                //var jurnalEntry = JournalEntry.Create(DateOnly.FromDateTime(DateTime.UtcNow),
+                //                                      $"{requestEntity.Description} ,ReleaseOrder {releaseOrder.Id} accepted",
+                //                                      JournalEntrySource.ReleaseOrder,
+                //                                      request.UserId,
+                //                                      releaseOrder.ReleaseOrderNum,
+                //                                      releaseOrder.RequestId);
+                //var warehouseAccount = await _unitOfWork.Repository<Account>()
+                //    .Query(a => a.Id == Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"))
+                //    .FirstOrDefaultAsync(cancellationToken);
 
-                if (warehouseAccount == null)
-                {
-                    _logger.LogError("WarehouseAccount not found for WarehouseId: {WarehouseId}", Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"));
-                    throw new KeyNotFoundException($"WarehouseAccount not found for WarehouseId: {Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961")}");
-                }
+                //if (warehouseAccount == null)
+                //{
+                //    _logger.LogError("WarehouseAccount not found for WarehouseId: {WarehouseId}", Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"));
+                //    throw new KeyNotFoundException($"WarehouseAccount not found for WarehouseId: {Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961")}");
+                //}
 
-                var customerWIPAccountId = await _unitOfWork.Repository<Customer>()
-                    .Query(c => c.Id == releaseOrder.Project.CustomerId)
-                    .Select(c => c.WIPAccountId)
-                    .FirstOrDefaultAsync(cancellationToken);
+                //var customerWIPAccountId = await _unitOfWork.Repository<Customer>()
+                //    .Query(c => c.Id == releaseOrder.Project.CustomerId)
+                //    .Select(c => c.WIPAccountId)
+                //    .FirstOrDefaultAsync(cancellationToken);
 
-                if (customerWIPAccountId == null)
-                {
-                    _logger.LogError("Customer not found for CustomerId: {CustomerId}", releaseOrder.Project.CustomerId);
-                    throw new KeyNotFoundException($"Customer not found for CustomerId: {releaseOrder.Project.CustomerId}");
-                }
+                //if (customerWIPAccountId == null)
+                //{
+                //    _logger.LogError("Customer not found for CustomerId: {CustomerId}", releaseOrder.Project.CustomerId);
+                //    throw new KeyNotFoundException($"Customer not found for CustomerId: {releaseOrder.Project.CustomerId}");
+                //}
 
-                var customerAccount = await _unitOfWork.Repository<Account>()
-                                    .Query(ca => ca.Id == customerWIPAccountId)
-                                    .FirstOrDefaultAsync(cancellationToken);
+                //var customerAccount = await _unitOfWork.Repository<Account>()
+                //                    .Query(ca => ca.Id == customerWIPAccountId)
+                //                    .FirstOrDefaultAsync(cancellationToken);
 
-                if (customerAccount == null)
-                {
-                    _logger.LogError("Customer WIP Account not found for AccountId: {AccountId}", customerWIPAccountId);
-                    throw new KeyNotFoundException($"Customer WIP Account not found for AccountId: {customerWIPAccountId}");
-                }
+                //if (customerAccount == null)
+                //{
+                //    _logger.LogError("Customer WIP Account not found for AccountId: {AccountId}", customerWIPAccountId);
+                //    throw new KeyNotFoundException($"Customer WIP Account not found for AccountId: {customerWIPAccountId}");
+                //}
 
-                jurnalEntry.AddLine(warehouseAccount.Id, 0, totalPrice.Value, "");
-                warehouseAccount.TotalCr += totalPrice.Value;
+                //jurnalEntry.AddLine(warehouseAccount.Id, 0, totalPrice.Value, "");
+                //warehouseAccount.TotalCr += totalPrice.Value;
 
-                jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, requestEntity.Description);
-                customerAccount.TotalDr += totalPrice.Value;
+                //jurnalEntry.AddLine(Guid.Parse("69AB2CEB-D5A1-4530-A76F-71ACF60F1961"), totalPrice.Value, 0, requestEntity.Description);
+                //customerAccount.TotalDr += totalPrice.Value;
 
-                await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
+                //await _unitOfWork.Repository<JournalEntry>().AddAsync(jurnalEntry, cancellationToken);
 
-                var updateResult = await _unitOfWork.CompleteAsync(cancellationToken);
-                if (updateResult <= 0)
-                {
-                    _logger.LogError("Failed to update stock for ReleaseOrderRequest with RequestId: {RequestId}", request.RequestId);
-                    throw new InvalidOperationException("Failed to update stock.");
-                }
+                //var updateResult = await _unitOfWork.CompleteAsync(cancellationToken);
+                //if (updateResult <= 0)
+                //{
+                //    _logger.LogError("Failed to update stock for ReleaseOrderRequest with RequestId: {RequestId}", request.RequestId);
+                //    throw new InvalidOperationException("Failed to update stock.");
+                //} 
+                #endregion
                 await transaction.CommitAsync(cancellationToken);
-                return true;
+                return acceptResult;
             }
             catch (Exception ex)
             {

@@ -11,8 +11,8 @@ namespace BrilliantSystem.Application.Features.Attendance.Commands.EditDailyLogB
         public DateOnly? Date { get; set; }
         public TimeSpan TotalLate { get; set; }
         public TimeSpan TotalOverTime { get; set; }
-        public DateTime? TimeIn { get; set; } = null;
-        public DateTime? TimeOut { get; set; } = null;
+        public TimeOnly? TimeIn { get; set; } = null;
+        public TimeOnly? TimeOut { get; set; } = null;
         public AttendanceDailyStatus Status { get; set; }
         public string Notes { get; set; } = string.Empty;
     }

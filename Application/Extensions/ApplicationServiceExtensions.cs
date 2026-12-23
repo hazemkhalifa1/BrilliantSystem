@@ -37,6 +37,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IZKTecoService, ZKTecoService>();
         services.AddScoped<IRequestService, RequestService>();
+        services.AddScoped<ICustomerService, CustomerService>();
 
         // 5. Some legacy handlers inject the non-generic ILogger rather than
         //    the open generic ILogger<T>; back it with a named logger.

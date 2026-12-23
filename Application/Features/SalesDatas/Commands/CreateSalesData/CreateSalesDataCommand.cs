@@ -1,4 +1,6 @@
 ﻿using BrilliantSystem.Application.Common;
+using BrilliantSystem.Application.Features.Common.Dtos;
+using BrilliantSystem.Application.Features.Projects.Commands;
 using BrilliantSystem.Domain.Entities;
 
 namespace BrilliantSystem.Application.Features.SalesDatas.Commands.CreateSalesData
@@ -10,9 +12,8 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.CreateSalesDa
         public string FactoryType { get; set; } = null!;
         public string FactoryName { get; set; } = null!;
         public string FactoryStatus { get; set; } = null!;
-        public string AdminName { get; set; } = null!;
-        public string AdminPhoneNum { get; set; } = null!;
-        public string AdminJob { get; set; } = null!;
+        public List<ContactPersonDto> ContactPeople { get; set; } = new List<ContactPersonDto>();
+        public List<ProjectFileInput> ProjectFiles { get; set; } = new List<ProjectFileInput>();
         public string Question { get; set; } = null!;
 
         public static SalesData ToEntity(CreateSalesDataCommand command)
@@ -23,9 +24,18 @@ namespace BrilliantSystem.Application.Features.SalesDatas.Commands.CreateSalesDa
                 FactoryName = command.FactoryName,
                 FactoryStatus = command.FactoryStatus,
                 FactoryType = command.FactoryType,
-                AdminJob = command.AdminJob,
-                AdminName = command.AdminName,
-                AdminPhoneNum = command.AdminPhoneNum,
+                ContactPeople = command.ContactPeople.Select(cp => new ContactPerson
+                {
+                    Name = cp.Name,
+                    Title = cp.Title,
+                    PhoneNumber = cp.PhoneNumber,
+                    Email = cp.Email
+                }).ToList(),
+                ProjectFiles = command.ProjectFiles.Select(pf => new ProjectFile
+                {
+                    FileName = pf.FileName,
+                    FilePath = pf.FilePath
+                }).ToList(),
                 Question = command.Question
             };
     }

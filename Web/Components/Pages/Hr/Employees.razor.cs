@@ -382,7 +382,7 @@ namespace BrilliantSystem.Web.Components.Pages.Hr
             var req = new EmployeeSaveRequest
             {
                 Name = editing.Name,
-                EmployeeType = intType ?? 1,
+                EmployeeType = editing.EmployeeType > 0 ? editing.EmployeeType : intType ?? 1,
                 Email = editing.Email,
                 CompanyPhoneNumber = editing.CompanyPhoneNumber,
                 PersonalPhoneNumber = editing.PersonalPhoneNumber,

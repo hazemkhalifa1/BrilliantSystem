@@ -1,6 +1,8 @@
+using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace BrilliantSystem.Web.Services;
 
@@ -95,6 +97,34 @@ public sealed class WebsiteHiringService
             : null;
     }
 
+    public async Task<HiringEnvelope> CreateApplicationAsync(HiringApplicationInput input, IBrowserFile cvFile)
+    {
+        const long maxCvBytes = 10L * 1024 * 1024;
+        if (cvFile.Size > maxCvBytes)
+            throw new ApiException("CV file size must not exceed 10 MB.", 400);
+
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(input.Name.Trim()), "name");
+        form.Add(new StringContent(input.Phone.Trim()), "phone");
+        form.Add(new StringContent(input.Email.Trim()), "email");
+        form.Add(new StringContent(input.Address.Trim()), "address");
+        form.Add(new StringContent(input.Education.Trim()), "education");
+        form.Add(new StringContent(input.Experience.Trim()), "experience");
+        form.Add(new StringContent(input.ExpectedSalary.Trim()), "expectedSalary");
+        form.Add(new StringContent(input.WhenCanYouJoin.Trim()), "whenCanYouJoin");
+        form.Add(new StringContent(input.WillingOctober ? "1" : "0"), "willingOctober");
+        if (input.JobPostingId.HasValue && input.JobPostingId.Value > 0)
+            form.Add(new StringContent(input.JobPostingId.Value.ToString()), "jobPostingId");
+
+        await using var stream = cvFile.OpenReadStream(maxCvBytes);
+        using var fileContent = new StreamContent(stream);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        form.Add(fileContent, "cv", cvFile.Name);
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, "api/hiring/applications") { Content = form };
+        return await SendRequestAsync(req);
+    }
+
     // ------------------------------------------------------------------ //
     //  Transport                                                          //
     // ------------------------------------------------------------------ //
@@ -107,6 +137,11 @@ public sealed class WebsiteHiringService
         if (body is not null)
             req.Content = new StringContent(JsonSerializer.Serialize(body, JsonOpts), Encoding.UTF8, "application/json");
 
+        return await SendRequestAsync(req);
+    }
+
+    private async Task<HiringEnvelope> SendRequestAsync(HttpRequestMessage req)
+    {
         using var res = await _http.SendAsync(req);
         var raw = await res.Content.ReadAsStringAsync();
 
@@ -349,4 +384,27 @@ public sealed class HiringApplication
                 return i;
         return 0;
     }
+}
+
+public sealed class HiringApplicationInput
+{
+    public int? JobPostingId { get; set; }
+    [Required(ErrorMessage = "Name is required.")]
+    public string Name { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Phone is required.")]
+    public string Phone { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email address.")]
+    public string Email { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Address is required.")]
+    public string Address { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Education is required.")]
+    public string Education { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Experience is required.")]
+    public string Experience { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Expected salary is required.")]
+    public string ExpectedSalary { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Availability is required.")]
+    public string WhenCanYouJoin { get; set; } = string.Empty;
+    public bool WillingOctober { get; set; }
 }

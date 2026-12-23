@@ -59,8 +59,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
                 ? TimeSpan.Zero
                 : dailyLogs
                     .Where(d => d.TimeOut.HasValue)
-                    .Select(d => TimeOnly.FromDateTime(d.TimeOut!.Value) > shift.End
-                        ? TimeOnly.FromDateTime(d.TimeOut.Value) - shift.End
+                    .Select(d => d.TimeOut!.Value > shift.End
+                        ? d.TimeOut.Value - shift.End
                         : TimeSpan.Zero)
                     .Aggregate(TimeSpan.Zero, (acc, t) => acc + t);
 

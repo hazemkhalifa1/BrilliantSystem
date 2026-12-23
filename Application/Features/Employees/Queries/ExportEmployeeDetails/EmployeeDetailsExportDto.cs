@@ -70,8 +70,8 @@ namespace BrilliantSystem.Application.Features.Employees.Queries.ExportEmployeeD
         public class LogRow
         {
             public DateOnly Date { get; set; }
-            public DateTime? TimeIn { get; set; }
-            public DateTime? TimeOut { get; set; }
+            public TimeOnly? TimeIn { get; set; }
+            public TimeOnly? TimeOut { get; set; }
             public TimeSpan Late { get; set; }
             public TimeSpan Overtime { get; set; }
             public string Status { get; set; } = string.Empty;

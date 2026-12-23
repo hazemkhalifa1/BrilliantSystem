@@ -33,8 +33,8 @@ namespace BrilliantSystem.Application.Features.LeaveRecords.Commands.CreateLeave
 
             if (await _unitOfWork.Repository<LeaveRecord>().Query()
                 .AnyAsync(x => x.EmployeeId == request.EmployeeId
-                            && x.LeaveDate == request.LeaveDate
-                            && x.ToDate == request.ToDate
+                            && (x.LeaveDate == request.LeaveDate || x.ToDate > request.LeaveDate)
+                            && (x.ToDate == request.ToDate || x.ToDate > request.ToDate)
                             && x.Days == request.Days, cancellationToken))
             {
                 _logger.LogError("This leave record already exists");

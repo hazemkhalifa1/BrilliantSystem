@@ -22,6 +22,10 @@
             {
                 <button type="button" class="btn btn--blue" @onclick="OpenCreate">@Loc.T("hiring.new")</button>
             }
+            else if (tab == "applications" && CanCreate)
+            {
+                <button type="button" class="btn btn--blue" @onclick="OpenCreateApplication">@Loc.T("hiring.newApp")</button>
+            }
         </div>
     </header>
 
@@ -421,6 +425,97 @@
     </div>
 }
 
+@if (creatingApp is not null)
+{
+    <div class="modal-backdrop" @onclick="CloseCreateApplication">
+        <div class="modal modal--wide" @onclick:stopPropagation="true">
+            <div class="modal__head">
+                <span class="modal__title">@Loc.T("hiring.newAppTitle")</span>
+                <button type="button" class="modal__close" @onclick="CloseCreateApplication">×</button>
+            </div>
+            <div class="modal__body">
+                <EditForm Model="creatingApp" OnValidSubmit="SaveApplication" class="form form--grid">
+                    <DataAnnotationsValidator />
+                    @if (!string.IsNullOrWhiteSpace(appFormError))
+                    {
+                        <div class="field field--wide">
+                            <span class="field__error mono">@appFormError</span>
+                        </div>
+                    }
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fName") *</label>
+                        <InputText @bind-Value="creatingApp.Name" class="input" dir="auto" />
+                        <ValidationMessage For="() => creatingApp.Name" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fPhone") *</label>
+                        <InputText @bind-Value="creatingApp.Phone" class="input mono" dir="ltr" />
+                        <ValidationMessage For="() => creatingApp.Phone" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fEmail") *</label>
+                        <InputText @bind-Value="creatingApp.Email" class="input mono" dir="ltr" />
+                        <ValidationMessage For="() => creatingApp.Email" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fAddress") *</label>
+                        <InputText @bind-Value="creatingApp.Address" class="input" dir="auto" />
+                        <ValidationMessage For="() => creatingApp.Address" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fJob")</label>
+                        <InputSelect @bind-Value="creatingApp.JobPostingId" class="input">
+                            <option value="">@Loc.T("hiring.selectJob")</option>
+                            @foreach (var j in jobs)
+                            {
+                                <option value="@j.Id">@j.DisplayTitle(Loc.IsArabic)</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fExpectedSalary") *</label>
+                        <InputText @bind-Value="creatingApp.ExpectedSalary" class="input" dir="auto" />
+                        <ValidationMessage For="() => creatingApp.ExpectedSalary" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.fAvailableFrom") *</label>
+                        <InputText @bind-Value="creatingApp.WhenCanYouJoin" class="input" dir="auto" />
+                        <ValidationMessage For="() => creatingApp.WhenCanYouJoin" class="field__error" />
+                    </div>
+                    <div class="field">
+                        <label class="label">@Loc.T("hiring.cvPdfOnly")</label>
+                        <InputFile OnChange="OnAppCvSelected" accept=".pdf,application/pdf" class="input" disabled="@savingApp" />
+                        @if (creatingAppCv is not null)
+                        {
+                            <span class="muted mono" style="font-size:12px">@creatingAppCv.Name</span>
+                        }
+                    </div>
+                    <div class="field field--wide">
+                        <label class="chk-row">
+                            <InputCheckbox @bind-Value="creatingApp.WillingOctober" class="chk" />
+                            <span class="mono">@Loc.T("hiring.fWilling")</span>
+                        </label>
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">@Loc.T("hiring.fEducation") *</label>
+                        <InputTextArea @bind-Value="creatingApp.Education" class="input" rows="2" dir="auto" />
+                        <ValidationMessage For="() => creatingApp.Education" class="field__error" />
+                    </div>
+                    <div class="field field--wide">
+                        <label class="label">@Loc.T("hiring.fExperience") *</label>
+                        <InputTextArea @bind-Value="creatingApp.Experience" class="input" rows="3" dir="auto" />
+                        <ValidationMessage For="() => creatingApp.Experience" class="field__error" />
+                    </div>
+                    <div class="form__actions field--wide">
+                        <button type="submit" class="btn btn--primary" disabled="@savingApp">@Loc.T("hiring.save")</button>
+                        <button type="button" class="btn btn--ghost" @onclick="CloseCreateApplication">@Loc.T("hiring.cancel")</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
 <ConfirmDialog @ref="confirm" />
 
 @code {
@@ -457,6 +552,10 @@
     private bool savingNote;
     private string? noteFeedback;
     private bool noteFeedbackIsError;
+    private HiringApplicationInput? creatingApp;
+    private IBrowserFile? creatingAppCv;
+    private bool savingApp;
+    private string? appFormError;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -537,6 +636,68 @@
         appJobFilter = int.TryParse(e.Value?.ToString(), out var id) && id > 0 ? id : null;
         appsPage = 1;
         await LoadApplications();
+    }
+
+    private void OpenCreateApplication()
+    {
+        if (!CanCreate) return;
+        creatingApp = new HiringApplicationInput { JobPostingId = appJobFilter };
+        creatingAppCv = null;
+        appFormError = null;
+    }
+
+    private void CloseCreateApplication()
+    {
+        if (savingApp) return;
+        creatingApp = null;
+        creatingAppCv = null;
+        appFormError = null;
+    }
+
+    private void OnAppCvSelected(InputFileChangeEventArgs e)
+    {
+        appFormError = null;
+        var file = e.File;
+        if (file is null) { creatingAppCv = null; return; }
+        if (!file.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            creatingAppCv = null;
+            appFormError = Loc.T("hiring.cvInvalidType");
+            return;
+        }
+        if (file.Size > 10L * 1024 * 1024)
+        {
+            creatingAppCv = null;
+            appFormError = Loc.T("hiring.cvTooLarge");
+            return;
+        }
+        creatingAppCv = file;
+    }
+
+    private async Task SaveApplication()
+    {
+        if (creatingApp is null || savingApp || !CanCreate) return;
+        if (creatingAppCv is null)
+        {
+            appFormError = Loc.T("hiring.cvRequired");
+            return;
+        }
+
+        savingApp = true;
+        appFormError = null;
+        StateHasChanged();
+        try
+        {
+            await Site.CreateApplicationAsync(creatingApp, creatingAppCv);
+            status.Success(Loc.T("hiring.appCreated"));
+            creatingApp = null;
+            creatingAppCv = null;
+            appsPage = 1;
+            await LoadApplications();
+        }
+        catch (ApiException ex) { appFormError = ex.Message; }
+        catch (Exception ex) { appFormError = ex.Message; }
+        finally { savingApp = false; StateHasChanged(); }
     }
 
     private void OpenCreate()
