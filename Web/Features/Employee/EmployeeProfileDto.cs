@@ -18,6 +18,7 @@
         public TimeSpan TotalLate { get; set; }
         public int TotalAttendance { get; set; }
         public bool DocumentStatus { get; set; }
+        public decimal TotalLeaveRecordTaken { get; set; }
         public TimeSpan TotalOvertime { get; set; }
         public DateTime HiringDate { get; set; }
         public DateOnly? RenewContractDate { get; set; }

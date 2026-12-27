@@ -1,8 +1,8 @@
+using Microsoft.AspNetCore.Components.Forms;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Components.Forms;
 
 namespace BrilliantSystem.Web.Services;
 
@@ -246,11 +246,11 @@ public sealed class HiringPage<T>
 public sealed class HiringJob
 {
     public int Id { get; init; }
-    public string Title { get; init; } = string.Empty;
-    public string TitleAr { get; init; } = string.Empty;
-    public string Description { get; init; } = string.Empty;
-    public string DescriptionAr { get; init; } = string.Empty;
-    public string Experience { get; init; } = string.Empty;
+    public string Title { get; init; } = "From CV";
+    public string TitleAr { get; init; } = "From CV";
+    public string Description { get; init; } = "From CV";
+    public string DescriptionAr { get; init; } = "From CV";
+    public string Experience { get; init; } = "From CV";
     public bool IsActive { get; init; }
     public int SortOrder { get; init; }
 
@@ -297,11 +297,11 @@ public sealed class HiringJob
 public sealed class HiringJobInput
 {
     public int? Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public string TitleAr { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string DescriptionAr { get; set; } = string.Empty;
-    public string Experience { get; set; } = string.Empty;
+    public string Title { get; set; } = "From CV";
+    public string TitleAr { get; set; } = "From CV";
+    public string Description { get; set; } = "From CV";
+    public string DescriptionAr { get; set; } = "From CV";
+    public string Experience { get; set; } = "From CV";
     public bool IsActive { get; set; } = true;
     public int SortOrder { get; set; }
 
@@ -326,19 +326,19 @@ public sealed class HiringApplication
 {
     public int Id { get; init; }
     public int? JobPostingId { get; init; }
-    public string Name { get; init; } = string.Empty;
-    public string Phone { get; init; } = string.Empty;
-    public string Email { get; init; } = string.Empty;
-    public string Address { get; init; } = string.Empty;
+    public string Name { get; init; } = "From CV";
+    public string Phone { get; init; } = "From CV";
+    public string Email { get; init; } = "FromCv@mail.com";
+    public string Address { get; init; } = "From CV";
     public bool WillingOctober { get; init; }
-    public string Education { get; init; } = string.Empty;
-    public string Experience { get; init; } = string.Empty;
-    public string ExpectedSalary { get; init; } = string.Empty;
-    public string AvailableFrom { get; init; } = string.Empty;
-    public string CvPath { get; init; } = string.Empty;
+    public string Education { get; init; } = "From CV";
+    public string Experience { get; init; } = "From CV";
+    public string ExpectedSalary { get; init; } = "From CV";
+    public string AvailableFrom { get; init; } = "From CV";
+    public string CvPath { get; init; } = "From CV";
     public bool IsRead { get; init; }
-    public string CreatedAt { get; init; } = string.Empty;
-    public string Note { get; init; } = string.Empty;
+    public string CreatedAt { get; init; } = "From CV";
+    public string Note { get; init; } = "From CV";
 
     public static HiringApplication FromJson(JsonElement e)
     {
@@ -393,18 +393,11 @@ public sealed class HiringApplicationInput
     public string Name { get; set; } = string.Empty;
     [Required(ErrorMessage = "Phone is required.")]
     public string Phone { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Email is required.")]
-    [EmailAddress(ErrorMessage = "Invalid email address.")]
-    public string Email { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Address is required.")]
-    public string Address { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Education is required.")]
-    public string Education { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Experience is required.")]
-    public string Experience { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Expected salary is required.")]
-    public string ExpectedSalary { get; set; } = string.Empty;
-    [Required(ErrorMessage = "Availability is required.")]
-    public string WhenCanYouJoin { get; set; } = string.Empty;
+    public string Email { get; set; } = "From CV";
+    public string Address { get; set; } = "From CV";
+    public string Education { get; set; } = "From CV";
+    public string Experience { get; set; } = "From CV";
+    public string ExpectedSalary { get; set; } = "From CV";
+    public string WhenCanYouJoin { get; set; } = "From CV";
     public bool WillingOctober { get; set; }
 }

@@ -59,6 +59,35 @@ namespace BrilliantSystem.Domain.Entities
         public List<ExitPermit> ExitPermits { get; set; } = null!;
         public List<DailyAttendanceLog> DailyAttendanceLogs { get; set; } = null!;
 
+        public decimal TotalLeaveRecordTaken
+        {
+            get
+            {
+                var annualStartDate = (IsDisability || Have30)
+                    ? DateOnly.FromDateTime(HiringDate)
+                    : DateOnly.FromDateTime(HiringDate.AddMonths(6));
+                var today = DateOnly.FromDateTime(DateTime.Now);
+
+                // لو عدينا يوم 25 ديسمبر (يعني من 26 لـ 31 ديسمبر)، بداية الدورة هي السنة الحالية
+                // غير كدا بداية الدورة هي السنة اللي فاتت
+                int startYear = (today.Month == 12 && today.Day >= 26)
+                    ? today.Year
+                    : today.Year - 1;
+
+                var startDate = new DateOnly(startYear, 12, 26);
+                var endDate = new DateOnly(startYear + 1, 12, 25);
+
+                var total = LeaveRecords?
+                    .Where(l => l.LeaveDate >= startDate && l.LeaveDate <= endDate
+                        && l.LeaveDate >= annualStartDate
+                        && (l.Reason == LeaveReason.A || l.Reason == LeaveReason.C || l.Reason == LeaveReason.S))
+                    .Sum(l => l.Days) ?? 0;
+
+                return total;
+            }
+
+        }
+
         // Additional Properties
         public int GetServiceMonths() =>
             ((DateTime.Now.Year - HiringDate.Year) * 12)
@@ -91,19 +120,10 @@ namespace BrilliantSystem.Domain.Entities
                 return 21;
         }
 
-        public decimal GetRemainingBalance()
-        {
-            var annualStartDate = (IsDisability || Have30)
-                ? DateOnly.FromDateTime(HiringDate)
-                : DateOnly.FromDateTime(HiringDate.AddMonths(6));
 
-            var total = LeaveRecords?
-                .Where(l => l.LeaveDate.Year == DateTime.Now.Year
-                    && l.LeaveDate >= annualStartDate
-                    && (l.Reason == LeaveReason.A || l.Reason == LeaveReason.C || l.Reason == LeaveReason.S))
-                .Sum(l => l.Days) ?? 0;
-            return GetAnnualLeaveEntitlement() - total;
-        }
+        public decimal GetRemainingBalance()
+            => GetAnnualLeaveEntitlement() - TotalLeaveRecordTaken;
+
 
     }
 }

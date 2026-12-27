@@ -23,6 +23,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
         public EmployeeType EmployeeType { get; set; }
         public DateTime Birthday { get; set; }
         public string ContractType { get; set; } = string.Empty;
+        public decimal TotalLeaveRecordTaken { get; set; }
         public int EmployeeCode { get; set; }
         public string Email { get; set; } = string.Empty;
         public bool SocialInsurance { get; set; }
@@ -93,6 +94,7 @@ namespace BrilliantSystem.Application.Features.Employees.Dtos
                 DepartmentName = e.Department.Name,
                 HiringDocTypeName = e.HiringDocType.Name,
                 ShiftName = e.Shift.Name,
+                TotalLeaveRecordTaken = e.TotalLeaveRecordTaken,
                 Have30 = e.Have30,
                 EmployeeCustodies = e.EmployeeCustodies,
                 EmployeePermissions = e.EmployeePermissions,

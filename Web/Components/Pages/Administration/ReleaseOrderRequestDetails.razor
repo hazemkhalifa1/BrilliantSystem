@@ -340,7 +340,8 @@
                 {
                     status.Success(Loc.T("roRequest.acceptedSuccess"));
                     attachmentFile = null;
-                    await Load();
+                    Nav.NavigateTo("/administration/requests", forceLoad: false);
+                    return;
                 }
                 else status.Error(Loc.T("roRequest.acceptFailed"));
             }
@@ -357,7 +358,8 @@
                         if (ok2)
                         {
                             status.Success(Loc.T("roRequest.acceptedSuccess"));
-                            await Load();
+                            Nav.NavigateTo("/administration/requests", forceLoad: false);
+                            return;
                         }
                         else status.Error(Loc.T("roRequest.acceptFailed"));
                     }

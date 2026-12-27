@@ -131,7 +131,8 @@ namespace BrilliantSystem.Web.Components.Pages.Administration
                     status.Success(Loc.T("moRequest.acceptedSuccess"));
                     comment = string.Empty;
                     attachmentFile = null;
-                    await Load();
+                    Nav.NavigateTo("/administration/requests", forceLoad: false);
+                    return;
                 }
                 else status.Error(Loc.T("moRequest.acceptFailed"));
             }

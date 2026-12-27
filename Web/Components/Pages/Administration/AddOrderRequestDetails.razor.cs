@@ -175,7 +175,8 @@ namespace BrilliantSystem.Web.Components.Pages.Administration
                     {
                         status.Success(Loc.T("aoRequest.acceptedSuccess"));
                         attachmentFile = null;
-                        await Load();
+                        Nav.NavigateTo("/administration/requests", forceLoad: false);
+                        return;
                     }
                     else status.Error(Loc.T("aoRequest.acceptFailed"));
                 }
@@ -193,7 +194,8 @@ namespace BrilliantSystem.Web.Components.Pages.Administration
                             if (ok2)
                             {
                                 status.Success(Loc.T("aoRequest.acceptedSuccess"));
-                                await Load();
+                                Nav.NavigateTo("/administration/requests", forceLoad: false);
+                                return;
                             }
                             else status.Error(Loc.T("aoRequest.acceptFailed"));
                         }

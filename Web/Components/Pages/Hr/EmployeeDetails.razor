@@ -339,7 +339,7 @@
                     <tbody>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.shift")</td><td class="mono">@employee.ShiftName</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.annualBalance")</td><td class="mono">@(employee.AnnualBalance.ToString("N2"))</td></tr>
-                        <tr><td class="mono muted">@Loc.T("employeeDetails.totalLeaveTaken")</td><td class="mono">@((leaves.Where(l => (l.LeaveDate >= DateOnly.FromDateTime(employee.HiringDate.AddMonths(6) )&& l.Stutas == 1) && (l.Reason == "A" || l.Reason == "C" || l.Reason == "S")).Sum(l => l.Days)).ToString("N2"))</td></tr>
+                        <tr><td class="mono muted">@Loc.T("employeeDetails.totalLeaveTaken")</td><td class="mono">@(employee.TotalLeaveRecordTaken.ToString("N2"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.remainingBalance")</td><td class="mono">@(employee.RemainingBalance.ToString("N1"))</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.imprest")</td><td class="mono">@employee.Imprest.ToString("N2")</td></tr>
                         <tr><td class="mono muted">@Loc.T("employeeDetails.leaveRecords")</td><td class="mono">@leaves.Where(l => l.Stutas == 1).Sum(l => l.Days)</td></tr>
